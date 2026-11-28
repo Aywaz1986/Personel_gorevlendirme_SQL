@@ -152,3 +152,6 @@ Bkz. CHANGELOG Dilim 33; sınama: docs/test-dilim-33.md.
 
 ## Dilim 34 – Vekâleten talep, takvim ÖÖ/ÖS, şablon yükleme (Murat 28.11.2026)
 Bkz. CHANGELOG Dilim 34; sınama: docs/test-dilim-34.md.
+
+## Dilim 35 – Görev / Durum Detayı + Görevi Yönet (Murat 28.11.2026)
+Bkz. CHANGELOG Dilim 35; sınama: docs/test-dilim-35.md.
