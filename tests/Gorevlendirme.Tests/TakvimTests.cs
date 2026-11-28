@@ -15,9 +15,9 @@ public class TakvimCozumleyiciTests
     {
         var l = Metin("Tarih;Tatil_Turu;Zaman_Dilimi;Aciklama\r\n01.01.2026;Resmi Tatil;Tam Gün;\"Yılbaşı\"\r\n28.10.2026;İdari & Kurumsal Tatil;Öğleden Sonra (ÖS);\"Cumhuriyet Bayramı Arifesi\"\r\n09.04.2026;Akademik Tatil;Öğleden Önce (ÖÖ);\"Ara\"\r\n");
         Assert.Equal(3, l.Count);
-        Assert.Equal(new TakvimSatir(1, "2026-01-01", "", "TAM", "RESMI", "Yılbaşı", false), l[0]);
-        Assert.Equal(new TakvimSatir(2, "2026-10-28", "", "OS", "IDARI", "Cumhuriyet Bayramı Arifesi", false), l[1]);
-        Assert.Equal(new TakvimSatir(3, "2026-04-09", "", "OO", "AKADEMIK", "Ara", false), l[2]);
+        Assert.Equal(new TakvimSatir(2, "2026-01-01", "", "TAM", "RESMI", "Yılbaşı", false), l[0]);
+        Assert.Equal(new TakvimSatir(3, "2026-10-28", "", "OS", "IDARI", "Cumhuriyet Bayramı Arifesi", false), l[1]);
+        Assert.Equal(new TakvimSatir(4, "2026-04-09", "", "OO", "AKADEMIK", "Ara", false), l[2]);
     }
 
     [Fact]
