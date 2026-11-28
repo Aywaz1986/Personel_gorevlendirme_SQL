@@ -155,3 +155,6 @@ Bkz. CHANGELOG Dilim 34; sınama: docs/test-dilim-34.md.
 
 ## Dilim 35 – Görev / Durum Detayı + Görevi Yönet (Murat 28.11.2026)
 Bkz. CHANGELOG Dilim 35; sınama: docs/test-dilim-35.md.
+
+## Dilim 36 – Analiz kokpiti (Murat 28.11.2026)
+Bkz. CHANGELOG Dilim 36; sınama: docs/test-dilim-36.md.
