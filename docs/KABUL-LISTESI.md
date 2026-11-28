@@ -44,3 +44,4 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - [ ] Takvimde aynı güne ÖÖ + ÖS eklenir ve ikisi görünür; Şablon Yükle önizlemeli (Dilim 34).
 
 - [ ] Görev kartı > Görev / Durum Detayı > ⚙️ Görevi Yönet (5 sekme); Bekleyen Talepler > Yönet… aynı ekran; Özeti Kopyala/.eml; Aynı Ekiple Devam Talebi (Dilim 35).
+- [ ] Analiz: 5 KPI kartı (sürükle-bırak), Görsel efor paneli, 4 sekme (Proje adam-gün ağacı, Kırılım, Personel, Arşiv), ▾ sırala/süz, personel satırı > sağ çekmece (zaman çizelgesi).

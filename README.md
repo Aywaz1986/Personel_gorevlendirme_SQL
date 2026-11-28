@@ -43,6 +43,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 25 | **İzin ve Sağlık Raporu ekranı** (prototip): KPI, 3 sekmeli yönetici görünümü, vekaleten pencere, saha/sorumlu self-servis kartları, arşiv CSV (yalnız arayüz) | `dilim-25-izin-prototip` |
 | 26 | **Görünürlük + Yenile + talep arama**: takvim Sorumlu/Saha'da salt okunur, Yenile tüm veriyi yeniler, otomatik yenileme pencereyi bozmaz, talep araması, İletişim hep açık (yalnız arayüz) | `dilim-26-gorunurluk-yenile` |
 | 35 | **Görev / Durum Detayı + Görevi Yönet ekranı** (5 sekme, özet kopyala/.eml, aynı ekiple devam talebi) | `dilim-35-gorev-yonet` |
+| 36 | **Analiz kokpiti** (KPI kartları, görsel panel, 4 sekme, ▾ süzgeç, personel çekmecesi) | `dilim-36-analiz` |
 | 34 | **Vekâleten talep (027), takvim ÖÖ+ÖS aynı gün, önizlemeli şablon yükleme** | `dilim-34-vekalet-takvim` |
 | 33 | **Sekme düzeni + zaman aşımı + simge:** Ayarlar Yenile yanında, Bekleyen Talepler (Atanmış/Bekleyen/Revize/İzin Onayları), 20 dk boşta kapanma | `dilim-33-sekme-duzeni` |
 | 32 | **Süre uzatmada otomatik atama** (026) + tarih kutularında seçici denetimi | `dilim-32-uzatma-atama` |
