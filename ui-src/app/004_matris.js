@@ -243,10 +243,11 @@ async function matrisSayfa() {
   const satir = (em, ad, v) => h('div', { class: 'ozsatir' }, h('span', { class: 'oze' }, em + ' ' + ad + ':'), h('span', { class: 'ozd' }, v));
   // Haftalık Özet'ten görev yönetimi: talep yönet paneli (kişi çıkar/ikame, sorumlu devri, revize: metin/saat/süre, erken bitir, iptal, proje bağlamı) pencerede açılır.
   async function gorevYonet(talepId, kod, acik) {
-    let kapat = () => {};
+    // Görevi Yönet tam sayfa olarak Haftalık Özet'in yerine açılır (Dilim 35); "Geri dön" matrisi geri getirir. Bekleyen Talepler > Yönet aynı paneli kullanır.
     try {
-      const panel = await talepYonetPaneli(talepId, async () => { kapat(); await yukle(); if (S.sayacYukle) S.sayacYukle(); }, acik);
-      kapat = pencereAc('⚙ ' + (kod || 'Görev') + ' · yönetim', panel);
+      const eski = [...kap.childNodes];
+      const panel = await talepYonetPaneli(talepId, async (yenile) => { kap.replaceChildren(...eski); window.scrollTo(0, 0); if (yenile !== false) { await yukle(); if (S.sayacYukle) S.sayacYukle(); } }, acik);
+      kap.replaceChildren(panel); window.scrollTo(0, 0);
     } catch (e) { hata(e); }
   }
   function hucreTikla(k, g, s) {
@@ -255,12 +256,44 @@ async function matrisSayfa() {
     const git2 = (sayfa, acilis) => () => { kapat(); S.sayfa = sayfa; S.acilis = acilis || null; kabukCiz(); };
     if (s.tur === 'TATIL') { toast(takvimTarihYaz(g.iso) + ' (' + s.t.ad + ') — takvim gereği tatil günüdür.'); return; }
     if (s.tur === 'GOREV') {
+      // Görev / Durum Detayı (Görevi Yönet prototipi, Dilim 35): görev bütünü (tarih aralığı, efor, atanan kadro) + "⚙️ Görevi Yönet".
       const c = s.c;
-      const cakis = s.cakisma ? h('div', { class: 'hz-uyari' }, h('b', null, 'Çakışma / İkame Nedeni: '), (s.cakisma.tur === 'RAPOR' ? 'Rapor' : 'İzin') + ' (' + s.cakisma.kod + ') bu gün/zaman dilimiyle çakışıyor; ' + c.kod + ' görevi için ikame personel gerekli.') : null;
-      kapat = pencereAc((s.cakisma ? '⚠️ ' : '') + 'Görev / Durum Detayı', h('div', null, h('div', { class: 'alt', style: 'margin-bottom:6px' }, baslik + ' · ' + atamaTamAd(c.zaman) + (k.gsm ? ' · 📞 ' + k.gsm : '')), cakis,
-        satir('🔖', 'Talep', c.kod), satir('📑', 'Ana Proje', c.ana + (c.alt && c.alt !== 'Genel' ? ' › ' + c.alt : '')), satir('📡', 'Faaliyet', c.faaliyet), satir('📍', 'Yerleşke', c.konum), satir('🕣', 'Saat', String(c.saat).replace(/:/g, '.')),
-        satir('🧍‍♂️', 'Proje sorumlusu', c.sorumlu + (c.sorumluGsm ? '  📞 ' + c.sorumluGsm : '')),
-        h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:12px' }, yonetici && c.talepId ? h('button', { type: 'button', class: 'ana', onclick: () => { kapat(); gorevYonet(c.talepId, c.kod); } }, '⚙ Görevi yönet') : null, yonetici && c.talepId ? h('button', { type: 'button', onclick: () => { kapat(); gorevYonet(c.talepId, c.kod, 'revize'); } }, '⏱ Süre uzat / Revize') : null, kapatBtn())));
+      const goster = (t) => {
+        const gl = (t && t.gunler) || [], tar = gl.map((x) => x.tarih).sort();
+        const efor = gl.reduce((top, x) => top + (Number(x.kisi) || 0) * (x.zaman === 'TAM' ? 1 : 0.5), 0);
+        const kisiler = new Map();
+        gl.forEach((x) => (x.atananlar || []).forEach((a) => { if (!kisiler.has(a.sicil || a.ad)) kisiler.set(a.sicil || a.ad, a); }));
+        if (!kisiler.size) kisiler.set(k.sicil, { sicil: k.sicil, ad: k.ad });
+        const durumAd = t ? talepDurumAd(t.durum) : 'Atandı', durumSinif = t ? talepDurumTur(t.durum) : 'iyi';
+        const tarihYaz = tar.length ? '🗓 ' + takvimTarihYaz(tar[0]) + ' – ' + takvimTarihYaz(tar[tar.length - 1]) + ' (' + gl.length + ' Gün · ' + analizSayi(efor) + ' Adam-Gün)' : '🗓 ' + takvimTarihYaz(g.iso) + ' · ' + atamaTamAd(c.zaman);
+        const sat = (ad, v, cls) => h('tr', null, h('td', null, ad), h('td', { class: cls || '' }, v));
+        const yer = h('table', { class: 'detay-tablo' },
+          sat('Talep:', c.kod, 'mono'),
+          sat('Ana Proje:', h('strong', null, c.ana + ' › ' + (c.alt || 'Genel'))),
+          sat('Faaliyet:', c.faaliyet),
+          sat('Yerleşke:', h('span', null, '📍 ', h('strong', null, c.konum))),
+          sat('Tarih & Efor:', tarihYaz),
+          sat('Saat:', String(c.saat).replace(/:/g, '.'), 'mono'),
+          sat('Proje sorumlusu:', h('span', null, '🧍‍♂️ ', h('strong', null, c.sorumlu), c.sorumluGsm ? '  📞 ' + c.sorumluGsm : '')),
+          sat('Görev Metni:', t && t.gorevMetni ? t.gorevMetni : '—'));
+        const kadro = h('div', { style: 'background:var(--kart-alt);border:1px solid var(--cizgi);border-radius:8px;padding:10px 12px;margin-top:12px' },
+          h('div', { style: 'font-size:11.5px;font-weight:800;color:var(--soluk);margin-bottom:6px' }, 'Atanan Personel Kadrosu (' + kisiler.size + ' Kişi)'),
+          [...kisiler.values()].map((a) => h('div', { class: 'satir-aralik', style: 'padding:4px 0' }, h('span', null, h('strong', null, a.ad), a.bolum ? ' (' + a.bolum + ')' : ''),
+            s.cakisma && a.sicil === k.sicil ? h('span', { class: 'rozet kotu' }, (s.cakisma.tur === 'RAPOR' ? 'Rapor' : 'İzin') + ' çakışması (' + s.cakisma.kod + ')') : h('span', { class: 'rozet iyi' }, '✓ Uygun'))));
+        const alt = h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:14px' }, kapatBtn(),
+          yonetici && c.talepId ? h('button', { type: 'button', class: 'ana', onclick: () => { kapat(); gorevYonet(c.talepId, c.kod); } }, '⚙️ Görevi Yönet') : null);
+        const icerik = h('div', null,
+          h('div', { style: 'font-size:11px;font-weight:700;color:var(--soluk);margin-bottom:6px' }, 'Haftalık Özet › Günlük Görev Kartı · ' + k.ad + ' · ' + takvimGun(g.iso) + ' ' + takvimTarihYaz(g.iso) + ' · ' + atamaTamAd(c.zaman) + (k.gsm ? ' · 📞 ' + k.gsm : '')),
+          h('div', { class: 'satir-aralik', style: 'margin-bottom:8px' }, h('span', null, h('span', { class: 'rozet bilgi mono' }, c.kod), ' ', h('span', { class: 'rozet ' + durumSinif }, durumAd))),
+          s.cakisma ? h('div', { class: 'hz-uyari' }, h('b', null, 'Çakışma / İkame Nedeni: '), (s.cakisma.tur === 'RAPOR' ? 'Rapor' : 'İzin') + ' (' + s.cakisma.kod + ') bu gün/zaman dilimiyle çakışıyor; ' + c.kod + ' görevi için ikame personel gerekli.') : null,
+          yer, kadro, alt);
+        return icerik;
+      };
+      (async () => {
+        let t = null;
+        if (yonetici && c.talepId) { try { t = await Kopru.cagir('talepGetir', { id: c.talepId }); } catch (e) { t = null; } }
+        kapat = pencereAc((s.cakisma ? '⚠️ ' : '') + 'Görev / Durum Detayı', goster(t));
+      })();
       return;
     }
     if (s.tur === 'IZIN') {

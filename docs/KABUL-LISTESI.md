@@ -42,3 +42,5 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 
 - [ ] Sorumlu vekâleten başka Sorumlu adına talep açar; açan listede görür (Dilim 34).
 - [ ] Takvimde aynı güne ÖÖ + ÖS eklenir ve ikisi görünür; Şablon Yükle önizlemeli (Dilim 34).
+
+- [ ] Görev kartı > Görev / Durum Detayı > ⚙️ Görevi Yönet (5 sekme); Bekleyen Talepler > Yönet… aynı ekran; Özeti Kopyala/.eml; Aynı Ekiple Devam Talebi (Dilim 35).

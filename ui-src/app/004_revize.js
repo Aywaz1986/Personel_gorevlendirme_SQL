@@ -150,7 +150,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
       } }, 'Uygula'), h('button', { type: 'button', onclick: () => { st.acik = ''; st.pr = null; ciz(); } }, 'Vazgeç')));
   }
 
-  function revizeFormu() {
+  function revizeFormu(bolum) {
     const t = st.t;
     if (!st.rv) st.rv = { metin: t.gorevMetni || '', nitelik: t.nitelik || '', sb: t.saatBaslangic, sbit: t.saatBitis, son: null, gunler: t.gunler.map((g) => ({ tarih: g.tarih, zaman: g.zaman, kisi: g.kisi, atanan: (g.atananlar || []).length })) };
     const r = st.rv;
@@ -160,7 +160,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const neden = alan('Revize nedeni (isteğe bağlı)');
     const kisiler = r.gunler.map((g) => { const i = h('input', { type: 'number', class: 'metin', min: String(Math.max(1, g.atanan)), max: '500', value: String(g.kisi), style: 'width:80px', 'aria-label': takvimTarihYaz(g.tarih) + ' kişi sayısı' }); i.addEventListener('input', () => { g.kisi = Number(i.value) || g.kisi; }); return h('div', { class: 'satir', style: 'align-items:center' }, h('span', { style: 'min-width:190px' }, takvimTarihYaz(g.tarih) + ' ' + takvimGun(g.tarih) + ' · ' + atamaTamAd(g.zaman)), i, h('span', { class: 'alt' }, g.yeni ? '＋ yeni gün' : 'atanan ' + g.atanan)); });
     // Süre: yeni son tarih (uzat ya da kısalt). Uzatmada hafta sonu ve tatiller atlanır; kısaltmada sonraki günler çıkar (atanmış kişi varsa Yönetici için "erken bitir" uygulanır).
-    if (st.tatil === undefined) { st.tatil = []; izinTatiller().then((l) => { st.tatil = l; if (st.acik === 'revize') ciz(); }).catch(() => {}); }
+    if (st.tatil === undefined) { st.tatil = []; izinTatiller().then((l) => { st.tatil = l; ciz(); }).catch(() => {}); }
     const orijSon = t.gunler.map((g) => g.tarih).sort().pop(), ilkGun = t.gunler.map((g) => g.tarih).sort()[0];
     const sonKutu = h('input', { type: 'text', class: 'metin', inputmode: 'numeric', maxlength: '10', placeholder: 'GG.AA.YYYY', value: takvimTarihYaz(r.son || orijSon), style: 'width:120px', 'aria-label': 'Yeni son tarih' });
     sonKutu.addEventListener('input', () => { const x = sonKutu.value.replace(/\D/g, '').slice(0, 8); sonKutu.value = x.length > 4 ? x.slice(0, 2) + '.' + x.slice(2, 4) + '.' + x.slice(4) : x.length > 2 ? x.slice(0, 2) + '.' + x.slice(2) : x; });
@@ -182,10 +182,12 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const cikan = t.gunler.filter((g) => r.son && g.tarih > r.son), cikanAtanan = cikan.reduce((n, g) => n + (g.atananlar || []).length, 0);
     const sureBilgi = !r.son || r.son === orijSon ? 'Süreyi değiştirmek için yeni son tarihi yazıp Enter\'a basın.' : r.son > orijSon ? (() => { const y = r.gunler.filter((g) => g.yeni), hs = y.filter((g) => [0, 6].includes(new Date(g.tarih + 'T00:00:00').getDay())).length, tt = y.filter((g) => (st.tatil || []).some((x) => x.zaman === 'TAM' && x.baslangic <= g.tarih && (x.bitis || x.baslangic) >= g.tarih)).length; return '＋ ' + y.length + ' gün eklenecek' + (hs || tt ? ' (' + [hs ? hs + ' hafta sonu' : null, tt ? tt + ' tatil' : null].filter(Boolean).join(', ') + ' günü de göreve dahil edilir)' : '') + '; yeni günlere kişi ataması revize sonrası yapılır.'; })() : '− ' + cikan.length + ' gün çıkarılacak' + (cikanAtanan ? ' · bu günlerde ' + cikanAtanan + ' atama var: ' + (yon ? 'uygulandığında atanmış kişiler görevden çıkarılır (erken bitir).' : 'önce kişilerin görevden çıkarılması gerekir.') : '.');
     const sureSatiri = h('div', { class: 'satir', style: 'align-items:center;flex-wrap:wrap' }, h('label', null, 'Yeni son tarih ', sonKutu), h('span', { class: 'alt' }, 'Şimdiki: ' + takvimTarihYaz(orijSon)), h('div', { class: 'alt', style: 'flex-basis:100%' }, sureBilgi));
-    return h('section', { class: 'kart' }, h('h2', null, yon ? 'Revize (doğrudan uygulanır)' : 'Revize iste'),
+    const bilgiAlan = [h('label', null, 'Görev metni'), metin, h('label', null, 'Saha / Operasyon Notu'), nitelik, h('div', { class: 'satir' }, h('label', null, 'Saat ', sb), h('label', null, '– ', sbit))];
+    const sureAlan = [h('label', null, 'Süre (uzat / kısalt)'), sureSatiri, h('label', null, 'Gün başına kişi sayısı'), ...kisiler];
+    const baslik = bolum === 'bilgi' ? 'Görev metni, saat ve saha notu' : bolum === 'sure' ? 'Süre uzatma, kısaltma ve günlük kişi planı' : (yon ? 'Revize (doğrudan uygulanır)' : 'Revize iste');
+    return h('section', { class: 'kart' }, h('h2', null, baslik),
       h('div', { class: 'alt', style: 'margin-bottom:8px' }, (yon ? 'Değişiklik hemen uygulanır.' : 'Değişiklik Yönetici onayından sonra uygulanır.') + ' Atanmış kişiden az kişi sayısı yazılamaz; önce kişiyi çıkarın. Süre uzatma/kısaltma da buradan yapılır.'),
-      h('div', { style: 'display:flex;flex-direction:column;gap:10px' }, h('label', null, 'Görev metni'), metin, h('label', null, 'Saha / Operasyon Notu'), nitelik,
-        h('div', { class: 'satir' }, h('label', null, 'Saat ', sb), h('label', null, '– ', sbit)), h('label', null, 'Süre (uzat / kısalt)'), sureSatiri, h('label', null, 'Gün başına kişi sayısı'), ...kisiler, neden,
+      h('div', { style: 'display:flex;flex-direction:column;gap:10px' }, ...(bolum === 'bilgi' ? bilgiAlan : bolum === 'sure' ? sureAlan : [...bilgiAlan, ...sureAlan]), neden,
         h('div', { class: 'satir' }, h('button', { class: 'ana', type: 'button', onclick: () => {
           const gonder = { talepId, neden: neden.value };
           if (metin.value.trim() !== (t.gorevMetni || '')) gonder.gorevMetni = metin.value;
@@ -221,17 +223,67 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
       }));
   }
 
+  // ---- Görevi Yönet ekranı (Dilim 35, "Görevi Yönet" prototipi): özet şeridi + 5 sekme ----
+  const SEKMELER = [['BILGI', '📝 Görev Bilgileri & Konum'], ['SURE', '📅 Süre & Gün Planı'], ['PERSONEL', '👥 Personel Kadrosu & İkame'], ['DEVIR', '🔄 Devir, Erken Bitirme & İptal'], ['GECMIS', '📜 Geçmiş & Onaylar']];
+  const ACIK_SEKME = { revize: 'SURE', proje: 'BILGI', erken: 'DEVIR', iptal: 'DEVIR', devir: 'DEVIR', ikame: 'PERSONEL', cikar: 'PERSONEL' };
+  st.sekme = ACIK_SEKME[ilkAcik] || (SEKMELER.some((x) => x[0] === ilkAcik) ? ilkAcik : 'BILGI');
+  const efor = (t) => t.gunler.reduce((n, g) => n + (Number(g.kisi) || 0) * (g.zaman === 'TAM' ? 1 : 0.5), 0);
+  function ozetMetni(t) {
+    const tar = t.gunler.map((g) => g.tarih).sort(), kisiler = new Map();
+    t.gunler.forEach((g) => (g.atananlar || []).forEach((a) => kisiler.set(a.sicil || a.ad, a)));
+    return 'Konu: [Görev Güncelleme] ' + t.kod + ' — ' + t.ana + ' (' + t.konum + ')\n\nSayın İlgililer,\n\n' + t.kod + ' numaralı personel görevlendirmesine ait güncel bilgiler aşağıdadır:\n\n'
+      + '• Proje Bağlamı : ' + t.ana + ' › ' + t.alt + ' › ' + t.faaliyet + '\n• Yerleşke / Konum: ' + t.konum + '\n• Tarih Aralığı   : ' + takvimTarihYaz(tar[0]) + ' – ' + takvimTarihYaz(tar[tar.length - 1]) + ' (' + t.gunler.length + ' Gün · ' + analizSayi(efor(t)) + ' Adam-Gün)\n'
+      + '• Çalışma Saati   : ' + String(t.saatBaslangic).replace(':', '.') + ' – ' + String(t.saatBitis).replace(':', '.') + '\n• Proje Sorumlusu : ' + t.sorumluAdi + '\n• Görevli Ekip    : ' + ([...kisiler.values()].map((a) => a.ad + (a.gsm ? ' (' + a.gsm + ')' : '')).join(', ') || '—')
+      + '\n\nGörev Açıklaması:\n' + (t.gorevMetni || '—') + '\n\nSaha Notu:\n' + (t.nitelik || '—');
+  }
+  function ozetModal() {
+    const metin = ozetMetni(st.t); let kapat = () => {};
+    const pre = h('pre', { class: 'onizleme-pre' }, metin);
+    kapat = pencereAc('📋 Güncel Görev Bilgilendirme Taslağı (.eml / Pano)', h('div', null, h('div', { class: 'alt', style: 'margin-bottom:6px' }, 'Saha ekibine ve proje sorumlusuna iletilmek üzere hazırlanan güncel görev özeti:'), pre,
+      h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { type: 'button', onclick: () => kapat() }, 'Kapat'),
+        h('button', { type: 'button', onclick: async () => { const eml = 'X-Unsent: 1\r\nContent-Type: text/plain; charset=utf-8\r\n' + metin.replace(/^Konu:/, 'Subject:').replace(/\n/g, '\r\n'); if (await dosyaKaydet(st.t.kod + '_gorev_ozeti.eml', eml)) toast('.eml taslağı kaydedildi.'); } }, '✉ .eml olarak kaydet'),
+        h('button', { type: 'button', class: 'ana', onclick: async () => { try { await navigator.clipboard.writeText(metin); } catch (e) { const g = h('textarea'); g.value = metin; document.body.append(g); g.select(); document.execCommand('copy'); g.remove(); } kapat(); toast('Güncel görev bilgilendirme özeti panoya kopyalandı.'); } }, '📋 Panoya Kopyala'))));
+  }
+  // Aynı ekiple devam talebi: kaynak görevin proje bağlamı, yerleşke, saat ve ekibi korunarak bir sonraki Pazartesi'den başlayan 5 iş günü için TASLAK talep.
+  function devamModal() {
+    const t = st.t, tar = t.gunler.map((g) => g.tarih).sort(), son = new Date(tar[tar.length - 1] + 'T00:00:00');
+    const bas = new Date(son); do { bas.setDate(bas.getDate() + 1); } while (bas.getDay() !== 1);
+    const gunler = []; for (let i = 0, d = new Date(bas); gunler.length < 5; i++, d.setDate(d.getDate() + 1)) if (d.getDay() >= 1 && d.getDay() <= 5) gunler.push({ tarih: takvimIso(d), zaman: 'TAM', kisi: Math.max(1, ...t.gunler.map((g) => Number(g.kisi) || 1)) });
+    const ekip = new Map(); t.gunler.forEach((g) => (g.atananlar || []).forEach((a) => ekip.set(a.sicil, a.ad)));
+    let kapat = () => {};
+    const sat = (a, v, c) => h('tr', null, h('td', null, a), h('td', { class: c || '' }, v));
+    kapat = pencereAc('📑 Aynı Ekiple Devam Talebi Oluştur', h('div', null, h('p', { class: 'alt' }, 'Mevcut görevin proje bağlamı, yerleşkesi ve ekip önerisi korunarak bir sonraki hafta için yeni bir görev talebi taslağı oluşturulacaktır:'),
+      h('table', { class: 'detay-tablo' }, sat('Kaynak Görev:', t.kod, 'mono'), sat('Proje & Yerleşke:', h('strong', null, t.ana + ' › ' + t.alt + ' (' + t.konum + ')')),
+        sat('Hedef Dönem:', h('strong', null, takvimTarihYaz(gunler[0].tarih) + ' – ' + takvimTarihYaz(gunler[4].tarih) + ' (5 İş Günü)')), sat('Kopyalanacak Ekip:', ekip.size ? [...ekip.values()].join(', ') : 'Atanmış kişi yok')),
+      h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { type: 'button', onclick: () => kapat() }, 'Vazgeç'),
+        h('button', { type: 'button', class: 'iyi', onclick: async () => {
+          try {
+            const o = await Kopru.cagir('talepKaydet', { id: null, sorumluSicil: yon ? t.sorumluSicil : null, ana: t.ana, alt: t.alt, faaliyet: t.faaliyet, konum: t.konum, saatBaslangic: t.saatBaslangic, saatBitis: t.saatBitis, gorevMetni: t.gorevMetni || '', nitelik: t.nitelik || '', gunler, oneri: [...ekip.keys()], gonder: false });
+            kapat(); toast(o.kod + ' devam talebi taslak olarak oluşturuldu (' + takvimTarihYaz(gunler[0].tarih) + ' – ' + takvimTarihYaz(gunler[4].tarih) + '). Bekleyen Talepler > Bekleyen sekmesinden gönderebilirsiniz.');
+          } catch (e) { hata(e); }
+        } }, '✓ Devam Talebini Oluştur'))));
+  }
   function ciz() {
     const t = st.t, acik = t.durum === 'KISMEN_ATANDI' || t.durum === 'TAMAMEN_ATANDI';
-    const dugme = (id, ad) => h('button', { type: 'button', class: st.acik === id ? 'ana' : '', onclick: () => { st.acik = st.acik === id ? '' : id; st.yeniKisi = null; st.rv = null; st.pr = null; ciz(); } }, ad);
-    const kapat = [h('h1', { style: 'margin:0;font-size:20px' }, t.kod + ' · yönet'), rozet(talepDurumAd(t.durum), talepDurumTur(t.durum)), h('span', { style: 'flex:1' }), h('button', { type: 'button', onclick: () => geri(false) }, 'Listeye dön')];
-    kap.replaceChildren(...[h('div', { class: 'satir', style: 'align-items:center' }, ...kapat),
-      h('section', { class: 'kart' }, h('div', { style: 'line-height:1.7' }, h('div', null, '📑 ' + t.ana + ' › ' + t.alt + ' › ' + t.faaliyet), h('div', null, '📍 ' + t.konum + ' · 🕣 ' + String(t.saatBaslangic).replace(':', '.') + ' - ' + String(t.saatBitis).replace(':', '.')),
-        h('div', null, '🧍‍♂️ Proje sorumlusu: ' + t.sorumluAdi), t.gorevMetni ? h('div', { style: 'color:var(--soluk)' }, t.gorevMetni) : null), h('div', { style: 'margin-top:8px' }, gunTablo())),
-      acik ? h('div', { class: 'satir' }, dugme('revize', yon ? 'Revize…' : 'Revize iste…'), yon ? dugme('proje', 'Proje bağlamı…') : null, dugme('erken', 'Erken bitir…'), dugme('iptal', 'Görevi iptal et…'), yon ? dugme('devir', 'Sorumlu devret…') : null) : h('div', { class: 'mesaj bilgi' }, 'Bu durumdaki talepte işlem yapılamaz.'),
-      cakismaKutusu(), ikameFormu(), cikarFormu(), st.acik === 'revize' ? revizeFormu() : null, st.acik === 'proje' && yon ? projeFormu() : null, st.acik === 'erken' ? erkenFormu() : null, st.acik === 'iptal' ? iptalFormu() : null, st.acik === 'devir' ? devirFormu() : null,
-      revizeListesi(),
-      st.devir.length ? h('section', { class: 'kart' }, h('h2', null, 'Sorumlu devir geçmişi'), st.devir.map((d) => h('div', { class: 'alt' }, String(d.tarih).slice(0, 16).replace('T', ' ') + ' · ' + d.eski + ' → ' + d.yeni + (d.neden ? ' · ' + d.neden : '')))) : null].filter(Boolean));
+    const tar = t.gunler.map((g) => g.tarih).sort(), cakisma = (st.cakisma ? 1 : 0), bek = st.revizeler.filter((r) => r.durum === 'BEKLIYOR').length;
+    const sayac = { SURE: t.gunler.length + ' Gün', PERSONEL: st.ikame ? '1 İkame' : new Set(t.gunler.flatMap((g) => (g.atananlar || []).map((a) => a.sicil))).size + ' Kişi', GECMIS: bek ? bek + ' Bekleyen' : '' };
+    const ustSatir = h('div', { class: 'satir-aralik' },
+      h('div', { class: 'satir' }, h('button', { type: 'button', onclick: () => geri(false) }, '← Geri dön'), h('span', { style: 'font-size:12.5px;color:var(--soluk);font-weight:600' }, 'Görevi Yönet › ', h('strong', { class: 'mono', style: 'color:var(--yazi)' }, t.kod))),
+      h('div', { class: 'satir' }, h('button', { type: 'button', onclick: ozetModal }, '📋 Özeti Kopyala / .eml Taslağı'), h('button', { type: 'button', onclick: devamModal }, '📑 Aynı Ekiple Devam Talebi')));
+    const serit = h('section', { class: 'ozet-serit', 'aria-label': 'Görev Özet Şeridi' },
+      h('div', null, h('div', { class: 'satir' }, h('span', { class: 'mono', style: 'font-size:15px;color:var(--vurgu)' }, t.kod), rozet(talepDurumAd(t.durum), talepDurumTur(t.durum)), h('span', { style: 'font-weight:800;font-size:14px' }, t.ana + ' › ' + t.alt + ' › ' + t.faaliyet)),
+        h('div', { class: 'ozet-meta-izgara' }, h('span', null, '📍 Yerleşke: ', h('strong', null, t.konum)), h('span', null, '🗓 Tarih: ', h('strong', null, takvimTarihYaz(tar[0]) + ' – ' + takvimTarihYaz(tar[tar.length - 1]) + ' (' + t.gunler.length + ' Gün · ' + analizSayi(efor(t)) + ' Adam-Gün)')),
+          h('span', null, '🕣 Saat: ', h('strong', { class: 'mono' }, String(t.saatBaslangic).replace(':', '.') + ' – ' + String(t.saatBitis).replace(':', '.'))), h('span', null, '🧍‍♂️ Proje Sorumlusu: ', h('strong', null, t.sorumluAdi)))),
+      h('div', null, yon ? h('span', { class: 'rozet bilgi' }, '⚡ Doğrudan Uygulama Modu (Yönetici)') : h('span', { class: 'rozet uyari' }, '📝 Revize Onay Modu (Onaya Düşer)')));
+    const nav = h('nav', { class: 'yonetim-sekmeler', role: 'tablist', 'aria-label': 'Görevi Yönet Sekmeleri' }, SEKMELER.map(([id, ad]) => h('button', { type: 'button', class: 'y-sekme-btn' + (st.sekme === id ? ' sec' : ''), onclick: () => { st.sekme = id; st.rv = null; ciz(); } }, h('span', null, ad), sayac[id] ? h('span', { class: 'sekme-rozet' }, sayac[id]) : null)));
+    const yok = h('div', { class: 'mesaj bilgi' }, 'Bu durumdaki talepte işlem yapılamaz.');
+    let icerik;
+    if (st.sekme === 'BILGI') icerik = acik ? [yon ? projeFormu() : null, revizeFormu('bilgi')] : [yok];
+    else if (st.sekme === 'SURE') icerik = acik ? [revizeFormu('sure'), h('section', { class: 'kart' }, h('h2', null, 'Günlük dilim planı'), gunTablo())] : [h('section', { class: 'kart' }, gunTablo()), yok];
+    else if (st.sekme === 'PERSONEL') icerik = [cakismaKutusu(), ikameFormu(), cikarFormu(), h('section', { class: 'kart' }, h('h2', null, 'Görevli personel kadrosu & ikame yönetimi'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, yon ? 'Bir kişiyi o gün için görevden çıkarabilir ya da yerine başkasını atayabilirsiniz (ikame).' : 'Personel değişiklikleri Yönetici tarafından yapılır.'), gunTablo())];
+    else if (st.sekme === 'DEVIR') icerik = acik ? [yon ? devirFormu() : null, erkenFormu(), h('div', { class: 'tehlike-kutu' }, h('div', { style: 'font-weight:800;color:var(--kotu);margin-bottom:6px' }, '⛔ Tehlikeli İşlem — Görevi İptal Et'), iptalFormu())] : [yok];
+    else icerik = [revizeListesi(), st.devir.length ? h('section', { class: 'kart' }, h('h2', null, 'Sorumlu devir geçmişi'), st.devir.map((d) => h('div', { class: 'alt' }, String(d.tarih).slice(0, 16).replace('T', ' ') + ' · ' + d.eski + ' → ' + d.yeni + (d.neden ? ' · ' + d.neden : '')))) : null];
+    kap.replaceChildren(...[ustSatir, serit, nav, ...icerik].filter(Boolean));
   }
 
   await yukle();
