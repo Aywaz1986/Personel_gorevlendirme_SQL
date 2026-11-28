@@ -62,21 +62,26 @@ public static class TakvimCozumleyici
         return DateTime.TryParseExact(t, TarihBicimleri, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : t;
     }
 
-    internal static string ZamanCevir(string? s) => Katla(s) switch
+    internal static string ZamanCevir(string? s)
     {
-        "" or "tam" or "tam gun" or "tum gun" or "gun" => "TAM",
-        "oo" or "ogleden once" or "sabah" => "OO",
-        "os" or "ogleden sonra" or "yarim gun" => "OS",
-        _ => (s ?? "").Trim(),
-    };
+        var k = Katla(s);
+        if (k is "" or "tam" or "tam gun" or "tum gun" or "gun") return "TAM";
+        if (k is "oo" or "ogleden once" or "sabah" || k.StartsWith("ogleden once", StringComparison.Ordinal) || k.EndsWith("(oo)", StringComparison.Ordinal)) return "OO";
+        if (k is "os" or "ogleden sonra" or "yarim gun" || k.StartsWith("ogleden sonra", StringComparison.Ordinal) || k.EndsWith("(os)", StringComparison.Ordinal)) return "OS";
+        if (k.StartsWith("tam gun", StringComparison.Ordinal) || k.StartsWith("tum gun", StringComparison.Ordinal)) return "TAM";
+        return (s ?? "").Trim();
+    }
 
-    internal static string TurCevir(string? s) => Katla(s) switch
+    // Uygulamanın kendi şablonundaki etiketler dahil: "Resmi Tatil", "İdari & Kurumsal Tatil", "Akademik Tatil".
+    internal static string TurCevir(string? s)
     {
-        "" or "resmi" or "resmi tatil" => "RESMI",
-        "idari" or "idari tatil" or "idari izin" or "kurumsal" or "kurumsal tatil" => "IDARI",
-        "akademik" or "akademik tatil" => "AKADEMIK",
-        _ => (s ?? "").Trim(),
-    };
+        var k = Katla(s);
+        if (k is "" or "resmi") return "RESMI";
+        if (k.StartsWith("akademik", StringComparison.Ordinal)) return "AKADEMIK";
+        if (k.Contains("idari", StringComparison.Ordinal) || k.Contains("kurumsal", StringComparison.Ordinal)) return "IDARI";
+        if (k.StartsWith("resmi", StringComparison.Ordinal)) return "RESMI";
+        return (s ?? "").Trim();
+    }
 
     internal static bool EvetMi(string? s)
     {
@@ -170,7 +175,7 @@ public static class TakvimCozumleyici
                 cB = Math.Max(0, Bul(b => b.StartsWith("baslangic", StringComparison.Ordinal) || b.StartsWith("tarih", StringComparison.Ordinal)));
                 cE = Bul(b => b.StartsWith("bitis", StringComparison.Ordinal) || b == "son");
                 cAd = Bul(b => b.StartsWith("ad", StringComparison.Ordinal) || b.Contains("aciklama", StringComparison.Ordinal) || b.Contains("tatil", StringComparison.Ordinal) && !b.Contains("tur", StringComparison.Ordinal));
-                cTur = Bul(b => b == "tur" || b.StartsWith("tur ", StringComparison.Ordinal));
+                cTur = Bul(b => b == "tur" || b.StartsWith("tur ", StringComparison.Ordinal) || b.Contains("tatil_tur", StringComparison.Ordinal) || b.Contains("tatil tur", StringComparison.Ordinal) || b.Contains("tatil turu", StringComparison.Ordinal));
                 cZ = Bul(b => b.Contains("zaman", StringComparison.Ordinal) || b.Contains("dilim", StringComparison.Ordinal));
                 cY = Bul(b => b.Contains("yillik", StringComparison.Ordinal) || b.Contains("kesil", StringComparison.Ordinal));
             }
@@ -183,7 +188,7 @@ public static class TakvimCozumleyici
             string Al(int c) => c >= 0 && c < h.Length ? h[c] : "";
             if (basliklar.Length > 0)
             {
-                sonuc.Add(new TakvimSatir(i + 1, TarihCevir(Al(cB)), TarihCevir(Al(cE)), ZamanCevir(Al(cZ)), TurCevir(Al(cTur)), Al(cAd).Trim(), EvetMi(Al(cY))));
+                sonuc.Add(new TakvimSatir(i + 1, TarihCevir(Al(cB)), TarihCevir(Al(cE)), ZamanCevir(Al(cZ)), TurCevir(Al(cTur)), Al(cAd).Trim(), EvetMi(Al(cY)) || (cY < 0 && Katla(Al(cAd)).Contains("kesil", StringComparison.Ordinal))));
                 continue;
             }
             // Başlıksız: 2. hücre tarih ya da boşsa "Başlangıç; Bitiş; Ad; Tür; Zaman; Yıllık", değilse "Tarih; Ad; Zaman; Tür; Yıllık"

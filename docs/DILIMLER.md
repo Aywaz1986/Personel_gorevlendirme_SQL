@@ -158,3 +158,6 @@ Bkz. CHANGELOG Dilim 35; sınama: docs/test-dilim-35.md.
 
 ## Dilim 36 – Analiz kokpiti (Murat 28.11.2026)
 Bkz. CHANGELOG Dilim 36; sınama: docs/test-dilim-36.md.
+
+## Dilim 37 – Takvim şablonu okuma düzeltmesi (Murat 28.11.2026)
+Bkz. CHANGELOG Dilim 37; sınama: docs/test-dilim-37.md.

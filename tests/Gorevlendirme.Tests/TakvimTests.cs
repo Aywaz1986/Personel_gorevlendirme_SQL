@@ -11,6 +11,16 @@ public class TakvimCozumleyiciTests
     private static List<TakvimSatir> Satirlar(int? yil, params string[] satirlar) => TakvimCozumleyici.Oku(satirlar.Select(x => new[] { x }).ToList(), yil).Satirlar;
 
     [Fact]
+    public void Uygulamanin_kendi_sablonu_okunur_idari_ve_yarim_gun_etiketleri_dahil()
+    {
+        var l = Metin("Tarih;Tatil_Turu;Zaman_Dilimi;Aciklama\r\n01.01.2026;Resmi Tatil;Tam Gün;\"Yılbaşı\"\r\n28.10.2026;İdari & Kurumsal Tatil;Öğleden Sonra (ÖS);\"Cumhuriyet Bayramı Arifesi\"\r\n09.04.2026;Akademik Tatil;Öğleden Önce (ÖÖ);\"Ara\"\r\n");
+        Assert.Equal(3, l.Count);
+        Assert.Equal(new TakvimSatir(1, "2026-01-01", "", "TAM", "RESMI", "Yılbaşı", false), l[0]);
+        Assert.Equal(new TakvimSatir(2, "2026-10-28", "", "OS", "IDARI", "Cumhuriyet Bayramı Arifesi", false), l[1]);
+        Assert.Equal(new TakvimSatir(3, "2026-04-09", "", "OO", "AKADEMIK", "Ara", false), l[2]);
+    }
+
+    [Fact]
     public void Basliksiz_noktalivirgul_siralama_tarih_ad_zaman_tur()
     {
         var l = Metin("29.10.2026; Cumhuriyet Bayramı\n28.10.2026; Arife; ÖS; Resmi\n");
