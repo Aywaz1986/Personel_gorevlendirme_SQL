@@ -3,6 +3,10 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 40 – Yetki haritası ve takvim etiket testleri (2026-11-29) — DEVAM EDİYOR (dal `dilim-40-yetki-matrisi`, Dilim 39 dalından)
+- Yeni `tools/yetki_haritasi.py` (CI): 86 yordamın denetim sınıfı (42 yalnız Yönetici, 38 rol/kapsam, 6 kimlik; 0 denetimsiz yazan), C#'ın çağırdığı her `gorev.*` nesnesinin SQL'de tanımlı olduğu; otomatik üretilen `docs/YETKI-HARITASI.md`. (T-SQL çalıştırılmaz; derin doğrulama `YetkiMatrisiTests` — CI `sql`.)
+- `TakvimTests`: zaman (TAM/ÖÖ/ÖS) ve tür (Resmi/İdari/Akademik) etiket çevirisi için 12 veri satırlı test (şablon ve elle yazım).
+- Oturum devir notu: yapıldı = Dilim 40. Kontrol aşaması kapsamı tamam; kalan: gerçek sunucuda kabul listeleri (Murat, hafta içi) ve CSS/ölü kod ikinci tur (isteğe bağlı).
 ### Dilim 39 – Arayüz işlevsel senaryo testleri (2026-11-29) — DEVAM EDİYOR (dal `dilim-39-senaryo`, Dilim 38b dalından)
 - Yeni `tests/ui/ui_senaryo.py` (CI `arayuz` akışında): sahte köprü + çağrı kaydı ile 9 senaryo davranışı doğrular: Bekleyen Talepler (Ayarlar sekmede değil/⚙ düğmesi var, Tümü yok, Atanmış ilk, İzin Onayları filtresi), 20 dk zaman aşımı (Sorumlu/Saha kapanır, Yönetici kapanmaz; sahte saatle), Akademik Takvim ÖÖ+ÖS çapraz hücre, Şablon Yükle (önizleme, hatalıyken Onayla kapalı, onaysız yazma yok, onayla takvimUygula), Analiz kokpiti (5 KPI, 4 alt sekme, ağaç, kırılım yerleşkeleri, çekmece, Esc, ▾ süzgeç), Sorumlu gizlilik rozeti, Görevi Yönet (5 sekme), vekâlet alanı.
 - Doğrulama: zaman aşımı sınırı 25 dk yapılınca senaryo kırmızıya döndü (test duyarlı).

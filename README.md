@@ -47,6 +47,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 37 | **Takvim şablonu okuma düzeltmesi** (kendi CSV şablonu: tür/zaman etiketleri) | `dilim-37-sablon-okuma` |
 | 38 | **Kontrol aşaması** (yapı taraması, ölü kod/CSS temizliği, rapor) | `dilim-38-kontrol`, `dilim-38b-olu-kod` |
 | 39 | **Arayüz işlevsel senaryo testleri** (9 senaryo, CI) | `dilim-39-senaryo` |
+| 40 | **Yetki haritası + takvim etiket testleri** | `dilim-40-yetki-matrisi` |
 | 34 | **Vekâleten talep (027), takvim ÖÖ+ÖS aynı gün, önizlemeli şablon yükleme** | `dilim-34-vekalet-takvim` |
 | 33 | **Sekme düzeni + zaman aşımı + simge:** Ayarlar Yenile yanında, Bekleyen Talepler (Atanmış/Bekleyen/Revize/İzin Onayları), 20 dk boşta kapanma | `dilim-33-sekme-duzeni` |
 | 32 | **Süre uzatmada otomatik atama** (026) + tarih kutularında seçici denetimi | `dilim-32-uzatma-atama` |
