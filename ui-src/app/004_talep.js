@@ -22,7 +22,6 @@ function talepTarihOzet(gunler) {
 // Günlük kişi sayısı: 5 gün × 1 kişi = "günlük 1 kişi" (5 ayrı kişi değil).
 function talepGunlukKisi(x) { return Math.max(1, Math.round((Number(x.kisiGun) || 0) / Math.max(1, Number(x.gunSayisi) || 1))); }
 function talepKisiYazi(x) { const g = talepGunlukKisi(x); return g === 1 ? 'günlük 1 kişi (tek personel olabilir)' : 'günlük ' + g + ' kişi'; }
-function talepKisiGun(n) { return String(n).replace('.', ',') + ' kişi-gün'; }
 
 // Personel arama kutusu (en az 2 harf); seçilince onSec({sicil, ad}) çağrılır.
 // Rol eşleştirmesinden gelen kişi listesi (SAHA: önerilebilecek personel, SORUMLU: Proje Sorumlusu havuzu); oturumda bir kez yüklenir.

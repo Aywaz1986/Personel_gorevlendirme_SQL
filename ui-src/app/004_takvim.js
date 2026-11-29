@@ -1,22 +1,9 @@
 // Akademik takvim: tatil / kapalı gün (yalnız Merkez Yönetici düzenler). Kurallar sunucudadır.
 function takvimTarihYaz(iso) { const p = String(iso).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : String(iso); }
 function takvimGun(iso) { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('tr-TR', { weekday: 'long' }); }
-function takvimZamanAd(z) { return z === 'TAM' ? 'Tüm gün' : z === 'OO' ? 'Öğleden önce (ÖÖ)' : z === 'OS' ? 'Öğleden sonra (ÖS)' : z; }
-function takvimTurAd(t) { return t === 'RESMI' ? 'Resmi tatil' : t === 'IDARI' ? 'Yıllık izin (idari)' : t; }
 // Kategori (kullanıcı dili) <-> sunucu alanları: Yıllık İzin = IDARI (+ yıllık izinden kesilir bayrağı), Resmi Tatil = RESMI, Yarım Gün = OO/OS.
-function takvimKategoriSatirdan(x) { return x.zaman !== 'TAM' ? 'YARIM' : x.tur === 'RESMI' ? 'RESMI' : 'YILLIK'; }
-function takvimKategoriAlanlar(kat, dilim, tur, yillik) {
-  if (kat === 'RESMI') return { tur: 'RESMI', zaman: 'TAM', yillik: false };
-  if (kat === 'YARIM') return { tur: tur || 'RESMI', zaman: dilim === 'OS' ? 'OS' : 'OO', yillik: !!yillik };
-  return { tur: 'IDARI', zaman: 'TAM', yillik: yillik !== false };
-}
-const TAKVIM_KATEGORI = [['YILLIK', 'Yıllık İzin'], ['RESMI', 'Resmi Tatil'], ['YARIM', 'Yarım Gün']];
-const AY_RENK = ['#2f6fd6', '#7c3aed', '#0e9488', '#d97706', '#16a34a', '#db2777', '#dc2626', '#0891b2', '#9333ea', '#ea580c', '#4f46e5', '#475569'];
-function takvimAyAd(i) { return ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK'][i]; }
 function takvimIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function takvimHafta(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const g = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - g); const b = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - b) / 86400000 + 1) / 7); }
-function takvimAralikYaz(x) { return x.bitis && x.bitis !== x.baslangic ? takvimTarihYaz(x.baslangic) + ' – ' + takvimTarihYaz(x.bitis) : takvimTarihYaz(x.baslangic) + ' ' + takvimGun(x.baslangic); }
-function takvimGunYaz(g) { return g === 0.5 ? '½ gün' : g + ' gün'; }
 
 function takvimDosyaOku(dosya) {
   return new Promise((coz, red) => {

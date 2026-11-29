@@ -1,4 +1,11 @@
 // Haftalık Özet (Dilim 19): "7 Günlük Personel Durum Matrisi" prototipinin (Murat, 26.11.2026) uyarlaması.
+const HZ_VARSAYILAN = { yogunluk: 'STANDART', konum: true, kod: true, sorumlu: true, gsm: true, musait: true, grup: 'YOK', renk: 'DURUM', odak: 'YOK', haftaSonu: 'NORMAL', takvim: true };
+const HZ_HAZIR = [
+  { id: 'H_TUM', ad: '📋 Tüm Ekip', hazir: true, t: { ...HZ_VARSAYILAN } },
+  { id: 'H_HIZLI', ad: '⚡ Hızlı Atama (Müsaitler Üstte)', hazir: true, t: { ...HZ_VARSAYILAN, yogunluk: 'KOMPAKT', grup: 'DURUM', odak: 'MUSAIT', haftaSonu: 'DAR' } },
+  { id: 'H_GOLBASI', ad: '📍 Gölbaşı Saha Odak', hazir: true, t: { ...HZ_VARSAYILAN, renk: 'YERLESKE', odak: 'LOC:Gölbaşı' } },
+  { id: 'H_CAKISMA', ad: '⚠️ Çakışma & İkame', hazir: true, t: { ...HZ_VARSAYILAN, yogunluk: 'DETAYLI', odak: 'CAKISMA' } },
+];
 // KPI şeridi, hazır görünümler, 5 katmanlı özelleştirme çekmecesi, odak, gruplama, sabitleme, ÖÖ/ÖS bölünmüş hücreler.
 // Yalnız okuma; kurallar ve yetki sunucudadır. Tercihler yalnız bu bilgisayarda (localStorage) tutulur; yoksa varsayılanla açılır.
 function matrisPazartesi(d) { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return t; }
@@ -12,15 +19,7 @@ function matrisHaftaYazi(bas) {
   return aralik + ' (HFT ' + takvimHafta(new Date(matrisGunEkle(bas, 3) + 'T00:00:00')) + ')';
 }
 
-const HZ_VARSAYILAN = { yogunluk: 'STANDART', konum: true, kod: true, sorumlu: true, gsm: true, musait: true, grup: 'YOK', renk: 'DURUM', odak: 'YOK', haftaSonu: 'NORMAL', takvim: true };
-const HZ_HAZIR = [
-  { id: 'H_TUM', ad: '📋 Tüm Ekip', hazir: true, t: { ...HZ_VARSAYILAN } },
-  { id: 'H_HIZLI', ad: '⚡ Hızlı Atama (Müsaitler Üstte)', hazir: true, t: { ...HZ_VARSAYILAN, yogunluk: 'KOMPAKT', grup: 'DURUM', odak: 'MUSAIT', haftaSonu: 'DAR' } },
-  { id: 'H_GOLBASI', ad: '📍 Gölbaşı Saha Odak', hazir: true, t: { ...HZ_VARSAYILAN, renk: 'YERLESKE', odak: 'LOC:Gölbaşı' } },
-  { id: 'H_CAKISMA', ad: '⚠️ Çakışma & İkame', hazir: true, t: { ...HZ_VARSAYILAN, yogunluk: 'DETAYLI', odak: 'CAKISMA' } },
-];
 const HZ_PROJE_RENK = ['#0070C0', '#7C3AED', '#0891B2', '#D97706', '#059669', '#DB2777', '#EA580C', '#64748B'];
-const HZ_AG = { TAM: 1, OO: 0.5, OS: 0.5 };
 function hzOku(k, yedek) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : yedek; } catch (e) { return yedek; } }
 function hzYaz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* kalıcı olmayabilir; ekran yine çalışır */ } }
 const hzTr = (n) => Number(n || 0).toFixed(1).replace('.', ',');
