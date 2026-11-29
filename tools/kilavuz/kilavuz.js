@@ -39,7 +39,7 @@ C.push(...img("04_gorunum","Çoklu rolde üst menüden görünüm değiştirme."
 C.push(...img("20_baglanti_yok","Bağlantı ayarı yapılmamışsa gösterilen sade bilgi ekranı."));
 C.push(h2("2.1 Bağlantı penceresi ve varsayılan bağlantı"));
 C.push(p("Ekranın sol altında küçük bir **bağlantı penceresi** durur: durum, sürüm, kullanıcı, rol ve ortamı gösterir; **+** ile açılır, **↻/Yenile** verileri sunucudan yeniler. Başlığından sürüklenir, kenarlarından boyutlandırılır, başlığa çift tıklamak konumu sıfırlar. Sunucu ve veritabanı adı yalnızca Merkez Yönetici’ye görünür."));
-C.push(p("**📌 İğne:** konumu kilitler. Yönetici iğnelediğinde konum **tüm kullanıcılar için varsayılan** olur (`Gorevlendirme.pencere.json`); iğne kaldırılınca bu varsayılan da kalkar."));
+C.push(p("**📌 İğne:** konumu kilitler. Yönetici iğnelediğinde konum **tüm kullanıcılar için varsayılan** olur (`Gorevlendirme.baglanti.json` içindeki `pencere` anahtarı); iğne kaldırılınca bu varsayılan da kalkar."));
 C.push(...img("18_baglanti_penceresi","Yüzen bağlantı penceresi (Yönetici görünümü)."));
 C.push(p("**Yönetici:** pencerede **Bağlantıyı değiştir** ile form açılır. **“Varsayılan olarak kaydet”** işaretlenirse sunucu/veritabanı exe klasörüne yazılır ve herkes formu görmeden bağlanır (parola/kullanıcı adı saklanmaz). **Varsayılan bağlantıyı sil** dosyayı kaldırır. Klasör yazılamıyorsa (ör. Program Files) hata gösterilir; dosyayı BT elle koyabilir."));
 C.push(...img("19_baglanti_formu","Bağlantı formu (yalnızca Yönetici)."));
