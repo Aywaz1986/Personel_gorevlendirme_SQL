@@ -3,6 +3,10 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 38b – Ölü kod ve kullanılmayan CSS temizliği (2026-11-29) — DEVAM EDİYOR (dal `dilim-38b-olu-kod`, Dilim 38 dalından)
+- Arayüzden 15 kullanılmayan üst düzey ad silindi (takvim prototip kalıntıları, İzin sekmesi taşıması sonrası `izinDurum*`, `bosSayfa`, `havuzSeviyeAd`, `talepKisiGun`, `HZ_AG`) ve `head.txt`'ten 21 kullanılmayan CSS sınıfı (`.tk3`, `.takbar`, `.hv-izgara`, `.araccubuk`, Görevi Yönet taslak kalıntıları vb.).
+- Tarayıcı düzeltmesi: `...ad` yayılım kullanımı artık "kullanılıyor" sayılır (`HZ_VARSAYILAN` yanlış alarmı).
+- Oturum devir notu: yapıldı = 38b silmeleri + tarayıcı düzeltmesi. Yapılacak = Dilim 39 işlevsel senaryo testleri, Dilim 40 test boşlukları.
 ### Dilim 38 – Kontrol aşaması 1: yapı taraması (2026-11-28) — DEVAM EDİYOR (dal `dilim-38-kontrol`, main'den)
 - Yeni `tools/kontrol_tarama.py` (CI `arayuz`/denetim işinde): üst düzey JS ad çakışması, tanımsız satır içi işleyici, göç zinciri (numara, sürüm kaydı, dbo dokunuşu) kesin hata sayılır; kullanılmayan ad/CSS/SQL nesnesi bilgi verir.
 - `docs/KONTROL-RAPORU.md` açıldı (bulgular K-1…K-5). Düzeltme: `tools/kilavuz/mock_kopru.py` geçersiz kaçış (`\o`).
