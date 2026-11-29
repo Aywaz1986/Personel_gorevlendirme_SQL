@@ -3,8 +3,6 @@
 const IZIN_TURLERI = ['Yıllık izin', 'Mazeret izni', 'Ücretsiz izin', 'İdari izin', 'Diğer'];
 const IZV_DURUM = { ONAY_BEKLIYOR: ['Onay bekliyor', 'st-ONAY_BEKLIYOR'], ONAYLANDI: ['Onaylandı', 'st-ONAYLANDI'], REDDEDILDI: ['Reddedildi', 'st-REDDEDILDI'],
   GERI_CEKILDI: ['Geri çekildi / iptal', 'st-GERI_CEKILDI'], RAPORLA_IPTAL: ['Rapor nedeniyle iptal', 'st-RAPOR_NEDENIYLE_IPTAL'] };
-function izinDurumAd(d) { return (IZV_DURUM[d] || [d])[0]; }
-function izinDurumTur(d) { return ({ ONAY_BEKLIYOR: 'uyari', ONAYLANDI: 'iyi', REDDEDILDI: 'kotu', GERI_CEKILDI: 'soluk', RAPORLA_IPTAL: 'soluk' })[d] || 'soluk'; }
 function izinBayt(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function izinTarihAralik(a, b) { return a === b ? takvimTarihYaz(a) : takvimTarihYaz(a) + ' – ' + takvimTarihYaz(b); }
 function izvAg(z) { return z === 'TAM' ? 1 : 0.5; }

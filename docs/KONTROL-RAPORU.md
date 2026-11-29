@@ -6,8 +6,8 @@ Kapsam ve yöntem: main üzerinde (Dilim 37 sonrası) statik tarama + otomatik a
 | Aşama | Kapsam | Durum |
 |---|---|---|
 | A1 | Köprü komutu ↔ arayüz çağrısı | Yapıldı (`arayuz_denetim.py`): 0 hata; 3 komut arayüzde kullanılmıyor (bilgi) |
-| A2 | Kullanılmayan JS adları | Yapıldı: 17 bulgu (aşağıda) |
-| A3 | Kullanılmayan CSS | Yapıldı: 21 sınıf (bilgi) |
+| A2 | Kullanılmayan JS adları | Yapıldı: 15 silindi, 2 yanlış alarm |
+| A3 | Kullanılmayan CSS | Yapıldı: 21 sınıf silindi (~3,7 KB) |
 | A5 | Çağrılmayan SQL nesneleri | Yapıldı: 0 bulgu |
 | B1/B4 | Düğme ve tam duman testi | Tam duman koşusu: 297 tıklama, 193 sn, 0 bulgu (4 rol × tüm sekmeler × düğmeler) |
 | B2 | Satır içi işleyici tanımları | Yapıldı: 0 tanımsız |
@@ -22,9 +22,9 @@ Kapsam ve yöntem: main üzerinde (Dilim 37 sonrası) statik tarama + otomatik a
 ## Bulgular
 **K-1 (düşük, kesin) mock_kopru.py geçersiz kaçış:** `"ALAN\ornek…"` Python'da SyntaxWarning; gelecek sürümlerde hata olur. Düzeltildi (`\\`).
 
-**K-2 (düşük, ölü kod, şüpheli) kullanılmayan JS adları:** `AY_RENK`, `TAKVIM_KATEGORI`, `takvimAralikYaz`, `takvimAyAd`, `takvimGunYaz`, `takvimKategoriAlanlar`, `takvimKategoriSatirdan`, `takvimTurAd`, `takvimZamanAd` (004_takvim.js, prototip uyarlamasından kalan); `HZ_AG`, `HZ_HAZIR`, `HZ_VARSAYILAN` (004_matris.js); `bosSayfa` (005_kabuk.js); `havuzSeviyeAd` (004_havuz.js); `izinDurumAd`, `izinDurumTur` (004_izin_rapor.js, İzin sekmesi Dilim 33'te taşındı); `talepKisiGun` (004_talep.js). Hiçbiri dinamik ad ile çağrılmıyor; silme Dilim 38b'de.
+**K-2 (düşük, ölü kod, şüpheli) kullanılmayan JS adları:** `AY_RENK`, `TAKVIM_KATEGORI`, `takvimAralikYaz`, `takvimAyAd`, `takvimGunYaz`, `takvimKategoriAlanlar`, `takvimKategoriSatirdan`, `takvimTurAd`, `takvimZamanAd` (004_takvim.js, prototip uyarlamasından kalan); `HZ_AG`, `HZ_HAZIR`, `HZ_VARSAYILAN` (004_matris.js); `bosSayfa` (005_kabuk.js); `havuzSeviyeAd` (004_havuz.js); `izinDurumAd`, `izinDurumTur` (004_izin_rapor.js, İzin sekmesi Dilim 33'te taşındı); `talepKisiGun` (004_talep.js). Silindi (Dilim 38b): 15 ad. `HZ_VARSAYILAN` ve `HZ_HAZIR` tarayıcının yanlış alarmıydı (`...HZ_VARSAYILAN` yayılım kullanımı); geri konuldu ve tarayıcı düzeltildi.
 
-**K-3 (bilgi) kullanılmayan CSS:** `.adimlayici .alt-panel .araccubuk .ayb .diff-* .diger-sekme-kutu .govde2 .grafik-ipucu .hv-izgara .ikame-aday-secenek .izgara-2 .izgara-4 .kt .personel-kart .takbar .tamsatir .tk3 .uyarili .yonet`. Dilim 35'in Görevi Yönet CSS'inin bir kısmı (adimlayici, alt-panel, diff-*, ikame-*, izgara-*, personel-kart) kullanılmıyor: taslak/canlı etki modeli yapılmadığı için. Kesin silinmez, Murat'ın kararına kalır.
+**K-3 (bilgi) kullanılmayan CSS:** `.adimlayici .alt-panel .araccubuk .ayb .diff-* .diger-sekme-kutu .govde2 .grafik-ipucu .hv-izgara .ikame-aday-secenek .izgara-2 .izgara-4 .kt .personel-kart .takbar .tamsatir .tk3 .uyarili .yonet`. Dilim 35'in Görevi Yönet CSS'inin bir kısmı (adimlayici, alt-panel, diff-*, ikame-*, izgara-*, personel-kart) kullanılmıyor: taslak/canlı etki modeli yapılmadığı için. Murat'ın kararıyla (29.11.2026) 21 sınıfın hepsi silindi (Dilim 38b); gerekirse prototipten yeniden alınır.
 
 **K-4 (bilgi) arayüzde kullanılmayan komutlar:** `baglantiUnut`, `ping`, `runtime` (köprü tarafı hazır, arayüz çağırmıyor).
 

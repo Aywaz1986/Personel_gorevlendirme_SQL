@@ -24,7 +24,7 @@ for ad, yerler in tanim.items():
     if len(yerler) > 1: ekle('HATA', 'C1-yinelenen-ad', f'{ad} birden çok yerde üst düzey tanımlı: {", ".join(yerler)}')
 tum = tum_js + '\n' + head
 for ad, yerler in sorted(tanim.items()):
-    if len(re.findall(r'(?<![\w$.])' + re.escape(ad) + r'(?![\w$])', tum)) <= len(yerler):
+    if len(re.findall(r'(?<![\w$])(?<!(?<!\.)\.)' + re.escape(ad) + r'(?![\w$])', tum)) <= len(yerler):
         ekle('BULGU', 'A2-kullanilmayan-ad', f'{ad} tanımlı ama hiç kullanılmıyor ({yerler[0]})')
 
 # ---- B2: satır içi işleyiciler (onclick="X.y(") için tanım var mı ----

@@ -10,9 +10,6 @@ const SAYFA_BASLIK = {
   YONETICI: ['Merkez Yönetici ve Atama Paneli', 'Kesin manuel onay ilkesi • Eşzamanlı ÖÖ/ÖS zaman dilimi kilidi ve vekalet yönetimi'],
   SORUMLU: ['Proje Sorumlusu Görev Talep ve Takip Arayüzü', 'Hiyerarşik proje talebi, geçmiş görev kopyalama, erken bitiş ve sorumlu devri yönetimi'],
 };
-function bosSayfa(baslik, metin) {
-  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, baslik), h('div', { class: 'kart', style: 'text-align:center;border-style:dashed;color:var(--soluk)' }, metin));
-}
 
 // Boşta kalma zaman aşımı (Dilim 33): Sorumlu ve Saha rollerinde 20 dk işlem olmazsa uygulama kapanır (açık unutulmasına karşı).
 // Yönetici yetkisi olan kişi muaftır. 19. dakikada uyarı bandı çıkar; fare/klavye/dokunma hareketi sayacı sıfırlar.

@@ -1,7 +1,6 @@
 // Proje / Görev Havuzu yönetimi (yalnız Merkez Yönetici): "Katlanabilir Ağaç-Tablo" prototipinin (Murat, 25.11.2026) birebir uyarlaması.
 // Ana Proje > Alt Proje > Faaliyet > Yerleşke. Kurallar sunucudadır; arayüz yalnız adlandırılmış komut çağırır.
 // Pasif = tamamlandı (analizde kalır, yeni talepte görünmez); Arşiv = geçersiz tanım (nedenli); birleştirme veri kaybettirmez.
-function havuzSeviyeAd(n) { return ['', 'Ana Proje', 'Alt Proje', 'Faaliyet', 'Yerleşke'][n] || ''; }
 const HV_ROZET = ['', '[ANA]', '[ALT]', '[FAALİYET]', ''];
 
 async function havuzSayfa() {
