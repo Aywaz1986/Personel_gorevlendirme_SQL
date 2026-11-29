@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 42 – Tek yapılandırma dosyası (2026-11-29) — DEVAM EDİYOR (dal `dilim-42-tek-json`, main'den)
+- Uygulama klasöründeki iki dosya (`Gorevlendirme.baglanti.json` + `Gorevlendirme.pencere.json`) tek dosyada birleşti: `Gorevlendirme.baglanti.json` = `{server, database, encrypt, trust, pencere:{X,Y,W,H}}`. Bağlantıyı yazmak/silmek konumu bozmaz, konumu yazmak/kaldırmak bağlantıyı bozmaz; ikisi de boşalınca dosya silinir.
+- Geriye dönük uyum: eski `Gorevlendirme.pencere.json` varsa konum oradan okunur; bir sonraki yazmada (bağlantı kaydı ya da iğneleme) yeni dosyaya taşınır ve eski dosya silinir. Eski exe sürümleri yeni dosyayı okuyabilir (fazla `pencere` anahtarı yok sayılır). `Ozluk.baglanti.json` Özlük'ün dosyasıdır, dokunulmaz (yalnız okunur).
+- Neden JSON'da: iğnelenen konum "tüm kullanıcılar için varsayılan"dır ve exe klasöründen dağıtılır; kişisel konum tarayıcı depolamasında kalır.
+- Testler (`BaglantiYapilandirmaTests`): koruma, silme, eski dosya göçü (3 yeni). C# derlemesi/testi CI'da.
+- Oturum devir notu: yapıldı = Dilim 42; CI sonucu bekleniyor.
 ### Dilim 41 – Tarih seçici ve bildirim katman düzeltmesi (2026-11-29) — DEVAM EDİYOR (dal `dilim-41-secici-katman`, main'den)
 - Hata: açılır pencerelerdeki (talep/izin/rapor/uzatma vb.) tarih alanlarında 📅 seçici pencerenin altında kalıp görünmüyordu. Neden: seçici (`.tsp`) z-index 2000, pencere perdesi (`.perde`) 8000. Çözüm: seçici 9500. Aynı nedenle pencere açıkken bildirimler (`.toast`, z-index 9) de perdenin altında kalıyordu: 9600'e alındı (bağlantı kutusu 9000, boşta uyarısı 99999 aynen).
 - Katman sırası (alttan üste): sayfa içeriği < Haftalık Özet çekmecesi 901 < Analiz çekmecesi 130… < pencere perdesi 8000 < bağlantı kutusu 9000 < tarih seçici 9500 < bildirim 9600 < boşta uyarısı 99999. Takvim ekranının kendi modalları (z 50) seçicinin altındadır.

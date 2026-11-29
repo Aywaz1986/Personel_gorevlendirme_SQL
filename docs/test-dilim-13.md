@@ -10,9 +10,9 @@
 | 4 | Normal kullanıcı | Sol alttaki pencereyi açar (+) | Sunucu tipi, kullanıcı, rol, ortam görünür; sunucu ve veritabanı adı YOK; "Bağlantıyı değiştir" YOK |
 | 5 | Yönetici | Pencereyi açar | Sunucu ve veritabanı adı görünür; "Bağlantıyı değiştir" var |
 | 6 | Herkes | Başlığından sürükler, kenardan boyutlandırır, sayfayı yeniler | Konum/boyut korunur; başlığa çift tık konumu sıfırlar |
-| 7 | Yönetici | 📌 iğneler | "iğnelendi; konum tüm kullanıcılar için varsayılan oldu"; `Gorevlendirme.pencere.json` oluşur; iğneliyken taşınmaz/boyutlanmaz |
+| 7 | Yönetici | 📌 iğneler | "iğnelendi; konum tüm kullanıcılar için varsayılan oldu"; `Gorevlendirme.baglanti.json` içinde `pencere` anahtarı oluşur (Dilim 42; eskiden ayrı pencere.json); iğneliyken taşınmaz/boyutlanmaz |
 | 8 | Normal kullanıcı (başka bilgisayar/yeni profil) | Açar | Pencere yöneticinin iğnelediği yerde açılır |
-| 9 | Yönetici | İğneyi kaldırır | Kurum varsayılanı da kalkar (`pencere.json` silinir) |
+| 9 | Yönetici | İğneyi kaldırır | Kurum varsayılanı da kalkar (`pencere` anahtarı silinir) |
 | 10 | Herkes | Pencerede Yenile / ↻ | Listeler sunucudan yenilenir, "Sunucudan yenilendi" bildirimi |
 | 11 | Yönetici | Bağlantıyı değiştir → yanlış sunucu yazar | Hata iletisi formda; eski bağlantıya dönmek için Vazgeç çalışır |
 | 12 | Yönetici | Formda "Varsayılan bağlantıyı sil" | Dosya silinir; sonraki açılışta (Özlük dosyası yoksa) "Bağlantı ayarı yapılmamış" |

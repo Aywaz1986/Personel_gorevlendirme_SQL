@@ -170,3 +170,6 @@ Bkz. CHANGELOG ve docs/YETKI-HARITASI.md.
 
 ## Dilim 41 – Tarih seçici katmanı (Murat 29.11.2026)
 Bkz. CHANGELOG Dilim 41.
+
+## Dilim 42 – Tek yapılandırma dosyası (Murat 29.11.2026)
+Bkz. CHANGELOG Dilim 42.

@@ -49,6 +49,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 39 | **Arayüz işlevsel senaryo testleri** (9 senaryo, CI) | `dilim-39-senaryo` |
 | 40 | **Yetki haritası + takvim etiket testleri** | `dilim-40-yetki-matrisi` |
 | 41 | **Tarih seçici / bildirim katman düzeltmesi** | `dilim-41-secici-katman` |
+| 42 | **Tek yapılandırma dosyası** (baglanti.json + pencere.json birleşti) | `dilim-42-tek-json` |
 | 34 | **Vekâleten talep (027), takvim ÖÖ+ÖS aynı gün, önizlemeli şablon yükleme** | `dilim-34-vekalet-takvim` |
 | 33 | **Sekme düzeni + zaman aşımı + simge:** Ayarlar Yenile yanında, Bekleyen Talepler (Atanmış/Bekleyen/Revize/İzin Onayları), 20 dk boşta kapanma | `dilim-33-sekme-duzeni` |
 | 32 | **Süre uzatmada otomatik atama** (026) + tarih kutularında seçici denetimi | `dilim-32-uzatma-atama` |

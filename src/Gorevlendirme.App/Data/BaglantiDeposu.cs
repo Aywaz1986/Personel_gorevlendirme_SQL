@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Gorevlendirme;
 
@@ -83,59 +84,102 @@ public static class SharedConnection
 
     public static ConnInfo? Load() => LoadKaynakli().Bilgi;
 
-    /// <summary>Varsayılan bağlantıyı yazar (önce .tmp, sonra taşıma). Klasör yazılamazsa istisna atar.</summary>
+    /// <summary>Tek ortak dosya (Dilim 42): bağlantı anahtarları (server, database, encrypt, trust) ve yüzen pencerenin kurum konumu (<c>pencere</c>) aynı JSON'dadır.</summary>
+    internal static JsonObject DosyaOku(string path)
+    {
+        try { if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject o) return o; } catch { /* bozuk dosya: boş sayılır */ }
+        return new JsonObject();
+    }
+
+    /// <summary>Nesne boşsa dosyayı siler, değilse önce .tmp sonra taşıma ile yazar.</summary>
+    internal static void DosyaYaz(string path, JsonObject o)
+    {
+        if (o.Count == 0) { if (File.Exists(path)) File.Delete(path); return; }
+        var tmp = path + ".tmp";
+        File.WriteAllText(tmp, o.ToJsonString(Secenek));
+        File.Move(tmp, path, overwrite: true);
+    }
+
+    /// <summary>Varsayılan bağlantıyı yazar; dosyadaki <c>pencere</c> konumu korunur. Klasör yazılamazsa istisna atar.</summary>
     public static void Write(string path, string server, string db, bool encrypt, bool trust)
     {
         var hata = Dogrula(server, db);
         if (hata is not null) throw new ArgumentException(hata);
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(new Dosya(server.Trim(), db.Trim(), encrypt, trust), Secenek));
-        File.Move(tmp, path, overwrite: true);
+        var o = DosyaOku(path);
+        PencereKonumu.EskiDosyayiTasi(path, o);
+        o["server"] = server.Trim(); o["database"] = db.Trim(); o["encrypt"] = encrypt; o["trust"] = trust;
+        DosyaYaz(path, o);
     }
 
+    /// <summary>Bağlantı anahtarlarını siler (pencere konumu kalır); dosyada bağlantı yoksa false.</summary>
     public static bool Delete(string path)
     {
-        if (!File.Exists(path)) return false;
-        File.Delete(path);
+        var o = DosyaOku(path);
+        if (!o.ContainsKey("server") && !o.ContainsKey("database")) return false;
+        foreach (var k in new[] { "server", "database", "encrypt", "trust" }) o.Remove(k);
+        DosyaYaz(path, o);
         return true;
     }
 }
 
-/// <summary>Yüzen bağlantı penceresinin tüm kullanıcılar için varsayılan konumu/boyutu (exe klasöründeki <c>Gorevlendirme.pencere.json</c>).</summary>
+/// <summary>Yüzen bağlantı penceresinin tüm kullanıcılar için varsayılan konumu/boyutu. Dilim 42'den beri ayrı dosya yok:
+/// <c>Gorevlendirme.baglanti.json</c> içindeki <c>pencere</c> anahtarıdır. Eski <c>Gorevlendirme.pencere.json</c> varsa okunur ve ilk yazmada taşınır.</summary>
 public static class PencereKonumu
 {
-    public const string FileName = "Gorevlendirme.pencere.json";
+    public const string EskiFileName = "Gorevlendirme.pencere.json";
     public record Konum(int X, int Y, int W, int H);
-    private static string Klasor => Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
-    public static string DefaultPath => Path.Combine(Klasor, FileName);
+    public static string DefaultPath => SharedConnection.DefaultPath;
+    private static string EskiYol(string path) => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".", EskiFileName);
+    private static readonly JsonSerializerOptions Secenek = new() { PropertyNameCaseInsensitive = true };
+
+    private static Konum? Coz(JsonNode? n)
+    {
+        try { var k = n?.Deserialize<Konum>(Secenek); return k is not null && Gecerli(k) ? k : null; }
+        catch { return null; }
+    }
+
+    private static Konum? EskiOku(string path)
+    {
+        try { var e = EskiYol(path); return File.Exists(e) ? Coz(JsonNode.Parse(File.ReadAllText(e))) : null; }
+        catch { return null; }
+    }
 
     public static Konum? Read(string? path = null)
     {
-        try
-        {
-            path ??= DefaultPath;
-            if (!File.Exists(path)) return null;
-            var k = JsonSerializer.Deserialize<Konum>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            return k is not null && Gecerli(k) ? k : null;
-        }
-        catch { return null; }
+        path ??= DefaultPath;
+        return Coz(SharedConnection.DosyaOku(path)["pencere"]) ?? EskiOku(path);
     }
 
     public static bool Gecerli(Konum k) =>
         k.X is >= -100 and <= 20000 && k.Y is >= -100 and <= 20000 && k.W is >= 0 and <= 5000 && k.H is >= 0 and <= 5000;
 
+    /// <summary>Eski ayrı konum dosyası varsa içeriğini (yoksa) <c>pencere</c> anahtarına taşır ve dosyayı siler.</summary>
+    internal static void EskiDosyayiTasi(string path, JsonObject o)
+    {
+        var e = EskiYol(path);
+        if (!File.Exists(e)) return;
+        var k = EskiOku(path);
+        if (k is not null && !o.ContainsKey("pencere")) o["pencere"] = JsonSerializer.SerializeToNode(k);
+        try { File.Delete(e); } catch { /* silinemezse sorun değil */ }
+    }
+
     public static void Write(string path, Konum k)
     {
         if (!Gecerli(k)) throw new ArgumentException("Konum geçersiz.");
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(k));
-        File.Move(tmp, path, overwrite: true);
+        var o = SharedConnection.DosyaOku(path);
+        EskiDosyayiTasi(path, o);
+        o["pencere"] = JsonSerializer.SerializeToNode(k);
+        SharedConnection.DosyaYaz(path, o);
     }
 
+    /// <summary>Kurum varsayılan konumunu kaldırır (eski ayrı dosya da); kaldırılacak bir şey yoksa false.</summary>
     public static bool Delete(string path)
     {
-        if (!File.Exists(path)) return false;
-        File.Delete(path);
-        return true;
+        var o = SharedConnection.DosyaOku(path);
+        var silindi = o.Remove("pencere");
+        var e = EskiYol(path);
+        if (File.Exists(e)) { try { File.Delete(e); silindi = true; } catch { /* silinemezse sorun değil */ } }
+        if (silindi) SharedConnection.DosyaYaz(path, o);
+        return silindi;
     }
 }

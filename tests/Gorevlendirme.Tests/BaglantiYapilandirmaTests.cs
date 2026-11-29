@@ -82,4 +82,47 @@ public class BaglantiYapilandirmaTests : IDisposable
         Assert.True(PencereKonumu.Delete(y));
         Assert.Null(PencereKonumu.Read(y));
     }
+
+    [Fact]
+    public void Tek_dosya_baglanti_yazimi_pencere_konumunu_korur_ve_tersi()
+    {
+        var y = Yol("Gorevlendirme.baglanti.json");
+        PencereKonumu.Write(y, new PencereKonumu.Konum(10, 20, 300, 200));
+        Assert.Null(SharedConnection.Read(y));   // yalnız konum varken bağlantı yok sayılır
+        SharedConnection.Write(y, "SUNUCU", "SST_Ozluk", true, false);
+        Assert.Equal(new PencereKonumu.Konum(10, 20, 300, 200), PencereKonumu.Read(y));
+        Assert.Equal("SUNUCU", SharedConnection.Read(y)!.Server);
+        PencereKonumu.Write(y, new PencereKonumu.Konum(11, 21, 310, 210));
+        Assert.Equal("SUNUCU", SharedConnection.Read(y)!.Server);   // konum yazımı bağlantıyı bozmaz
+        Assert.True(PencereKonumu.Delete(y));
+        Assert.Null(PencereKonumu.Read(y));
+        Assert.Equal("SUNUCU", SharedConnection.Read(y)!.Server);
+        Assert.Single(Directory.GetFiles(_k, "*.json"));
+    }
+
+    [Fact]
+    public void Baglanti_silinince_pencere_konumu_kalir_ikisi_de_yoksa_dosya_silinir()
+    {
+        var y = Yol("Gorevlendirme.baglanti.json");
+        SharedConnection.Write(y, "s", "d", true, false);
+        PencereKonumu.Write(y, new PencereKonumu.Konum(1, 2, 3, 4));
+        Assert.True(SharedConnection.Delete(y));
+        Assert.Null(SharedConnection.Read(y));
+        Assert.Equal(new PencereKonumu.Konum(1, 2, 3, 4), PencereKonumu.Read(y));
+        Assert.True(PencereKonumu.Delete(y));
+        Assert.False(File.Exists(y));
+    }
+
+    [Fact]
+    public void Eski_ayri_pencere_dosyasi_okunur_ve_ilk_yazmada_tek_dosyaya_tasinir()
+    {
+        var y = Yol("Gorevlendirme.baglanti.json");
+        var eski = Yol(PencereKonumu.EskiFileName);
+        File.WriteAllText(eski, "{\"X\":5,\"Y\":6,\"W\":120,\"H\":90}");
+        Assert.Equal(new PencereKonumu.Konum(5, 6, 120, 90), PencereKonumu.Read(y));
+        SharedConnection.Write(y, "s", "d", true, false);
+        Assert.False(File.Exists(eski));
+        Assert.Equal(new PencereKonumu.Konum(5, 6, 120, 90), PencereKonumu.Read(y));
+        Assert.Equal("s", SharedConnection.Read(y)!.Server);
+    }
 }

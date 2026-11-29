@@ -14,7 +14,7 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `baglantiBilgi` | – | `{kayit, kaynak, pencere:{x,y,w,h}\|null}` | – | bağlantı gerekmez; sunucu adı DÖNMEZ |
 | `varsayilanBaglantiYaz` | `server, database, encrypt, trust` | `{tamam, yol}` | Yönetici | exe klasörüne `Gorevlendirme.baglanti.json`; yazılamazsa `dosya` hatası |
 | `varsayilanBaglantiSil` / `varsayilanBaglantiDurum` | – | `{tamam, silindi}` / `{mevcut, yol, sunucu, veritabani, ozlukDosyasi}` | Yönetici | |
-| `pencereKonumYaz` | `x, y, w, h` ya da `sil:true` | `{tamam}` | Yönetici | yüzen pencerenin kurum varsayılan konumu (`Gorevlendirme.pencere.json`) |
+| `pencereKonumYaz` | `x, y, w, h` ya da `sil:true` | `{tamam}` | Yönetici | yüzen pencerenin kurum varsayılan konumu; `Gorevlendirme.baglanti.json` içindeki `pencere` anahtarı (Dilim 42: ayrı pencere dosyası yok; eskisi okunur ve ilk yazmada taşınır) |
 | `surumDurum` | – | `{durum, mesaj, engelle, uygulama, hedefSema, sema, asgari, ortam, hesap, pollingSaniye}` | – | `AppState.Engel`'i ayarlar |
 | `semaDurum` | – | harmanlama, şema sahibi, uygulanan/bekleyen betikler | – | |
 | `semaUygula` | `zorla` | `{uygulananlar}` | – | db_owner gerekir |
