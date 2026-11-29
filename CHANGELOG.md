@@ -3,6 +3,10 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 39 – Arayüz işlevsel senaryo testleri (2026-11-29) — DEVAM EDİYOR (dal `dilim-39-senaryo`, Dilim 38b dalından)
+- Yeni `tests/ui/ui_senaryo.py` (CI `arayuz` akışında): sahte köprü + çağrı kaydı ile 9 senaryo davranışı doğrular: Bekleyen Talepler (Ayarlar sekmede değil/⚙ düğmesi var, Tümü yok, Atanmış ilk, İzin Onayları filtresi), 20 dk zaman aşımı (Sorumlu/Saha kapanır, Yönetici kapanmaz; sahte saatle), Akademik Takvim ÖÖ+ÖS çapraz hücre, Şablon Yükle (önizleme, hatalıyken Onayla kapalı, onaysız yazma yok, onayla takvimUygula), Analiz kokpiti (5 KPI, 4 alt sekme, ağaç, kırılım yerleşkeleri, çekmece, Esc, ▾ süzgeç), Sorumlu gizlilik rozeti, Görevi Yönet (5 sekme), vekâlet alanı.
+- Doğrulama: zaman aşımı sınırı 25 dk yapılınca senaryo kırmızıya döndü (test duyarlı).
+- Oturum devir notu: yapıldı = Dilim 39 senaryoları. Yapılacak = Dilim 40: C# birim test boşlukları, rol × komut matrisi karşılaştırması.
 ### Dilim 38b – Ölü kod ve kullanılmayan CSS temizliği (2026-11-29) — DEVAM EDİYOR (dal `dilim-38b-olu-kod`, Dilim 38 dalından)
 - Arayüzden 15 kullanılmayan üst düzey ad silindi (takvim prototip kalıntıları, İzin sekmesi taşıması sonrası `izinDurum*`, `bosSayfa`, `havuzSeviyeAd`, `talepKisiGun`, `HZ_AG`) ve `head.txt`'ten 21 kullanılmayan CSS sınıfı (`.tk3`, `.takbar`, `.hv-izgara`, `.araccubuk`, Görevi Yönet taslak kalıntıları vb.).
 - Tarayıcı düzeltmesi: `...ad` yayılım kullanımı artık "kullanılıyor" sayılır (`HZ_VARSAYILAN` yanlış alarmı).

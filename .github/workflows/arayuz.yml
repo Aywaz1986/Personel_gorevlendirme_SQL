@@ -39,3 +39,5 @@ jobs:
           playwright install --with-deps chromium
       - name: Duman testi (sahte köprü; rol × sekme × düğme)
         run: python3 tests/ui/ui_duman.py
+      - name: Arayüz işlevsel senaryo testi (Dilim 39)
+        run: python3 tests/ui/ui_senaryo.py

@@ -17,7 +17,8 @@ Kapsam ve yöntem: main üzerinde (Dilim 37 sonrası) statik tarama + otomatik a
 | D3 | C# kalıpları | Yapıldı: `async void`, `.Result`, `.Wait()`, SQL birleştirme yok; yalnız `UiHost`/`WebViewLocator` temizlik `catch { }` (bilinçli) |
 | E1 | Komut kapıları | Yapıldı: kapısız 15 komut tümü bilinçli (bağlantı, şema, dosya, kapat) |
 | E3 | `innerHTML` kaçışları | Yapıldı: takvim şablonları `tkEsc` kullanıyor |
-| F | Test boşlukları, işlevsel senaryo testleri | Sıradaki (Dilim 39–40) |
+| F2 | İşlevsel senaryo testleri | Yapıldı (Dilim 39): `tests/ui/ui_senaryo.py`, 9 senaryo |
+| F1/F3 | C# test boşlukları | Sıradaki (Dilim 40) |
 
 ## Bulgular
 **K-1 (düşük, kesin) mock_kopru.py geçersiz kaçış:** `"ALAN\ornek…"` Python'da SyntaxWarning; gelecek sürümlerde hata olur. Düzeltildi (`\\`).

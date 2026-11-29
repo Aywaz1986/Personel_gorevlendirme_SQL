@@ -161,3 +161,6 @@ Bkz. CHANGELOG Dilim 36; sınama: docs/test-dilim-36.md.
 
 ## Dilim 37 – Takvim şablonu okuma düzeltmesi (Murat 28.11.2026)
 Bkz. CHANGELOG Dilim 37; sınama: docs/test-dilim-37.md.
+
+## Dilim 38/38b/39 – Kontrol aşaması (Murat 28–29.11.2026)
+Bkz. docs/KONTROL-RAPORU.md ve CHANGELOG; sınama: docs/test-dilim-39.md.
