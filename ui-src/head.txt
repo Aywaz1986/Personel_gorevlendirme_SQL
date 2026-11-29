@@ -50,7 +50,7 @@ select,input[type=search],input.metin{padding:8px 10px;border:1px solid var(--ci
 .gorunum{position:relative}.gorunum .acilir{position:absolute;right:0;top:48px;min-width:240px;background:var(--kart);border:1px solid var(--cizgi);border-radius:8px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:5}
 .gorunum .acilir button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;min-height:44px;border-radius:6px}
 .gorunum .acilir button.secili{background:var(--vurgu-bg);color:var(--vurgu);font-weight:600}
-.toast{position:fixed;right:16px;bottom:16px;max-width:420px;padding:12px 14px;border-radius:8px;z-index:9}
+.toast{position:fixed;right:16px;bottom:16px;max-width:420px;padding:12px 14px;border-radius:8px;z-index:9600}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
 
 /* ---- Yeni kabuk (Dilim 14): koyu üst çubuk, rol düğmeleri, KPI kartları, sekme şeridi ---- */
@@ -301,7 +301,7 @@ button.tsec{padding:0;width:36px;min-height:40px;box-sizing:border-box;font-size
 .yt-sim{border:1px solid var(--cizgi);border-radius:10px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:10px;font-size:13px}
 
 /* Özel tarih seçici (Pazartesi başlangıçlı) */
-.tsp{position:fixed;z-index:2000;width:288px;background:var(--kart);color:var(--yazi);border:1px solid var(--cizgi);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:10px}
+.tsp{position:fixed;z-index:9500;width:288px;background:var(--kart);color:var(--yazi);border:1px solid var(--cizgi);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:10px}
 .tsp-ust{display:flex;gap:6px;align-items:center;margin-bottom:8px}.tsp-ust select{flex:1;min-width:0;min-height:34px}.tsp-ust button{min-height:34px;padding:0 10px}
 .tsp-izgara{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.tsp-b{font-size:11px;font-weight:800;color:var(--soluk);padding:4px 0}.tsp-b.hs{color:var(--kotu)}
 .tsp-g{min-height:34px;padding:0;border-radius:8px;border:1px solid transparent;background:transparent;font-weight:600;color:var(--yazi)}.tsp-g.hs{color:var(--kotu)}

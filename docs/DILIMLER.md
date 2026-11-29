@@ -167,3 +167,6 @@ Bkz. docs/KONTROL-RAPORU.md ve CHANGELOG; sınama: docs/test-dilim-39.md.
 
 ## Dilim 40 – Yetki haritası (Murat 29.11.2026)
 Bkz. CHANGELOG ve docs/YETKI-HARITASI.md.
+
+## Dilim 41 – Tarih seçici katmanı (Murat 29.11.2026)
+Bkz. CHANGELOG Dilim 41.

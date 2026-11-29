@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 41 – Tarih seçici ve bildirim katman düzeltmesi (2026-11-29) — DEVAM EDİYOR (dal `dilim-41-secici-katman`, main'den)
+- Hata: açılır pencerelerdeki (talep/izin/rapor/uzatma vb.) tarih alanlarında 📅 seçici pencerenin altında kalıp görünmüyordu. Neden: seçici (`.tsp`) z-index 2000, pencere perdesi (`.perde`) 8000. Çözüm: seçici 9500. Aynı nedenle pencere açıkken bildirimler (`.toast`, z-index 9) de perdenin altında kalıyordu: 9600'e alındı (bağlantı kutusu 9000, boşta uyarısı 99999 aynen).
+- Katman sırası (alttan üste): sayfa içeriği < Haftalık Özet çekmecesi 901 < Analiz çekmecesi 130… < pencere perdesi 8000 < bağlantı kutusu 9000 < tarih seçici 9500 < bildirim 9600 < boşta uyarısı 99999. Takvim ekranının kendi modalları (z 50) seçicinin altındadır.
+- Yeni senaryo `tarih_secici_katman` (`tests/ui/ui_senaryo.py`): seçicinin ve bildirimin pencerenin ÜSTÜNDE olduğunu, ortadaki noktada `elementFromPoint` ile doğrular; eski z-index'lerle kırmızıya döndüğü görüldü.
+- Oturum devir notu: yapıldı = Dilim 41. Yapılacak = yok (gerçek sunucuda kabul: Murat).
 ### Dilim 40 – Yetki haritası ve takvim etiket testleri (2026-11-29) — DEVAM EDİYOR (dal `dilim-40-yetki-matrisi`, Dilim 39 dalından)
 - Yeni `tools/yetki_haritasi.py` (CI): 86 yordamın denetim sınıfı (42 yalnız Yönetici, 38 rol/kapsam, 6 kimlik; 0 denetimsiz yazan), C#'ın çağırdığı her `gorev.*` nesnesinin SQL'de tanımlı olduğu; otomatik üretilen `docs/YETKI-HARITASI.md`. (T-SQL çalıştırılmaz; derin doğrulama `YetkiMatrisiTests` — CI `sql`.)
 - `TakvimTests`: zaman (TAM/ÖÖ/ÖS) ve tür (Resmi/İdari/Akademik) etiket çevirisi için 12 veri satırlı test (şablon ve elle yazım).

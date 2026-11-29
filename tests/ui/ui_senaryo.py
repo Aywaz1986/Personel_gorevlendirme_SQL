@@ -166,7 +166,33 @@ def s_vekaleten(t, idx):
     if 'Örnek Kullanıcı' not in g: h.append('talep formunda kendi adı otomatik gelmedi')
     return h + pg.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten]
+def s_tarih_secici_katman(t, idx):
+    """Takvim seçici (📅) açılır pencerenin (perde) ÜSTÜNDE görünmeli: seçicinin ortasındaki noktada üstte olan eleman seçicinin kendisi olmalı."""
+    ust = """()=>{const k=document.querySelector('.tsp'); if(!k) return 'seçici açılmadı'; const r=k.getBoundingClientRect();
+      const e=document.elementFromPoint(r.left+r.width/2, r.top+40); return k.contains(e)?'':'seçici '+(e&&(e.className||e.tagName))+' altında kaldı'}"""
+    pg = sayfa(t, idx, YON); h = []
+    # 1) ortak pencere (pencereAc) içinde; 2) iç içe ikinci pencere; 3) sayfa içi alanlarda (talep formu) aynı kontrol
+    pg.evaluate("(()=>{pencereAc('Deneme', h('div', null, h('input', {type:'text', placeholder:'GG.AA.YYYY'})))})()"); pg.wait_for_timeout(500)
+    pg.locator('.perde .tsec').first.click(); pg.wait_for_timeout(200)
+    r = pg.evaluate(ust)
+    if r: h.append('pencere içinde: ' + r)
+    pg.keyboard.press('Escape')
+    pg.evaluate("(()=>{pencereAc('İç içe', h('div', null, h('input', {type:'text', placeholder:'GG.AA.YYYY'})))})()"); pg.wait_for_timeout(500)
+    pg.locator('.perde .tsec').last.click(); pg.wait_for_timeout(200)
+    r = pg.evaluate(ust)
+    if r: h.append('ikinci pencerede: ' + r)
+    # seçilen tarih alana yazılır
+    pg.locator('.tsp .tsp-g').nth(14).click(); pg.wait_for_timeout(150)
+    if not re.match(r'^\d{2}\.\d{2}\.\d{4}$', pg.locator('.perde input[placeholder*="GG.AA.YYYY"]').last.input_value()): h.append('seçilen tarih alana yazılmadı')
+    pg.keyboard.press('Escape'); pg.keyboard.press('Escape')
+    # bildirim (toast) açık pencerenin üstünde görünmeli
+    pg.evaluate("(()=>{pencereAc('Deneme', h('div', null, 'x')); toast('Kaydedildi (katman denemesi)')})()"); pg.wait_for_timeout(300)
+    r = pg.evaluate("""()=>{const k=document.querySelector('.toast'); if(!k) return 'toast yok'; const b=k.getBoundingClientRect();
+      const e=document.elementFromPoint(b.left+b.width/2, b.top+b.height/2); return k.contains(e)?'':'toast '+(e&&(e.className||e.tagName))+' altında kaldı'}""")
+    if r: h.append('pencere açıkken: ' + r)
+    return h + pg.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
