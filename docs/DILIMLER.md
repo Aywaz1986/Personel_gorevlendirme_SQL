@@ -164,3 +164,6 @@ Bkz. CHANGELOG Dilim 37; sınama: docs/test-dilim-37.md.
 
 ## Dilim 38/38b/39 – Kontrol aşaması (Murat 28–29.11.2026)
 Bkz. docs/KONTROL-RAPORU.md ve CHANGELOG; sınama: docs/test-dilim-39.md.
+
+## Dilim 40 – Yetki haritası (Murat 29.11.2026)
+Bkz. CHANGELOG ve docs/YETKI-HARITASI.md.

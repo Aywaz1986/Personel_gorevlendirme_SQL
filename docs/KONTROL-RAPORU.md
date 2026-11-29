@@ -18,7 +18,7 @@ Kapsam ve yöntem: main üzerinde (Dilim 37 sonrası) statik tarama + otomatik a
 | E1 | Komut kapıları | Yapıldı: kapısız 15 komut tümü bilinçli (bağlantı, şema, dosya, kapat) |
 | E3 | `innerHTML` kaçışları | Yapıldı: takvim şablonları `tkEsc` kullanıyor |
 | F2 | İşlevsel senaryo testleri | Yapıldı (Dilim 39): `tests/ui/ui_senaryo.py`, 9 senaryo |
-| F1/F3 | C# test boşlukları | Sıradaki (Dilim 40) |
+| E1/F1 | Yetki haritası, C# test boşlukları | Yapıldı (Dilim 40): `tools/yetki_haritasi.py`, `docs/YETKI-HARITASI.md`; takvim etiket testleri. Diğer servisler SQL gerektirir (CI `sql`) |
 
 ## Bulgular
 **K-1 (düşük, kesin) mock_kopru.py geçersiz kaçış:** `"ALAN\ornek…"` Python'da SyntaxWarning; gelecek sürümlerde hata olur. Düzeltildi (`\\`).

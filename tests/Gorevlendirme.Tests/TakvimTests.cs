@@ -10,6 +10,34 @@ public class TakvimCozumleyiciTests
     private static List<TakvimSatir> Metin(string m, int? yil = null) => TakvimCozumleyici.Oku(TakvimCozumleyici.MetinSatirlari(m), yil).Satirlar;
     private static List<TakvimSatir> Satirlar(int? yil, params string[] satirlar) => TakvimCozumleyici.Oku(satirlar.Select(x => new[] { x }).ToList(), yil).Satirlar;
 
+    [Theory]
+    [InlineData("Tam Gün", "TAM")]
+    [InlineData("Tüm gün", "TAM")]
+    [InlineData("Öğleden Önce (ÖÖ)", "OO")]
+    [InlineData("öğleden önce", "OO")]
+    [InlineData("ÖÖ", "OO")]
+    [InlineData("Öğleden Sonra (ÖS)", "OS")]
+    [InlineData("ÖS", "OS")]
+    public void Zaman_etiketleri_sablon_ve_elle_yazimda_ayni_koda_cevrilir(string etiket, string beklenen)
+    {
+        var l = Metin($"Tarih;Tatil_Turu;Zaman_Dilimi;Aciklama\r\n05.05.2026;Resmi Tatil;{etiket};\"X\"\r\n");
+        Assert.Single(l);
+        Assert.Equal(beklenen, l[0].Zaman);
+    }
+
+    [Theory]
+    [InlineData("Resmi Tatil", "RESMI")]
+    [InlineData("İdari & Kurumsal Tatil", "IDARI")]
+    [InlineData("İdari", "IDARI")]
+    [InlineData("Akademik Tatil", "AKADEMIK")]
+    [InlineData("akademik", "AKADEMIK")]
+    public void Tur_etiketleri_sablon_ve_elle_yazimda_ayni_koda_cevrilir(string etiket, string beklenen)
+    {
+        var l = Metin($"Tarih;Tatil_Turu;Zaman_Dilimi;Aciklama\r\n05.05.2026;{etiket};Tam Gün;\"X\"\r\n");
+        Assert.Single(l);
+        Assert.Equal(beklenen, l[0].Tur);
+    }
+
     [Fact]
     public void Uygulamanin_kendi_sablonu_okunur_idari_ve_yarim_gun_etiketleri_dahil()
     {
