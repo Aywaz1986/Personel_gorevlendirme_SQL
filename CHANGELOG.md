@@ -3,6 +3,10 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 38 – Kontrol aşaması 1: yapı taraması (2026-11-28) — DEVAM EDİYOR (dal `dilim-38-kontrol`, main'den)
+- Yeni `tools/kontrol_tarama.py` (CI `arayuz`/denetim işinde): üst düzey JS ad çakışması, tanımsız satır içi işleyici, göç zinciri (numara, sürüm kaydı, dbo dokunuşu) kesin hata sayılır; kullanılmayan ad/CSS/SQL nesnesi bilgi verir.
+- `docs/KONTROL-RAPORU.md` açıldı (bulgular K-1…K-5). Düzeltme: `tools/kilavuz/mock_kopru.py` geçersiz kaçış (`\o`).
+- Oturum devir notu: yapıldı = A1–A3, A5, B2, C1, D1–D3, E1, E3 taramaları, tam duman koşusu başlatıldı. Yapılacak = tam duman sonucunu rapora işle; Dilim 38b: kesin ölü JS adlarını sil (K-2); Dilim 39: işlevsel senaryo testleri (test-dilim-32…37 listelerinin Playwright karşılığı); Dilim 40: test boşlukları (F1/F3). Silme/üstüne yazma yok: şüpheli CSS (K-3) Murat onayıyla.
 ### Dilim 37 – Takvim şablonu okuma düzeltmesi (2026-11-28) — DEVAM EDİYOR (dal `dilim-37-sablon-okuma`, Dilim 36 dalından)
 - Hata: Akademik Takvim > Şablon Yükle, uygulamanın kendi "Excel Şablonu İndir (CSV)" dosyasını okuyamıyordu. Neden: şablon başlığı `Tatil_Turu` sütun olarak bulunmuyordu (tür hep Resmi sanılırdı) ve şablonun yazdığı `İdari & Kurumsal Tatil`, `Öğleden Sonra (ÖS)`, `Öğleden Önce (ÖÖ)` etiketleri tanınmadığı için sunucu önizlemede hata veriyordu.
 - Çözüm (`TakvimCozumleyici`): tür ve zaman çevirisi etiketleri içeriğe göre tanır (idari/kurumsal → İdari, akademik → Akademik, "(ÖS)/(ÖÖ)" ve "Öğleden …" → ÖS/ÖÖ); `Tatil_Turu` başlığı tür sütunu sayılır; yıllık izin sütunu yoksa açıklamada "kesilecek" geçiyorsa yıllık işaretlenir. Yeni test: `Uygulamanin_kendi_sablonu_okunur_…`. (Dosya "2024_Takvim.xlsx" standart satır biçimiyle zaten okunuyordu; Python benzetimiyle doğrulandı, .NET ortamda yok.)
