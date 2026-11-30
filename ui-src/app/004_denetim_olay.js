@@ -11,7 +11,7 @@ function denetimAlani(kod) {
     case 'talep': return 'TALEP';
     case 'gorevim': case 'izin': return 'IZIN_RAPOR';
     case 'matris': return 'HAFTALIK';
-    case 'analiz': case 'ayarlar:eskiveri': return 'ANALIZ';
+    case 'analiz': return 'ANALIZ';
     case 'havuz': case 'takvim': return 'HAVUZ_TAKVIM';
     case 'yetki': case 'ayarlar:kadro': return 'YETKI_KADRO';
     default: return 'SISTEM_OTURUM';

@@ -51,6 +51,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 41 | **Tarih seçici / bildirim katman düzeltmesi** | `dilim-41-secici-katman` |
 | 42 | **Tek yapılandırma dosyası** (baglanti.json + pencere.json birleşti) | `dilim-42-tek-json` |
 | 43 | **Denetim Merkezi** (çift katmanlı işlem günlüğü: islem_log + olay_log, tıklama/oturum/okuma/dışa aktarım izi) | `dilim-43-olay-log` |
+| 44 | **CANLI'da sade Sistem sayfası** (Canlıya geçiş kartı tek satır, Eski veri sekmesi kaldırıldı) | kodlandı, CI bekliyor |
 | 34 | **Vekâleten talep (027), takvim ÖÖ+ÖS aynı gün, önizlemeli şablon yükleme** | `dilim-34-vekalet-takvim` |
 | 33 | **Sekme düzeni + zaman aşımı + simge:** Ayarlar Yenile yanında, Bekleyen Talepler (Atanmış/Bekleyen/Revize/İzin Onayları), 20 dk boşta kapanma | `dilim-33-sekme-duzeni` |
 | 32 | **Süre uzatmada otomatik atama** (026) + tarih kutularında seçici denetimi | `dilim-32-uzatma-atama` |

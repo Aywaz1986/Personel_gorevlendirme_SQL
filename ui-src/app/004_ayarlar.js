@@ -1,9 +1,9 @@
-// Ayarlar: Görünüm ve yazı (herkes), Kadro, Eski veri, Sistem (Yönetici). Kullanıcı rolleri ve yönetici tanımı "Kullanıcı Yetki" sayfasındadır; işlem günlüğü (Denetim Merkezi, Dilim 43) Ayarlar > İşlem Günlüğü sekmesindedir.
+// Ayarlar: Görünüm ve yazı (herkes), Kadro, Sistem (Yönetici). Kullanıcı rolleri ve yönetici tanımı "Kullanıcı Yetki" sayfasındadır; işlem günlüğü (Denetim Merkezi, Dilim 43) Ayarlar > İşlem Günlüğü sekmesindedir.
 // Görünüm tercihleri bu bilgisayarda (tarayıcı deposu) tutulur; yetki ve veri ayarları sunucudadır.
 async function ayarlarSayfa() {
   const yon = S.gorunum === 'YONETICI';
   const sekmeler = [['gorunum', 'Görünüm ve yazı', async () => ayarGorunum()]];
-  if (yon) sekmeler.push(['kadro', 'Kadro', kadroSayfa], ['eskiveri', 'Eski veri', eskiVeriSayfa], ['sistem', 'Sistem', sistemIcerik], ['log', 'İşlem Günlüğü', denetimSayfa]);
+  if (yon) sekmeler.push(['kadro', 'Kadro', kadroSayfa], ['sistem', 'Sistem', sistemIcerik], ['log', 'İşlem Günlüğü', denetimSayfa]);
   if (!sekmeler.some((x) => x[0] === S.ayarSekme)) S.ayarSekme = 'gorunum';
   const kap = h('div', { style: 'display:flex;flex-direction:column;gap:14px;min-width:0' });
   const govde = h('div', { style: 'min-width:0' });
