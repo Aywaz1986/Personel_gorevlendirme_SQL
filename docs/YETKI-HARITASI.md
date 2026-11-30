@@ -17,8 +17,11 @@
 | `gorev.sp_atama_onayla` | YÖNETİCİ | yazar | 017_dilim16.sql | AtamaService.cs |
 | `gorev.sp_ben` | KİMLİK | okur | 002_kimlik.sql | KimlikService.cs |
 | `gorev.sp_bildirim_listele` | KİMLİK | okur | 007_atama.sql | AtamaService.cs |
-| `gorev.sp_bildirim_okundu` | KİMLİK | yazar | 007_atama.sql | AtamaService.cs |
+| `gorev.sp_bildirim_okundu` | KİMLİK | yazar | 028_denetim_merkezi.sql | AtamaService.cs |
 | `gorev.sp_canli_kontrol` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
+| `gorev.sp_denetim_kapsam` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
+| `gorev.sp_denetim_liste` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
+| `gorev.sp_denetim_ozet` | YÖNETİCİ | okur | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_eski_aktar` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_durum` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_geri_al` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
@@ -53,11 +56,13 @@
 | `gorev.sp_matris_bolumler` | ROL/KAPSAM | okur | 008_matris.sql | MatrisService.cs |
 | `gorev.sp_matris_hafta` | ROL/KAPSAM | yazar | 017_dilim16.sql | MatrisCommands.cs, MatrisService.cs |
 | `gorev.sp_matris_surum` | ROL/KAPSAM | okur | 009_izin_rapor.sql | MatrisService.cs |
+| `gorev.sp_olay_temizle` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
+| `gorev.sp_olay_yaz` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_ortam_canli` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_ozluk_esitle` | YÖNETİCİ | yazar | 003_kadro_esitleme.sql | KadroService.cs |
 | `gorev.sp_personel_ara` | ROL/KAPSAM | okur | 006_talep.sql | TalepService.cs |
 | `gorev.sp_rapor_duzelt` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | SenaryoService.cs |
-| `gorev.sp_rapor_evrak` | ROL/KAPSAM | okur | 013_senaryo_tamamlama.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_evrak` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | IzinRaporService.cs |
 | `gorev.sp_rapor_iptal` | ROL/KAPSAM | yazar | 009_izin_rapor.sql | IzinRaporService.cs |
 | `gorev.sp_rapor_kaydet` | ROL/KAPSAM | yazar | 009_izin_rapor.sql | IzinRaporService.cs |
 | `gorev.sp_rapor_listele` | ROL/KAPSAM | okur | 009_izin_rapor.sql | IzinRaporService.cs |

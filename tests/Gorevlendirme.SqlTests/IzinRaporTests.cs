@@ -167,6 +167,8 @@ public class IzinRaporTests
         Assert.Matches(@"^Ahmet_Sümbül_\d{8}_RPR-\d{4}\.pdf$", ad);      // standart ad: PersonelAdi_Tarih_RaporKodu.uzanti
         await IzinRaporService.RaporEvrakAsync(o.Yonetici, rid);
         Assert.Equal("yetki", await Kod(() => IzinRaporService.RaporEvrakAsync(o.Saha2, rid)));
+        // Dilim 43: hassas evrak açılışı sunucuda olay_log'a yazılır (açan her kullanıcı için bir kayıt; reddedilen deneme yazılmaz)
+        Assert.Equal(2, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.olay_log WHERE islem = N'RAPOR_EVRAK_AC' AND tip = 'OKUMA' AND alan = 'IZIN_RAPOR'")));
         Assert.Single(Liste(await IzinRaporService.RaporListeAsync(o.Saha1, null, false)));
         Assert.Empty(Liste(await IzinRaporService.RaporListeAsync(o.Saha2, null, false)));
 

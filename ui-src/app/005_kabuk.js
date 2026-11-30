@@ -27,7 +27,7 @@ function bostaIzleBaslat() {
     const gecen = Date.now() - son, sinir = BOSTA_SINIR_DK * 60000;
     if (gecen >= sinir) {
       document.body.replaceChildren(h('div', { class: 'tam' }, h('div', { class: 'kutu' }, h('h1', { style: 'font-size:20px;margin:0' }, 'Oturum zaman aşımı'), h('p', { style: 'margin:0' }, BOSTA_SINIR_DK + ' dakika işlem yapılmadığı için uygulama kapatılıyor.'))));
-      try { await Kopru.cagir('uygulamaKapat', {}); } catch (e) { /* kapanmazsa pencere açık kalır; veri gösterilmez */ }
+      try { await olayGonder(); await Kopru.cagir('uygulamaKapat', { neden: 'zamanAsimi' }); } catch (e) { /* kapanmazsa pencere açık kalır; veri gösterilmez */ }
     } else if (gecen >= sinir - 60000 && !uyari) {
       uyari = h('div', { class: 'toast uyari', role: 'alert', style: 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999' }, 'Uzun süredir işlem yapılmadı: uygulama 1 dakika içinde kapanacak. Devam etmek için fareyi oynatın ya da bir tuşa basın.');
       document.body.append(uyari);
@@ -37,6 +37,7 @@ function bostaIzleBaslat() {
 
 async function kabukCiz() {
   bostaIzleBaslat();
+  olayIzleBaslat();
   const k = S.kimlik;
   if (!document.getElementById('bglPen')) baglantiPenceresi();
   const gl = k.gorunumler;

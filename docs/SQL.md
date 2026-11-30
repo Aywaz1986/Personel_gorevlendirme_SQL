@@ -58,6 +58,7 @@ Geliştirme ayrı test veritabanı olmadan `SST_Ozluk` üzerinde sürer (karar 1
 | Personel_Saglik_Raporlari | `raporlar` | evrak `varbinary(max)`, ≤ 10 MB; eski kayıtlar için `eski_kayit` |
 | Islem_Gunlugu_AuditLog | `islem_log` | değiştirilemez; kullanıcı `DEFAULT ORIGINAL_LOGIN()` |
 | (yeni) | `sema_surumleri`, `personel`, `kullanici_ayar` | `personel` Özlük kadro kopyası |
+| (yeni, 028) | `olay_log` | okuma/dışa aktarım/oturum/hata/arayüz olayları; UPDATE yasak, DELETE yalnız `sp_olay_temizle`; saklama `OLAY_SAKLAMA_AY` |
 Anahtarlar: her tabloda `INT/BIGINT IDENTITY id`, iş anahtarı ayrı `UNIQUE`, `rowversion`; önekler `PK_ FK_ UQ_ CK_ DF_ IX_`; yordam `sp_`, işlev `fn_`.
 
 ## 7. Yazım kuralları (denetimle uyumlu)

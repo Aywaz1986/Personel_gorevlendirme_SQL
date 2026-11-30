@@ -33,7 +33,10 @@ public class Bridge
             if (entry.KapiGerekli && _state.Engel is not null)
                 throw new GorevException("surum", _state.Engel);
             var sw = Stopwatch.StartNew();
-            var data = await entry.Handler(_state, args);
+            object? data;
+            try { data = await entry.Handler(_state, args); }
+            catch (GorevException ex) { await DenetimService.HataAsync(_state, cmd, args, ex); throw; }
+            await DenetimService.KancaAsync(_state, cmd, args, data);   // hassas okuma / dışa aktarım izi (en iyi çaba)
             Reply(new { id, ok = true, ms = sw.ElapsedMilliseconds, data });
         }
         catch (GorevException ex)

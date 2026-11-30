@@ -93,7 +93,7 @@ C.push(b("**⇄ Birleştir:** aynı ada benzer kayıt **Olası Mükerrer** rozet
 C.push(b("**Birleştirmede efor kaybolmaz:** birleştirilen kaydın talepleri ve geçmiş görevleri (efor) hedef kayda aktarılır; **⇄ Birleştir** artık her seviyedeki satırda görünür. **↗ Taşı** penceresinde hedefte aynı adlı kayıt varsa uyarı çıkar ve düğme **⇄ Birleştir**'e döner."));
 C.push(b("**Eski Düz Liste:** sağ üstteki düğmeyle karşılaştırma görünümü; her satırda tüm ad zinciri tekrarlanır, mükerrer görmek için kullanılır."));
 C.push(b("**İşlem Günlüğü paneli (altta):** son gönderilen komut ve havuz kayıtlarının günlüğü (yalnız ekleme)."));
-C.push(note("Havuzdaki her işlem işlem günlüğüne (Ayarlar › İşlem Günlüğü) yazılır. Görünüm için Ayarlar › Görünüm'den **Kurumsal Cam (koyu lacivert)** teması seçilebilir."));
+C.push(note("Havuzdaki her işlem işlem günlüğüne (Ayarlar › İşlem Günlüğü, Denetim Merkezi) yazılır. Görünüm için Ayarlar › Görünüm'den **Kurumsal Cam (koyu lacivert)** teması seçilebilir."));
 C.push(...img("06_havuz","Proje Havuzu: Ağaç-Tablo, efor ve mükerrer rozeti.",600));
 
 C.push(h1("7. Akademik ve Kurumsal Takvim Yönetimi"));
@@ -185,8 +185,13 @@ C.push(...img("14_analiz","Analiz: ana proje bazlı adam-gün.",1500));
 
 C.push(h2("8.10 Ayarlar, işlem günlüğü ve rol bazlı listeler"));
 C.push(n("**Ayarlar › Görünüm ve yazı:** Hazır ve özel temalar, buzlu cam (blur) düzeyi, genel yazı boyutu (%85–%150), tablo/matris yazısı ve yazı tipi seçilir; varsayılan yazı tipi uygulamaya gömülüdür, tercih yalnız bu bilgisayarda saklanır. Yönetici ayrıca Kadro, Eski veri ve Sistem sekmelerini görür; roller ve işlem günlüğü **Kullanıcı Yetki** sekmesindedir.","n8"));
-C.push(n("**İşlem günlüğü:** Yönetici tarih aralığı, işlem türü ve metin ile süzerek kimin neyi ne zaman yaptığını görür (en yeni 500 kayıt). Kayıtlar değiştirilemez.","n8"));
-C.push(...img("17_gunluk","Ayarlar › İşlem Günlüğü (yalnız Merkez Yönetici)."));
+C.push(n("**İşlem Günlüğü ve Denetim Merkezi (Dilim 43):** Ayarlar › İşlem Günlüğü yalnız Merkez Yönetici içindir. İki katmanlı, değiştirilemez bir denetim izi gösterir: **gorev.islem_log** (veri değişiklikleri: talep, atama, izin/rapor, havuz, takvim, yetki, kadro; süresiz saklanır) ve **gorev.olay_log** (hassas okumalar, Excel/CSV dışa aktarımları, giriş/çıkış ve 20 dk zaman aşımı, yetkisiz işlem denemeleri, çakışma/doğrulama engelleri ve kullanıcıların düğme/sekme hareketleri; 12 ay saklanır). Kaydı yapan kişiyi uygulama değil sunucu yazar.","n8"));
+C.push(...img("17_gunluk","Ayarlar › İşlem Günlüğü: KPI şeridi, 8 modüllük alan ve kapsam haritası."));
+C.push(n("**Sekmeler:** (1) *Alan & Kapsam Haritası*: 8 uygulama modülünün her biri için hangi kanalların (yazma, okuma, dışa aktarım, hata, arayüz) kaydedildiği, alana göre gruplanmış son hareketler. (2) *Veri Değişiklikleri*: islem_log kayıtları. (3) *Kullanıcı Hareketleri*: olay_log kayıtları; OKUMA, DIŞA AKTARIM, OTURUM, YETKİ HATASI, DOĞRULAMA ve ARAYÜZ düğmeleriyle süzülür. Üstteki 5 kart tıklanınca ilgili sekmeye ve süzgece gider.","n8"));
+C.push(...img("17b_denetim_olay","Kullanıcı Hareketleri sekmesi: tarih aralığı, alan, işlem tipi ve metin süzgeçleri; CSV indirme."));
+C.push(n("**Süzme ve ayrıntı:** Tarih aralığı (GG.AA.YYYY) Uygula ile sunucudan yüklenir; alan, işlem tipi ve arama (kullanıcı, yordam, nesne, ayrıntı) anında süzer. Bir satıra tıklayınca kullanıcı, sunucu zamanı, istemci sürümü, hedef nesne, KVKK saklama bilgisi ve sunucu denetim zarfı açılır. **CSV Olarak İndir** görünen listeyi kaydeder; bu dışa aktarım da günlüğe yazılır. **Saklama süresi dolan olay kayıtlarını temizle** yalnız olay_log'daki 12 aydan eski kayıtları siler (onay ister); islem_log silinmez.","n8"));
+C.push(...img("17c_denetim_ayrinti","Denetim kaydı ayrıntı penceresi."));
+C.push(note("**Neler kaydedilir:** düğme ve sekme ADLARI 10 saniyelik yığınlarla gönderilir; kutulara yazılan değerler ve tablo içerikleri kaydedilmez. Kişisel veri niteliğindeki hareket kayıtları için kullanıcıların bilgilendirilmesi önerilir (KVKK)."));
 C.push(n("**Rol bazlı listeler:** Talep formunda talep sahibi (Yönetici vekâleten açarken) yalnız Proje Sorumlusu rolündeki kişilerden, önerilen personel ise Saha Personeli rolündekilerden seçilir. Roller Kullanıcı Yetki sekmesinden gelir.","n8"));
 C.push(n("**Rapor tarihi düzeltme:** Yönetici, geçerli raporun satırında **Tarihi düzelt…** ile ilk/son günü değiştirir; yeni aralıktaki izinler iptal olur, çakışan görevler için uyarı verilir.","n8"));
 C.push(n("**Revizede kişi azaltma:** kişi sayısı düşen revizede **Onayla** çıkarılacak kişilerin seçim kutusunu açar; seçilenler görevden çıkarılır ve revize uygulanır. Eklenen günlerde atanmış kişilerin müsaitliği (müsait/görevde/izinli/raporlu) onaydan önce görünür.","n8"));

@@ -37,6 +37,9 @@
     <Compile Include="..\..\src\Gorevlendirme.App\Services\CanliService.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\SenaryoService.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Bridge\GorevException.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Bridge\AppState.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Bridge\Args.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Services\DenetimService.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Shell\AppInfo.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\SurumBilgisi.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\SunucuDenetimi.cs" />

@@ -63,6 +63,7 @@ def s_zaman_asimi(t, idx):
         pg.wait_for_timeout(300)
         kapandi = bool(cagrilar(pg, 'uygulamaKapat')); uyari = 'zaman aşımı' in metin(pg).lower()
         if kapanmali and not (kapandi and uyari): h.append(f'{ad}: 20 dk sonra kapanmadı (kapat={kapandi}, ekran={uyari})')
+        if kapanmali and kapandi and (cagrilar(pg, 'uygulamaKapat')[0]['args'] or {}).get('neden') != 'zamanAsimi': h.append(f'{ad}: uygulamaKapat neden=zamanAsimi göndermedi (Denetim Merkezi ZAMAN_ASIMI izi)')
         if not kapanmali and (kapandi or uyari): h.append(f'{ad}: zaman aşımı Yönetici için uygulanmamalı')
         h += [f'{ad}: ' + x for x in pg.hata]; pg.close()
     return h
@@ -192,7 +193,119 @@ def s_tarih_secici_katman(t, idx):
     if r: h.append('pencere açıkken: ' + r)
     return h + pg.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman]
+def ayarlar_log(pg):
+    pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
+    pg.locator('button', has_text='İşlem Günlüğü').first.click(); pg.wait_for_timeout(500)
+
+def s_denetim_merkezi(t, idx):
+    pg = sayfa(t, idx, YON); h = []
+    ayarlar_log(pg)
+    if 'İşlem Günlüğü & Denetim Merkezi' not in metin(pg): h.append('Denetim Merkezi başlığı yok')
+    ac = cagrilar(pg, 'denetimListe')
+    if not ac or not (ac[0]['args'] or {}).get('ac'): h.append('ilk denetimListe ac=true göndermedi (LOG_GORUNTULE izi)')
+    for c in ('denetimOzet', 'denetimKapsam'):
+        if not cagrilar(pg, c): h.append(f'{c} çağrılmadı')
+    kpi = [x.strip().split('\n') for x in pg.locator('.kpi-kart').all_inner_texts()]
+    if len(kpi) != 5: h.append(f'KPI kart sayısı {len(kpi)} (beklenen 5)')
+    else:
+        deger = [k[-2] if len(k) > 1 else '' for k in kpi]
+        if [d.strip() for d in deger] != ['11', '4', '3', '2', '2']: h.append(f'KPI değerleri {deger} (beklenen 11/4/3/2/2)')
+        if '3/3' not in kpi[1][-1]: h.append(f'kapsam metni 3/3 değil: {kpi[1][-1]}')
+    if pg.locator('.ana-sekme-btn').count() != 3: h.append('ana sekme sayısı 3 değil')
+    if pg.locator('.alan-kart').count() != 8: h.append(f'alan kartı {pg.locator(".alan-kart").count()} (beklenen 8)')
+    # Veri Değişiklikleri: 4 islem_log kaydı, hepsi YAZMA
+    pg.locator('.ana-sekme-btn', has_text='Veri Değişiklikleri').click(); pg.wait_for_timeout(250)
+    if pg.locator('tr.tiklanabilir').count() != 4: h.append(f'islem_log satırı {pg.locator("tr.tiklanabilir").count()} (beklenen 4)')
+    pg.locator('#dnAlan').select_option('YETKI_KADRO'); pg.wait_for_timeout(250)
+    if pg.locator('tr.tiklanabilir').count() != 1 or 'KADRO_ESITLE' not in metin(pg) and 'Kadro' not in metin(pg): h.append('alan süzgeci (Yetki & Kadro) 1 kayıt vermedi')
+    pg.locator('#dnAlan').select_option(''); pg.wait_for_timeout(200)
+    # Kullanıcı Hareketleri: 8 olay_log kaydı; tip düğmesi ve arama
+    pg.locator('.ana-sekme-btn', has_text='Kullanıcı Hareketleri').click(); pg.wait_for_timeout(250)
+    if pg.locator('tr.tiklanabilir').count() != 8: h.append(f'olay_log satırı {pg.locator("tr.tiklanabilir").count()} (beklenen 8)')
+    pg.locator('.icerik button', has_text='YETKİ HATASI').first.click(); pg.wait_for_timeout(250)
+    if pg.locator('tr.tiklanabilir').count() != 1 or 'HATA-50023' not in metin(pg): h.append('YETKİ HATASI süzgeci 1 kayıt (HATA-50023) vermedi')
+    pg.locator('.icerik button', has_text='Tümü').first.click(); pg.wait_for_timeout(250)
+    pg.locator('#dnAra').fill('sp_rapor_evrak'); pg.wait_for_timeout(500)
+    if pg.locator('tr.tiklanabilir').count() != 1: h.append(f'arama (sp_rapor_evrak) {pg.locator("tr.tiklanabilir").count()} kayıt verdi')
+    # satır -> ayrıntı penceresi (KVKK + zarf)
+    pg.locator('tr.tiklanabilir').first.click(); pg.wait_for_timeout(300)
+    g = metin(pg)
+    for ip in ('OL-9040', 'KVKK Saklama Politikası', 'Sunucu Denetim Zarfı', 'RAPOR_EVRAK_AC'):
+        if ip not in g: h.append(f'ayrıntı penceresinde yok: {ip}')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    # CSV: dosyaKaydet sayfa=ayarlar:log
+    pg.locator('#dnAra').fill(''); pg.wait_for_timeout(500)
+    pg.locator('button', has_text='CSV Olarak İndir').first.click(); pg.wait_for_timeout(400)
+    ck = cagrilar(pg, 'dosyaKaydet')
+    if not ck: h.append('CSV indirilmedi (dosyaKaydet çağrılmadı)')
+    else:
+        a = ck[-1]['args']
+        if a.get('sayfa') != 'ayarlar:log': h.append(f"dosyaKaydet sayfa={a.get('sayfa')} (beklenen ayarlar:log)")
+        if not str(a.get('ad', '')).startswith('Islem_Gunlugu_Denetim_') or not str(a.get('ad', '')).endswith('.csv'): h.append(f"CSV adı {a.get('ad')}")
+        m = a.get('metin', '')
+        if m.count('\r\n') != 8 or '"OL-9040"' not in m or '"IL-' in m: h.append('CSV içeriği: Kullanıcı Hareketleri sekmesindeki 8 olay kaydı olmalı (islem_log yok)')
+    # saklama temizliği
+    pg.locator('button', has_text='Saklama süresi dolan').first.click(); pg.wait_for_timeout(500)
+    tm = cagrilar(pg, 'olayTemizle')
+    if not tm or (tm[-1]['args'] or {}).get('onay') != 'TEMIZLE': h.append('olayTemizle onay=TEMIZLE ile çağrılmadı')
+    # tarih aralığı: geçersiz biçim reddedilir, geçerli olan sunucuya gider
+    pg.locator('#dnBas').fill('31.31.2026'); pg.locator('button', has_text='Uygula').first.click(); pg.wait_for_timeout(300)
+    if 'GG.AA.YYYY' not in metin(pg): h.append('geçersiz tarih uyarısı çıkmadı')
+    n0 = len(cagrilar(pg, 'denetimListe'))
+    pg.locator('#dnBas').fill('01.11.2026'); pg.locator('#dnBit').fill('29.11.2026'); pg.locator('button', has_text='Uygula').first.click(); pg.wait_for_timeout(400)
+    son = cagrilar(pg, 'denetimListe')
+    if len(son) <= n0 or (son[-1]['args'] or {}).get('bas') != '2026-11-01' or (son[-1]['args'] or {}).get('bit') != '2026-11-29': h.append('tarih aralığı sunucuya ISO olarak gitmedi')
+    # Denetim Merkezi'nin kendi tıklamaları olay kuyruğuna girmez
+    if pg.evaluate('olayKuyruk.filter(x => /CSV|Uygula|Saklama/.test(x.ad)).length'): h.append('Denetim Merkezi tıklamaları olay kuyruğuna girdi')
+    return h + pg.hata
+
+def s_denetim_yetki(t, idx):
+    h = []
+    for ad, rol in (('Sorumlu', SOR), ('Saha', SAHA)):
+        pg = sayfa(t, idx, rol)
+        if not pg.locator('button', has_text='⚙ Ayarlar').count():
+            pg.close(); continue
+        pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
+        if pg.locator('button', has_text='İşlem Günlüğü').count(): h.append(f'{ad}: İşlem Günlüğü sekmesi görünüyor')
+        if cagrilar(pg, 'denetimListe'): h.append(f'{ad}: denetimListe çağrıldı')
+        h += [f'{ad}: ' + x for x in pg.hata]; pg.close()
+    return h
+
+def s_olay_yakalama(t, idx):
+    pg = sayfa(t, idx, SOR, saat=True); h = []
+    ob = cagrilar(pg, 'oturumBildir')
+    if not ob or (ob[0]['args'] or {}).get('durum') != 'ac' or 'SORUMLU' not in (ob[0]['args'] or {}).get('ayrinti', ''): h.append(f'oturumBildir(ac, roller) çağrılmadı: {ob}')
+    pg.locator('nav.sekmeler button', has_text='Haftalık').first.click()
+    pg.clock.run_for(400)
+    pg.locator('button', has_text='⚙ Ayarlar').first.click()
+    pg.clock.run_for(400)
+    pg.locator('input[type=text]').first.fill('GIZLI-DEGER-123') if pg.locator('input[type=text]').count() else None
+    pg.clock.run_for(400)
+    kuyruk = pg.evaluate('JSON.stringify(olayKuyruk)')
+    if 'GIZLI-DEGER-123' in kuyruk: h.append('kutuya yazılan değer olay kuyruğuna girdi (kişisel veri sızıntısı)')
+    if 'Haftalık' not in kuyruk: h.append(f'sekme tıklaması kuyruğa girmedi: {kuyruk[:200]}')
+    if cagrilar(pg, 'olayToplu'): h.append('10 sn dolmadan olayToplu gönderildi')
+    pg.clock.fast_forward(11000); pg.wait_for_timeout(300)
+    ot = cagrilar(pg, 'olayToplu')
+    if not ot: h.append('10 sn sonra olayToplu gönderilmedi')
+    else:
+        ol = (ot[0]['args'] or {}).get('olaylar', [])
+        if not any(x['t'] == 'Sekme' and 'Haftalık' in x['ad'] and x['a'] == 'HAFTALIK' for x in ol): h.append(f'Sekme[Haftalık…] olayı HAFTALIK alanıyla yok: {ol[:4]}')
+        if not any(x['t'] == 'Düğme' for x in ol): h.append('Düğme olayı yok')
+        if any(set(x) - {'a', 't', 'ad'} for x in ol): h.append('olayda izinli alanlar dışında veri var')
+    if pg.evaluate('olayKuyruk.length') != 0: h.append('gönderimden sonra kuyruk boşalmadı')
+    return h + pg.hata
+
+def s_olay_zaman_asimi_sirasi(t, idx):
+    pg = sayfa(t, idx, SAHA, saat=True); h = []
+    pg.locator('nav.sekmeler button').first.click(); pg.clock.run_for(300)
+    pg.clock.fast_forward('21:00'); pg.wait_for_timeout(400)
+    cm = [x['cmd'] for x in pg.evaluate('window.__C')]
+    if 'uygulamaKapat' not in cm: h.append('uygulamaKapat çağrılmadı')
+    elif 'olayToplu' in cm and cm.index('olayToplu') > cm.index('uygulamaKapat'): h.append('bekleyen olaylar kapanıştan ÖNCE gönderilmedi')
+    return h + pg.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

@@ -15,7 +15,8 @@ with sync_playwright() as P:
         pg.goto('file:///tmp/gorev_idx.html'); pg.wait_for_timeout(600); return pg
     pg = ac(ben(True, True, True, False, ["YONETICI", "SORUMLU"]))
     def menu(ad): pg.locator('nav.sekmeler button', has_text=ad).first.click()
-    menu('Ayarlar'); pg.wait_for_timeout(300)
+    def ayarlar(): pg.locator('button', has_text='⚙ Ayarlar').first.click()   # Dilim 33'ten beri sekme değil, üst çubuk düğmesi
+    ayarlar(); pg.wait_for_timeout(300)
     def sekme(ad): pg.locator('button', has_text=ad).first.click(); pg.wait_for_timeout(300)
     sh(pg, '16_ayarlar_gorunum'); sekme('Kadro'); sh(pg, '01_kadro')
     menu('Kullanıcı Yetki'); pg.wait_for_timeout(500)
@@ -29,7 +30,11 @@ with sync_playwright() as P:
     pg.get_by_label('Test edilecek personel').fill('Örnek Personel 2 (Sicil: 1002)'); pg.wait_for_timeout(300); sh(pg, '29_yetki_simulator')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.set_viewport_size({'width': 1200, 'height': 800})
-    menu('Ayarlar'); pg.wait_for_timeout(300); sekme('İşlem Günlüğü'); pg.wait_for_timeout(500); sh(pg, '17_gunluk')
+    ayarlar(); pg.wait_for_timeout(300); sekme('İşlem Günlüğü'); pg.wait_for_timeout(700)
+    pg.set_viewport_size({'width': 1400, 'height': 1250}); sh(pg, '17_gunluk')   # Dilim 43: Denetim Merkezi (alan haritası)
+    pg.locator('.ana-sekme-btn', has_text='Kullanıcı Hareketleri').click(); pg.wait_for_timeout(300); sh(pg, '17b_denetim_olay')
+    pg.locator('tr.tiklanabilir').nth(2).click(); pg.wait_for_timeout(300); sh(pg, '17c_denetim_ayrinti'); pg.keyboard.press('Escape')
+    pg.set_viewport_size({'width': 1200, 'height': 800})
     menu('Proje Havuzu'); pg.wait_for_timeout(500)
     pg.set_viewport_size({'width': 1400, 'height': 1000})
     pg.get_by_role('button', name='Tümünü Aç').click(); pg.wait_for_timeout(300); sh(pg, '06_havuz')

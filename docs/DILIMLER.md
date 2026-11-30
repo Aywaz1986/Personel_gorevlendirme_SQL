@@ -173,3 +173,6 @@ Bkz. CHANGELOG Dilim 41.
 
 ## Dilim 42 – Tek yapılandırma dosyası (Murat 29.11.2026)
 Bkz. CHANGELOG Dilim 42.
+
+## Dilim 43 – Denetim Merkezi (Murat 29.11.2026)
+Bkz. CHANGELOG Dilim 43. Prototipten bire bir: 5 KPI, 3 sekme, 8 alan haritası, süzgeçler, ayrıntı, CSV; sunucuda olay_log + 028.

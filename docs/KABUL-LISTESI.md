@@ -17,9 +17,12 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 | Haftalık Özet | Hazır görünümler (odak, süzgeç sıfırlama) · arama · bölüm/proje/yerleşke süzgeçleri · kartta Ana + Alt Proje · karta tıkla: Görevi yönet / Süre uzat-Revize · izin/rapor kartları |
 | Ana Proje & Personel Analizi | Tablo/grafik açılır, süzgeçler çalışır |
 | Proje Havuzu | Ekle, yeniden adlandır, Taşı/Birleştir (eforlar ve talepler hedefe geçer), Sil (efor 0 / bağlı talep mesajı), pasife al, arşiv |
+| Ayarlar › İşlem Günlüğü (Denetim Merkezi) | 5 KPI kartı tıklanınca sekme+süzgeç · 3 sekme · alan haritası 8 kart · tarih/alan/tip/arama süzgeçleri · satır ayrıntısı (KVKK, zarf) · CSV kaydı (dışa aktarım olarak da yazılır) · saklama temizliği onay ister · Sorumlu/Saha'da sekme yok |
 | Akademik Takvim | Ekle/düzenle/sil, tatil, Excel/CSV şablonu (Kaydet penceresi), yıl değişimi |
 | Kullanıcı Yetki | İstisna ekle/aktif-pasif/sil · Saha personeli listesine ekle kutusu · kadro eşitleme · bölüm eşleştirme |
 | Ayarlar | Bağlantı, görünüm tercihleri |
+
+- [ ] (Dilim 43) Giriş, kapanış ve 20 dk zaman aşımı olay_log'a düşer (Ayarlar › İşlem Günlüğü › Kullanıcı Hareketleri: OTURUM).
 
 ## Proje Sorumlusu
 - [ ] Yeni talep (proje yolu, günler, kişi sayısı), aktif taleplerim, geri çekme, revize isteği, sorumlu devri isteği.
