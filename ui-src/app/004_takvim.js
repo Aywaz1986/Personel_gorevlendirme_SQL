@@ -147,7 +147,7 @@ async function takvimSayfa() {
     ${SO ? '<span class="slot-badge">🔒 Salt okunur</span>' : ''}
     ${SO ? '' : `<button type="button" class="btn btn-primary" onclick="TK.tek()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>+ Yeni Tatil Günü Ekle</span></button>`}
     ${SO ? '' : `<button type="button" class="btn btn-success" onclick="TK.toplu('RANGE')"><span>📋 Toplu Tatil Ekle</span></button>`}
-    ${SO ? '' : `<button type="button" class="btn btn-ghost" onclick="TK.csv()"><span>📥 Excel Şablonu İndir (CSV)</span></button>`}
+    ${SO ? '' : `<button type="button" class="btn btn-ghost" onclick="TK.xlsx()"><span>📥 Excel Şablonu İndir (.xlsx)</span></button>`}
     ${SO ? '' : `<button type="button" class="btn btn-success" onclick="TK.sablon()"><span>📤 Şablon Yükle (Önizlemeli)</span></button>`}
   </div></div></header>
 <main class="container-max main-stack">
@@ -275,7 +275,7 @@ ${sekme === 'RANGE' ? `<div class="form-grid-2"><div><label class="form-label" f
   const sablonDurumAd = { YENI: 'Yeni', GUNCELLE: 'Güncellenecek', AYNI: 'Aynı (değişmez)', HATA: 'Hata' };
   TK.sablon = () => {
     D.sablon = null;
-    modalAc(`<div class="modal-header"><div><h3 style="font-size:1rem; font-weight:800;">📤 Şablon Dosyası Yükle</h3><p style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">Önce "Excel Şablonu İndir (CSV)" ile şablonu alıp doldurun; yüklediğinizde önizleme görürsünüz, onaylayınca takvime eklenir.</p></div><button type="button" class="btn btn-ghost btn-icon" onclick="TK.kapat()">✕</button></div>
+    modalAc(`<div class="modal-header"><div><h3 style="font-size:1rem; font-weight:800;">📤 Şablon Dosyası Yükle</h3><p style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">Önce "Excel Şablonu İndir (.xlsx)" ile şablonu alıp doldurun; yüklediğinizde önizleme görürsünüz, onaylayınca takvime eklenir.</p></div><button type="button" class="btn btn-ghost btn-icon" onclick="TK.kapat()">✕</button></div>
 <div class="modal-body"><div><input type="file" id="tk-sablon-dosya" accept=".csv,.txt,.xlsx" onchange="TK.sablonOku(this)" aria-label="Şablon dosyası seç" /></div>
 <div id="tk-sablon-onizle" style="margin-top:10px;color:var(--text-muted)">Dosya seçin. Yıl bilgisi olmayan satırlar ${D.yil} yılına yazılır.</div>
 <div class="modal-footer"><span></span><div style="display:flex; gap:8px;"><button type="button" class="btn btn-ghost" onclick="TK.kapat()">Vazgeç</button><button type="button" class="btn btn-success" id="tk-sablon-onay" disabled onclick="TK.sablonOnayla()">Onayla ve takvime ekle</button></div></div></div>`);
@@ -341,13 +341,15 @@ ${sekme === 'RANGE' ? `<div class="form-grid-2"><div><label class="form-label" f
   };
   TK.sil = async (id) => { TK.kapat(); await sunucu('takvimSil', { id }, ['Kayıt Silindi', 'Seçili tatil kaydı takvimden kaldırıldı.']); };
 
-  // CSV şablonu (Excel uyumlu, ; ayraçlı, UTF-8 BOM)
-  TK.csv = () => {
-    const satir = ['Tarih;Tatil_Turu;Zaman_Dilimi;Aciklama'];
-    const gunler = []; D.liste.forEach((x) => tkGunler(x.baslangic, x.bitis || x.baslangic, false).forEach((g) => gunler.push([g, x])));
-    if (gunler.length) gunler.sort((a, b) => a[0].localeCompare(b[0])).forEach(([g, x]) => satir.push(takvimTarihYaz(g) + ';' + tkTurEtiket(TK_TUR_PROTO[x.tur]) + ';' + tkDilimEtiket(x.zaman) + ';"' + x.ad.replace(/"/g, '""') + '"'));
-    else { satir.push('01.01.' + D.yil + ';Resmi Tatil;Tam Gün;"Yılbaşı"'); satir.push('23.04.' + D.yil + ';Resmi Tatil;Tam Gün;"Ulusal Egemenlik ve Çocuk Bayramı"'); satir.push('28.10.' + D.yil + ';İdari & Kurumsal Tatil;Öğleden Sonra (ÖS);"Cumhuriyet Bayramı Arifesi"'); }
-    dosyaKaydet('Akademik_Kurumsal_Takvim_' + D.yil + '.csv', satir.join('\r\n')).then((tamam) => { if (tamam) bildir('CSV Şablonu Kaydedildi', D.yil + ' yılına ait Excel uyumlu CSV şablonu kaydedildi.', '#0070C0'); });
+  // Excel (.xlsx) şablonu (Dilim 45): gerçek Excel tarihleri (GG.AA.YYYY biçimli), listeden seçmeli tür/dilim sütunları; dosya C# tarafında üretilir ve kayıt penceresi açılır.
+  TK.xlsx = async () => {
+    const satirlar = [];
+    D.liste.forEach((x) => tkGunler(x.baslangic, x.bitis || x.baslangic, false).forEach((g) => satirlar.push({ tarih: g, tur: tkTurEtiket(TK_TUR_PROTO[x.tur]), dilim: tkDilimEtiket(x.zaman), ad: x.ad })));
+    satirlar.sort((a, b) => a.tarih.localeCompare(b.tarih));
+    try {
+      const r = await Kopru.cagir('takvimSablonXlsx', { yil: D.yil, satirlar });
+      if (r && !r.iptal) bildir('Excel Şablonu Kaydedildi', D.yil + ' yılına ait .xlsx şablonu kaydedildi (' + r.satir + ' satır). Doldurup "Şablon Yükle"den yükleyin.', '#0070C0');
+    } catch (e) { bildir('Şablon Kaydedilemedi', e && e.message ? e.message : String(e), '#ef4444'); }
   };
 
   await yukle();

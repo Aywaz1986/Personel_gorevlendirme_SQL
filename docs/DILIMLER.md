@@ -179,3 +179,6 @@ Bkz. CHANGELOG Dilim 43. Prototipten bire bir: 5 KPI, 3 sekme, 8 alan haritası,
 
 ## Dilim 44 – CANLI'da sade Sistem sayfası (Murat 30.11.2026)
 Bkz. CHANGELOG Dilim 44.
+
+## Dilim 45 – Düzeltmeler (Murat 30.11.2026)
+Bkz. CHANGELOG Dilim 45.

@@ -20,6 +20,22 @@ public static class HavuzTakvimCommands
         return l;
     }
 
+    private static Task<string?> KayitYoluAsync(string ad)
+    {
+        var tcs = new TaskCompletionSource<string?>();
+        var t = new Thread(() =>
+        {
+            try
+            {
+                using var d = new SaveFileDialog { Title = "Takvim şablonunu kaydet", Filter = "Excel çalışma kitabı (*.xlsx)|*.xlsx", FileName = ad, OverwritePrompt = true };
+                tcs.SetResult(d.ShowDialog() == DialogResult.OK ? d.FileName : null);
+            }
+            catch (Exception e) { tcs.SetException(e); }
+        });
+        t.SetApartmentState(ApartmentState.STA); t.IsBackground = true; t.Start();
+        return tcs.Task;
+    }
+
     private static object Okuma(TakvimOkuma o) => new { satirlar = o.Satirlar, yil = o.Yil, mod = o.Mod };
 
     public static void Register(CommandRegistry r)
@@ -45,6 +61,22 @@ public static class HavuzTakvimCommands
         {
             await TakvimService.SilAsync(st.RequireSql, Args.I(a, "id"));
             return (object?)new { tamam = true };
+        }, kapiGerekli: true);
+
+        // Akademik Takvim şablonu (.xlsx, Dilim 45): arayüz mevcut günleri (ISO tarih + etiketler) verir; kayıt penceresi C# tarafında açılır.
+        r.Register("takvimSablonXlsx", async (st, a) =>
+        {
+            var yil = OptInt(a, "yil") ?? DateTime.Today.Year;
+            var l = new List<(DateTime, string, string, string)>();
+            if (a.ValueKind == JsonValueKind.Object && a.TryGetProperty("satirlar", out var arr) && arr.ValueKind == JsonValueKind.Array)
+                foreach (var e in arr.EnumerateArray())
+                    if (DateTime.TryParseExact(Args.S(e, "tarih"), "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var t))
+                        l.Add((t, Args.S(e, "tur"), Args.S(e, "dilim"), Args.S(e, "ad")));
+            var bayt = TakvimSablonXlsx.Xlsx(yil, l);
+            var yol = await KayitYoluAsync("Akademik_Kurumsal_Takvim_" + yil + ".xlsx");
+            if (yol == null) return (object?)new { iptal = true };
+            await File.WriteAllBytesAsync(yol, bayt);
+            return (object?)new { iptal = false, yol, satir = Math.Max(l.Count, 3) };
         }, kapiGerekli: true);
 
         // Dosya/yapıştırma → satırlar (sunucuya gitmez; yalnız biçim çevirir)

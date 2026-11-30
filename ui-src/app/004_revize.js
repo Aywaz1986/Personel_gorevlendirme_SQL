@@ -7,6 +7,9 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
   const st = { t: null, revizeler: [], devir: [], acik: ilkAcik || '', ikame: null, cakisma: null, yeniKisi: null, rv: null, musait: {}, fazla: null, havuz: null, pr: null };
   const kap = h('div', { style: 'display:flex;flex-direction:column;gap:14px;min-width:0' });
 
+  // Vazgeç: formdaki değişiklikleri atar ve Görevi Yönet ekranını kapatır (Dilim 45; eskiden yalnız yeniden çiziyordu, hep görünen formlarda görünür etkisi yoktu).
+  function vazgec() { st.acik = ''; st.ikame = null; st.cikar = null; st.yeniKisi = null; st.rv = null; st.pr = null; st.cakisma = null; st.fazla = null; geri(false); }
+
   async function yukle() {
     st.t = await Kopru.cagir('talepGetir', { id: talepId });
     st.revizeler = await Kopru.cagir('revizeListe', { talepId });
@@ -106,14 +109,14 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const son = h('input', { type: 'text', class: 'metin', placeholder: 'Yeni son gün GG.AA.YYYY', style: 'width:200px', 'aria-label': 'Yeni son gün' }), neden = alan('Neden (zorunlu)');
     return h('section', { class: 'kart' }, h('h2', null, 'Erken bitiş'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Yeni son günden sonraki gün/dilimler ve atamalar kalkar; etkilenen kişilere bildirim gider.'),
       h('div', { class: 'satir' }, son, neden, h('button', { class: 'ana', type: 'button', onclick: () => { const t = talepTarihOku(son.value); if (!t) { toast('Tarihi GG.AA.YYYY biçiminde yazın.', 'kotu'); return; } dene(() => Kopru.cagir('talepErkenBitir', { id: talepId, yeniSon: t, neden: neden.value }), 'Erken bitiş uygulandı.'); } }, 'Uygula'),
-        h('button', { type: 'button', onclick: () => { st.acik = ''; ciz(); } }, 'Vazgeç')));
+        h('button', { type: 'button', onclick: () => vazgec() }, 'Vazgeç')));
   }
 
   function iptalFormu() {
     const neden = alan('İptal nedeni (zorunlu)');
     return h('section', { class: 'kart' }, h('h2', null, 'Görevi iptal et'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Tüm atamalar kaldırılır, atanan kişilere bildirim gider; talep "İptal" olur. Başlamış görevde "Erken bitiş" kullanın.'),
       h('div', { class: 'satir' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => { if (!confirm(st.t.kod + ' görevi iptal edilsin mi?')) return; dene(() => Kopru.cagir('talepIptal', { id: talepId, neden: neden.value }), 'Görev iptal edildi.', true); } }, 'İptal et'),
-        h('button', { type: 'button', onclick: () => { st.acik = ''; ciz(); } }, 'Vazgeç')));
+        h('button', { type: 'button', onclick: () => vazgec() }, 'Vazgeç')));
   }
 
   function devirFormu() {
@@ -122,7 +125,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
       st.yeniKisi ? h('div', { class: 'satir', style: 'align-items:center' }, rozet(st.yeniKisi.ad + ' (' + st.yeniKisi.sicil + ')', 'bilgi'), h('button', { type: 'button', onclick: () => { st.yeniKisi = null; ciz(); } }, 'Değiştir'))
         : talepPersonelAra('Yeni sorumlunun adını yazın…', (p) => { st.yeniKisi = { sicil: p.sicil, ad: p.ad }; ciz(); }),
       h('div', { class: 'satir', style: 'margin-top:8px' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => { if (!st.yeniKisi) { toast('Yeni sorumluyu seçin.', 'kotu'); return; } dene(() => Kopru.cagir('sorumluDevret', { talepId, yeniSicil: st.yeniKisi.sicil, neden: neden.value }), 'Sorumlu devredildi.', true); } }, 'Devret'),
-        h('button', { type: 'button', onclick: () => { st.acik = ''; st.yeniKisi = null; ciz(); } }, 'Vazgeç')));
+        h('button', { type: 'button', onclick: () => vazgec() }, 'Vazgeç')));
   }
 
   // Proje bağlamı (Yönetici): Ana › Alt › Faaliyet › Yerleşke yolu; yazılan ad havuzda yoksa oluşturulur, pasif/birleştirilmiş ad reddedilir.
@@ -147,7 +150,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
       h('div', { class: 'satir', style: 'margin-top:8px' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => {
         if (!pr.ana.trim() || !pr.faaliyet.trim() || !pr.konum.trim()) { toast('Ana Proje, Faaliyet ve Yerleşke boş olamaz.', 'kotu'); return; }
         dene(() => Kopru.cagir('talepProjeDegistir', { talepId, ana: pr.ana.trim(), alt: (pr.alt || '').trim(), faaliyet: pr.faaliyet.trim(), konum: pr.konum.trim(), neden: neden.value }), 'Proje bağlamı değiştirildi.');
-      } }, 'Uygula'), h('button', { type: 'button', onclick: () => { st.acik = ''; st.pr = null; ciz(); } }, 'Vazgeç')));
+      } }, 'Uygula'), h('button', { type: 'button', onclick: () => vazgec() }, 'Vazgeç')));
   }
 
   function revizeFormu(bolum) {
@@ -205,7 +208,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
           if (gunDegisti) gonder.gunler = r.gunler.map((g) => ({ tarih: g.tarih, zaman: g.zaman, kisi: g.kisi }));
           if (Object.keys(gonder).length === 2) { toast('Değişen bir alan yok.', 'kotu'); return; }
           dene(() => Kopru.cagir('revizeIste', gonder), yon ? 'Revize uygulandı.' : 'Revize isteği gönderildi; Yönetici onayı bekleniyor.');
-        } }, yon ? 'Revizeyi uygula' : 'Revize iste'), h('button', { type: 'button', onclick: () => { st.acik = ''; st.rv = null; ciz(); } }, 'Vazgeç'))));
+        } }, yon ? 'Revizeyi uygula' : 'Revize iste'), h('button', { type: 'button', onclick: () => vazgec() }, 'Vazgeç'))));
   }
 
   function revizeListesi() {

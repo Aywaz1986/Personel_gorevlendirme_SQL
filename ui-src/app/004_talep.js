@@ -184,7 +184,8 @@ async function talepSayfa() {
     const goster0 = durum.liste.filter((x) => !f || (f === 'BEKLEYEN' ? ['TASLAK', 'ONAY_BEKLIYOR'].includes(x.durum) : f === 'ATANMIS' ? ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) : ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum)));
     const q = durum.ara.trim().toLocaleLowerCase('tr-TR');
     const bul = (x) => !q || [x.kod, x.ana, x.alt, x.faaliyet, x.konum, x.sorumluAdi, durum.adlar[x.id]].some((v) => v && String(v).toLocaleLowerCase('tr-TR').includes(q));
-    const goster = goster0.filter(bul);
+    // Talep numarasına (TLP-YYYY-XXXX) göre yeniden eskiye: yıl sonra sıra numarası, sayısal karşılaştırma (Dilim 45).
+    const goster = goster0.filter(bul).sort((p, q) => String(q.kod || '').localeCompare(String(p.kod || ''), 'en', { numeric: true }));
     iletisimOtoYukle(goster);
     const sayi = (fn) => durum.liste.filter(fn).length;
     const chip = (kod, ad, n) => h('button', { class: durum.filtre === kod ? 'secili ana' : '', onclick: async () => {
@@ -222,7 +223,7 @@ async function talepSayfa() {
               ['📑', 'Proje', x.ana + (x.alt && x.alt !== 'Genel' ? ' › ' + x.alt : '')],
               ['📡', 'Faaliyet', x.faaliyet],
               ['🙋‍♀️', 'Önerilen Personel', x.oneri || '—'],
-              ['🧍‍♂️', 'Proje sorumlusu', x.sorumluAdi + (yonetici && durum.iletisimAcik[x.id] && durum.iletisimAcik[x.id].sorumluGsm ? '  📞 ' + durum.iletisimAcik[x.id].sorumluGsm : '')],
+              ['🧍‍♂️', 'Proje sorumlusu', x.sorumluAdi + (yonetici && durum.iletisimAcik[x.id] && durum.iletisimAcik[x.id].sorumluGsm ? '  📞 ' + durum.iletisimAcik[x.id].sorumluGsm : '') + (yonetici && durum.iletisimAcik[x.id] && durum.iletisimAcik[x.id].vekilAdi ? ' (Talep Eden: ' + durum.iletisimAcik[x.id].vekilAdi + ')' : '')],
             ].map(([em, ad, v]) => h('div', { class: 'ozsatir' }, h('span', { class: 'oze' }, em + ' ' + ad + ':'), h('span', { class: 'ozd' }, v))))),
           h('div', { class: 'kol' }, h('div', { class: 'bl' }, '📝 Görev ve Saha Bilgisi'),
             x.nitelik ? h('div', { class: 'not' }, h('b', null, 'Saha / Operasyon Notu: '), x.nitelik) : null,
@@ -463,7 +464,7 @@ async function talepSayfa() {
     const tel = (g) => g ? h('a', { href: 'tel:' + String(g).replace(/\s+/g, ''), style: 'margin-left:6px' }, g) : h('span', { class: 'alt', style: 'margin-left:6px' }, 'telefon kayıtlı değil');
     return h('div', { class: 'kart', style: 'margin:6px 0;padding:10px 14px;background:var(--zemin,transparent)' },
       i.sahaNotu ? h('div', { style: 'white-space:pre-wrap;margin-bottom:6px' }, h('b', null, 'Saha / Operasyon Notu: '), i.sahaNotu) : null,
-      h('div', null, h('b', null, 'Proje Sorumlusu: '), i.sorumluAd, tel(i.sorumluGsm)),
+      h('div', null, h('b', null, 'Proje Sorumlusu: '), i.sorumluAd, tel(i.sorumluGsm), i.vekilAdi ? h('span', { class: 'alt', style: 'margin-left:4px' }, '(Talep Eden: ' + i.vekilAdi + ')') : null),
       i.atananlar && i.atananlar.length ? h('div', { style: 'margin-top:4px' }, h('b', null, 'Atananlar:'), i.atananlar.map((a) => h('div', null, a.ad + (a.bolum ? ' (' + a.bolum + ')' : ''), tel(a.gsm)))) : null);
   }
 

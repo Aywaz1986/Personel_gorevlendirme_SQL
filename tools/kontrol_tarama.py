@@ -67,7 +67,7 @@ for n in sorted(nesne):
     ic = len(re.findall(r'\b' + re.escape(n) + r'\b', tum_sql))
     dis = len(re.findall(r'\b' + re.escape(n) + r'\b', disarida)) + len(re.findall(r'["\']' + re.escape(ad) + r'["\']', disarida))
     tanim_say = len(re.findall(r'(?:CREATE|ALTER)\s+(?:OR\s+ALTER\s+)?(?:PROCEDURE|PROC|FUNCTION)\s+' + re.escape(n) + r'\b', tum_sql, re.I))
-    if dis == 0 and ic <= tanim_say + 1 and not re.search(r'GRANT\s+EXEC', '', tum_sql):
+    if dis == 0 and ic <= tanim_say + 1 and not re.search(r'GRANT\s+EXEC\w*\s+ON\s+' + re.escape(n), tum_sql, re.I):
         ekle('BILGI', 'A5-cagrilmayan-sql', f'{n} yalnız tanımlı; C#/test/başka SQL\'de çağrı yok')
 
 if '--json' in sys.argv: print(json.dumps(bulgu, ensure_ascii=False, indent=1))

@@ -14,7 +14,7 @@ public static class SenaryoService
         var r = (await sql.ProcAsync("gorev.sp_talep_iletisim", ("@talep_id", talepId))).First();
         return new
         {
-            talepId = r["talep_id"], kod = r["kod"], sahaNotu = N(r["saha_notu"]), sorumluAd = r["sorumlu_adi"], sorumluGsm = N(r["sorumlu_gsm"]),
+            talepId = r["talep_id"], kod = r["kod"], sahaNotu = N(r["saha_notu"]), sorumluAd = r["sorumlu_adi"], sorumluGsm = N(r["sorumlu_gsm"]), vekilAdi = N(r["vekil_adi"]),
             atananlar = Json(r["atananlar_json"] as string),
         };
     }

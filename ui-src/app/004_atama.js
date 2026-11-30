@@ -80,7 +80,7 @@ async function atamaPaneli(talepId, retAcik, geri) {
     const tahmin = atanan + st.asama.length >= istenen ? 'tamamen atandı' : (atanan + st.asama.length > 0 ? 'kısmen atandı' : 'onay bekliyor');
     const oz = [['📍', 'Konum', t.konum], ['🕣', 'Saat', t.saatBaslangic.replace(':', '.') + ' - ' + t.saatBitis.replace(':', '.')], ['📅', 'Tarih', talepTarihOzet(t.gunler)],
       ['📑', 'Proje', t.ana + (t.alt && t.alt !== 'Genel' ? ' › ' + t.alt : '')], ['📡', 'Faaliyet', t.faaliyet], ['🙋‍♀️', 'Önerilen Personel', t.oneri.length ? t.oneri.map((p) => p.ad).join(', ') : '—'],
-      ['🧍‍♂️', 'Proje sorumlusu', t.sorumluAdi + (iletisim && iletisim.sorumluGsm ? ' · 📞 ' + iletisim.sorumluGsm : '')],
+      ['🧍‍♂️', 'Proje sorumlusu', t.sorumluAdi + (iletisim && iletisim.sorumluGsm ? ' · 📞 ' + iletisim.sorumluGsm : '') + (iletisim && iletisim.vekilAdi ? ' (Talep Eden: ' + iletisim.vekilAdi + ')' : '')],
       ['🗒️', 'Saha / Operasyon Notu', t.nitelik || '—']];
     const retKutu = st.retAcik ? (() => {
       const neden = h('textarea', { class: 'metin', rows: '2', maxlength: '300', style: 'width:100%', placeholder: 'Ret nedeni (zorunlu)' });

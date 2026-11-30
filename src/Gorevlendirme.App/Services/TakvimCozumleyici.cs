@@ -18,6 +18,7 @@ public static class TakvimCozumleyici
     {
         "yyyy-MM-dd", "d.M.yyyy", "dd.MM.yyyy", "d/M/yyyy", "dd/MM/yyyy", "yyyy/MM/dd", "d.M.yyyy HH:mm", "d.M.yyyy HH:mm:ss",
         "yyyy-MM-dd HH:mm:ss", "yyyy-MM-ddTHH:mm:ss", "d.MM.yyyy", "dd.M.yyyy",
+        "d-M-yyyy", "dd-MM-yyyy", "d.M.yy", "dd.MM.yy", "d/M/yy", "dd/MM/yy", "yyyy.MM.dd", "yyyy.M.d", "d.M.yyyy H:mm", "d.M.yyyy H:mm:ss", "d.M.yyyy HH:mm", "d.M.yyyy.",
     };
 
     private static readonly Regex StandartSatirRe = new(
@@ -54,12 +55,36 @@ public static class TakvimCozumleyici
         return string.Join(' ', sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 
-    private static bool TarihMi(string? s) => DateTime.TryParseExact((s ?? "").Trim(), TarihBicimleri, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+    private static readonly Regex IsoTarihRe = new(@"^\d{4}-\d{2}-\d{2}$", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+    private static readonly Regex AdliAyTarihRe = new(@"^(?<g>\d{1,2})\s+(?<ay>[^\s\d]+)\s+(?<y>\d{4})(?:\s+.*)?$", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+    private static readonly Regex IsoOnEkRe = new(@"^(\d{4}-\d{2}-\d{2})[T ]\d{1,2}:\d{2}", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
+    private static bool TarihMi(string? s) => IsoTarihRe.IsMatch(TarihCevir(s));
+
+    /// <summary>Excel seri günü (1900 sistemi; 1904 sistemi için ofsetli çağrılır) → yyyy-MM-dd. Makul aralık: 1954–2119.</summary>
+    internal static string? SeriTarih(double seri, bool sistem1904 = false)
+    {
+        if (seri < 20000 || seri > 80000) return null;
+        var d = new DateTime(1899, 12, 30).AddDays(Math.Floor(seri) + (sistem1904 ? 1462 : 0));
+        return d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Tarih metnini yyyy-MM-dd'ye çevirir; tanınmazsa ham (kırpılmış) metni döndürür (sunucu "tarih okunamadı" der).
+    /// Tanınanlar: GG.AA.YYYY ve türevleri (. / -), 2 haneli yıl, ISO (saatli/T'li), "29 Ekim 2026" (ay adı, Türkçe harfsiz da olur),
+    /// Excel sayısal tarih değeri ("46324", "46324,0"), NBSP / sıfır genişlikli boşluk / baştaki kesme işareti.</summary>
     internal static string TarihCevir(string? s)
     {
-        var t = (s ?? "").Trim();
-        return DateTime.TryParseExact(t, TarihBicimleri, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : t;
+        var t = (s ?? "").Replace('\u00A0', ' ').Replace("\u200B", "").Replace("\uFEFF", "").Trim().TrimStart('\'').Trim();
+        if (t.Length == 0) return t;
+        var iso = IsoOnEkRe.Match(t);
+        if (iso.Success) t = iso.Groups[1].Value;
+        if (DateTime.TryParseExact(t, TarihBicimleri, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) return d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        if (double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var seri) && SeriTarih(seri) is { } sd) return sd;
+        var m = AdliAyTarihRe.Match(t);
+        if (m.Success && AyBul(m.Groups["ay"].Value) is var ay and > 0
+            && int.TryParse(m.Groups["g"].Value, out var g) && int.TryParse(m.Groups["y"].Value, out var y) && y is >= 1900 and <= 2200 && g >= 1 && g <= DateTime.DaysInMonth(y, ay))
+            return new DateTime(y, ay, g).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return t;
     }
 
     internal static string ZamanCevir(string? s)
@@ -93,6 +118,10 @@ public static class TakvimCozumleyici
     /// STANDART modda yıl: sayfada tek başına duran 20xx hücresi, yoksa <paramref name="yil"/>; ikisi de yoksa hata.</summary>
     public static TakvimOkuma Oku(IReadOnlyList<string[]> satirlar, int? yil = null)
     {
+        // Başlık satırı (Tarih/Başlangıç) olan sütunlu dosya her zaman TABLO'dur; "29 Ekim 2026 … / …" gibi satırlar yanlışlıkla STANDART sayılmasın.
+        var baslikli = satirlar.Count > 0 && satirlar[0].Select(Katla).Any(b => b.StartsWith("tarih", StringComparison.Ordinal) || b.StartsWith("baslangic", StringComparison.Ordinal))
+                       && !TarihMi(satirlar[0].FirstOrDefault());
+        if (!baslikli)
         for (var i = 0; i < satirlar.Count; i++)
             if (StandartSatirRe.IsMatch(Birlestir(satirlar[i])) && AyBul(StandartSatirRe.Match(Birlestir(satirlar[i])).Groups["ay"].Value) > 0)
                 return Standart(satirlar, yil);

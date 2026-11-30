@@ -54,7 +54,7 @@
 | `gorev.sp_log_islem_turleri` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_log_listele` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_matris_bolumler` | ROL/KAPSAM | okur | 008_matris.sql | MatrisService.cs |
-| `gorev.sp_matris_hafta` | ROL/KAPSAM | yazar | 017_dilim16.sql | MatrisCommands.cs, MatrisService.cs |
+| `gorev.sp_matris_hafta` | ROL/KAPSAM | yazar | 029_vekil_adi.sql | MatrisCommands.cs, MatrisService.cs |
 | `gorev.sp_matris_surum` | ROL/KAPSAM | okur | 009_izin_rapor.sql | MatrisService.cs |
 | `gorev.sp_olay_temizle` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_olay_yaz` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
@@ -89,7 +89,7 @@
 | `gorev.sp_talep_erken_bitir` | ROL/KAPSAM | yazar | 010_revize_ikame.sql | RevizeService.cs |
 | `gorev.sp_talep_geri_cek` | ROL/KAPSAM | yazar | 006_talep.sql | TalepService.cs |
 | `gorev.sp_talep_getir` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
-| `gorev.sp_talep_iletisim` | ROL/KAPSAM | okur | 013_senaryo_tamamlama.sql | SenaryoService.cs |
+| `gorev.sp_talep_iletisim` | ROL/KAPSAM | okur | 029_vekil_adi.sql | SenaryoService.cs |
 | `gorev.sp_talep_iptal` | ROL/KAPSAM | yazar | 010_revize_ikame.sql | RevizeService.cs |
 | `gorev.sp_talep_kaydet` | ROL/KAPSAM | yazar | 027_vekaleten_talep.sql | TalepService.cs |
 | `gorev.sp_talep_listele` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
