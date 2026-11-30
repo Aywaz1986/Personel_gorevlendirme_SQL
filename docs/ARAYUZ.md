@@ -51,6 +51,7 @@ Yeni hata eşlemesi: sunucu 50022/50023 → `yetki`; 50020/50021/50024/50025 →
 | `takvimSil` | `id` | `{tamam}` | ✔ | yalnız yönetici |
 | `takvimMetinOku` | `metin, yil?` | `{satirlar:[{sira, baslangic, bitis, zaman, tur, ad, yillik}], yil, mod(STANDART/TABLO)}` | – | CSV/TSV/Excel yapıştırma ya da standart takvim liste satırları ("10-11-12 NİSAN … / 3 Gün Ramazan Bayramı (YILLIK İZİNDEN KESİLECEK)") → satırlar (sunucuya gitmez). STANDART modda yıl: sayfadaki 20xx hücresi, yoksa `yil`, yoksa `dogrulama` |
 | `takvimXlsxOku` | `base64, yil?` | aynı | – | .xlsx (≤10 MB), ilk sayfa; paketsiz okuyucu |
+| `takvimSablonXlsx` | `yil, satirlar[{tarih(ISO), tur, dilim, ad}]` | `{iptal, yol?, satir?}` | ✔ | Akademik Takvim şablonunu .xlsx üretir (gerçek Excel tarihi GG.AA.YYYY, listeli tür/dilim sütunları, ikinci sayfa yönerge); kayıt penceresi C# tarafında açılır; olay günlüğü DISA_AKTARIM |
 | `takvimOnizle` | `satirlar[]` | `[{sira, baslangic, bitis, zaman, tur, ad, yillik, gun, durum(YENI/GUNCELLE/AYNI/HATA), hata}]` | ✔ | yazmaz; eşleşme anahtarı baslangic+bitis+zaman |
 | `takvimUygula` | `satirlar[]` | `{eklenen, guncellenen, ayni}` | ✔ | ya hepsi ya hiçbiri; hatalı satır varsa `dogrulama` |
 | `personelAra` | `q` (≥2 harf) | `[{sicil, ad, bolum}]` (en çok 20, yalnız aktif) | ✔ | Sorumlu/Yönetici; Saha `yetki` |
@@ -125,7 +126,7 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 ## Dilim 11 – Senaryo tamamlama
 | Komut | Girdi | Çıktı | Yetki | Not |
 |---|---|---|---|---|
-| `talepIletisim` | `talepId` | `{talepId, kod, sahaNotu, sorumluAd, sorumluGsm, atananlar?[{sicil, ad, bolum, gsm}]}` | Yönetici; kendi talebinin Sorumlusu; atanmış Saha | `atananlar` yalnız aktif atama varken ve Yönetici/Sorumlu için |
+| `talepIletisim` | `talepId` | `{talepId, kod, sahaNotu, sorumluAd, sorumluGsm, vekilAdi?, atananlar?[{sicil, ad, bolum, gsm}]}` | Yönetici; kendi talebinin Sorumlusu; atanmış Saha | `atananlar` yalnız aktif atama varken ve Yönetici/Sorumlu için |
 | `sayaclar` | – | `{bekleyenTalep?, izinOnay?, revizeBekleyen, ikameUyari, onaylanan?, reddedilen?, bildirim}` | kayıtlı herkes | sekme rozetleri ve KPI kartları; role göre boş alanlar; Yönetici için ayrıca `sahadaBugun`, `sahaToplam` (Dilim 14) |
 | `ikameBekleyenler` | – | `[{talepId, kod, ad, sicil, ilk, son, gun, neden (RAPOR/AYRILDI/BIRIM)}]` | Yönetici (tümü), Sorumlu (kendi) | ileri tarihli aktif atama |
 

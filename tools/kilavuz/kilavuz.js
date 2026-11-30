@@ -107,7 +107,7 @@ C.push(p("**+ Yeni Tatil Günü Ekle**: tarih, zaman dilimi, (çok günlüyse) b
 C.push(h2("7.3 Toplu ekleme"));
 C.push(n("**Tarih Aralığı Ekle** sekmesi: başlangıç/bitiş, tür, zaman dilimi ve “hafta sonlarını hariç tut” seçilir; kaç gün ekleneceği önceden yazılır.","n7"));
 C.push(n("**Excel Satırları Yapıştır** sekmesi: “10-11-12 NİSAN Çarşamba-Perşembe-Cuma / Ramazan Bayramı” ya da “GG.AA.YYYY;Tür;Dilim;Açıklama” satırları yapıştırılır; ya da .xlsx / .csv dosyası seçilir, satırlar kutuya dökülür, gözden geçirilip eklenir.","n7"));
-C.push(n("**Excel Şablonu İndir (CSV)** seçili yılın kayıtlarını (yoksa örnek satırları) Excel’de açılacak biçimde indirir.","n7"));
+C.push(n("**Excel Şablonu İndir (.xlsx)** seçili yılın kayıtlarını (yoksa örnek satırları) gerçek bir Excel dosyası olarak kaydeder: Tarih sütunu GG.AA.YYYY biçimli Excel tarihidir, tür ve zaman dilimi listeden seçilir, ikinci sayfada yönerge vardır. Doldurduktan sonra aynı pencereden yüklenir; Excel’in sayısal tarihleri, GG.AA.YYYY ve “29 Ekim 2026” gibi yazımlar da okunur.","n7"));
 C.push(...img("07_takvim","Toplu Tatil Ekle penceresi: Excel satırları yapıştırma.",600));
 C.push(...img("24_takvim_duzenle","Tatil günü düzenleme penceresi.",600));
 C.push(...img("21_takvim","Akademik ve Kurumsal Takvim Yönetimi ekranı.",600));

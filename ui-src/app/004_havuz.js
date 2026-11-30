@@ -112,6 +112,29 @@ async function havuzSayfa() {
       h('span', { class: 'hv-et amb' }, '🗄 ARŞİVLE: ' + x.ad), gir, h('button', { type: 'button', class: 'hv-b amb dolu', onclick: gonder }, 'Arşive al'), h('button', { type: 'button', class: 'hv-b', onclick: () => { D.arsiv = null; ciz(); } }, 'Vazgeç'))));
   }
 
+  // Hedef seçim kutusuna yazarak arama (Dilim 45): her sözcük kayıt yolunda geçmeli (Türkçe büyük/küçük harf duyarsız); seçili hedef süzgeçte kalırsa korunur.
+  function aramaliSecim(sec) {
+    const hepsi = [...sec.options].map((o) => ({ value: o.value, metin: o.textContent, sec: o.selected }));
+    const kucuk = (v) => String(v).toLocaleLowerCase('tr-TR');
+    const ara = h('input', { type: 'search', class: 'metin', placeholder: 'Hedef projeyi yazarak ara…', 'aria-label': 'Hedef ara', style: 'width:100%;margin-bottom:6px' });
+    const say = h('div', { class: 'alt', style: 'margin:2px 0 4px' });
+    function doldur() {
+      const onceki = sec.value, kel = kucuk(ara.value).split(/\s+/).filter(Boolean);
+      const gor = hepsi.filter((o) => kel.every((k) => kucuk(o.metin).includes(k)));
+      sec.replaceChildren(...gor.map((o) => h('option', { value: o.value }, o.metin)));
+      say.textContent = gor.length === hepsi.length ? hepsi.length + ' hedef' : gor.length + ' / ' + hepsi.length + ' hedef' + (gor.length ? '' : ' — eşleşen yok');
+      if (gor.some((o) => o.value === onceki)) sec.value = onceki; else if (gor.length) sec.selectedIndex = 0;
+      sec.size = Math.max(2, Math.min(8, gor.length));
+      sec.dispatchEvent(new Event('change'));
+    }
+    ara.addEventListener('input', doldur);
+    const ilk = hepsi.find((o) => o.sec);
+    sec.size = Math.max(2, Math.min(8, hepsi.length));
+    if (ilk) sec.value = ilk.value;
+    say.textContent = hepsi.length + ' hedef';
+    return h('div', null, ara, say, sec);
+  }
+
   // ---- Birleştirme penceresi ----
   function birlestirAc(x) {
     const adaylar = D.liste.filter((k) => k.seviye === x.seviye && k.id !== x.id && k.birlestirildiId == null && !k.arsiv);
@@ -125,10 +148,10 @@ async function havuzSayfa() {
       h('div', { class: 'hv-mod-kart' }, h('div', { class: 'alt' }, 'Birleştirilip kapatılacak kaynak kayıt:'),
         h('div', { class: 'hv-mod-kaynak' }, '#' + x.id + ' • ' + yolYaz(x)),
         D.eforVar ? h('div', { class: 'hv-mono grn' }, 'Aktarılacak geçmiş efor: ' + adamGun(efor(x.id))) : null),
-      h('label', { style: 'display:block;font-weight:700;margin:10px 0 4px' }, 'Birleştirilecek doğru hedef kaydı seçin:'), sec,
+      h('label', { style: 'display:block;font-weight:700;margin:10px 0 4px' }, 'Birleştirilecek doğru hedef kaydı seçin:'), aramaliSecim(sec),
       h('div', { class: 'hv-mod-garanti' }, h('b', null, 'Sistem garantisi: '), 'kaynak kayda bağlı geçmiş görev talepleri' + (D.eforVar ? ' ve ' + adamGun(efor(x.id)) + ' efor' : '') + ' hedef kayda devredilir; altındaki kayıtlar hedefe taşınır (aynı adlılar kendi içinde birleşir). Kaynak kayıt silinmez, pasif kalır ve kayıt altına alınır. Geri alınamaz.'),
       h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { type: 'button', onclick: () => kapat() }, 'Vazgeç'),
-        h('button', { type: 'button', class: 'ana', onclick: () => { kapat(); yap('havuzBirlestir', { kaynakId: x.id, hedefId: Number(sec.value) }, 'Birleştirildi; efor hedefe aktarıldı.'); } }, '⇄ Kayıtları Birleştir ve Eforu Aktar')));
+        h('button', { type: 'button', class: 'ana', onclick: () => { if (!sec.options.length || !sec.value) { toast('Önce listeden bir hedef seçin.', 'uyari'); return; } kapat(); yap('havuzBirlestir', { kaynakId: x.id, hedefId: Number(sec.value) }, 'Birleştirildi; efor hedefe aktarıldı.'); } }, '⇄ Kayıtları Birleştir ve Eforu Aktar')));
     kapat = pencereAc('⇄ Mükerrer Birleştirme — Kayıt Birleştirme ve Efor Aktarımı', govde);
   }
 
@@ -160,12 +183,12 @@ async function havuzSayfa() {
     let kapat = () => {};
     const govde = h('div', { class: 'hv-mod' },
       h('div', { class: 'hv-mod-kart' }, h('div', { class: 'alt' }, 'Taşınacak kayıt (alt dalıyla birlikte):'), h('div', { class: 'hv-mod-kaynak' }, '#' + x.id + ' • ' + yolYaz(x))),
-      h('label', { style: 'display:block;font-weight:700;margin:10px 0 4px' }, 'Yeni üst kayıt:'), sec,
+      h('label', { style: 'display:block;font-weight:700;margin:10px 0 4px' }, 'Yeni üst kayıt:'), aramaliSecim(sec),
       h('div', { class: 'hv-mod-garanti' }, ipucu + ' Geçmiş talepler ve efor bozulmaz; kayıt numaraları aynı kalır.'),
       h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { type: 'button', onclick: () => kapat() }, 'Vazgeç'),
         dugme));
     govde.insertBefore(uyari, govde.lastChild);
-    dugme.onclick = () => { kapat(); const c = cakisan(); if (c) { if (c.ustId) D.acik.add(c.ustId); yap('havuzBirlestir', { kaynakId: x.id, hedefId: c.id }, 'Birleştirildi; efor ve alt dal hedefe aktarıldı.'); return; } const v = sec.value; if (v) D.acik.add(Number(v)); yap('havuzTasi', { id: x.id, yeniUstId: v === '' ? null : Number(v) }, 'Taşındı.'); };
+    dugme.onclick = () => { if (!sec.options.length) { toast('Önce listeden bir hedef seçin.', 'uyari'); return; } kapat(); const c = cakisan(); if (c) { if (c.ustId) D.acik.add(c.ustId); yap('havuzBirlestir', { kaynakId: x.id, hedefId: c.id }, 'Birleştirildi; efor ve alt dal hedefe aktarıldı.'); return; } const v = sec.value; if (v) D.acik.add(Number(v)); yap('havuzTasi', { id: x.id, yeniUstId: v === '' ? null : Number(v) }, 'Taşındı.'); };
     kapat = pencereAc('↗ Kaydı Taşı', govde);
     guncelle();
   }

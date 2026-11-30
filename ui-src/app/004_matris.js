@@ -213,7 +213,7 @@ async function matrisSayfa() {
     const altAd = c.alt && c.alt !== 'Genel' ? c.alt : '';   // Alt Proje doğrudan görünür (imleçle üzerine gelmek gerekmez)
     if (yarim || ya === 'KOMPAKT') ic = [h('div', { class: 'hz-bas' }, zE + c.ana + (altAd ? ' › ' + altAd : '') + (d.t.konum && c.konum ? ' • ' + c.konum : ''))];
     else ic = [h('div', { class: 'hz-bas' }, c.ana), altAd ? h('div', { class: 'hz-alt', style: 'font-weight:600' }, '↳ ' + altAd) : null, ya === 'DETAYLI' && c.faaliyet ? h('div', { class: 'hz-alt' }, c.faaliyet) : null, d.t.konum && c.konum ? h('div', { class: 'hz-alt' }, '📍 ' + c.konum) : null,
-      d.t.kod && c.kod ? h('div', { class: 'hz-kod' }, c.kod) : null, d.t.sorumlu && c.sorumlu ? h('div', { class: 'hz-sor' }, '👤 ' + c.sorumlu + (d.t.gsm && c.sorumluGsm ? ' • ' + c.sorumluGsm : '')) : null];
+      d.t.kod && c.kod ? h('div', { class: 'hz-kod' }, c.kod) : null, d.t.sorumlu && c.sorumlu ? h('div', { class: 'hz-sor' }, '👤 ' + c.sorumlu + (d.t.gsm && c.sorumluGsm ? ' • ' + c.sorumluGsm + (c.vekilAdi ? ' (Talep Eden: ' + c.vekilAdi + ')' : '') : '')) : null];
     return h('button', { type: 'button', class: sinif, style: st, title: c.kod + ' · ' + c.ana + ' › ' + c.alt + ' › ' + c.faaliyet + ' · Sorumlu: ' + c.sorumlu, 'aria-label': k.ad + ', ' + takvimTarihYaz(g.iso) + ', ' + atamaTamAd(c.zaman) + ', ' + c.ana + ', ' + c.kod,
       onclick: () => hucreTikla(k, g, s) }, s.cakisma ? h('span', { class: 'hz-cakpil' }, '⚠️ İkame Gerekli') : null, ic);
   }
@@ -273,7 +273,7 @@ async function matrisSayfa() {
           sat('Yerleşke:', h('span', null, '📍 ', h('strong', null, c.konum))),
           sat('Tarih & Efor:', tarihYaz),
           sat('Saat:', String(c.saat).replace(/:/g, '.'), 'mono'),
-          sat('Proje sorumlusu:', h('span', null, '🧍‍♂️ ', h('strong', null, c.sorumlu), c.sorumluGsm ? '  📞 ' + c.sorumluGsm : '')),
+          sat('Proje sorumlusu:', h('span', null, '🧍‍♂️ ', h('strong', null, c.sorumlu), c.sorumluGsm ? '  📞 ' + c.sorumluGsm : '', c.vekilAdi ? ' (Talep Eden: ' + c.vekilAdi + ')' : '')),
           sat('Görev Metni:', t && t.gorevMetni ? t.gorevMetni : '—'));
         const kadro = h('div', { style: 'background:var(--kart-alt);border:1px solid var(--cizgi);border-radius:8px;padding:10px 12px;margin-top:12px' },
           h('div', { style: 'font-size:11.5px;font-weight:800;color:var(--soluk);margin-bottom:6px' }, 'Atanan Personel Kadrosu (' + kisiler.size + ' Kişi)'),

@@ -423,7 +423,7 @@ async function izinRaporSayfa() {
   function iletisimBlok(i) {
     const tel = (g) => g ? h('a', { href: 'tel:' + String(g).replace(/\s+/g, ''), style: 'margin-left:6px' }, g) : h('span', { style: 'margin-left:6px;color:var(--text-muted)' }, 'telefon kayıtlı değil');
     return h('div', { style: 'font-size:.78rem' }, i.sahaNotu ? h('div', { style: 'white-space:pre-wrap;margin-bottom:4px' }, h('b', null, 'Saha / operasyon notu: '), i.sahaNotu) : h('div', { style: 'color:var(--text-muted)' }, 'Bu talep için saha notu girilmemiş.'),
-      h('div', null, h('b', null, 'Proje sorumlusu: '), i.sorumluAd, tel(i.sorumluGsm)));
+      h('div', null, h('b', null, 'Proje sorumlusu: '), i.sorumluAd, tel(i.sorumluGsm), i.vekilAdi ? h('span', { style: 'margin-left:4px;color:var(--text-secondary)' }, '(Talep Eden: ' + i.vekilAdi + ')') : ''));
   }
 
   function kendiKartlar() {

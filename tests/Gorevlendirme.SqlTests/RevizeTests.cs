@@ -198,5 +198,10 @@ public class RevizeTests
         Assert.Equal("1007", Convert.ToString(await o.T.SkalerAsync($"SELECT sorumlu_sicil_no FROM gorev.talepler WHERE id = {id}")));
         var pers = Liste(await SenaryoService.RolPersonelAsync(o.Sorumlu, "SORUMLU", null));
         Assert.Contains(pers, x => P(x, "sicil") == "1007");                                                       // Sorumlu da vekil listesini okur
+        // Dilim 45: vekâleten talepte "Talep Eden" adı (açan hesap ≠ talep sahibi); kendi adına açılan ve eski araçtan gelen talepte NULL
+        var vekil = Convert.ToString(await o.T.SkalerAsync($"SELECT gorev.fn_talep_vekil_adi(acan_hesap, sorumlu_sicil_no, kaynak) FROM gorev.talepler WHERE id = {id}"));
+        Assert.False(string.IsNullOrWhiteSpace(vekil));
+        Assert.Equal("", Convert.ToString(await o.T.SkalerAsync($"SELECT gorev.fn_talep_vekil_adi(acan_hesap, sorumlu_sicil_no, N'ESKI_ARAC') FROM gorev.talepler WHERE id = {id}")));
+        Assert.Equal("", Convert.ToString(await o.T.SkalerAsync($"SELECT gorev.fn_talep_vekil_adi(acan_hesap, gorev.fn_hesap_sicil(acan_hesap), kaynak) FROM gorev.talepler WHERE id = {id}")));
     }
 }

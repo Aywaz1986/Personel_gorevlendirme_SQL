@@ -33,6 +33,7 @@ public static class XlsxOkuyucu
             var sayfa = Yukle(z, sayfaYolu) ?? throw new GorevException("dogrulama", "Excel çalışma sayfası okunamadı.");
             var ortak = OrtakMetinler(Yukle(z, "xl/sharedStrings.xml"));
             var tarihStilleri = TarihStilleri(Yukle(z, "xl/styles.xml"));
+            var s1904 = Yukle(z, "xl/workbook.xml")?.Descendants(Ns + "workbookPr").FirstOrDefault()?.Attribute("date1904")?.Value is "1" or "true";
             var satirlar = new List<string[]>();
             foreach (var row in sayfa.Descendants(Ns + "row"))
             {
@@ -43,7 +44,7 @@ public static class XlsxOkuyucu
                 {
                     var sutun = SutunNo((string?)c.Attribute("r"), sonSutun + 1);
                     sonSutun = sutun;
-                    hucreler[sutun] = HucreMetni(c, ortak, tarihStilleri);
+                    hucreler[sutun] = HucreMetni(c, ortak, tarihStilleri, s1904);
                 }
                 var dizi = new string[hucreler.Count == 0 ? 0 : hucreler.Keys.Max() + 1];
                 Array.Fill(dizi, "");
@@ -105,16 +106,17 @@ public static class XlsxOkuyucu
         return var_ ? n - 1 : varsayilan;
     }
 
-    private static string HucreMetni(XElement c, List<string> ortak, HashSet<int> tarihStilleri)
+    private static string HucreMetni(XElement c, List<string> ortak, HashSet<int> tarihStilleri, bool s1904 = false)
     {
         var t = (string?)c.Attribute("t");
         if (t == "inlineStr") return string.Concat(c.Descendants(Ns + "t").Select(x => x.Value));
         var v = c.Element(Ns + "v")?.Value ?? "";
         if (t == "s") return int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) && i >= 0 && i < ortak.Count ? ortak[i] : "";
+        if (t == "d") return v.Length >= 10 ? v[..10] : v;   // ISO tarih hücresi (yyyy-MM-dd[Thh:mm:ss])
         if (t == "str" || t == "b" || t == "e") return v;
         var stil = (int?)c.Attribute("s") ?? 0;
         if (tarihStilleri.Contains(stil) && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var gun) && gun is > 0 and < 2958466)
-            return new DateTime(1899, 12, 30).AddDays(Math.Floor(gun)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return new DateTime(1899, 12, 30).AddDays(Math.Floor(gun) + (s1904 ? 1462 : 0)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         return v;
     }
 }

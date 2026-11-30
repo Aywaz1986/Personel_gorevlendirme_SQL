@@ -322,7 +322,79 @@ def s_canli_sade(t, idx):
         h += [ad + ': ' + x for x in pg.hata]; pg.close()
     return h
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade]
+def _atanmis_liste(pg, kodlar):
+    pg.evaluate("""(kodlar) => { const b = window.__V.talepListe.find((x) => x.id === 2);
+      window.__V.talepListe = kodlar.map((k, i) => Object.assign({}, b, { id: 100 + i, kod: k, durum: 'TAMAMEN_ATANDI', atanan: 5, istenen: 5 }));
+      window.__V.talepGetir.durum = 'TAMAMEN_ATANDI'; return 1; }""", kodlar)
+
+def s_atanan_sirala_vazgec(t, idx):
+    """Dilim 45: Atanan görevler TLP numarasına göre yeniden eskiye; Görevi Yönet'teki tüm Vazgeç düğmeleri ekranı kapatır."""
+    pg = sayfa(t, idx, YON); h = []
+    _atanmis_liste(pg, ['TLP-2026-0007', 'TLP-2026-0100', 'TLP-2026-0042'])
+    sekme(pg, 'Bekleyen Talepler')
+    m = metin(pg)
+    sira = [m.find(k) for k in ('TLP-2026-0100', 'TLP-2026-0042', 'TLP-2026-0007')]
+    if min(sira) < 0 or sira != sorted(sira): h.append(f'Atanan görevler TLP numarasına göre azalan değil: {sira}')
+    for i in range(3):
+        sekme(pg, 'Bekleyen Talepler')
+        if pg.locator('.y-sekme-btn').count(): pg.locator('button', has_text='← Geri dön').first.click(); pg.wait_for_timeout(300)
+        pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+        pg.locator('.y-sekme-btn', has_text='Devir').first.click(); pg.wait_for_timeout(300)
+        vz = pg.locator('button', has_text='Vazgeç')
+        if vz.count() < 3: h.append(f'Devir sekmesinde {vz.count()} Vazgeç düğmesi (beklenen 3)'); break
+        pg.locator('textarea, input.metin').first.fill('deneme'); vz.nth(i).click(); pg.wait_for_timeout(400)
+        if pg.locator('.y-sekme-btn').count(): h.append(f'Vazgeç #{i + 1} Görevi Yönet ekranını kapatmadı')
+    return h + pg.hata
+
+def s_havuz_hedef_arama(t, idx):
+    """Dilim 45: Taşı ve Birleştir pencerelerinde hedef listesi yazarak aranır; eşleşme yokken işlem yapılmaz."""
+    pg = sayfa(t, idx, YON); h = []
+    pg.evaluate("""() => { const l = window.__V.havuzListe; let n = 90;
+      for (const sv of [1, 2, 3]) { const e = l.find((x) => x.seviye === sv);
+        for (const ad of ['Mavi Gökyüzü Projesi', 'Kırmızı Dağ Projesi', 'Yeşil Vadi Projesi']) l.push(Object.assign({}, e, { id: ++n, ad })); } return 1; }""")
+    sekme(pg, 'Proje Havuzu')
+    pg.locator('button', has_text='Taşı').last.click(); pg.wait_for_timeout(400)
+    ara = pg.locator('input[aria-label="Hedef ara"]')
+    if not ara.count(): return ['Taşı penceresinde hedef arama kutusu yok']
+    sec = pg.locator('select[aria-label="Yeni üst kayıt"]')
+    tum = sec.locator('option').count()
+    ara.fill('KIRMIZI dağ'); pg.wait_for_timeout(200)
+    kal = sec.locator('option').all_inner_texts()
+    if not kal or len(kal) >= tum or any('Kırmızı' not in x for x in kal): h.append(f'Arama süzmedi ({tum} → {len(kal)}): {kal[:3]}')
+    ara.fill('zzzzz'); pg.wait_for_timeout(200)
+    pg.locator('.hv-mod button.ana').first.click(); pg.wait_for_timeout(300)
+    if cagrilar(pg, 'havuzTasi') or cagrilar(pg, 'havuzBirlestir'): h.append('eşleşme yokken Taşı çağrıldı')
+    ara.fill(''); pg.wait_for_timeout(200)
+    if sec.locator('option').count() != tum: h.append('Aramayı temizleyince liste geri gelmedi')
+    return h + pg.hata
+
+def s_talep_eden(t, idx):
+    """Dilim 45: vekâleten talepte Proje Sorumlusu telefonunun yanında (Talep Eden: Ad) görünür; vekâlet yoksa görünmez."""
+    ilet = lambda v: {'talepId': 2, 'kod': 'TLP-0002', 'sahaNotu': None, 'sorumluAd': 'Örnek Personel 1', 'sorumluGsm': '0532 111 11 11', 'vekilAdi': v, 'atananlar': []}
+    h = []
+    for v in ('Vekil Kişi', None):
+        pg = sayfa(t, idx, YON, {'talepIletisim': ilet(v)})
+        sekme(pg, 'Bekleyen Talepler'); pg.wait_for_timeout(500)
+        m = metin(pg); var = '(Talep Eden: Vekil Kişi)' in m
+        if v and not var: h.append('vekilAdi varken "(Talep Eden: …)" görünmüyor')
+        if not v and 'Talep Eden' in m: h.append('vekâlet yokken "Talep Eden" görünüyor')
+        h += pg.hata; pg.close()
+    return h
+
+def s_takvim_xlsx_sablon(t, idx):
+    """Dilim 45: Şablon düğmesi .xlsx üretir (takvimSablonXlsx); CSV dosyaKaydet'i çağrılmaz."""
+    pg = sayfa(t, idx, YON, {'takvimSablonXlsx': {'iptal': False, 'yol': 'C:\\\\x\\\\Akademik_Kurumsal_Takvim_2026.xlsx', 'satir': 3}}); h = []
+    sekme(pg, 'Akademik Takvim')
+    b = pg.locator('button', has_text='Excel Şablonu İndir')
+    if not b.count() or '.xlsx' not in b.first.inner_text(): return ['Şablon düğmesi .xlsx değil']
+    b.first.click(); pg.wait_for_timeout(400)
+    c = cagrilar(pg, 'takvimSablonXlsx')
+    if not c: h.append('takvimSablonXlsx çağrılmadı')
+    elif not isinstance(c[0]['args'].get('yil'), int) or not isinstance(c[0]['args'].get('satirlar'), list): h.append('yıl/satırlar gönderilmedi')
+    if cagrilar(pg, 'dosyaKaydet'): h.append('CSV kaydı (dosyaKaydet) hâlâ çağrılıyor')
+    return h + pg.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

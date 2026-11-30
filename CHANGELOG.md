@@ -3,6 +3,14 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 45 – Atanan görev düzeltmeleri, havuz arama, Talep Eden, .xlsx takvim şablonu (2026-11-30) — dal `dilim-45-duzeltmeler`
+- 1) Bekleyen/Atanan talep listesi TLP-YYYY-XXXX numarasına göre yeniden eskiye sıralanır (sayısal karşılaştırma).
+- 2) Görevi Yönet: Devir/Erken bitiş/İptal formları hep görünür olduğundan Vazgeç yalnız "kapalı" durumunu yeniden çiziyordu (görünür etkisi yoktu). Vazgeç artık formdaki değişiklikleri atar ve Görevi Yönet ekranını kapatır (tüm Vazgeç düğmeleri).
+- 3) Proje Havuzu Taşı ve Birleştir pencerelerinde hedef listesi yazarak aranır (sözcük bazlı, Türkçe harf duyarsız, "N / M hedef" sayacı); eşleşme yokken işlem engellenir.
+- 4) SQL 029: vekâleten açılan talepte (açan hesap ≠ talep sahibi; eski araç aktarımı hariç) sorumlu telefonunun yanında `(Talep Eden: Ad Soyad)` gösterilir — talep kartı, atama paneli, Haftalık Özet hücresi/detayı, izin-rapor senaryo penceresi. Yeni: `fn_hesap_sicil`, `fn_talep_vekil_adi`; `sp_talep_iletisim` ve `sp_matris_hafta` `vekil_adi/vekilAdi` döndürür. SINANMADI (gerçek sunucu).
+- 5) Akademik Takvim şablonu artık gerçek `.xlsx` (köprü `takvimSablonXlsx`): Tarih sütunu GG.AA.YYYY biçimli gerçek Excel tarihi, tür/dilim listeli, ikinci sayfa yönerge. Ayrıştırıcı sağlamlaştırıldı: Excel sayısal tarihi ("Genel" biçimli hücre dahil), 2 haneli yıl, `-` `/` ayraçları, ISO (saatli/T'li), "29 Ekim 2026", NBSP/baştaki kesme; 1904 tarih sistemi; başlıklı dosya yanlışlıkla STANDART satır sayılmaz. CSV şablon düğmesi kaldırıldı.
+- Test: xUnit `TakvimSablonTests` (gidiş-dönüş, 18 tarih yazımı), SqlTests vekil adı, arayüz senaryoları `atanan_sirala_vazgec`, `havuz_hedef_arama`, `talep_eden`, `takvim_xlsx_sablon`. `tools/kontrol_tarama.py` içindeki `re.search` argüman hatası düzeltildi.
+- Oturum devir notu: yapıldı = kod + testler + belgeler; yapılacak = CI sonucu, gerçek sunucuda `docs/test-dilim-45.md`.
 ### Dilim 44 – CANLI'da sade Sistem sayfası (2026-11-30) — dal `dilim-44-canli-sade`
 - Neden: sistem CANLI'ya geçtikten sonra "Canlıya geçiş" kartı "Ortam şu an TEST: Eksik" ve pasif düğme gösteriyordu (yanıltıcı); Eski veri sekmesi artık işe yaramıyor.
 - Arayüz: ortam CANLI ise kart tek satır ("Sistem CANLI ortamda…"); TEST'te eski kontrol listesi aynen. Ayarlar › **Eski veri** sekmesi ve `004_eski_veri.js` kaldırıldı. Köprü komutları (`eskiVeriDenetle` vb.) sunucu tarafında kaldı; arayüzde kullanılmayan komut olarak bilgi satırı verir.
