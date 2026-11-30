@@ -31,7 +31,7 @@ function tercihYaz(v) { try { localStorage.setItem('gorunum', v); } catch (e) { 
 // Metin dosyası kaydı (CSV/TXT): WebView2'de <a download> çalışmadığından C# kayıt penceresi (dosyaKaydet) kullanılır. Tarayıcıda (önizleme) bağlantıya düşer.
 async function dosyaKaydet(ad, metin) {
   try {
-    const r = await Kopru.cagir('dosyaKaydet', { ad, metin });
+    const r = await Kopru.cagir('dosyaKaydet', { ad, metin, sayfa: denetimSayfaKodu() });
     if (r && r.iptal) return false;
     toast('Dosya kaydedildi.', 'iyi'); return true;
   } catch (e) {

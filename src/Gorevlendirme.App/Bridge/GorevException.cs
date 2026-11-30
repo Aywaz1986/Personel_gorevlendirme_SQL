@@ -4,5 +4,7 @@ namespace Gorevlendirme;
 public class GorevException : Exception
 {
     public string Code { get; }
-    public GorevException(string code, string message) : base(message) => Code = code;
+    /// <summary>Sunucunun özel hata numarası (50023, 50024, 50030, 50031 …); yoksa 0. Denetim olayı bundan türetilir.</summary>
+    public int Numara { get; }
+    public GorevException(string code, string message, int numara = 0) : base(message) { Code = code; Numara = numara; }
 }

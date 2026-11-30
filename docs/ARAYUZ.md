@@ -5,7 +5,7 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 
 | Komut | Args | Dönüş | Kapı | Not |
 |---|---|---|---|---|
-| `uygulamaKapat` | – | `{kapaniyor}` | – | Boşta zaman aşımı (Dilim 33): Sorumlu/Saha 20 dk işlemsizse arayüz uygulamayı kapatır. |
+| `uygulamaKapat` | `neden?` (`zamanAsimi`) | `{kapaniyor}` | – | Boşta zaman aşımı (Dilim 33): Sorumlu/Saha 20 dk işlemsizse arayüz uygulamayı kapatır. `neden: zamanAsimi` ise (Dilim 43) kapanmadan önce `ZAMAN_ASIMI` olayı olay_log'a yazılır. |
 | `ping` | – | `{pong, time}` | – | |
 | `runtime` | – | uygulama/WebView2 sürümü, Windows kullanıcısı | – | |
 | `baglantiDene` | – | `{kayit:false}` ya da bağlantı sonucu (`kaynak`: ortak/ozluk/yerel) | – | `Gorevlendirme.baglanti.json` → `Ozluk.baglanti.json` → kullanıcıya özel (DPAPI) sırasıyla |
@@ -98,7 +98,7 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 ## Dilim 8 komutları (iptal, erken bitiş, ikame, revize, devir)
 | Komut | Girdi | Çıktı | Yetki | Not |
 |---|---|---|---|---|
-| `dosyaKaydet` | `ad (.csv/.txt), metin` | `{iptal, yol?}` | herkes (kapı yok) | C# kayıt penceresi açar; UTF-8 BOM ile yazar |
+| `dosyaKaydet` | `ad (.csv/.txt), metin, sayfa?` | `{iptal, yol?}` | herkes (kapı yok) | C# kayıt penceresi açar; UTF-8 BOM ile yazar. Kaydedilirse (Dilim 43) `sayfa` koduna göre `DISA_AKTARIM` olayı yazılır (`ayarlar:log` → `LOG_CSV_AKTAR`). |
 | `talepProjeDegistir` | `talepId, ana, alt?, faaliyet, konum, neden?` | `{id, havuzId}` | Yönetici | yalnız KISMEN/TAMAMEN_ATANDI; adlarla yol çözülür (yoksa oluşturulur; pasif/birleştirilmiş ad reddedilir); atamalar korunur, bildirim + log |
 | `talepIptal` | `id, neden` (≥3) | `{tamam}` | Yönetici; Sorumlu kendi talebi | yalnız KISMEN/TAMAMEN_ATANDI ve geçmiş günü AKTIF atama yoksa; atamalar kalkar, kişilere `GOREV_IPTAL` bildirimi |
 | `talepErkenBitir` | `id, yeniSon, neden` | `{talepId, durum}` | Yönetici; Sorumlu kendi talebi | yeni son gün sonrası gün ve atamalar kalkar (`ERKEN_BITIS` bildirimi) |
@@ -151,3 +151,17 @@ Dilim 19: yeni komut yok; Haftalık Özet arayüzü yeniden düzenlendi (bkz. do
 Dilim 20: `eslestirmeListe` + `sonZaman, sonKullanici`; `eslestirmeKaydet` rol `DISI` kabul eder (019_yetki_kapsam_disi.sql).
 
 Dilim 24: yeni komut yok; `takvimOzet` + `akademikGun`; `takvimKaydet`/`takvimUygula` tür `AKADEMIK` kabul eder (021).
+
+## Dilim 43 – Denetim Merkezi (İşlem Günlüğü)
+Çift katmanlı denetim: `gorev.islem_log` (veri değişiklikleri, süresiz) + `gorev.olay_log` (okuma, dışa aktarım, oturum, 50023/50024 engelleri, arayüz hareketleri; saklama `OLAY_SAKLAMA_AY`, varsayılan 12 ay). Kullanıcıyı sunucu yazar. Ayrıntı: `docs/MIMARI.md` "Denetim Merkezi".
+
+| Komut | Bağımsız değişken | Dönüş | Yetki | Not |
+|---|---|---|---|---|
+| `denetimListe` | `bas?, bit?, katman? (ISLEM/OLAY), alan?, tip?, q?, ust? (≤5000), ac?` | `[{kayitNo, katman, zaman, alan, tip, islem, yordam, kullanici, adSoyad, surum, nesne, nesneNo, ayrinti, bugun}]` | Yönetici | İki katmanın birleşimi, en yeni önce. `ac: true` ise ekranın açılışı `LOG_GORUNTULE` olarak yazılır. |
+| `denetimOzet` | – | `[{katman, alan, tip, adet, bugun, son}]` | Yönetici | KPI şeridi ve alan kartları için tüm süre sayaçları |
+| `denetimKapsam` | – | `[{yordam, yazar, islemLog, olayLog}]` | Yönetici | Sunucudaki yordam tanımlarından veri yazan yordamların `islem_log`'a yazıp yazmadığı (sezgisel) |
+| `olayTemizle` | `onay` (`TEMIZLE`) | `{silinen, saklamaAy}` | Yönetici | Saklama süresi dolan `olay_log` kayıtlarını siler; `islem_log`'a dokunmaz; işlem `islem_log`'a yazılır |
+| `olayToplu` | `olaylar: [{a (alan), t (Sekme/Düğme/Kart/Satır/Filtre/Sayfa/Pencere/Seçim), ad}]` | `{yazilan}` | kayıtlı kullanıcı | Arayüzün 10 sn'lik yığını; alan/tür beyaz listeyle doğrulanır, etiket 60 karaktere kısaltılır, en çok 300 olay; girilen değerler gönderilmez |
+| `oturumBildir` | `durum` (`ac`/`yetkisiz`/`surum_red`/`kapat`), `ayrinti?` | `{kaydedildi}` | herkes (kapı yok) | Giriş, yetkisiz giriş, sürüm reddi olayı. Kayıtsız hesap yalnız `OTURUM` tipinde yazabilir. Pencere kapanışı (`OTURUM_KAPAT`) uygulama tarafından yazılır. |
+
+Merkezi olay kancası (`Bridge`): başarılı `izinListe`, `raporListe`, `analizPersonel`, `analizPersonelDetay` (OKUMA); `matrisExcel`, `analizExcel`, `dosyaKaydet` (DISA_AKTARIM; kayıt penceresi iptal edilmişse yazılmaz) için olay yazılır. Herhangi bir komut 50023/50024/50030/50031 ile reddedilirse hata olayı (`YETKI_HATASI`/`DOGRULAMA`) yazılır. Rapor evrakı açılışı sunucuda (`sp_rapor_evrak`) yazılır. Olay yazımı en iyi çabadır: başarısızlığı komutu bozmaz.

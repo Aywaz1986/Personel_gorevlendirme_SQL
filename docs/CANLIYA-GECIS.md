@@ -28,3 +28,7 @@
 - Veri sorunu (acil): önce yedek alın; `tools/sql/gorev_geri_donus.sql` (`TESTE-DON`) ORTAM'ı TEST'e çevirir; sonra gerekirse `gorev_sifirla.sql` + yeniden aktarım. Özlük verisi (dbo) etkilenmez.
 - Son çare: 1. adımdaki yedek (IT) — yalnız Özlük'ü de etkiler; önce IT ile görüşün.
 - Sonunda `dbo_iz.sql` yeniden çalıştırılıp 1. adımdaki sonuçla aynı olduğu doğrulanır.
+
+## Denetim Merkezi (Dilim 43)
+- CANLI'ya geçmeden önce Dilim 43 (şema 28) uygulanmış olmalı: `gorev.olay_log` geçmişi (oturum, okuma, dışa aktarım) canlı geçişten önceki döneme geriye dönük yazılamaz.
+- Saklama: `OLAY_SAKLAMA_AY` (varsayılan 12). `islem_log` süresiz tutulur.

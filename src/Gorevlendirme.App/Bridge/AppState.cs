@@ -4,7 +4,11 @@ namespace Gorevlendirme;
 public class AppState
 {
     public WebViewLocator.Result Runtime { get; }
-    public SqlService? Sql { get; set; }
+    private SqlService? _sql;
+    public SqlService? Sql { get => _sql; set { if (!ReferenceEquals(_sql, value)) { OturumAcildi = false; OturumKapandi = false; } _sql = value; } }
+    /// <summary>Bu bağlantıda OTURUM_AC / kapanış olayı yazıldı mı (Denetim Merkezi, olay_log). Bağlantı değişince sıfırlanır.</summary>
+    public bool OturumAcildi { get; set; }
+    public bool OturumKapandi { get; set; }
     /// <summary>Sürüm kapısı engeli (eski exe / yeni şema). Doluysa kapı gerektiren komutlar çalışmaz.</summary>
     public string? Engel { get; set; }
 

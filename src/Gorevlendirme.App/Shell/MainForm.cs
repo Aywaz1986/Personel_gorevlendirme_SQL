@@ -13,6 +13,14 @@ public class MainForm : Form
         Font = new Font("Segoe UI", 12f), Text = "Başlatılıyor...", BackColor = Color.White,
     };
     private Bridge? _bridge;
+    private AppState? _state;
+
+    /// <summary>Pencere kapatılırken oturum kapanışı olay_log'a yazılır (en iyi çaba, en çok 3 sn bekler).</summary>
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        try { if (_state is { Sql: not null }) Task.Run(() => DenetimService.OturumYazAsync(_state, "kapat", null)).Wait(3000); } catch (Exception) { /* kapanışı engellemez */ }
+        base.OnFormClosing(e);
+    }
 
     public MainForm()
     {
@@ -84,7 +92,9 @@ public class MainForm : Form
             AnalizCommands.Register(reg);
             CanliCommands.Register(reg);
             SenaryoCommands.Register(reg);
+            DenetimCommands.Register(reg);
             var state = new AppState(loc);
+            _state = state;
             _bridge = new Bridge(core, state, reg);
             core.WebMessageReceived += async (_, e) =>
             {
