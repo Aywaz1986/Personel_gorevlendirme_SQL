@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 44 – CANLI'da sade Sistem sayfası (2026-11-30) — dal `dilim-44-canli-sade`
+- Neden: sistem CANLI'ya geçtikten sonra "Canlıya geçiş" kartı "Ortam şu an TEST: Eksik" ve pasif düğme gösteriyordu (yanıltıcı); Eski veri sekmesi artık işe yaramıyor.
+- Arayüz: ortam CANLI ise kart tek satır ("Sistem CANLI ortamda…"); TEST'te eski kontrol listesi aynen. Ayarlar › **Eski veri** sekmesi ve `004_eski_veri.js` kaldırıldı. Köprü komutları (`eskiVeriDenetle` vb.) sunucu tarafında kaldı; arayüzde kullanılmayan komut olarak bilgi satırı verir.
+- Test: `ui_senaryo.py` yeni senaryo `canli_sade`.
+- Oturum devir notu: yapıldı = kod + senaryo + yerel kontroller; yapılacak = kılavuz 8.8, PR, CI.
 ### Dilim 43 – Denetim Merkezi / çift katmanlı işlem günlüğü (2026-11-30) — DEVAM EDİYOR (dal `dilim-43-olay-log`, main'den)
 - Neden: günlük yalnız veri değişikliklerini kaydediyordu; giriş/çıkış, zaman aşımı, hassas okuma (rapor evrakı), dışa aktarım, yetkisiz deneme ve arayüz hareketleri izlenmiyordu. Prototip (`İşlem Günlüğü – Denetim Merkezi`) bire bir uygulandı.
 - SQL göç **028** (sınanmadı: SQL Server gerekir; CI `DenetimTests`): `gorev.olay_log` (değiştirilemez; UPDATE reddedilir, DELETE yalnız saklama temizliği oturum bayrağıyla), `fn_denetim_alan`, `sp_olay_yaz` (kullanıcıyı sunucu yazar; kayıtsız hesap yalnız OTURUM), `sp_denetim_liste` (iki katmanın birleşimi; `@ac` açılışı `LOG_GORUNTULE` yazar), `sp_denetim_ozet`, `sp_denetim_kapsam` (veri yazan yordamların islem_log kapsamı), `sp_olay_temizle` (OLAY_SAKLAMA_AY, varsayılan 12 ay; yalnız Yönetici; islem_log'a dokunmaz). Eksik izler kapatıldı: `sp_bildirim_okundu` → `BILDIRIM_OKUNDU` (islem_log); `sp_rapor_evrak` → `RAPOR_EVRAK_AC` (olay_log, sunucuda: arayüzü atlayan çağrı da kayda geçer).

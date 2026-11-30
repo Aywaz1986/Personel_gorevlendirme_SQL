@@ -47,6 +47,15 @@ async function sistemIcerik() {
 /* Canlıya geçiş kontrolü (Dilim 10): zorunlu maddeler tamamsa tek yönlü TEST → CANLI. */
 async function canliKart(sonra) {
   const kart = h('section', { class: 'kart' }, h('h2', null, 'Canlıya geçiş'));
+  // Ortam zaten CANLI ise geçiş kontrol listesi anlamsızdır (tek yönlü geçiş yapıldı): tek satır göster.
+  try {
+    const ilk = await Kopru.cagir('canliKontrol');
+    const ort = ilk.find((k) => k.sira === 1);
+    if (ort && !ort.tamam && /CANLI/.test(String(ort.ayrinti))) {
+      kart.append(mesajKutu('iyi', 'Sistem CANLI ortamda. Canlıya geçiş tamamlandı; sıfırlama ve eski veri aktarımı kapalıdır.'));
+      return kart;
+    }
+  } catch (e) { /* kontrol okunamazsa normal kart akışı hatayı gösterir */ }
   const govde = h('tbody'); const msj = h('div');
   const onay = h('input', { class: 'metin', placeholder: 'onay için CANLI yazın', style: 'max-width:200px' });
   const minS = h('input', { class: 'metin', placeholder: 'asgari sürüm (örn. 1.0.0)', style: 'max-width:200px' });

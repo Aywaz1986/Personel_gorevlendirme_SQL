@@ -305,7 +305,24 @@ def s_olay_zaman_asimi_sirasi(t, idx):
     elif 'olayToplu' in cm and cm.index('olayToplu') > cm.index('uygulamaKapat'): h.append('bekleyen olaylar kapanıştan ÖNCE gönderilmedi')
     return h + pg.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi]
+def s_canli_sade(t, idx):
+    """Dilim 44: ortam CANLI ise Canlıya geçiş kartı tek satır; Eski veri sekmesi yok."""
+    kontrol = [{'sira': 1, 'kontrol': 'Ortam şu an TEST', 'zorunlu': True, 'tamam': False, 'ayrinti': 'ORTAM = CANLI'},
+               {'sira': 2, 'kontrol': 'En az bir aktif Merkez Yönetici', 'zorunlu': True, 'tamam': True, 'ayrinti': 'Yönetici sayısı: 2'}]
+    h = []
+    for ad, veri, canli in (('CANLI', {'canliKontrol': kontrol}, True), ('TEST', None, False)):
+        pg = sayfa(t, idx, YON, veri)
+        pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
+        if pg.locator('button', has_text='Eski veri').count(): h.append(ad + ': Eski veri sekmesi görünüyor')
+        pg.locator('button', has_text='Sistem').first.click(); pg.wait_for_timeout(500)
+        m = metin(pg)
+        if canli and ('Sistem CANLI ortamda' not in m or 'Zorunlu maddeler' in m or pg.locator('button', has_text='Canlıya geç').count()):
+            h.append('CANLI: kart sadeleşmedi')
+        if not canli and 'Canlıya geç' not in m: h.append('TEST: kontrol listesi kayboldu')
+        h += [ad + ': ' + x for x in pg.hata]; pg.close()
+    return h
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
