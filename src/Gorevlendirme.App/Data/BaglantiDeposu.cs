@@ -44,11 +44,11 @@ public static class SharedConnection
     public const string FileName = "Gorevlendirme.baglanti.json";
     public const string OzlukFileName = "Ozluk.baglanti.json";
 
-    private static string Klasor => Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+    private static string Klasor => CalismaYeri.Klasor;
     public static string DefaultPath => Path.Combine(Klasor, FileName);
     public static string OzlukPath => Path.Combine(Klasor, OzlukFileName);
 
-    private record Dosya(string Server, string Database, bool Encrypt = true, bool Trust = false);
+    private record Dosya(string Server, string Database, bool Encrypt = true, bool Trust = false, int ZamanAsimi = 0);
     private static readonly JsonSerializerOptions Secenek = new() { PropertyNameCaseInsensitive = true, WriteIndented = true };
 
     /// <summary>Sunucu ve veritabanı adı doğrulaması; hata iletisini döndürür, geçerliyse null.</summary>
@@ -68,7 +68,7 @@ public static class SharedConnection
             if (!File.Exists(path)) return null;
             var d = JsonSerializer.Deserialize<Dosya>(File.ReadAllText(path), Secenek);
             if (d is null || Dogrula(d.Server, d.Database) is not null) return null;
-            return new ConnInfo(d.Server.Trim(), d.Database.Trim(), true, "", "", d.Encrypt, d.Trust);
+            return new ConnInfo(d.Server.Trim(), d.Database.Trim(), true, "", "", d.Encrypt, d.Trust, ConnInfo.ZamanAsimiAyarla(d.ZamanAsimi));
         }
         catch { return null; }
     }

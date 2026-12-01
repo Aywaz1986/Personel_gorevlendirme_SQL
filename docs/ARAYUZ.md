@@ -7,10 +7,11 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 |---|---|---|---|---|
 | `uygulamaKapat` | `neden?` (`zamanAsimi`) | `{kapaniyor}` | – | Boşta zaman aşımı (Dilim 33): Sorumlu/Saha 20 dk işlemsizse arayüz uygulamayı kapatır. `neden: zamanAsimi` ise (Dilim 43) kapanmadan önce `ZAMAN_ASIMI` olayı olay_log'a yazılır. |
 | `ping` | – | `{pong, time}` | – | |
-| `runtime` | – | uygulama/WebView2 sürümü, Windows kullanıcısı | – | |
+| `runtime` | – | uygulama/WebView2 sürümü, Windows kullanıcısı, `calismaYeri`, `kaynakKlasor` | – | |
 | `baglantiDene` | – | `{kayit:false}` ya da bağlantı sonucu (`kaynak`: ortak/ozluk/yerel) | – | `Gorevlendirme.baglanti.json` → `Ozluk.baglanti.json` → kullanıcıya özel (DPAPI) sırasıyla |
 | `baglan` | `server, database, encrypt, trust, kaydet` | `{kayit, bagli, info, sunucu, veritabani}` | – | yalnız Windows kimliği |
 | `baglantiKapat` / `baglantiUnut` | – | `{tamam}` | – | Unut: kayıtlı bağlantıyı siler |
+| `baglantiTani` | – | `{metin, calismaYeri}` | – | Dilim 46: son başarısız bağlantının tanı metni (parola yok); bağlantı gerekmez |
 | `baglantiBilgi` | – | `{kayit, kaynak, pencere:{x,y,w,h}\|null}` | – | bağlantı gerekmez; sunucu adı DÖNMEZ |
 | `varsayilanBaglantiYaz` | `server, database, encrypt, trust` | `{tamam, yol}` | Yönetici | exe klasörüne `Gorevlendirme.baglanti.json`; yazılamazsa `dosya` hatası |
 | `varsayilanBaglantiSil` / `varsayilanBaglantiDurum` | – | `{tamam, silindi}` / `{mevcut, yol, sunucu, veritabani, ozlukDosyasi}` | Yönetici | |

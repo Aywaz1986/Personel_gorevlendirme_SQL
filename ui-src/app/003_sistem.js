@@ -23,6 +23,7 @@ async function sistemIcerik() {
       ekle('Asgari uygulama sürümü', s.asgari ?? '-');
       ekle('Ortam', s.ortam ? rozet(s.ortam, s.ortam === 'CANLI' ? 'kotu' : 'iyi') : '-');
       ekle('Hesap', s.hesap || '-');
+      try { const ty = await Kopru.cagir('baglantiTani'); ekle('Çalışma yeri', ty.calismaYeri || '-'); } catch (e) { /* çalışma yeri okunamazsa satır gösterilmez */ }
       msj.replaceChildren(mesajKutu(s.durum === 'tamam' ? 'iyi' : (s.engelle ? 'kotu' : 'uyari'), s.mesaj));
       const d = await Kopru.cagir('semaDurum').catch(() => null);
       kur.hidden = !(d && d.bekleyen.length > 0 && d.sahipUygun);

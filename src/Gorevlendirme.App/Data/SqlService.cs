@@ -14,7 +14,7 @@ public class SqlService
             DataSource = c.Server,
             InitialCatalog = c.Database,
             ApplicationName = "Gorevlendirme",
-            ConnectTimeout = 20,
+            ConnectTimeout = ConnInfo.ZamanAsimiAyarla(c.ZamanAsimi),
             CommandTimeout = 120,
             Pooling = true,
             Encrypt = c.Encrypt ? SqlConnectionEncryptOption.Mandatory : SqlConnectionEncryptOption.Optional,

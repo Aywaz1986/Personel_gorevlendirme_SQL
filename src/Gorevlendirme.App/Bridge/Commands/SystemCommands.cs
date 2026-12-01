@@ -22,6 +22,8 @@ public static class SystemCommands
                 webview2Kaynak = st.Runtime.Source,
                 webview2Surum = st.Runtime.Version,
                 windowsKullanici = Environment.UserDomainName + "\\" + Environment.UserName,
+                calismaYeri = CalismaYeri.Ozet(),
+                kaynakKlasor = CalismaYeri.KaynakKlasor,
             }));
     }
 }

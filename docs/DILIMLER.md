@@ -182,3 +182,6 @@ Bkz. CHANGELOG Dilim 44.
 
 ## Dilim 45 – Düzeltmeler (Murat 30.11.2026)
 Bkz. CHANGELOG Dilim 45.
+
+## Dilim 46 – Yerel kopyadan çalışma (Murat 1.12.2026)
+Bkz. CHANGELOG Dilim 46. Ağ klasöründen açılan exe, TLS el sıkışması zaman aşımına uğruyordu; yerel kopyadan çalışınca bağlanıyor.
