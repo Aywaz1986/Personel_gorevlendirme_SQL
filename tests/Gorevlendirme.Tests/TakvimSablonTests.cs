@@ -9,6 +9,31 @@ public class TakvimSablonTests
     private static List<TakvimSatir> Oku(byte[] xlsx, int? yil = 2026) => TakvimCozumleyici.Oku(XlsxOkuyucu.Oku(xlsx), yil).Satirlar;
     private static List<TakvimSatir> Metin(string m) => TakvimCozumleyici.Oku(TakvimCozumleyici.MetinSatirlari(m), 2026).Satirlar;
 
+    /// <summary>Dilim 46 hatası: köprü yanıtında alanlar PascalCase gidiyor, arayüz x.baslangic okuyup boş tarih gönderiyordu.</summary>
+    [Fact]
+    public void Kopru_yaniti_alan_adlari_arayuzun_bekledigi_kucuk_harfle_gider()
+    {
+        var o = TakvimCozumleyici.Oku(TakvimCozumleyici.MetinSatirlari("23.04.2026;Resmi Tatil;Tam Gün;Bayram"), 2026);
+        var json = System.Text.Json.JsonSerializer.Serialize(new { satirlar = o.Satirlar, yil = o.Yil, mod = o.Mod });
+        using var d = System.Text.Json.JsonDocument.Parse(json);
+        var s0 = d.RootElement.GetProperty("satirlar")[0];
+        foreach (var k in new[] { "sira", "baslangic", "bitis", "zaman", "tur", "ad", "yillik" }) Assert.True(s0.TryGetProperty(k, out _), k);
+        Assert.Equal("2026-04-23", s0.GetProperty("baslangic").GetString());
+    }
+
+    [Theory]
+    [InlineData("excel_kayitli_takvim.xlsx", 24)]
+    [InlineData("uygulama_sablonu.xlsx", 3)]
+    public void Kullanici_dosyalari_okunur(string ad, int adet)
+    {
+        var l = Oku(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", ad)));
+        Assert.Equal(adet, l.Count);
+        Assert.Equal("2026-01-01", l[0].Baslangic);
+        Assert.All(l, x => Assert.False(string.IsNullOrEmpty(x.Baslangic)));
+        Assert.Equal("TAM", l[0].Zaman);
+        Assert.Equal("RESMI", l[0].Tur);
+    }
+
     [Fact]
     public void Sablon_xlsx_yuklemede_gidis_donus_ayni_satirlari_verir()
     {

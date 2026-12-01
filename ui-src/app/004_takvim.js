@@ -287,6 +287,7 @@ ${sekme === 'RANGE' ? `<div class="form-grid-2"><div><label class="form-label" f
       const o = await takvimDosyaOku(inp.files[0]);
       const ok = o.xlsx ? await Kopru.cagir('takvimXlsxOku', { base64: o.xlsx, yil: D.yil }) : await Kopru.cagir('takvimMetinOku', { metin: o.metin, yil: D.yil });
       if (!ok.satirlar.length) { kutuEl.textContent = 'Dosyada tarih satırı bulunamadı.'; return; }
+      if (ok.satirlar.some((x) => !x.baslangic)) { kutuEl.textContent = 'Başlangıç tarihi okunamadı: dosyadaki Tarih sütunu boş ya da tanınmayan biçimde.'; return; }
       const satirlar = ok.satirlar.map((x, i) => ({ sira: i + 1, baslangic: x.baslangic, bitis: x.bitis || x.baslangic, zaman: x.zaman, tur: x.tur, ad: x.ad, yillik: x.yillik !== undefined ? x.yillik : x.tur === 'IDARI' }));
       const on = await Kopru.cagir('takvimOnizle', { satirlar });
       D.sablon = satirlar;
