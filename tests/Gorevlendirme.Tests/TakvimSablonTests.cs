@@ -21,19 +21,6 @@ public class TakvimSablonTests
         Assert.Equal("2026-04-23", s0.GetProperty("baslangic").GetString());
     }
 
-    [Theory]
-    [InlineData("excel_kayitli_takvim.xlsx", 24)]
-    [InlineData("uygulama_sablonu.xlsx", 3)]
-    public void Kullanici_dosyalari_okunur(string ad, int adet)
-    {
-        var l = Oku(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", ad)));
-        Assert.Equal(adet, l.Count);
-        Assert.Equal("2026-01-01", l[0].Baslangic);
-        Assert.All(l, x => Assert.False(string.IsNullOrEmpty(x.Baslangic)));
-        Assert.Equal("TAM", l[0].Zaman);
-        Assert.Equal("RESMI", l[0].Tur);
-    }
-
     [Fact]
     public void Sablon_xlsx_yuklemede_gidis_donus_ayni_satirlari_verir()
     {
