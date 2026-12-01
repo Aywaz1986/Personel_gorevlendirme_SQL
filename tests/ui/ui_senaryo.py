@@ -394,7 +394,26 @@ def s_takvim_xlsx_sablon(t, idx):
     if cagrilar(pg, 'dosyaKaydet'): h.append('CSV kaydı (dosyaKaydet) hâlâ çağrılıyor')
     return h + pg.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon]
+def s_baglanti_tani(t, idx):
+    """Dilim 46: bağlantı hatasında tanı kutusu açılır ve metin gösterilir; Sistem sayfasında Çalışma yeri satırı vardır."""
+    tani = '=== Görevlendirme bağlantı tanısı ===\nÇalışma yeri   : Ağ klasöründen\n--- Ön yorum ---\nBu bir yetki hatası değildir.'
+    pg = sayfa(t, idx, YON, {'baglantiDene': {'__hata': 'Bağlanılamadı: pre-login handshake'}, 'baglantiTani': {'metin': tani, 'calismaYeri': 'Ağ klasöründen'}}); h = []
+    if 'Sunucuya bağlanılamadı' not in metin(pg): return ['Bağlantı hata ekranı açılmadı']
+    pg.locator('#tani-ac').click(); pg.wait_for_timeout(300)
+    if 'yetki hatası değildir' not in pg.locator('#tani-metin').input_value(): h.append('Tanı metni gösterilmedi')
+    if not pg.locator('#tani-kopya').count(): h.append('Kopyala düğmesi yok')
+    if not cagrilar(pg, 'baglantiTani'): h.append('baglantiTani çağrılmadı')
+    return h + pg.hata
+
+def s_calisma_yeri(t, idx):
+    """Dilim 46: Sistem sayfası Çalışma yeri satırını gösterir."""
+    pg = sayfa(t, idx, YON, {'baglantiTani': {'metin': '', 'calismaYeri': 'Yerel kopya'}}); h = []
+    pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
+    pg.locator('button', has_text='Sistem').first.click(); pg.wait_for_timeout(500)
+    if 'Çalışma yeri' not in metin(pg) or 'Yerel kopya' not in metin(pg): h.append('Çalışma yeri satırı yok')
+    return h + pg.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

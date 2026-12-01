@@ -19,6 +19,7 @@ function bilgiEkrani(durum, mesaj) {
     h('p', { style: 'margin:0;color:var(--soluk)' }, aciklama),
     mesaj && durum !== 'yok' ? h('div', { class: 'mesaj kotu', style: 'text-align:left;white-space:pre-wrap;width:100%;box-sizing:border-box' }, mesaj) : null,
     durum === 'yok' ? null : h('button', { class: 'ana', onclick: () => otoBaglan() }, 'Yeniden dene'),
+    durum === 'baglanamadi' ? taniKutusu() : null,
     h('p', { style: 'margin:6px 0 0;font-size:11px' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(durum === 'yok' ? '' : mesaj); } }, 'Yönetici: bağlantı ayarları')))));
 }
 
@@ -203,4 +204,25 @@ function baglantiPenceresi() {
 function gecerliKonumKlemp(e2) {
   const r = e2.getBoundingClientRect();
   e2.style.left = Math.max(0, Math.min(r.left, innerWidth - 60)) + 'px'; e2.style.top = Math.max(0, Math.min(r.top, innerHeight - 40)) + 'px';
+}
+
+// Bağlantı hatası tanısı (Dilim 46): IT'ye iletilebilir tek metin; parola içermez.
+function taniKutusu() {
+  const kap = h('div', { style: 'width:100%;text-align:left' });
+  const dugme = h('button', { type: 'button', id: 'tani-ac', onclick: async () => {
+    dugme.disabled = true;
+    try {
+      const t = await Kopru.cagir('baglantiTani');
+      const metin = t.metin || 'Tanı bilgisi yok (bağlantı denemesi yapılmadı).';
+      const alan = h('textarea', { id: 'tani-metin', readonly: true, rows: 12, style: 'width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:11px' });
+      alan.value = metin;
+      const kopya = h('button', { type: 'button', id: 'tani-kopya', onclick: async () => {
+        try { await navigator.clipboard.writeText(metin); } catch (e) { alan.select(); document.execCommand('copy'); }
+        toast('Tanı bilgisi kopyalandı.');
+      } }, 'Tanı bilgisini kopyala');
+      kap.replaceChildren(alan, h('div', { style: 'margin-top:6px' }, kopya));
+    } catch (e) { kap.replaceChildren(h('div', { class: 'mesaj kotu' }, e.message)); }
+  } }, 'Tanı bilgisini göster');
+  kap.append(dugme);
+  return kap;
 }

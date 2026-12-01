@@ -13,6 +13,7 @@ KADRO = [
 VERI = {
   "baglantiDene": {"kayit": True, "bagli": True, "kaynak": "ortak", "sunucu": "ORNEKSUNUCU,1433", "veritabani": "SST_Ozluk"},
   "baglantiBilgi": {"kayit": True, "kaynak": "ortak", "pencere": None},
+  "baglantiTani": {"metin": "", "calismaYeri": "Yerel disk"},
   "varsayilanBaglantiDurum": {"mevcut": True, "yol": "C:\\Uygulama\\Gorevlendirme.baglanti.json", "sunucu": "ORNEKSUNUCU,1433", "veritabani": "SST_Ozluk", "ozlukDosyasi": False},
   "surumDurum": {"durum": "tamam", "mesaj": "Sürüm uyumlu.", "engelle": False, "uygulama": "0.1.0", "hedefSema": 3, "sema": 3, "asgari": "0.1.0", "ortam": "TEST", "hesap": "ALAN\\ornek.yonetici", "pollingSaniye": 20},
   "kadroOzet": {"toplam": 4, "aktif": 3, "sonZaman": "2026-11-16T14:20:00", "sonKullanici": "ALAN\\ornek.yonetici", "sonAyrinti": json.dumps({"okunan": 4, "eklenen": 1, "guncellenen": 2, "pasife_alinan": 1, "degismeyen": 0})},
@@ -156,6 +157,6 @@ def mock(benv):
     v = dict(VERI); v["ben"] = benv
     return """
 window.__V=%s; window.__L=[];
-window.chrome={webview:{addEventListener(t,f){window.__f=f},postMessage(m){setTimeout(()=>window.__f({data:{id:m.id,ok:true,data:(window.__V[m.cmd]!==undefined?window.__V[m.cmd]:{tamam:true})}}),0)}}};
+window.chrome={webview:{addEventListener(t,f){window.__f=f},postMessage(m){setTimeout(()=>{const v=window.__V[m.cmd];if(v&&v.__hata){window.__f({data:{id:m.id,ok:false,code:'baglanti',error:v.__hata}});return}window.__f({data:{id:m.id,ok:true,data:(v!==undefined?v:{tamam:true})}})},0)}}};
 """ % json.dumps(v)
 

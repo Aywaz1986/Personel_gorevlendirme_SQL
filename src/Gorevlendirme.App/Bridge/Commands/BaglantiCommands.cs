@@ -13,6 +13,10 @@ public static class BaglantiCommands
             return (object?)await BaglanAsync(st, c, kaydet: false, kaynak);
         });
 
+        // Son başarısız bağlantının tanı metni (Dilim 46): bağlantı yokken de çağrılır; parola içermez.
+        r.Register("baglantiTani", (st, a) =>
+            Task.FromResult<object?>(new { metin = st.SonTani ?? "", calismaYeri = CalismaYeri.Ozet() }));
+
         // Bağlantı yokken de çağrılır: kayıt var mı, hangi kaynaktan, yüzen pencerenin kurum varsayılan konumu. Sunucu adı DÖNMEZ.
         r.Register("baglantiBilgi", (st, a) =>
         {
@@ -100,8 +104,14 @@ public static class BaglantiCommands
     {
         var sql = new SqlService(c);
         object info;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         try { info = await sql.InfoAsync(); }
-        catch (Exception ex) { throw new GorevException("baglanti", "Bağlanılamadı: " + ex.Message); }
+        catch (Exception ex)
+        {
+            st.SonTani = BaglantiTani.Olustur(ex, c, kaynak, sw.Elapsed);
+            throw new GorevException("baglanti", "Bağlanılamadı: " + ex.Message);
+        }
+        st.SonTani = null;
         st.Sql = sql;
         if (kaydet) ConnectionStore.Save(c);
         return new { kayit = true, bagli = true, kaynak, info, sunucu = c.Server, veritabani = c.Database };

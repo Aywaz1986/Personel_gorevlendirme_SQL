@@ -32,6 +32,7 @@ C.push(note("**Bağlanabilmek yetki değildir.** Hesabınızın rolü çözülem
 
 C.push(h1("2. Başlarken"));
 C.push(n("Gorevlendirme.exe dosyasına çift tıklayın. Bağlantı bilgisi exe’nin klasöründeki `Gorevlendirme.baglanti.json` dosyasından (yoksa aynı klasördeki Özlük’ün `Ozluk.baglanti.json` dosyasından) okunur ve Windows kimliğinizle **kendiliğinden** bağlanır; normal kullanıcı bağlantı penceresi görmez. Bağlantı ayarı yoksa ya da sunucuya ulaşılamıyorsa sade bir bilgi ekranı çıkar (**Yeniden dene**).","n2"));
+C.push(n("Exe ortak ağ klasöründen açıldıysa uygulama kendini bilgisayarınızdaki `%LocalAppData%\\Gorevlendirme\\app` klasörüne kopyalayıp oradan yeniden başlar (güncelleme yine ortak klasördeki exe ile yapılır; Ayarlar › Sistem’de **Çalışma yeri** satırı görünür). Bağlantı hata ekranındaki **Tanı bilgisini göster / kopyala** düğmeleriyle hata ayrıntısını yöneticiye iletebilirsiniz. Yönetici, `Gorevlendirme.baglanti.json` dosyasında `yerelCalistir` (false: kapat) ve `zamanAsimi` (saniye) anahtarlarını kullanabilir.","n2"));
 C.push(n("Veritabanı şeması eski ya da kurulu değilse yalnızca **Sistem** sayfası açılır; yönetici (db_owner) **Şemayı kur / yükselt** der.","n2"));
 C.push(n("İlk yönetici, SSMS’te `tools/sql/gorev_ilk_yonetici.sql` betiğiyle bir kez atanır (uygulama içinde “beni yönetici yap” düğmesi yoktur). Sonraki yöneticileri mevcut yönetici atar; sistemde her zaman en az bir aktif yönetici bulunur.","n2"));
 C.push(p("Üst çubukta ortam rozeti görünür: **TEST** (geliştirme) ya da **CANLI**."));
