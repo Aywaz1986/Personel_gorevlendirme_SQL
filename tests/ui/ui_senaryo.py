@@ -413,7 +413,45 @@ def s_calisma_yeri(t, idx):
     if 'Çalışma yeri' not in metin(pg) or 'Yerel kopya' not in metin(pg): h.append('Çalışma yeri satırı yok')
     return h + pg.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri]
+def s_bolum_haric(t, idx):
+    """Dilim 47: Bölüm 2'de personel listesinden kişi bazlı hariç tutma (işaretleme) kaydedilir; toplu düğmeler çalışır."""
+    pg = sayfa(t, idx, YON); h = []
+    # 1002'nin kişi bazlı istisnası var (işaretleme kutusu çıkmamalı); 1010 yalnız bölüm kuralını kullanır
+    pg.evaluate("() => { window.__V.kadroListe.push({ sicilNo: '1010', adiSoyadi: 'Örnek Personel 10', bolum: 'Örnek Bölüm B', kullaniciAdi: 'ornek.p10', rol: 'SAHA', aktif: true, haric: false }); return 1; }")
+    sekme(pg, 'Kullanıcı Yetki')
+    pg.locator('tr:has-text("Örnek Bölüm B") button.yt-kisi').first.click(); pg.wait_for_timeout(300)
+    kutu = pg.locator('input.yt-haric')
+    if not kutu.count(): return ['Personel listesinde "role dahil" kutusu yok']
+    if kutu.count() != 1: h.append(f'Yalnız istisnasız kişide kutu olmalı, bulunan: {kutu.count()}')
+    if not kutu.first.is_checked(): h.append('Hariç olmayan kişi işaretli gelmedi')
+    kutu.first.uncheck(); pg.wait_for_timeout(200)
+    if 'kaydedilmedi' not in metin(pg): h.append('Kaydedilmemiş işaretleme uyarısı yok')
+    if 'rolünden hariç' not in metin(pg): h.append('Kişi kartında hariç durumu görünmüyor')
+    pg.locator('button.yt-kaydet').first.click(); pg.wait_for_timeout(500)
+    c = cagrilar(pg, 'eslestirmeHaricKaydet')
+    if len(c) != 1 or c[0]['args'].get('haric') is not True or c[0]['args'].get('sicilNolar') != ['1010']: h.append(f'eslestirmeHaricKaydet beklenen gibi çağrılmadı: {c}')
+    if not pg.locator('#haric-hepsi-haric').count(): pg.locator('tr:has-text("Örnek Bölüm B") button.yt-kisi').first.click(); pg.wait_for_timeout(300)
+    pg.locator('#haric-hepsi-haric').click(); pg.wait_for_timeout(200)
+    if pg.locator('input.yt-haric:checked').count(): h.append('"Tümünü hariç tut" sonrası işaretli kutu kaldı')
+    pg.locator('#haric-hepsi-dahil').click(); pg.wait_for_timeout(200)
+    if pg.locator('input.yt-haric:not(:checked)').count(): h.append('"Tümünü dahil et" sonrası işaretsiz kutu kaldı')
+    return h + pg.hata
+
+def s_baglanti_kutusu(t, idx):
+    """Dilim 47: bağlantı kutusunda Çalışma yeri satırı (herkes) ve Kadroyu Özlükten Eşitle düğmesi (yalnız Yönetici)."""
+    h = []
+    pg = sayfa(t, idx, YON, {'baglantiTani': {'metin': '', 'calismaYeri': 'Yerel kopya'}, 'kadroEsitle': {'eklenen': 2, 'guncellenen': 3, 'pasifeAlinan': 1}})
+    if 'Yerel kopya' not in (pg.locator('#bglYer').text_content() if pg.locator('#bglYer').count() else ''): h.append('Yönetici: bağlantı kutusunda Çalışma yeri yok')
+    if not pg.locator('#bglEsitle').count(): return h + ['Yönetici: Kadroyu Özlükten Eşitle düğmesi yok']
+    pg.locator('#bglEsitle').dispatch_event('click'); pg.wait_for_timeout(400)
+    if len(cagrilar(pg, 'kadroEsitle')) != 1: h.append('kadroEsitle çağrılmadı')
+    if '2 eklenen' not in metin(pg): h.append('Eşitleme sonucu bildirilmedi')
+    ps = sayfa(t, idx, SAHA, {'baglantiTani': {'metin': '', 'calismaYeri': 'Ağ klasöründen'}})
+    if not ps.locator('#bglYer').count(): h.append('Saha: bağlantı kutusunda Çalışma yeri yok')
+    if ps.locator('#bglEsitle').count(): h.append('Saha kullanıcısı eşitle düğmesini görmemeli')
+    return h + pg.hata + ps.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

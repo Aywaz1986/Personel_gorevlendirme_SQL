@@ -25,6 +25,7 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `kadroListe` | – | kadro kopyası + çözülen rol | ✔ | yalnız yönetici |
 | `kadroEsitle` | – | `{okunan, eklenen, guncellenen, pasifeAlinan, degismeyen}` | ✔ | yalnız yönetici; Özlük'te yönetici/tüm kapsam şartı; %80 kapısı; silmez |
 | `eslestirmeListe` | – | bölüm, rol (SORUMLU/SAHA/DISI/boş=bekliyor), kişi sayısı, sonZaman, sonKullanici | ✔ | yalnız yönetici |
+| `eslestirmeHaricKaydet` | `sicilNolar[], haric, aciklama?` | `{tamam, adet}` | ✔ | yalnız yönetici; bölümden gelen rolden kişiyi hariç tutar/geri alır (031); `kadroListe` satırına `haric` eklendi |
 | `eslestirmeKaydet` | `bolum, rol` | `{tamam}` | ✔ | rol SORUMLU/SAHA/DISI (kapsam dışı); boş rol eşleşmeyi kaldırır (bölüm 'bekliyor'); YONETICI bölümden gelmez |
 | `istisnaListe` | – | kişi istisnaları (+ kadrodan ad) | ✔ | yalnız yönetici |
 | `istisnaKaydet` | `hesap, sicilNo, yonetici, sorumlu, saha, aktif, aciklama` | `{tamam}` | ✔ | son aktif yöneticiyi kaldıran işlem reddedilir (`dogrulama`) |
@@ -167,3 +168,5 @@ Dilim 24: yeni komut yok; `takvimOzet` + `akademikGun`; `takvimKaydet`/`takvimUy
 | `oturumBildir` | `durum` (`ac`/`yetkisiz`/`surum_red`/`kapat`), `ayrinti?` | `{kaydedildi}` | herkes (kapı yok) | Giriş, yetkisiz giriş, sürüm reddi olayı. Kayıtsız hesap yalnız `OTURUM` tipinde yazabilir. Pencere kapanışı (`OTURUM_KAPAT`) uygulama tarafından yazılır. |
 
 Merkezi olay kancası (`Bridge`): başarılı `izinListe`, `raporListe`, `analizPersonel`, `analizPersonelDetay` (OKUMA); `matrisExcel`, `analizExcel`, `dosyaKaydet` (DISA_AKTARIM; kayıt penceresi iptal edilmişse yazılmaz) için olay yazılır. Herhangi bir komut 50023/50024/50030/50031 ile reddedilirse hata olayı (`YETKI_HATASI`/`DOGRULAMA`) yazılır. Rapor evrakı açılışı sunucuda (`sp_rapor_evrak`) yazılır. Olay yazımı en iyi çabadır: başarısızlığı komutu bozmaz.
+
+Dilim 47: `eslestirmeHaricKaydet` (031_personel_haric.sql); `kadroListe.haric`; `fn_talep_yetkili` (030).

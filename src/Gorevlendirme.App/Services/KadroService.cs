@@ -13,7 +13,7 @@ public static class KadroService
         (await sql.ProcAsync("gorev.sp_kadro_listele")).Select(r => new
         {
             sicilNo = r["sicil_no"], adiSoyadi = r["adi_soyadi"], bolum = r["bolum"],
-            kullaniciAdi = r["kullanici_adi"], aktif = r["aktif"], rol = r["rol"],
+            kullaniciAdi = r["kullanici_adi"], aktif = r["aktif"], rol = r["rol"], haric = r["haric"],
         }).ToList();
 
     /// <summary>Eski veri denetimi için: kadro satırları (yalnız Merkez Yönetici okur; yetki sunucuda).</summary>
@@ -47,4 +47,9 @@ public static class KadroService
             ("@aciklama", string.IsNullOrWhiteSpace(aciklama) ? null : aciklama), ("@saha_listede", sahaListede));
 
     public static Task IstisnaSilAsync(SqlService sql, string hesap) => sql.ProcAsync("gorev.sp_istisna_sil", ("@hesap", hesap));
+
+    /// <summary>Bölümden gelen SORUMLU/SAHA rolünü sicil bazında kaldırır (<paramref name="haric"/> true) ya da geri verir (false). Yalnız Merkez Yönetici.</summary>
+    public static Task HaricKaydetAsync(SqlService sql, IEnumerable<string> sicilNolar, bool haric, string? aciklama = null) =>
+        sql.ProcAsync("gorev.sp_haric_kaydet", ("@sicil_json", System.Text.Json.JsonSerializer.Serialize(sicilNolar)), ("@haric", haric),
+            ("@aciklama", string.IsNullOrWhiteSpace(aciklama) ? null : aciklama));
 }

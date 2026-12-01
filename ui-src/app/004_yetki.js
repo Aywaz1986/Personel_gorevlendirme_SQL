@@ -12,11 +12,13 @@ const ytHesap = (x) => String(x || '').toLocaleLowerCase('tr-TR').split('\\').po
 
 async function yetkiSayfa() {
   S.yenile = null;
-  const D = { kadro: [], ist: [], esl: [], hazir: new Map(), ara: '', f1: 'TUMU', f2: 'TUMU', acik: null, uyari: '' };
+  const D = { kadro: [], ist: [], esl: [], hazir: new Map(), haricHazir: new Map(), ara: '', f1: 'TUMU', f2: 'TUMU', acik: null, uyari: '' };
   const kap = h('div', { class: 'yt' });
   const tr = (x) => String(x || '').toLocaleLowerCase('tr-TR');
   const blmRol = (b) => { if (D.hazir.has(b)) return D.hazir.get(b); const e = D.esl.find((x) => x.bolum === b); return e && e.rol ? e.rol : 'BEKLIYOR'; };
   const kayitliRol = (b) => { const e = D.esl.find((x) => x.bolum === b); return e && e.rol ? e.rol : 'BEKLIYOR'; };
+  // Dilim 47: bölümden gelen rolden sicil bazında hariç tutma (kaydedilmemiş seçim D.haricHazir'de).
+  const haricMi = (k) => (D.haricHazir.has(String(k.sicilNo)) ? D.haricHazir.get(String(k.sicilNo)) : !!k.haric);
   const istDe = (k) => D.ist.find((i) => i.aktif && ((i.sicilNo && k.sicilNo && String(i.sicilNo) === String(k.sicilNo)) || (i.hesap && k.kullaniciAdi && ytHesap(i.hesap) === ytHesap(k.kullaniciAdi))));
   const kisiDe = (i) => D.kadro.find((k) => (i.sicilNo && String(k.sicilNo) === String(i.sicilNo)) || (k.kullaniciAdi && ytHesap(k.kullaniciAdi) === ytHesap(i.hesap)));
   const istRoller = (i) => [i.yonetici ? 'YONETICI' : null, i.sorumlu ? 'SORUMLU' : null, i.saha ? 'SAHA' : null].filter(Boolean);
@@ -25,6 +27,7 @@ async function yetkiSayfa() {
     const i = istDe(k);
     if (i && istRoller(i).length) return { roller: istRoller(i), kaynak: 'Bölüm 1 — Kişi Bazlı Tanım / İstisna (Özlük bölüm kuralının üzerine yazıldı)' };
     const r = kayitliRol(k.bolum);
+    if ((r === 'SORUMLU' || r === 'SAHA') && haricMi(k)) return { roller: [], kaynak: 'Bölüm 2 — Bölüm rolünden hariç tutuldu (' + (k.bolum || '-') + ')' };
     if (r === 'SORUMLU' || r === 'SAHA') return { roller: [r], kaynak: 'Bölüm 2 — Özlük Bölüm Varsayılanı (' + (k.bolum || '-') + ')' };
     return { roller: [], kaynak: r === 'DISI' ? 'Bölüm 2 — Özlük Bölümü Kapsam Dışı (' + (k.bolum || '-') + ')' : 'Bölüm 2 — Eşleşme Bekleyen Özlük Bölümü (' + (k.bolum || '-') + ')' };
   }
@@ -33,6 +36,7 @@ async function yetkiSayfa() {
     try {
       const [k, i, e] = await Promise.all([Kopru.cagir('kadroListe'), Kopru.cagir('istisnaListe'), Kopru.cagir('eslestirmeListe')]);
       D.kadro = k; D.ist = i; D.esl = e; D.hazir = new Map([...D.hazir].filter(([b, r]) => kayitliRol(b) !== r));
+      D.haricHazir = new Map([...D.haricHazir].filter(([sn, v]) => { const kk = D.kadro.find((x) => String(x.sicilNo) === sn); return kk && !!kk.haric !== v; }));
       ciz();
     } catch (e) { hata(e); }
   }
@@ -92,6 +96,20 @@ async function yetkiSayfa() {
   }
 
   // ---- Bölüm 2 ----
+  function haricKutu(k, rol, istisnali) {
+    if (istisnali || (rol !== 'SORUMLU' && rol !== 'SAHA')) return null;
+    const cb = h('input', { type: 'checkbox', class: 'yt-haric', 'aria-label': k.adiSoyadi + ' — ' + YT_ROL_AD[rol] + ' rolüne dahil' });
+    cb.checked = !haricMi(k);
+    cb.onchange = () => { const sn = String(k.sicilNo); if (!cb.checked === !!k.haric) D.haricHazir.delete(sn); else D.haricHazir.set(sn, !cb.checked); ciz(); };
+    return h('label', { class: 'yt-alt', style: 'display:flex;gap:6px;align-items:center;cursor:pointer;margin-top:4px' }, cb, YT_ROL_AD[rol] + ' rolüne dahil',
+      D.haricHazir.has(String(k.sicilNo)) ? h('b', { style: 'color:var(--uyari)' }, '• kaydedilmedi') : null);
+  }
+  function haricToplu(kis, rol) {
+    if (rol !== 'SORUMLU' && rol !== 'SAHA') return null;
+    const uygun = kis.filter((k) => !istDe(k));
+    const hepsi = (haric) => { for (const k of uygun) { const sn = String(k.sicilNo); if (haric === !!k.haric) D.haricHazir.delete(sn); else D.haricHazir.set(sn, haric); } ciz(); };
+    return [h('button', { type: 'button', class: 'hv-b', id: 'haric-hepsi-dahil', onclick: () => hepsi(false) }, '☑ Tümünü dahil et'), h('button', { type: 'button', class: 'hv-b', id: 'haric-hepsi-haric', onclick: () => hepsi(true) }, '☐ Tümünü hariç tut')];
+  }
   function bolum2() {
     const bekleyen = D.esl.filter((x) => blmRol(x.bolum) === 'BEKLIYOR');
     const l = D.esl.filter((x) => D.f2 === 'TUMU' || blmRol(x.bolum) === D.f2);
@@ -106,14 +124,14 @@ async function yetkiSayfa() {
         h('td', { style: 'max-width:330px;font-size:12px;color:var(--soluk)' }, YT_OZET[rol]),
         h('td', { style: 'white-space:nowrap' }, taslak ? h('div', { class: 'yt-win', style: 'color:var(--uyari)' }, 'Kaydedilmedi') : [h('div', { class: 'yt-win' }, x.sonKullanici || '—'), h('div', { class: 'yt-alt' }, x.sonZaman ? tarih(x.sonZaman) : (bek ? 'Özlükten yeni okundu' : '—'))]));
       if (!acik) return [sat];
-      const ac = h('tr', { class: 'yt-acik' }, h('td', { colspan: '5' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' }, h('b', null, '👥 ' + x.bolum + ' — Aktif Özlük Personel Listesi (' + kis.length + ' Kişi)'), h('button', { type: 'button', class: 'hv-b', onclick: () => { D.acik = null; ciz(); } }, 'Listeyi Daralt ▴')),
+      const ac = h('tr', { class: 'yt-acik' }, h('td', { colspan: '5' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' }, h('b', null, '👥 ' + x.bolum + ' — Aktif Özlük Personel Listesi (' + kis.length + ' Kişi)'), h('div', { class: 'satir' }, haricToplu(kis, rol), h('button', { type: 'button', class: 'hv-b', onclick: () => { D.acik = null; ciz(); } }, 'Listeyi Daralt ▴'))),
         h('div', { class: 'yt-mini' }, kis.slice(0, 80).map((k) => { const i = istDe(k); return h('div', { class: 'yt-mk' }, h('div', { class: 'satir', style: 'justify-content:space-between' }, h('b', null, k.adiSoyadi), h('span', { class: 'yt-alt' }, 'Sicil: ' + k.sicilNo)), h('div', { class: 'yt-win' }, k.kullaniciAdi || '—'),
-          i ? h('span', { class: 'yt-rb coklu', style: 'font-size:11px' }, '⚡ Bölüm 1 İstisnası Aktif (' + istRoller(i).map((r) => YT_ROL_AD[r]).join(' + ') + ')') : h('span', { class: 'yt-alt' }, 'Bölüm varsayılan rolünü kullanır')); }),
+          i ? h('span', { class: 'yt-rb coklu', style: 'font-size:11px' }, '⚡ Bölüm 1 İstisnası Aktif (' + istRoller(i).map((r) => YT_ROL_AD[r]).join(' + ') + ')') : h('span', { class: 'yt-alt' }, haricMi(k) ? '🚫 Bölüm rolünden hariç tutuldu' : 'Bölüm varsayılan rolünü kullanır'), haricKutu(k, rol, !!i)); }),
           kis.length > 80 ? h('div', { class: 'yt-alt' }, '… ve ' + (kis.length - 80) + ' kişi daha (aramak için Kadro listesini kullanın)') : null)));
       return [sat, ac];
     }) : [h('tr', null, h('td', { colspan: '5', style: 'text-align:center;padding:26px;color:var(--soluk)' }, 'Seçili filtreye uygun Özlük bölümü bulunamadı.'))];
     const pil = (k, a) => h('button', { type: 'button', class: D.f2 === k ? 'on' : '', onclick: () => { D.f2 = k; ciz(); } }, a);
-    const say = D.hazir.size;
+    const say = D.hazir.size + D.haricHazir.size;
     return h('section', { class: 'yt-bol' },
       h('div', { class: 'yt-bb' }, h('div', { style: 'min-width:0' }, h('div', { class: 'yt-adim' }, 'Bölüm 2 • Kurumsal Özlük Bölüm Varsayılanları'), h('h2', { class: 'yt-bt' }, '2. Özlük Bölüm Adı ve Sistem Rolü Eşleştirme Alanı'),
         h('p', { class: 'alt', style: 'margin:2px 0 0' }, 'Özlük kadrosundan okunan ', h('b', null, 'Bölüm Adı'), ' kayıtlarının varsayılan sistem rolü eşleştirmesi. Merkez Yönetici bölümden değil, yalnızca Bölüm 1\'den atanır.')),
@@ -125,8 +143,15 @@ async function yetkiSayfa() {
       h('div', { class: 'kaydir' }, h('table', { class: 'yt-tablo' }, h('thead', null, h('tr', null, ['Özlük Bölüm Adı', 'Bölüm Personelleri', 'Varsayılan Sistem Rolü', 'Açılış Ekranı & Yetki Özeti', 'Son Güncelleme'].map((x) => h('th', null, x)))), h('tbody', null, satirlar))));
   }
   async function kaydet2() {
-    const liste = [...D.hazir];
-    try { for (const [b, r] of liste) await Kopru.cagir('eslestirmeKaydet', { bolum: b, rol: r }); D.hazir = new Map(); toast(liste.length + ' bölüm rol değişikliği kaydedildi ve işlem günlüğüne işlendi.', 'iyi'); await yukle(); }
+    const liste = [...D.hazir]; const hr = [...D.haricHazir];
+    try {
+      for (const [b, r] of liste) await Kopru.cagir('eslestirmeKaydet', { bolum: b, rol: r });
+      const hariclar = hr.filter(([, v]) => v).map(([sn]) => sn), dahiller = hr.filter(([, v]) => !v).map(([sn]) => sn);
+      if (hariclar.length) await Kopru.cagir('eslestirmeHaricKaydet', { sicilNolar: hariclar, haric: true });
+      if (dahiller.length) await Kopru.cagir('eslestirmeHaricKaydet', { sicilNolar: dahiller, haric: false });
+      D.hazir = new Map(); D.haricHazir = new Map();
+      toast((liste.length ? liste.length + ' bölüm rol değişikliği' : '') + (liste.length && hr.length ? ', ' : '') + (hr.length ? hr.length + ' personel işaretlemesi' : '') + ' kaydedildi ve işlem günlüğüne işlendi.', 'iyi'); await yukle();
+    }
     catch (e) { hata(e); await yukle(); }
   }
   async function ozluktenGuncelle() {

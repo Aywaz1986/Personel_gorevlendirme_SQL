@@ -81,14 +81,17 @@ function baglantiPenceresi() {
   const rf2 = h('button', { class: 'c', id: 'bglRf2', type: 'button', title: 'Sunucudan yenile', 'aria-label': 'Sunucudan yenile' }, '↻');
   const rf = h('button', { class: 'y', id: 'bglRf', type: 'button' }, 'Yenile');
   const chg = y ? h('button', { class: 'y', type: 'button', style: 'margin-top:4px', onclick: () => baglantiFormu() }, 'Bağlantıyı değiştir') : null;
+  const esit = y ? h('button', { class: 'y', id: 'bglEsitle', type: 'button', style: 'margin-top:4px', onclick: (ev) => kadroOzluktenEsitle(ev.currentTarget) }, 'Kadroyu Özlükten Eşitle') : null;
   const el = h('div', { id: 'bglPen', class: kucuk ? 'kucuk' : '', role: 'region', 'aria-label': 'Bağlantı durumu' },
     h('div', { class: 'h' }, h('span', { style: 'color:#6ee7b7' }, '●'), h('b', null, 'Bağlandı'), h('span', { class: 'v' }, S.surum && S.surum.uygulama ? 'v' + S.surum.uygulama : ''), rf2, pin, col),
     h('div', { class: 'b' },
       sat('Sunucu tipi', 'SQL Server'),
       y && b.sunucu ? sat('Sunucu', b.sunucu) : null, y && b.veritabani ? sat('Veritabanı', b.veritabani) : null,
       k ? sat('Kullanıcı', k.hesap) : null, k ? sat('Rol', (k.gorunumler || []).map((g) => ROLAD[g]).join(', ') || '-') : null,
-      ortam ? sat('Ortam', ortam) : null, rf, chg));
+      ortam ? sat('Ortam', ortam) : null, rf, esit, chg));
   document.body.append(el);
+  // Çalışma yeri (Dilim 47): Yerel kopya / Ağ klasöründen / Yerel disk; saha kullanıcısı ve yönetici görür.
+  Kopru.cagir('baglantiTani').then((t) => { if (t && t.calismaYeri) { const r = sat('Çalışma yeri', t.calismaYeri); r.id = 'bglYer'; rf.before(r); } }).catch(() => { /* çalışma yeri okunamazsa satır gösterilmez */ });
 
   const klemp = (x, yy) => [Math.max(0, Math.min(x, innerWidth - 60)), Math.max(0, Math.min(yy, innerHeight - 40))];
   const sayi = (v) => Number.isFinite(v);
@@ -225,4 +228,15 @@ function taniKutusu() {
   } }, 'Tanı bilgisini göster');
   kap.append(dugme);
   return kap;
+}
+
+// Kadroyu Özlük'ten eşitle (Dilim 47): bağlantı kutusundaki düğme; yalnız Merkez Yönetici görür, yetkiyi sunucu denetler.
+async function kadroOzluktenEsitle(dugme) {
+  if (!confirm("Kadro Özlük'ten eşitlensin mi? (Özlük'te tüm kurum kapsamı olan bir yönetici gerekir; hiçbir kayıt silinmez, ayrılanlar pasife alınır.)")) return;
+  if (dugme) dugme.disabled = true;
+  try {
+    const r = await Kopru.cagir('kadroEsitle');
+    toast("Özlük'ten güncellendi: " + r.eklenen + ' eklenen, ' + r.guncellenen + ' güncellenen, ' + r.pasifeAlinan + ' pasife alınan.', 'iyi');
+    if (typeof S.yenile === 'function') S.yenile();
+  } catch (e) { hata(e); } finally { if (dugme) dugme.disabled = false; }
 }

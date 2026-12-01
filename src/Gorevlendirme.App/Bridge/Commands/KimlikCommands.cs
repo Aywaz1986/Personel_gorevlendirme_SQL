@@ -28,6 +28,15 @@ public static class KimlikCommands
             return (object?)new { tamam = true };
         }, kapiGerekli: true);
 
+        // Dilim 47: bölümden gelen rolü sicil bazında kaldır/geri ver (Bölüm 2 personel işaretleme)
+        r.Register("eslestirmeHaricKaydet", async (st, a) =>
+        {
+            var liste = a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("sicilNolar", out var d) && d.ValueKind == System.Text.Json.JsonValueKind.Array
+                ? d.EnumerateArray().Select(x => x.ValueKind == System.Text.Json.JsonValueKind.String ? x.GetString() ?? "" : x.ToString()).ToList() : new List<string>();
+            await KadroService.HaricKaydetAsync(st.RequireSql, liste, Args.B(a, "haric"), Args.S(a, "aciklama"));
+            return (object?)new { tamam = true, adet = liste.Count };
+        }, kapiGerekli: true);
+
         r.Register("istisnaListe", async (st, a) => await KadroService.IstisnaListeAsync(st.RequireSql), kapiGerekli: true);
         r.Register("istisnaKaydet", async (st, a) =>
         {

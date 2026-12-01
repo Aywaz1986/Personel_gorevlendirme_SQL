@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 47 – Vekâleten talepte Proje Sorumlusu yetkisi, kişi bazlı hariç tutma, bağlantı kutusu (2026-12-02) — dal `dilim-47-yetki-haric`
+- 1) SQL 030: `gorev.fn_talep_yetkili(@talep_id)` (Yönetici VEYA talepte tanımlı Proje Sorumlusu VEYA talebi açan hesap). Geri çek, iptal, erken bitiş, revize iste/listele/geri çek, devir listesi, iletişim ve analiz bu işleve bağlandı; yetkisiz üçüncü kişi hâlâ reddedilir. Sınanmadı (gerçek sunucu).
+- 2) SQL 031: `gorev.rol_personel_haric` (sicil bazında hariç tutma); `fn_kayitli_mi`, `fn_sorumlu_mu`, `fn_rol_kisileri`, `sp_ben`, `sp_kadro_listele` hariç tutmayı dikkate alır; kişi bazlı istisna hariç tutmanın önündedir; yeni `sp_haric_kaydet` (yalnız Yönetici, `islem_log` 'HARIC'). Köprü `eslestirmeHaricKaydet`; Ayarlar › Yetki ikinci sütunda bölüm personeli işaret kutuları + "Hepsini dahil/hariç". Sınanmadı (gerçek sunucu).
+- 3) Bağlantı kutusuna "Çalışma yeri" satırı ve (Yönetici) "Kadroyu Özlükten Eşitle" düğmesi.
+- Test: SqlTests `TalepYetkiTests`, `PersonelHaricTests`; arayüz senaryoları `bolum_haric`, `baglanti_kutusu`; BridgeTests listesi.
+- Oturum devir notu: yapıldı = kod + testler + belgeler; yapılacak = CI, gerçek sunucuda `docs/test-dilim-47.md`.
+
 ### Dilim 46 – Yerel kopyadan çalışma, bağlantı zaman aşımı ayarı, bağlantı tanısı (2026-12-01) — dal `dilim-46-yerel-calisma`
 - Neden: bazı saha bilgisayarlarında exe ağ klasöründen (UNC / eşlenmiş sürücü) çalışınca `pre-login handshake / SSL Provider … The wait operation timed out` ile bağlanamıyordu. Aynı makinede SSMS ve PowerShell bağlanıyor, MTU eşit, TCP port açık; exe yerel diskten açılınca bağlandı → sorun yetki ya da ağ yolu değil, ağ klasöründen çalıştırma. (Geçici çözüm: `Gorevlendirme_Baslat.cmd`, kullanıcı doğruladı.)
 - `Shell/YerelCalistirici.cs`: açılışta (`Program.Main`) exe ağ yolundaysa `%LocalAppData%\Gorevlendirme\app\Gorevlendirme.exe` kopyalanır (boyut + son yazma zamanı farklıysa; `.tmp` + taşıma, kullanıcıya özel mutex) ve `--yerel --kaynak "<ortak klasör>"` ile yeniden başlatılır. Kopyalama başarısızsa ağdan çalışmaya devam; hedef kilitliyse (açık pencere) mevcut yerel kopya kullanılır. Kapatma: ortak `Gorevlendirme.baglanti.json` içinde `"yerelCalistir": false` (varsayılan açık).
