@@ -6,7 +6,15 @@ namespace Gorevlendirme;
 
 /// <summary>Toplu yükleme satırı (bir tatil kaydı). Tarihler ISO (yyyy-MM-dd) ya da okunamayan ham metin; Bitis boşsa tek gün.
 /// Zaman TAM/OO/OS; Tur RESMI/IDARI (tanınmazsa ham metin: sunucu reddeder).</summary>
-public sealed record TakvimSatir(int Sira, string Baslangic, string Bitis, string Zaman, string Tur, string Ad, bool Yillik);
+/// <summary>Köprü yanıtı varsayılan (PascalCase) serileştiriciyle gittiği için alan adları arayüzün beklediği küçük harfle sabitlenir (Dilim 46).</summary>
+public sealed record TakvimSatir(
+    [property: System.Text.Json.Serialization.JsonPropertyName("sira")] int Sira,
+    [property: System.Text.Json.Serialization.JsonPropertyName("baslangic")] string Baslangic,
+    [property: System.Text.Json.Serialization.JsonPropertyName("bitis")] string Bitis,
+    [property: System.Text.Json.Serialization.JsonPropertyName("zaman")] string Zaman,
+    [property: System.Text.Json.Serialization.JsonPropertyName("tur")] string Tur,
+    [property: System.Text.Json.Serialization.JsonPropertyName("ad")] string Ad,
+    [property: System.Text.Json.Serialization.JsonPropertyName("yillik")] bool Yillik);
 
 /// <summary>Okuma sonucu. Mod: STANDART (2024_Takvim.xlsx gibi liste satırları) ya da TABLO (sütunlu CSV/yapıştırma).</summary>
 public sealed record TakvimOkuma(List<TakvimSatir> Satirlar, int? Yil, string Mod);
