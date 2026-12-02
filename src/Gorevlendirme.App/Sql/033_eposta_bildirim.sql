@@ -86,6 +86,8 @@ BEGIN
     IF @adet > 100 SET @adet = 100;
     UPDATE gorev.eposta_kuyrugu SET durum = 'BEKLIYOR', guncelleme = SYSDATETIME()
     WHERE gonderen = @ben AND durum = 'GONDERILIYOR' AND guncelleme < DATEADD(MINUTE, -10, SYSDATETIME());
+    IF @@ROWCOUNT > 0   -- takılı kalmış (uygulama yarıda kapanmış) satırlar yeniden sıraya alındı: iz bırak
+        INSERT INTO gorev.islem_log (islem, nesne, nesne_id, ayrinti) VALUES (N'EPOSTA_TAKILAN', N'eposta_kuyrugu', N'-', N'Takılı kalan postalar yeniden sıraya alındı');
     ;WITH k AS (
         SELECT TOP (@adet) * FROM gorev.eposta_kuyrugu WITH (UPDLOCK, READPAST)
         WHERE gonderen = @ben AND durum = 'BEKLIYOR' AND deneme < 5 ORDER BY id)
@@ -108,6 +110,11 @@ BEGIN
            gonderim = CASE WHEN @ok = 1 THEN SYSDATETIME() ELSE gonderim END,
            guncelleme = SYSDATETIME()
      WHERE id = @id AND gonderen = ORIGINAL_LOGIN() AND durum = 'GONDERILIYOR';
+    IF @@ROWCOUNT > 0 AND (@ok = 1 OR EXISTS (SELECT 1 FROM gorev.eposta_kuyrugu WHERE id = @id AND durum = 'HATA'))
+        INSERT INTO gorev.islem_log (islem, nesne, nesne_id, ayrinti)
+        SELECT CASE WHEN @ok = 1 THEN N'EPOSTA_GONDER' ELSE N'EPOSTA_HATA' END, N'eposta_kuyrugu', CAST(@id AS NVARCHAR(20)),
+               LEFT(N'Alıcı sicil ' + k.alici_sicil + N': ' + k.konu + CASE WHEN @ok = 1 THEN N'' ELSE N' — ' + ISNULL(k.hata, N'') END, 400)
+        FROM gorev.eposta_kuyrugu k WHERE k.id = @id;
 END;
 GO
 
