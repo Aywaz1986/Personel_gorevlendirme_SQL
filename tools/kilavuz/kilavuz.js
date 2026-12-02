@@ -72,6 +72,7 @@ C.push(...img("03_istisna","Kullanıcı Yetki: kartlar, kişi bazlı istisnalar 
 C.push(...img("28_yetki_modal","Yeni yetki / istisna tanımlama penceresi."));
 C.push(h2("4.2 Bölüm 2 — Özlük bölüm adı → varsayılan sistem rolü"));
 C.push(b("Bölüm listesi kadro eşitlemesinden gelir (**🔄 Özlükten Güncelle** kadroyu Özlük'ten eşitler). Her bölüm için **Proje Sorumlusu**, **Saha Personeli** ya da **Kapsam Dışı (Erişimsiz)** seçilir. Henüz karar verilmemiş bölümler sarı bantla **Eşleşme Bekliyor** diye işaretlenir; bu bölümdeki kişiler (istisnası yoksa) hiçbir şey göremez."));
+C.push(n("Bölüme toplu Saha rolü verdiğinizde, ikinci sütundaki **Personel** listesinde işaretini kaldırdığınız kişi o rolden ve saha listesinden hariç tutulur (kişi bazlı istisnası varsa o geçerlidir). **Hepsini dahil / hariç** düğmeleri toplu çalışır."));
 C.push(b("Seçimler hemen kaydedilmez: **Kaydedilmedi** yazısı çıkar; **💾 Eşleştirmeleri Kaydet (n Değişiklik)** hepsini işler. Son güncelleyen ve zaman satırda görünür; her kayıt işlem günlüğüne düşer."));
 C.push(b("**👥 n Personel ▾** bölümün aktif personelini açar; istisnası olanlar ⚡ ile işaretlenir."));
 C.push(...img("02_eslestirme","Bölüm eşleştirme: personel listesi, rol seçimi ve kaydedilmemiş değişiklik.",1500));

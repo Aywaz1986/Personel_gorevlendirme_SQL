@@ -185,3 +185,6 @@ Bkz. CHANGELOG Dilim 45.
 
 ## Dilim 46 – Yerel kopyadan çalışma (Murat 1.12.2026)
 Bkz. CHANGELOG Dilim 46. Ağ klasöründen açılan exe, TLS el sıkışması zaman aşımına uğruyordu; yerel kopyadan çalışınca bağlanıyor.
+
+## Dilim 47 – Vekâlet yetkisi, kişi bazlı hariç tutma, bağlantı kutusu (Murat 2.12.2026)
+Bkz. CHANGELOG Dilim 47. SQL 030/031 gerçek sunucuda sınanmadı.
