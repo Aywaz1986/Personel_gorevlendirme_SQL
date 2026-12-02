@@ -142,7 +142,8 @@ GRANT SELECT ON dbo.ozluk_taklit TO ozluk_taklit_rol;");
     /// <summary>Özlük taklidi: dbo.personeller (6 sütun) + dbo.sp_ben (9 sütun, gerçek biçim). rol: yonetici | personel.</summary>
     public Task OzlukKadroTaklitKurAsync() => ExecAsync(@"
 CREATE TABLE dbo.personeller (id INT IDENTITY(1,1) PRIMARY KEY, sicil_no NVARCHAR(50) NOT NULL UNIQUE, adi_soyadi NVARCHAR(200) NOT NULL,
-    bolum NVARCHAR(500) NULL, gsm_no NVARCHAR(50) NULL, kullanici_adi NVARCHAR(100) NULL, ayrilis_tarihi DATE NULL);
+    bolum NVARCHAR(500) NULL, gsm_no NVARCHAR(50) NULL, kullanici_adi NVARCHAR(100) NULL, ayrilis_tarihi DATE NULL,
+    e_mail_int NVARCHAR(320) NULL, e_mail NVARCHAR(320) NULL);
 GRANT SELECT ON dbo.personeller TO ozluk_taklit_rol;");
 
     public async Task OzlukBenTaklitAsync(string rol, bool olustur = true)

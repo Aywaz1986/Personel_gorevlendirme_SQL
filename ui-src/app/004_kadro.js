@@ -8,8 +8,8 @@ async function kadroSayfa() {
   const sayiKutu = (d, a) => h('div', { class: 'sayi' }, h('b', null, d ?? '-'), h('span', null, a));
   function ciz() {
     const q = arama.value.trim().toLocaleLowerCase('tr-TR');
-    const f = veri.filter((r) => !q || [r.adiSoyadi, r.sicilNo, r.bolum, r.kullaniciAdi].some((x) => String(x || '').toLocaleLowerCase('tr-TR').includes(q)));
-    tablo.replaceChildren(...f.slice(0, 500).map((r) => h('tr', null, h('td', null, r.sicilNo), h('td', null, r.adiSoyadi), h('td', null, r.bolum || '-'),
+    const f = veri.filter((r) => !q || [r.adiSoyadi, r.sicilNo, r.bolum, r.kullaniciAdi, r.eposta].some((x) => String(x || '').toLocaleLowerCase('tr-TR').includes(q)));
+    tablo.replaceChildren(...f.slice(0, 500).map((r) => h('tr', null, h('td', null, r.sicilNo), h('td', null, r.adiSoyadi), h('td', null, r.bolum || '-'), h('td', null, r.eposta || h('span', { style: 'color:var(--uyari)' }, 'Adres yok')),
       h('td', null, r.rol ? (ROLAD[r.rol] || r.rol) : h('span', { style: 'color:var(--uyari)' }, 'Rol yok')),
       h('td', null, r.aktif ? rozet('Aktif', 'iyi') : rozet('Pasif (ayrıldı)', 'uyari')))));
     sayac.textContent = f.length > 500 ? '500 / ' + f.length + ' kişi gösteriliyor (aramayı daraltın)' : f.length + ' kişi';
@@ -34,10 +34,10 @@ async function kadroSayfa() {
   } }, "Kadroyu Özlük'ten eşitle");
   await yukle();
   return h('div', { class: 'icerik', style: 'padding:0' },
-    h('div', null, h('h1', null, 'Kadro'), h('p', { class: 'alt' }, "Kadro Özlük'ten okunur; burada yalnızca beş alanlık bir kopyası tutulur (sicil, ad soyad, bölüm, telefon, kullanıcı adı, ayrılış). Bu işlem Özlük'e hiçbir şey yazmaz.")),
+    h('div', null, h('h1', null, 'Kadro'), h('p', { class: 'alt' }, "Kadro Özlük'ten okunur; burada yalnızca beş alanlık bir kopyası tutulur (sicil, ad soyad, bölüm, telefon, kullanıcı adı, e-posta, ayrılış). Bu işlem Özlük'e hiçbir şey yazmaz.")),
     h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' }, h('div', null, h('strong', null, "Kadroyu Özlük'ten eşitle"), son), esitle), sayilar,
       mesajKutu('uyari', "Güvenlik kapısı: Özlük'ten okunan satır sayısı mevcut aktif kadronun %80'inin altındaysa eşitleme iptal edilir. Hiçbir kayıt silinmez; ayrılanlar yalnızca pasife alınır."),
       mesajKutu('bilgi', "Eşitleme, Özlük'te tüm kurum kapsamı olan bir yönetici tarafından çalıştırılmalıdır; dar kapsamlı hesapta işlem iptal edilir.")),
     h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center;margin-bottom:10px' }, h('strong', null, 'Kadro kopyası'), arama, sayac),
-      h('div', { class: 'kaydir' }, h('table', { style: 'min-width:640px' }, h('thead', null, h('tr', null, ['Sicil', 'Ad soyad', 'Özlük bölümü', 'Çözülen rol', 'Durum'].map((x) => h('th', null, x)))), tablo))));
+      h('div', { class: 'kaydir' }, h('table', { style: 'min-width:760px' }, h('thead', null, h('tr', null, ['Sicil', 'Ad soyad', 'Özlük bölümü', 'E-posta', 'Çözülen rol', 'Durum'].map((x) => h('th', null, x)))), tablo))));
 }

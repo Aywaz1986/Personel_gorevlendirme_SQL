@@ -26,6 +26,13 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `kadroEsitle` | – | `{okunan, eklenen, guncellenen, pasifeAlinan, degismeyen}` | ✔ | yalnız yönetici; Özlük'te yönetici/tüm kapsam şartı; %80 kapısı; silmez |
 | `eslestirmeListe` | – | bölüm, rol (SORUMLU/SAHA/DISI/boş=bekliyor), kişi sayısı, sonZaman, sonKullanici | ✔ | yalnız yönetici |
 | `eslestirmeHaricKaydet` | `sicilNolar[], haric, aciklama?` | `{tamam, adet}` | ✔ | yalnız yönetici; bölümden gelen rolden kişiyi hariç tutar/geri alır (031); `kadroListe` satırına `haric` eklendi |
+| `epostaOzet` | – | `{benimBekleyen, toplamBekleyen, toplamHata, toplamAtlanan, toplamGonderilen, genelAcik, adresimVar, yonetici}` | ✔ | herkes (toplamlar yalnız yönetici için dolu); `yonetici` = uygulama yönetici yetkisiyle çalışıyor |
+| `epostaListe` | `durum?` | son 200 posta (`id, durum, deneme, hata, alici, adres, konu, olusturma, gonderim, gonderen`) | ✔ | yalnız yönetici |
+| `epostaTurListe` | – | `[{tur, ad, acik}]` | ✔ | yalnız yönetici |
+| `epostaTurKaydet` | `tur, acik` | `{tamam}` | ✔ | yalnız yönetici; işlem günlüğü `EPOSTA_AYAR` |
+| `epostaGenelKaydet` | `acik` | `{tamam}` | ✔ | yalnız yönetici; `sistem_ayarlari.EPOSTA_BILDIRIM` |
+| `epostaUstlen` | – | `{adet}` | ✔ | yalnız yönetici; hatalı / adresi sonradan gelen / 1 saatten eski başka bilgisayar kuyruğunu bu bilgisayara alır |
+| `epostaGonder` | – | `{gonderilen, hatali, durduruldu, sonHata}` | ✔ | herkes (yalnız kendi işlemlerinin postaları); 15 sn'lik zamanlayıcı da aynısını çağırır |
 | `eslestirmeKaydet` | `bolum, rol` | `{tamam}` | ✔ | rol SORUMLU/SAHA/DISI (kapsam dışı); boş rol eşleşmeyi kaldırır (bölüm 'bekliyor'); YONETICI bölümden gelmez |
 | `istisnaListe` | – | kişi istisnaları (+ kadrodan ad) | ✔ | yalnız yönetici |
 | `istisnaKaydet` | `hesap, sicilNo, yonetici, sorumlu, saha, aktif, aciklama` | `{tamam}` | ✔ | son aktif yöneticiyi kaldıran işlem reddedilir (`dogrulama`) |
@@ -170,3 +177,5 @@ Dilim 24: yeni komut yok; `takvimOzet` + `akademikGun`; `takvimKaydet`/`takvimUy
 Merkezi olay kancası (`Bridge`): başarılı `izinListe`, `raporListe`, `analizPersonel`, `analizPersonelDetay` (OKUMA); `matrisExcel`, `analizExcel`, `dosyaKaydet` (DISA_AKTARIM; kayıt penceresi iptal edilmişse yazılmaz) için olay yazılır. Herhangi bir komut 50023/50024/50030/50031 ile reddedilirse hata olayı (`YETKI_HATASI`/`DOGRULAMA`) yazılır. Rapor evrakı açılışı sunucuda (`sp_rapor_evrak`) yazılır. Olay yazımı en iyi çabadır: başarısızlığı komutu bozmaz.
 
 Dilim 47: `eslestirmeHaricKaydet` (031_personel_haric.sql); `kadroListe.haric`; `fn_talep_yetkili` (030).
+
+Dilim 48: `epostaOzet/Liste/TurListe/TurKaydet/GenelKaydet/Ustlen/Gonder` (033_eposta_bildirim.sql); `kadroListe.eposta` (032_eposta_kadro_esitleme.sql).

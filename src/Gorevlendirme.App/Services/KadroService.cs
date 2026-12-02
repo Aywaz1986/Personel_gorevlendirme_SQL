@@ -13,7 +13,7 @@ public static class KadroService
         (await sql.ProcAsync("gorev.sp_kadro_listele")).Select(r => new
         {
             sicilNo = r["sicil_no"], adiSoyadi = r["adi_soyadi"], bolum = r["bolum"],
-            kullaniciAdi = r["kullanici_adi"], aktif = r["aktif"], rol = r["rol"], haric = r["haric"],
+            kullaniciAdi = r["kullanici_adi"], aktif = r["aktif"], rol = r["rol"], haric = r["haric"], eposta = r["eposta"],
         }).ToList();
 
     /// <summary>Eski veri denetimi için: kadro satırları (yalnız Merkez Yönetici okur; yetki sunucuda).</summary>

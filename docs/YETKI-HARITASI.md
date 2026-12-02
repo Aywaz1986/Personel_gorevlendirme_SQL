@@ -22,6 +22,14 @@
 | `gorev.sp_denetim_kapsam` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_denetim_liste` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_denetim_ozet` | YÖNETİCİ | okur | 028_denetim_merkezi.sql | DenetimService.cs |
+| `gorev.sp_eposta_al` | KİMLİK | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
+| `gorev.sp_eposta_genel_kaydet` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
+| `gorev.sp_eposta_liste` | YÖNETİCİ | okur | 033_eposta_bildirim.sql | EpostaService.cs |
+| `gorev.sp_eposta_ozet` | ROL/KAPSAM | okur | 033_eposta_bildirim.sql | EpostaService.cs |
+| `gorev.sp_eposta_sonuc` | KİMLİK | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
+| `gorev.sp_eposta_tur_kaydet` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
+| `gorev.sp_eposta_tur_listele` | YÖNETİCİ | okur | 033_eposta_bildirim.sql | EpostaService.cs |
+| `gorev.sp_eposta_ustlen` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eski_aktar` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_durum` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_geri_al` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
@@ -50,7 +58,7 @@
 | `gorev.sp_izin_onayla` | YÖNETİCİ | yazar | 009_izin_rapor.sql | IzinRaporService.cs |
 | `gorev.sp_izin_rapor_bilgi` | ROL/KAPSAM | okur | 017_dilim16.sql | TalepService.cs |
 | `gorev.sp_izin_reddet` | YÖNETİCİ | yazar | 009_izin_rapor.sql | IzinRaporService.cs |
-| `gorev.sp_kadro_listele` | YÖNETİCİ | okur | 031_personel_haric.sql | KadroService.cs |
+| `gorev.sp_kadro_listele` | YÖNETİCİ | okur | 033_eposta_bildirim.sql | KadroService.cs |
 | `gorev.sp_kadro_ozet` | YÖNETİCİ | okur | 002_kimlik.sql | KadroService.cs |
 | `gorev.sp_log_islem_turleri` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_log_listele` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
@@ -60,7 +68,7 @@
 | `gorev.sp_olay_temizle` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_olay_yaz` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_ortam_canli` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
-| `gorev.sp_ozluk_esitle` | YÖNETİCİ | yazar | 003_kadro_esitleme.sql | KadroService.cs |
+| `gorev.sp_ozluk_esitle` | YÖNETİCİ | yazar | 032_eposta_kadro_esitleme.sql | KadroService.cs |
 | `gorev.sp_personel_ara` | ROL/KAPSAM | okur | 006_talep.sql | TalepService.cs |
 | `gorev.sp_rapor_duzelt` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_rapor_evrak` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | IzinRaporService.cs |

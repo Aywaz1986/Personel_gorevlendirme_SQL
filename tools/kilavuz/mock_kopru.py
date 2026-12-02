@@ -5,12 +5,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(HERE, 'shots') + os.sep
 
 KADRO = [
-  {"sicilNo": "1001", "adiSoyadi": "Örnek Personel 1", "bolum": "Örnek Bölüm A", "kullaniciAdi": "ornek.p1", "rol": "SORUMLU", "aktif": True},
-  {"sicilNo": "1002", "adiSoyadi": "Örnek Personel 2", "bolum": "Örnek Bölüm B", "kullaniciAdi": "ornek.p2", "rol": "SAHA", "aktif": True},
-  {"sicilNo": "1003", "adiSoyadi": "Örnek Personel 3", "bolum": "Örnek Bölüm D", "kullaniciAdi": "ornek.p3", "rol": None, "aktif": True},
+  {"sicilNo": "1001", "adiSoyadi": "Örnek Personel 1", "bolum": "Örnek Bölüm A", "kullaniciAdi": "ornek.p1", "rol": "SORUMLU", "aktif": True, "eposta": "ornek.p1@ornek.kurum"},
+  {"sicilNo": "1002", "adiSoyadi": "Örnek Personel 2", "bolum": "Örnek Bölüm B", "kullaniciAdi": "ornek.p2", "rol": "SAHA", "aktif": True, "eposta": "ornek.p2@ornek.kurum"},
+  {"sicilNo": "1003", "adiSoyadi": "Örnek Personel 3", "bolum": "Örnek Bölüm D", "kullaniciAdi": "ornek.p3", "rol": None, "aktif": True, "eposta": None},
   {"sicilNo": "0987", "adiSoyadi": "Örnek Personel 4", "bolum": "Örnek Bölüm B", "kullaniciAdi": None, "rol": None, "aktif": False},
 ]
 VERI = {
+  "epostaOzet": {"benimBekleyen": 0, "toplamBekleyen": 2, "toplamHata": 1, "toplamAtlanan": 1, "toplamGonderilen": 14, "genelAcik": True, "adresimVar": True, "yonetici": False},
+  "epostaListe": [
+    {"id": 3, "durum": "GONDERILDI", "deneme": 1, "hata": None, "alici": "Örnek Personel 2", "adres": "ornek.p2@ornek.kurum", "konu": "Görevlendirme: Göreve atandınız", "olusturma": "2026-12-02 10:15", "gonderim": "2026-12-02 10:15", "gonderen": "ALAN\\\\ornek.yonetici"},
+    {"id": 2, "durum": "ATLANDI", "deneme": 0, "hata": "E-posta adresi yok (Özlük'te tanımlı değil)", "alici": "Örnek Personel 3", "adres": None, "konu": "Görevlendirme: Revize onaylandı", "olusturma": "2026-12-02 09:40", "gonderim": None, "gonderen": "ALAN\\\\ornek.yonetici"},
+  ],
+  "epostaTurListe": [
+    {"tur": "ATANDI", "ad": "Göreve atandınız", "acik": True},
+    {"tur": "IZIN_ONAY", "ad": "İzin onaylandı", "acik": True},
+    {"tur": "REVIZE_ONAY", "ad": "Revize onaylandı", "acik": True},
+  ],
+  "epostaTurKaydet": {"tamam": True}, "epostaGenelKaydet": {"tamam": True}, "epostaUstlen": {"adet": 2},
+  "epostaGonder": {"gonderilen": 2, "hatali": 0, "durduruldu": False, "sonHata": None},
   "baglantiDene": {"kayit": True, "bagli": True, "kaynak": "ortak", "sunucu": "ORNEKSUNUCU,1433", "veritabani": "SST_Ozluk"},
   "baglantiBilgi": {"kayit": True, "kaynak": "ortak", "pencere": None},
   "baglantiTani": {"metin": "", "calismaYeri": "Yerel disk"},

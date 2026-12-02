@@ -451,7 +451,38 @@ def s_baglanti_kutusu(t, idx):
     if ps.locator('#bglEsitle').count(): h.append('Saha kullanıcısı eşitle düğmesini görmemeli')
     return h + pg.hata + ps.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu]
+def s_eposta(t, idx):
+    """Dilim 48: Ayarlar > E-posta: tür açma/kapama, genel anahtar, anında gönderim, takılanları üstlenme; Yetki ekranında adres görünür."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
+    pg.locator('button', has_text='E-posta').first.click(); pg.wait_for_timeout(500)
+    govde = metin(pg)
+    for x in ['E-posta bildirimleri', 'Göreve atandınız', 'Atlandı', 'Gönderildi']:
+        if x not in govde: h.append(f'E-posta sekmesinde "{x}" yok')
+    if 'nullnull' in govde or 'undefined' in govde: h.append('E-posta sekmesinde "null/undefined" metni görünüyor')
+    kutu = pg.locator('input[aria-label="İzin onaylandı için e-posta"]')
+    if not kutu.count(): return h + ['Tür onay kutusu yok']
+    kutu.first.uncheck(); pg.wait_for_timeout(300)
+    c = cagrilar(pg, 'epostaTurKaydet')
+    if len(c) != 1 or c[0]['args'].get('tur') != 'IZIN_ONAY' or c[0]['args'].get('acik') is not False: h.append(f'epostaTurKaydet beklenen gibi çağrılmadı: {c}')
+    pg.locator('#eposta-genel').uncheck(); pg.wait_for_timeout(300)
+    c = cagrilar(pg, 'epostaGenelKaydet')
+    if len(c) != 1 or c[0]['args'].get('acik') is not False: h.append(f'epostaGenelKaydet beklenen gibi çağrılmadı: {c}')
+    pg.locator('#eposta-gonder').click(); pg.wait_for_timeout(400)
+    if len(cagrilar(pg, 'epostaGonder')) != 1: h.append('epostaGonder çağrılmadı')
+    if '2 posta gönderildi' not in metin(pg): h.append('Gönderim sonucu bildirilmedi')
+    pg.locator('#eposta-ustlen').click(); pg.wait_for_timeout(400)
+    if len(cagrilar(pg, 'epostaUstlen')) != 1: h.append('epostaUstlen çağrılmadı')
+    pg2 = sayfa(t, idx, YON); sekme(pg2, 'Kullanıcı Yetki')
+    pg2.locator('tr:has-text("Örnek Bölüm B") button.yt-kisi').first.click(); pg2.wait_for_timeout(300)
+    if 'ornek.p2@ornek.kurum' not in metin(pg2): h.append('Yetki ekranı personel kartında e-posta adresi yok')
+    pg3 = sayfa(t, idx, SAHA)
+    pg3.locator('button', has_text='⚙ Ayarlar').first.click(); pg3.wait_for_timeout(300)
+    if pg3.locator('button', has_text='E-posta').count(): h.append('Saha kullanıcısı E-posta ayar sekmesini görmemeli')
+    return h + pg.hata + pg2.hata + pg3.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

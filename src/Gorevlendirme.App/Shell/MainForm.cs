@@ -14,6 +14,7 @@ public class MainForm : Form
     };
     private Bridge? _bridge;
     private AppState? _state;
+    private System.Windows.Forms.Timer? _postaZamanlayici;
 
     /// <summary>Pencere kapatılırken oturum kapanışı olay_log'a yazılır (en iyi çaba, en çok 3 sn bekler).</summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -93,8 +94,22 @@ public class MainForm : Form
             CanliCommands.Register(reg);
             SenaryoCommands.Register(reg);
             DenetimCommands.Register(reg);
+            EpostaCommands.Register(reg);
             var state = new AppState(loc);
             _state = state;
+            // Otomatik e-posta (Dilim 48): bu bilgisayarın bekleyen postaları 15 sn'de bir Outlook ile gönderilir.
+            var gonderici = new OutlookGonderici();
+            var postaMesgul = false;
+            _postaZamanlayici = new System.Windows.Forms.Timer { Interval = 15000 };
+            _postaZamanlayici.Tick += async (_, _) =>
+            {
+                if (postaMesgul || state.Sql is null || state.Engel is not null) return;
+                postaMesgul = true;
+                try { await EpostaService.BekleyenleriGonderAsync(state.Sql, gonderici); }
+                catch (Exception) { /* bir sonraki turda yeniden denenir; hata kuyrukta görünür */ }
+                finally { postaMesgul = false; }
+            };
+            _postaZamanlayici.Start();
             _bridge = new Bridge(core, state, reg);
             core.WebMessageReceived += async (_, e) =>
             {
