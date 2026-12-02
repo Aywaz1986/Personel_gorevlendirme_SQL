@@ -34,7 +34,7 @@ public class DenetimTests
         var r = new CommandRegistry();
         SystemCommands.Register(r); BaglantiCommands.Register(r); SemaCommands.Register(r); KimlikCommands.Register(r); HavuzTakvimCommands.Register(r); EskiVeriCommands.Register(r);
         TalepCommands.Register(r); AtamaCommands.Register(r); MatrisCommands.Register(r); DosyaCommands.Register(r); IzinRaporCommands.Register(r); RevizeCommands.Register(r);
-        AnalizCommands.Register(r); CanliCommands.Register(r); SenaryoCommands.Register(r); DenetimCommands.Register(r);
+        AnalizCommands.Register(r); CanliCommands.Register(r); SenaryoCommands.Register(r); DenetimCommands.Register(r); EpostaCommands.Register(r);
         foreach (var k in r.Names) Assert.Contains(DenetimService.AlanBul(k), DenetimService.Alanlar);
         foreach (var k in DenetimService.Kancalar.Keys) Assert.NotNull(r.Find(k));
         foreach (var kn in DenetimService.Kancalar.Values) { Assert.Contains(kn.Alan, DenetimService.Alanlar); Assert.Contains(kn.Tip, DenetimService.Tipler); }

@@ -10,5 +10,5 @@ public interface IPostaGonderici
 public sealed record PostaSonucu(string? Hata, bool Kalici = false)
 {
     public bool Basarili => Hata is null;
-    public static PostaSonucu Tamam { get; } = new(null);
+    public static PostaSonucu Tamam { get; } = new PostaSonucu((string?)null);
 }

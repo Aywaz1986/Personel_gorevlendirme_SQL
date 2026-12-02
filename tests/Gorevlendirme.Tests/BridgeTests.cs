@@ -44,6 +44,7 @@ public class BridgeTests
         CanliCommands.Register(r);
         SenaryoCommands.Register(r);
         DenetimCommands.Register(r);
+        EpostaCommands.Register(r);
         foreach (var k in new[] { "ping", "runtime", "baglantiDene", "baglan", "baglantiKapat", "baglantiBilgi", "baglantiTani", "varsayilanBaglantiYaz", "varsayilanBaglantiSil", "varsayilanBaglantiDurum", "pencereKonumYaz", "surumDurum", "semaDurum", "semaUygula", "sunucuDenetimi",
                                   "ben", "kadroOzet", "kadroListe", "kadroEsitle", "eslestirmeListe", "eslestirmeKaydet", "eslestirmeHaricKaydet", "epostaOzet", "epostaListe", "epostaTurListe", "epostaTurKaydet", "epostaGenelKaydet", "epostaUstlen", "epostaGonder", "istisnaListe", "istisnaKaydet", "istisnaSil",
                                   "havuzListe", "havuzEkle", "havuzAdlandir", "talepAtananAdlar", "izinRaporBilgi", "havuzDurum", "havuzArsiv", "havuzBirlestir", "takvimListe", "takvimOzet", "takvimKaydet", "takvimSil",
