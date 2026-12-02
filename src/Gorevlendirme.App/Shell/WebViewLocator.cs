@@ -11,8 +11,8 @@ public static class WebViewLocator
 {
     public record Result(string? Folder, string Source, string Version);
 
-    public static string ExeDir =>
-        Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+    /// <summary>Sabit WebView2 klasörünün arandığı yer: ortak klasör (yerel kopyadan çalışırken <c>--kaynak</c>), yoksa exe klasörü.</summary>
+    public static string ExeDir => CalismaYeri.Klasor;
 
     public static Result Locate(Action<string>? status = null)
     {

@@ -3,6 +3,15 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 46 – Yerel kopyadan çalışma, bağlantı zaman aşımı ayarı, bağlantı tanısı (2026-12-01) — dal `dilim-46-yerel-calisma`
+- Neden: bazı saha bilgisayarlarında exe ağ klasöründen (UNC / eşlenmiş sürücü) çalışınca `pre-login handshake / SSL Provider … The wait operation timed out` ile bağlanamıyordu. Aynı makinede SSMS ve PowerShell bağlanıyor, MTU eşit, TCP port açık; exe yerel diskten açılınca bağlandı → sorun yetki ya da ağ yolu değil, ağ klasöründen çalıştırma. (Geçici çözüm: `Gorevlendirme_Baslat.cmd`, kullanıcı doğruladı.)
+- `Shell/YerelCalistirici.cs`: açılışta (`Program.Main`) exe ağ yolundaysa `%LocalAppData%\Gorevlendirme\app\Gorevlendirme.exe` kopyalanır (boyut + son yazma zamanı farklıysa; `.tmp` + taşıma, kullanıcıya özel mutex) ve `--yerel --kaynak "<ortak klasör>"` ile yeniden başlatılır. Kopyalama başarısızsa ağdan çalışmaya devam; hedef kilitliyse (açık pencere) mevcut yerel kopya kullanılır. Kapatma: ortak `Gorevlendirme.baglanti.json` içinde `"yerelCalistir": false` (varsayılan açık).
+- `CalismaYeri`: bağlantı dosyaları ve sabit WebView2 klasörü `--kaynak` klasöründen okunur (güncelleme ve kurum bağlantısı hâlâ tek yerden). Kurum pencere konumu (`pencere`) yine ortak dosyada, değişmedi.
+- Bağlantı zaman aşımı ayara bağlandı: ortak dosyada `"zamanAsimi": 60` (sn; varsayılan 30, aralık 5–300; önceki sabit 20). `ConnInfo.ZamanAsimi`; yönetici bağlantıyı yeniden yazınca anahtar korunur.
+- Hata tanısı: `Data/BaglantiTani.cs` (sürüm, çalışma yeri, Windows/.NET/SqlClient sürümü, sunucu/şifreleme/zaman aşımı, hata zinciri, SQL no/durum/bağlantı kimliği, ön yorum; parola yok). Köprü `baglantiTani`; bağlantı hata ekranında "Tanı bilgisini göster / kopyala"; Sistem sayfasında "Çalışma yeri" satırı (`runtime` da `calismaYeri`).
+- Test: xUnit `YerelCalismaTests` (ağ yolu ayrımı, parametreler, kopyalama kararı/atomik kopya, ayar, zaman aşımı sınırları ve dosyadan okuma, tanı metni parola içermez); arayüz senaryoları `baglanti_tani`, `calisma_yeri`. Gerçek ağ klasörü / güvenlik yazılımı davranışı sınanmadı (bkz. docs/test-dilim-46.md).
+- Oturum devir notu: yapıldı: kod + testler + belgeler; yapılacak: CI, Murat'ın saha makinesinde sınama.
+
 ### Dilim 45 – Atanan görev düzeltmeleri, havuz arama, Talep Eden, .xlsx takvim şablonu (2026-11-30) — dal `dilim-45-duzeltmeler`
 - 1) Bekleyen/Atanan talep listesi TLP-YYYY-XXXX numarasına göre yeniden eskiye sıralanır (sayısal karşılaştırma).
 - 2) Görevi Yönet: Devir/Erken bitiş/İptal formları hep görünür olduğundan Vazgeç yalnız "kapalı" durumunu yeniden çiziyordu (görünür etkisi yoktu). Vazgeç artık formdaki değişiklikleri atar ve Görevi Yönet ekranını kapatır (tüm Vazgeç düğmeleri).

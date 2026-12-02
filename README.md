@@ -52,6 +52,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 42 | **Tek yapılandırma dosyası** (baglanti.json + pencere.json birleşti) | `dilim-42-tek-json` |
 | 43 | **Denetim Merkezi** (çift katmanlı işlem günlüğü: islem_log + olay_log, tıklama/oturum/okuma/dışa aktarım izi) | `dilim-43-olay-log` |
 | 44 | **CANLI'da sade Sistem sayfası** (Canlıya geçiş kartı tek satır, Eski veri sekmesi kaldırıldı) | kodlandı, CI bekliyor |
+| 46 | **Yerel kopyadan çalışma**: ağ klasöründen açılan exe yerel kopyadan yeniden başlar, bağlantı zaman aşımı ayarı, bağlantı tanı çıktısı | kodlandı, CI bekliyor |
 | 45 | **Düzeltmeler**: TLP sıralaması, Görevi Yönet Vazgeç, havuz hedef arama, Talep Eden, .xlsx takvim şablonu | kodlandı, CI bekliyor |
 | 34 | **Vekâleten talep (027), takvim ÖÖ+ÖS aynı gün, önizlemeli şablon yükleme** | `dilim-34-vekalet-takvim` |
 | 33 | **Sekme düzeni + zaman aşımı + simge:** Ayarlar Yenile yanında, Bekleyen Talepler (Atanmış/Bekleyen/Revize/İzin Onayları), 20 dk boşta kapanma | `dilim-33-sekme-duzeni` |

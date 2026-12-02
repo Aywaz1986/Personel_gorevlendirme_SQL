@@ -11,6 +11,8 @@ public class AppState
     public bool OturumKapandi { get; set; }
     /// <summary>Sürüm kapısı engeli (eski exe / yeni şema). Doluysa kapı gerektiren komutlar çalışmaz.</summary>
     public string? Engel { get; set; }
+    /// <summary>Son başarısız bağlantı denemesinin tanı metni (Dilim 46); "Tanı bilgisini kopyala" için.</summary>
+    public string? SonTani { get; set; }
 
     public AppState(WebViewLocator.Result runtime) { Runtime = runtime; }
 
