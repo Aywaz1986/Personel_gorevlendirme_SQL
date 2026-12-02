@@ -58,3 +58,8 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Ağ klasöründen açılan exe yerel kopyadan yeniden başlar; Ayarlar › Sistem'de "Çalışma yeri" satırı.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
+
+## Dilim 48 – Otomatik e-posta
+- Ayarlar › E-posta (yalnız Yönetici): genel anahtar, tür bazında açma/kapama, sayılar, "Bekleyenleri şimdi gönder", "Takılanları bu bilgisayara al", son postalar.
+- Kullanıcı Yetki › Bölüm Personelleri kartlarında ve Ayarlar › Kadro tablosunda e-posta adresi (Özlük'ten).
+- Bildirim oluşunca ilgili kişiye (kendi işlemi hariç) posta kuyruğa düşer; işlemi yapanın uygulaması 15 sn içinde Outlook ile gönderir.

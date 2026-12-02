@@ -34,6 +34,7 @@ with sync_playwright() as P:
     pg.set_viewport_size({'width': 1400, 'height': 1250}); sh(pg, '17_gunluk')   # Dilim 43: Denetim Merkezi (alan haritası)
     pg.locator('.ana-sekme-btn', has_text='Kullanıcı Hareketleri').click(); pg.wait_for_timeout(300); sh(pg, '17b_denetim_olay')
     pg.locator('tr.tiklanabilir').nth(2).click(); pg.wait_for_timeout(300); sh(pg, '17c_denetim_ayrinti'); pg.keyboard.press('Escape')
+    pg.set_viewport_size({'width': 1200, 'height': 800}); ayarlar(); pg.wait_for_timeout(300); sekme('E-posta'); pg.wait_for_timeout(600); pg.set_viewport_size({'width': 1400, 'height': 1250}); sh(pg, '17d_eposta')   # Dilim 48: E-posta bildirimleri
     pg.set_viewport_size({'width': 1200, 'height': 800})
     menu('Proje Havuzu'); pg.wait_for_timeout(500)
     pg.set_viewport_size({'width': 1400, 'height': 1000})
