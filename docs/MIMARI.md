@@ -142,6 +142,9 @@ Kabuk (`005_kabuk.js`) her 30 sn: üst sayaçları (`sayaclar`: KPI + sekme roze
 Yazım yolları: (a) sunucuda yordam içinde (hassas evrak `sp_rapor_evrak`, log görüntüleme) — arayüzü atlayan çağrılar da izlenir; (b) `Bridge` olay kancası (`DenetimService.KancaAsync/HataAsync`): hassas okuma, dışa aktarım, reddedilen komut; (c) `oturumBildir`/pencere kapanışı/zaman aşımı; (d) arayüz yığını `olayToplu` (alan/tür beyaz liste, ≤300 olay, etiket ≤60). Kullanıcıyı her zaman sunucu yazar (`ORIGINAL_LOGIN()`); istemci ad göndermez. Sınırlar: (b)-(d) istemci üzerinden geçer, bu yüzden SQL'e doğrudan bağlanıp yordam çağıran biri bu olayları atlatabilir; veri değişiklikleri ve hassas evrak okuması buna rağmen sunucuda kayıtlıdır.
 Ekran: `ui-src/app/004_denetim.js` (+`css/dn.css`, `.dn` kapsamı), tıklama yakalama `004_denetim_olay.js`. Kapsam denetimi: `sp_denetim_kapsam` + CI `kontrol_tarama`/SqlTests (veri yazan her yordam islem_log yazmalı).
 
+## Yetki düşürme (Dilim 50)
+`Program.Main` ilk iş `YetkiDusurucu.Dene`yi çağırır: süreç yöneticiyse normal yetkili örnek başlatılır (sıra: `explorer.exe` argümansız, kabuk belirteci, Görev Zamanlayıcı `/RL LIMITED`; yönetici dönerse sıradaki yöntem; yöntem no ve exe yolu işaret dosyasında), bu süreç kapanır; deneme `%LocalAppData%\Gorevlendirme\yetki_dusur.log` dosyasına yazılır. İşaret dosyası 30 sn içinde ikinci denemeyi engeller.
+
 ## E-posta taslakları ve CC (Dilim 49)
 Bildirim türleri 15 olaya eşlenir (`eposta_tur_ayar.olay_no`). Kuyruk satırını `sp_eposta_uret` üretir: olayın taslağı (`eposta_taslak`) yer tutucularla doldurulur (talep, proje zinciri, konum, tarih/saat, sorumlu), CC alıcıları `eposta_cc_kural`dan çözülür (asıl alıcı, işlemi yapan, adresi olmayan ve pasifler atılır). Kaynaklar: `tr_bildirim_eposta` (bildirimler), `tr_talep_eposta` (talep onaya gitti), `tr_atama_eposta` (kişiye atama). Zorunlu olay genel anahtardan ve olay kapatmadan bağımsız gider. `dbo` ile ilgisi yoktur.
 

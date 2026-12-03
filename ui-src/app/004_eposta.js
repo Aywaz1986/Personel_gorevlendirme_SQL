@@ -104,6 +104,17 @@ async function epostaSayfa() {
       await tumu();
     } catch (e) { hata(e); } finally { gonder.disabled = false; }
   } }, 'Bekleyenleri şimdi gönder');
+  const taniKutu = h('div', { id: 'eposta-tani-sonuc', 'aria-live': 'polite' });
+  const tani = h('button', { type: 'button', id: 'eposta-tani', title: 'Yetki düzeylerini denetler ve kendinize sınama postası gönderir', onclick: async () => {
+    tani.disabled = true; taniKutu.replaceChildren(mesajKutu('bilgi', 'Outlook sınanıyor… Outlook sınıflandırma / güvenlik sınıfı penceresi açarsa onaylayın (en çok 45 sn beklenir).'));
+    try {
+      const r = await Kopru.cagir('epostaTani');
+      const ev = (b) => (b === null || b === undefined ? 'okunamadı' : b ? 'YÖNETİCİ' : 'normal');
+      taniKutu.replaceChildren(mesajKutu(r.gonderildi ? 'iyi' : 'kotu', r.yorum),
+        h('p', { class: 'alt' }, 'Uygulama yetkisi: ' + ev(r.uygulamaYonetici) + ' · Outlook: ' + (r.outlookCalisiyor ? 'çalışıyor, yetkisi ' + ev(r.outlookYonetici) : 'çalışmıyor') + (r.hesap ? ' · Hesap: ' + r.hesap : '') + ' · Süre: ' + r.sureMs + ' ms'),
+        r.yetkiDusurme ? h('p', { class: 'alt' }, 'Yetki düşürme günlüğü: ' + r.yetkiDusurme) : null);
+    } catch (e) { hata(e); taniKutu.replaceChildren(); } finally { tani.disabled = false; }
+  } }, 'Outlook sınaması');
   const ustlen = h('button', { type: 'button', id: 'eposta-ustlen', onclick: async () => {
     if (!confirm("Hatalı, adresi sonradan gelen ve 1 saatten uzun süredir başka bilgisayarda bekleyen postalar bu bilgisayara alınıp gönderilsin mi?")) return;
     try { const r = await Kopru.cagir('epostaUstlen'); toast(r.adet + " posta bu bilgisayara alındı; birkaç saniye içinde gönderilir.", 'iyi'); await tumu(); } catch (e) { hata(e); }
@@ -115,7 +126,7 @@ async function epostaSayfa() {
     h('div', null, h('h1', null, 'E-posta bildirimleri'), h('p', { class: 'alt' }, "Uygulama içi bildirimler ilgili kişiye e-posta olarak da gider. Posta, işlemi yapan kişinin bilgisayarında, kendi Outlook'u (varsayılan hesabı) ile gönderilir; alıcı adresi Özlük'ten gelir. Kişi kendi işlemi için kendine posta almaz.")),
     uyari,
     h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' },
-      h('label', { class: 'satir', style: 'align-items:center;gap:8px;cursor:pointer' }, genel, h('strong', null, 'Otomatik e-posta açık')), h('div', { class: 'satir' }, ustlen, gonder)), ozetKutu),
+      h('label', { class: 'satir', style: 'align-items:center;gap:8px;cursor:pointer' }, genel, h('strong', null, 'Otomatik e-posta açık')), h('div', { class: 'satir' }, tani, ustlen, gonder)), taniKutu, ozetKutu),
     h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' }, h('strong', null, 'Olaylar, taslaklar ve bilgi (CC) alıcıları'),
         h('div', { class: 'satir' }, tumAc, tumKapat)),
       h('p', { class: 'alt' }, 'Her olayın e-posta metni (taslak) ve CC alıcıları buradan yönetilir; başlangıçta hepsi açıktır. Zorunlu olay kapatılamaz.'),

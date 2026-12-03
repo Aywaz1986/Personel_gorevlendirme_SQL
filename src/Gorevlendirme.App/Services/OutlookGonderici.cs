@@ -62,6 +62,8 @@ public sealed class OutlookGonderici : IPostaGonderici
     private static extern int GetActiveObject(ref Guid rclsid, IntPtr reserved, [MarshalAs(UnmanagedType.IUnknown)] out object? obj);
 
     /// <summary>Çalışan Outlook'a bağlanır; yoksa ya da bağlanamazsa null (bu durumda yeni örnek denenir).</summary>
+    internal static object? AcikOutlookAl() => AcikOutlook();
+
     private static object? AcikOutlook()
     {
         try

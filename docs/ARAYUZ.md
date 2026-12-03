@@ -36,6 +36,7 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `epostaOlayAc` | `olay?, acik` | `{tamam}` | ✔ | yalnız yönetici; `olay` yoksa tümü; zorunlu olay (5) kapatılamaz |
 | `epostaCcKaydet` | `olay, liste:[{tip, sicilNo?}]` | `{tamam}` | ✔ | yalnız yönetici; tip YONETICILER/TALEP_SORUMLUSU/TALEP_ACAN/KISI; listeyi bütünüyle değiştirir; günlük `EPOSTA_CC` |
 | `epostaGenelKaydet` | `acik` | `{tamam}` | ✔ | yalnız yönetici; `sistem_ayarlari.EPOSTA_BILDIRIM` |
+| `epostaTani` | – | `{uygulamaYonetici, outlookCalisiyor, outlookYonetici, hesap, gonderildi, sureMs, hata, zamanasimi, yorum, yetkiDusurme}` | ✔ | Dilim 50: yetki düzeylerini denetler, Outlook varsayılan hesabına (kendine) sınama postası gönderir; Outlook'un sınıflandırma penceresi onay beklerse 45 sn sonra `zamanasimi` |
 | `epostaUstlen` | – | `{adet}` | ✔ | yalnız yönetici; hatalı / adresi sonradan gelen / 1 saatten eski başka bilgisayar kuyruğunu bu bilgisayara alır |
 | `epostaGonder` | – | `{gonderilen, hatali, durduruldu, sonHata}` | ✔ | herkes (yalnız kendi işlemlerinin postaları); 15 sn'lik zamanlayıcı da aynısını çağırır |
 | `eslestirmeKaydet` | `bolum, rol` | `{tamam}` | ✔ | rol SORUMLU/SAHA/DISI (kapsam dışı); boş rol eşleşmeyi kaldırır (bölüm 'bekliyor'); YONETICI bölümden gelmez |
