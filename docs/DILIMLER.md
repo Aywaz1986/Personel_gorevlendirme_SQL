@@ -189,6 +189,9 @@ Bkz. CHANGELOG Dilim 46. Ağ klasöründen açılan exe, TLS el sıkışması za
 ## Dilim 47 – Vekâlet yetkisi, kişi bazlı hariç tutma, bağlantı kutusu (Murat 2.12.2026)
 Bkz. CHANGELOG Dilim 47. SQL 030/031 gerçek sunucuda sınanmadı.
 
+## Dilim 50 – Yetki düşürme (Murat 3.12.2026)
+Bkz. CHANGELOG Dilim 50. Yönetici olarak açılan exe kendini normal yetkiyle yeniden başlatır (Outlook yetki uyumu).
+
 ## Dilim 49 – E-posta taslakları ve CC (Murat 3.12.2026)
 Bkz. CHANGELOG Dilim 49. Kararlar: taslaklar yer tutucuyla sunucuda doldurulur; CC olay bazında (rol ve kişi); #5 zorunlu (kapatılamaz); yoğun gün özet postası yok. SQL 034 gerçek sunucuda sınanmadı.
 

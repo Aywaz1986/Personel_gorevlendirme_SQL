@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 50 – Yönetici olarak açılan uygulamayı normal yetkiyle yeniden başlatma (2026-12-03) — dal `dilim-50-yetki-dusur` (Dilim 49'un üzerine)
+- Neden: uygulama "Yönetici olarak çalıştır" ile açılınca Outlook ile yetki düzeyi uyuşmuyor (0x80080005) ve e-posta gitmiyordu; Murat'ın sahada gördüğü uyarı.
+- `Shell/YetkiDusurucu.cs`: açılışta (`Program.Main`, her şeyden önce) süreç yöneticiyse ve argümansızsa kendini `explorer.exe` aracılığıyla normal yetkiyle yeniden başlatır ve kapanır; 30 sn'lik işaret dosyası (`%TEMP%\gorevlendirme_yetki_dusur.tmp`) sonsuz döngüyü önler (UAC kapalı/yerleşik yönetici hesabında yeniden başlatılan süreç yine yönetici kalabilir; bu durumda uyarı sürer). Argümanla açılışlara (yerel kopya `--kaynak/--yerel`) dokunulmaz.
+- Test: xUnit `YetkiDusurucuTests` (karar işlevi). Gerçek davranış yalnız Windows'ta sınanabilir.
+- Oturum devir notu: yapıldı = kod + test + belge; yapılacak = CI, Murat'ın yönetici olarak açıp sınaması (`docs/test-dilim-50.md`).
+
 ### Dilim 49 – E-posta taslakları (15 olay), olay bazında CC, zorunlu olay kilidi (2026-12-03) — dal `dilim-49-eposta-taslak`
 - Neden: Murat'ın prototipi (15 olay × taslak, yönetim ekranı) ve "CC için ayrı atama (müdürler, ekip liderleri)" isteği.
 - SQL 034: `eposta_taslak` (15 olay: başlık, alıcı kuralı, konu/gövde şablonu + varsayılanı, açık, zorunlu), `eposta_cc_kural` (olay bazında YONETICILER / TALEP_SORUMLUSU / TALEP_ACAN / KISI), `eposta_tur_ayar.olay_no` (bildirim türü → olay eşleşmesi), kuyrukta `olay_no, tur, cc`; `sp_eposta_uret` (taslak + yer tutucular `{alici_adi} {talep_no} {proje} {yerleske} {tarih} {saat} {sorumlu} {sorumlu_tel} {mesaj} {islem_yapan}` + CC çözümü; zorunlu olay genel anahtardan bağımsız gider); `tr_bildirim_eposta` yeniden yazıldı; yeni tetikler `tr_talep_eposta` (talep ONAY_BEKLIYOR'a geçince Yöneticilere, olay 1) ve `tr_atama_eposta` (kişiye atama, olay 2; talep/kişi başına tek posta); yordamlar `sp_eposta_olay_listele/kaydet/sifirla/ac`, `sp_eposta_cc_listele/kaydet`; `sp_eposta_al/liste/tur_listele/tur_kaydet` güncellendi. Zorunlu olay (#5 çakışmada görevden çıkarma) kapatılamaz.

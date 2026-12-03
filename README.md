@@ -55,6 +55,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 46 | **Yerel kopyadan çalışma**: ağ klasöründen açılan exe yerel kopyadan yeniden başlar, bağlantı zaman aşımı ayarı, bağlantı tanı çıktısı | kodlandı, CI bekliyor |
 | 47 | **Vekâleten talepte Proje Sorumlusu yetkisi**, bölüm rolünden kişi bazlı hariç tutma, bağlantı kutusunda çalışma yeri + kadro eşitleme | kodlandı, CI bekliyor |
 | 48 | **Otomatik e-posta bildirimleri**: Özlük'ten adres, bildirimden kuyruk, işlemi yapanın Outlook'u ile gönderim, tür bazında açma/kapama | kodlandı, CI bekliyor |
+| 50 | **Yetki düşürme**: yönetici olarak açılan exe normal yetkiyle yeniden başlar (Outlook ile uyum) | kodlandı, CI bekliyor |
 | 49 | **E-posta taslakları**: 15 olay için yönetilebilir konu/gövde (yer tutuculu), olay bazında CC (rol + kişi), zorunlu olay kilidi, talep gönderme / kişiye atama postaları | kodlandı, CI bekliyor |
 | 45 | **Düzeltmeler**: TLP sıralaması, Görevi Yönet Vazgeç, havuz hedef arama, Talep Eden, .xlsx takvim şablonu | kodlandı, CI bekliyor |
 | 34 | **Vekâleten talep (027), takvim ÖÖ+ÖS aynı gün, önizlemeli şablon yükleme** | `dilim-34-vekalet-takvim` |

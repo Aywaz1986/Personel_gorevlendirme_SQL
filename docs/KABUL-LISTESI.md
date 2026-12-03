@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 50 – Yetki düşürme
+- Exe sağ tık "Yönetici olarak çalıştır" ile açılınca kısa süre sonra normal yetkili pencere açılır; E-posta ekranında yetki uyarısı çıkmaz.
+
 ## Dilim 49 – E-posta taslakları ve CC
 - Ayarlar › E-posta (yalnız Yönetici): 15 olay tablosu (açık/kapalı, Zorunlu kilidi, CC özeti), "Taslak / CC" düzenleyici (konu, gövde, yer tutucular, önizleme, varsayılana döndür, CC rolleri + kişi arama), "Tümünü aç/kapat".
 
