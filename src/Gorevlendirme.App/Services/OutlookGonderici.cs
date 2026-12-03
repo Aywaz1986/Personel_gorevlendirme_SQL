@@ -12,12 +12,12 @@ public sealed class OutlookGonderici : IPostaGonderici
 {
     private const string ProgId = "Outlook.Application";
 
-    public Task<PostaSonucu> GonderAsync(string adres, string konu, string govde)
+    public Task<PostaSonucu> GonderAsync(string adres, string konu, string govde, string? cc = null)
     {
         var tcs = new TaskCompletionSource<PostaSonucu>();
         var t = new Thread(() =>
         {
-            try { tcs.SetResult(Gonder(adres, konu, govde)); }
+            try { tcs.SetResult(Gonder(adres, konu, govde, cc)); }
             catch (Exception ex) { tcs.SetResult(new PostaSonucu(Cevir(ex), Kalici(ex))); }
         });
         t.SetApartmentState(ApartmentState.STA);
@@ -26,7 +26,7 @@ public sealed class OutlookGonderici : IPostaGonderici
         return tcs.Task;
     }
 
-    private static PostaSonucu Gonder(string adres, string konu, string govde)
+    private static PostaSonucu Gonder(string adres, string konu, string govde, string? cc)
     {
         if (Type.GetTypeFromProgID(ProgId) is null)
             return new PostaSonucu("Klasik Outlook kurulu değil (Yeni Outlook COM desteklemez).", true);
@@ -40,6 +40,7 @@ public sealed class OutlookGonderici : IPostaGonderici
             ileti = o.CreateItem(0);
             dynamic m = ileti!;
             m.To = adres;
+            if (!string.IsNullOrWhiteSpace(cc)) m.CC = cc;
             m.Subject = konu;
             m.Body = govde + "\r\n\r\n— Personel Görevlendirme Sistemi (otomatik ileti)";
             m.Send();

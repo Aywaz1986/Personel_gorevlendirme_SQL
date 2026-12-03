@@ -27,9 +27,14 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `eslestirmeListe` | – | bölüm, rol (SORUMLU/SAHA/DISI/boş=bekliyor), kişi sayısı, sonZaman, sonKullanici | ✔ | yalnız yönetici |
 | `eslestirmeHaricKaydet` | `sicilNolar[], haric, aciklama?` | `{tamam, adet}` | ✔ | yalnız yönetici; bölümden gelen rolden kişiyi hariç tutar/geri alır (031); `kadroListe` satırına `haric` eklendi |
 | `epostaOzet` | – | `{benimBekleyen, toplamBekleyen, toplamHata, toplamAtlanan, toplamGonderilen, genelAcik, adresimVar, yonetici}` | ✔ | herkes (toplamlar yalnız yönetici için dolu); `yonetici` = uygulama yönetici yetkisiyle çalışıyor |
-| `epostaListe` | `durum?` | son 200 posta (`id, durum, deneme, hata, alici, adres, konu, olusturma, gonderim, gonderen`) | ✔ | yalnız yönetici |
-| `epostaTurListe` | – | `[{tur, ad, acik}]` | ✔ | yalnız yönetici |
+| `epostaListe` | `durum?` | son 200 posta (`id, durum, deneme, hata, alici, adres, cc, olay, konu, olusturma, gonderim, gonderen`) | ✔ | yalnız yönetici |
+| `epostaTurListe` | – | `[{tur, ad, acik, olay}]` | ✔ | yalnız yönetici |
 | `epostaTurKaydet` | `tur, acik` | `{tamam}` | ✔ | yalnız yönetici; işlem günlüğü `EPOSTA_AYAR` |
+| `epostaOlayListe` | – | `[{olay, baslik, alici, konu, govde, konuVarsayilan, govdeVarsayilan, acik, zorunlu, degistirilmis, turler, cc:[{tip, sicilNo, ad, eposta}]}]` | ✔ | yalnız yönetici; 15 olay + taslak + CC (034) |
+| `epostaOlayKaydet` | `olay, konu, govde` | `{tamam}` | ✔ | yalnız yönetici; yer tutucular `{alici_adi} {talep_no} {proje} {yerleske} {tarih} {saat} {sorumlu} {sorumlu_tel} {mesaj} {islem_yapan}`; günlük `EPOSTA_TASLAK` |
+| `epostaOlaySifirla` | `olay` | `{tamam}` | ✔ | yalnız yönetici; taslağı varsayılana döndürür |
+| `epostaOlayAc` | `olay?, acik` | `{tamam}` | ✔ | yalnız yönetici; `olay` yoksa tümü; zorunlu olay (5) kapatılamaz |
+| `epostaCcKaydet` | `olay, liste:[{tip, sicilNo?}]` | `{tamam}` | ✔ | yalnız yönetici; tip YONETICILER/TALEP_SORUMLUSU/TALEP_ACAN/KISI; listeyi bütünüyle değiştirir; günlük `EPOSTA_CC` |
 | `epostaGenelKaydet` | `acik` | `{tamam}` | ✔ | yalnız yönetici; `sistem_ayarlari.EPOSTA_BILDIRIM` |
 | `epostaUstlen` | – | `{adet}` | ✔ | yalnız yönetici; hatalı / adresi sonradan gelen / 1 saatten eski başka bilgisayar kuyruğunu bu bilgisayara alır |
 | `epostaGonder` | – | `{gonderilen, hatali, durduruldu, sonHata}` | ✔ | herkes (yalnız kendi işlemlerinin postaları); 15 sn'lik zamanlayıcı da aynısını çağırır |
@@ -178,4 +183,5 @@ Merkezi olay kancası (`Bridge`): başarılı `izinListe`, `raporListe`, `analiz
 
 Dilim 47: `eslestirmeHaricKaydet` (031_personel_haric.sql); `kadroListe.haric`; `fn_talep_yetkili` (030).
 
+Dilim 49: `epostaOlayListe/OlayKaydet/OlaySifirla/OlayAc/CcKaydet` (034_eposta_taslak.sql); `epostaListe.cc/olay`, `epostaTurListe.olay`.
 Dilim 48: `epostaOzet/Liste/TurListe/TurKaydet/GenelKaydet/Ustlen/Gonder` (033_eposta_bildirim.sql); `kadroListe.eposta` (032_eposta_kadro_esitleme.sql).

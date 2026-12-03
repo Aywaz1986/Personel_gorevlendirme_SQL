@@ -18,6 +18,27 @@ public static class EpostaCommands
             await EpostaService.GenelKaydetAsync(st.RequireSql, Args.B(a, "acik"));
             return (object?)new { tamam = true };
         }, kapiGerekli: true);
+        r.Register("epostaOlayListe", async (st, a) => await EpostaService.OlayListeAsync(st.RequireSql), kapiGerekli: true);
+        r.Register("epostaOlayKaydet", async (st, a) =>
+        {
+            await EpostaService.OlayKaydetAsync(st.RequireSql, Args.I(a, "olay"), Args.S(a, "konu"), Args.S(a, "govde"));
+            return (object?)new { tamam = true };
+        }, kapiGerekli: true);
+        r.Register("epostaOlaySifirla", async (st, a) =>
+        {
+            await EpostaService.OlaySifirlaAsync(st.RequireSql, Args.I(a, "olay"));
+            return (object?)new { tamam = true };
+        }, kapiGerekli: true);
+        r.Register("epostaOlayAc", async (st, a) =>
+        {
+            await EpostaService.OlayAcAsync(st.RequireSql, a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("olay", out var o) && o.TryGetInt32(out var n) ? n : null, Args.B(a, "acik"));
+            return (object?)new { tamam = true };
+        }, kapiGerekli: true);
+        r.Register("epostaCcKaydet", async (st, a) =>
+        {
+            await EpostaService.CcKaydetAsync(st.RequireSql, Args.I(a, "olay"), a.TryGetProperty("liste", out var l) ? l.GetRawText() : "[]");
+            return (object?)new { tamam = true };
+        }, kapiGerekli: true);
         r.Register("epostaUstlen", async (st, a) =>
             (object?)new { adet = await EpostaService.UstlenAsync(st.RequireSql) }, kapiGerekli: true);
         r.Register("epostaGonder", async (st, a) =>

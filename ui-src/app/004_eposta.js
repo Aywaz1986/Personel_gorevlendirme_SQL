@@ -1,9 +1,12 @@
-// Ayarlar › E-posta (Dilim 48): bildirimlerden otomatik e-posta (işlemi yapan kişinin Outlook'u). Adres Özlük'ten gelir (e_mail_int, yoksa e_mail).
+// Ayarlar › E-posta (Dilim 48/49): 15 olay için yönetilebilir taslak + olay bazında CC + kuyruk. Posta işlemi yapanın Outlook'uyla gider; adres Özlük'ten gelir.
+const EPOSTA_YER = [['{alici_adi}', 'Alıcı adı'], ['{talep_no}', 'Talep no'], ['{proje}', 'Proje'], ['{yerleske}', 'Konum'], ['{tarih}', 'Tarih'], ['{saat}', 'Saat'], ['{sorumlu}', 'Sorumlu'], ['{sorumlu_tel}', 'Sorumlu tel'], ['{mesaj}', 'Sistem iletisi'], ['{islem_yapan}', 'İşlemi yapan']];
+const EPOSTA_ORNEK = { alici_adi: 'Ayşe Yılmaz', talep_no: 'TLP-0042', proje: 'Ana Proje › Alt Proje › Faaliyet', yerleske: 'Örnek Yerleşke', tarih: '12.01.2027 – 14.01.2027', saat: '08:30 - 17:30', sorumlu: 'Mehmet Demir', sorumlu_tel: '0555 000 00 00', mesaj: 'Örnek sistem iletisi (olaya göre değişir).', islem_yapan: 'Murat Kaya' };
+const EPOSTA_CC_TIP = [['YONETICILER', 'Merkez Yöneticiler'], ['TALEP_SORUMLUSU', 'Talebin proje sorumlusu'], ['TALEP_ACAN', 'Talebi açan']];
+function epostaOnizle(m) { return String(m || '').replace(/\{(\w+)\}/g, (x, k) => (k in EPOSTA_ORNEK ? EPOSTA_ORNEK[k] : x)); }
 async function epostaSayfa() {
   const ozetKutu = h('div', { class: 'sayilar' });
   const uyari = h('div');
-  const turGovde = h('tbody');
-  const listeGovde = h('tbody');
+    const listeGovde = h('tbody');
   const durumSec = h('select', { 'aria-label': 'Durum süzgeci' }, [['', 'Tümü'], ['BEKLIYOR', 'Bekleyen'], ['HATA', 'Hatalı'], ['ATLANDI', 'Atlanan (adres yok)'], ['GONDERILDI', 'Gönderilen']].map(([v, a]) => h('option', { value: v }, a)));
   const genel = h('input', { type: 'checkbox', id: 'eposta-genel', 'aria-label': 'Otomatik e-posta açık' });
   const DURUM = { BEKLIYOR: ['Bekliyor', 'uyari'], GONDERILIYOR: ['Gönderiliyor', 'uyari'], GONDERILDI: ['Gönderildi', 'iyi'], HATA: ['Hata', 'kotu'], ATLANDI: ['Atlandı', 'uyari'] };
@@ -17,21 +20,80 @@ async function epostaSayfa() {
       o.yonetici ? mesajKutu('kotu', "Uygulama YÖNETİCİ yetkisiyle çalışıyor: Outlook normal yetkideyse posta gönderilemez (0x80080005). Uygulamayı ve Outlook'u normal yetkiyle açın.") : null,
       o.adresimVar ? null : mesajKutu('uyari', "Sizin için Özlük'te e-posta adresi tanımlı değil; kadro eşitlendikten sonra adresiniz gelir. Postalar Outlook'unuzun varsayılan hesabından gider.")].filter(Boolean));
   }
-  async function turler() {
-    const l = await Kopru.cagir('epostaTurListe');
-    turGovde.replaceChildren(...l.map((t) => {
-      const cb = h('input', { type: 'checkbox', 'aria-label': t.ad + ' için e-posta' }); cb.checked = !!t.acik;
-      cb.onchange = async () => { try { await Kopru.cagir('epostaTurKaydet', { tur: t.tur, acik: cb.checked }); toast(t.ad + ': e-posta ' + (cb.checked ? 'açıldı' : 'kapatıldı'), 'iyi'); } catch (e) { cb.checked = !cb.checked; hata(e); } };
-      return h('tr', null, h('td', null, cb), h('td', null, t.ad), h('td', { class: 'yt-alt' }, t.tur));
+  const olayGovde = h('tbody');
+  const duzenKutu = h('div');
+  let olaylar = [];
+  let secili = null;
+  async function olayYukle() { olaylar = await Kopru.cagir('epostaOlayListe'); olayCiz(); if (secili != null) duzenCiz(); }
+  function ccOzet(o) { return o.cc.length ? o.cc.map((c) => (EPOSTA_CC_TIP.find((t) => t[0] === c.tip) || [0, c.ad || c.sicilNo])[1]).join(', ') : '—'; }
+  function olayCiz() {
+    olayGovde.replaceChildren(...olaylar.map((o) => {
+      const cb = h('input', { type: 'checkbox', 'aria-label': o.baslik + ' için e-posta' }); cb.checked = !!o.acik; cb.disabled = !!o.zorunlu;
+      cb.onchange = async () => { try { await Kopru.cagir('epostaOlayAc', { olay: o.olay, acik: cb.checked }); o.acik = cb.checked; toast(o.baslik + ': e-posta ' + (cb.checked ? 'açıldı' : 'kapatıldı'), 'iyi'); } catch (e) { cb.checked = !cb.checked; hata(e); } };
+      const dz = h('button', { type: 'button', 'aria-label': o.baslik + ' taslağını gör', onclick: () => { secili = o.olay; duzenCiz(); duzenKutu.scrollIntoView({ block: 'nearest' }); } }, 'Taslak / CC');
+      return h('tr', { class: secili === o.olay ? 'secili' : '' }, h('td', null, String(o.olay)),
+        h('td', null, h('strong', null, o.baslik), o.degistirilmis ? rozet('düzenlendi', 'uyari') : null, h('div', { class: 'yt-alt' }, o.turler)),
+        h('td', null, o.alici), h('td', null, ccOzet(o)), h('td', null, o.zorunlu ? rozet('Zorunlu', 'kotu') : ''), h('td', null, cb), h('td', null, dz));
     }));
+  }
+  function duzenCiz() {
+    const o = olaylar.find((x) => x.olay === secili); if (!o) { duzenKutu.replaceChildren(); return; }
+    const konu = h('input', { type: 'text', id: 'eposta-konu', maxlength: '300', style: 'width:100%', 'aria-label': 'Konu' }); konu.value = o.konu;
+    const govde = h('textarea', { id: 'eposta-govde', rows: '12', maxlength: '3500', style: 'width:100%;font-family:inherit', 'aria-label': 'Gövde' }); govde.value = o.govde;
+    const onizle = h('pre', { id: 'eposta-onizle', style: 'white-space:pre-wrap;font-family:inherit;background:var(--yuzey2,#f4f4f4);padding:10px;border-radius:6px;margin:0' });
+    const guncelle = () => { onizle.textContent = 'Konu: ' + epostaOnizle(konu.value) + '\n\n' + epostaOnizle(govde.value); };
+    konu.oninput = guncelle; govde.oninput = guncelle; guncelle();
+    let son = konu;
+    konu.onfocus = () => { son = konu; }; govde.onfocus = () => { son = govde; };
+    const yerBtn = EPOSTA_YER.map(([k, a]) => h('button', { type: 'button', class: 'kucuk', title: a, onclick: () => {
+      const e = son, bas = e.selectionStart ?? e.value.length, bit = e.selectionEnd ?? bas;
+      e.value = e.value.slice(0, bas) + k + e.value.slice(bit); e.focus(); e.selectionStart = e.selectionEnd = bas + k.length; guncelle();
+    } }, k));
+    const kaydet = h('button', { type: 'button', class: 'ana', id: 'eposta-taslak-kaydet', onclick: async () => {
+      try { await Kopru.cagir('epostaOlayKaydet', { olay: o.olay, konu: konu.value, govde: govde.value }); toast('Taslak kaydedildi', 'iyi'); await olayYukle(); } catch (e) { hata(e); }
+    } }, 'Taslağı kaydet');
+    const sifirla = h('button', { type: 'button', id: 'eposta-taslak-sifirla', onclick: async () => {
+      if (!confirm('Bu olayın taslağı varsayılan metne döndürülsün mü?')) return;
+      try { await Kopru.cagir('epostaOlaySifirla', { olay: o.olay }); toast('Varsayılana döndürüldü', 'iyi'); await olayYukle(); } catch (e) { hata(e); }
+    } }, 'Varsayılana döndür');
+    const kopya = h('button', { type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(onizle.textContent); toast('Önizleme kopyalandı', 'iyi'); } catch (e) { hata(e); } } }, 'Önizlemeyi kopyala');
+    // CC
+    let ccTip = new Set(o.cc.filter((c) => c.tip !== 'KISI').map((c) => c.tip));
+    let ccKisi = o.cc.filter((c) => c.tip === 'KISI').map((c) => ({ sicilNo: c.sicilNo, ad: c.ad || c.sicilNo }));
+    const ccKisiKutu = h('div', { class: 'satir', style: 'flex-wrap:wrap;gap:6px' });
+    const ccKisiCiz = () => ccKisiKutu.replaceChildren(...(ccKisi.length ? ccKisi.map((k) => h('span', { class: 'rozet' }, k.ad + ' ', h('button', { type: 'button', class: 'kucuk', 'aria-label': k.ad + ' CC listesinden çıkar', onclick: () => { ccKisi = ccKisi.filter((z) => z.sicilNo !== k.sicilNo); ccKisiCiz(); } }, '×'))) : [h('span', { class: 'yt-alt' }, 'Kişi eklenmedi')]));
+    ccKisiCiz();
+    const tipKutu = EPOSTA_CC_TIP.map(([k, a]) => { const c = h('input', { type: 'checkbox', 'aria-label': 'CC: ' + a }); c.checked = ccTip.has(k); c.onchange = () => { c.checked ? ccTip.add(k) : ccTip.delete(k); }; return h('label', { class: 'satir', style: 'gap:6px;align-items:center' }, c, a); });
+    const ara = h('input', { type: 'text', placeholder: 'CC’ye kişi ekle (en az 2 harf: müdür, ekip lideri…)', id: 'eposta-cc-ara', 'aria-label': 'CC kişi ara', style: 'min-width:260px' });
+    const sonuc = h('div', { class: 'satir', style: 'flex-wrap:wrap;gap:6px' });
+    let zm = null;
+    ara.oninput = () => { clearTimeout(zm); zm = setTimeout(async () => {
+      if (ara.value.trim().length < 2) { sonuc.replaceChildren(); return; }
+      try { const l = await Kopru.cagir('personelAra', { q: ara.value.trim() });
+        sonuc.replaceChildren(...l.map((p) => h('button', { type: 'button', class: 'kucuk', onclick: () => { if (!ccKisi.some((z) => z.sicilNo === p.sicil)) ccKisi.push({ sicilNo: p.sicil, ad: p.ad }); ccKisiCiz(); sonuc.replaceChildren(); ara.value = ''; } }, '+ ' + p.ad + (p.bolum ? ' (' + p.bolum + ')' : '')))); } catch (e) { hata(e); } }, 250); };
+    const ccKaydet = h('button', { type: 'button', class: 'ana', id: 'eposta-cc-kaydet', onclick: async () => {
+      const liste = [...ccTip].map((tip) => ({ tip })).concat(ccKisi.map((k) => ({ tip: 'KISI', sicilNo: k.sicilNo })));
+      try { await Kopru.cagir('epostaCcKaydet', { olay: o.olay, liste }); toast('CC listesi kaydedildi', 'iyi'); await olayYukle(); } catch (e) { hata(e); }
+    } }, 'CC listesini kaydet');
+    duzenKutu.replaceChildren(h('section', { class: 'kart' },
+      h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' }, h('strong', null, '#' + o.olay + ' — ' + o.baslik), h('button', { type: 'button', onclick: () => { secili = null; duzenKutu.replaceChildren(); olayCiz(); } }, 'Kapat')),
+      h('p', { class: 'alt' }, 'Alıcı: ' + o.alici + (o.zorunlu ? ' · Zorunlu bildirim: kapatılamaz.' : '')),
+      h('label', null, 'Konu', konu), h('label', null, 'Gövde', govde),
+      h('div', { class: 'satir', style: 'flex-wrap:wrap;gap:6px;margin:6px 0' }, h('span', { class: 'yt-alt' }, 'Yer tutucu ekle:'), ...yerBtn),
+      h('div', { class: 'satir', style: 'gap:8px;margin:8px 0' }, kaydet, sifirla, kopya),
+      h('strong', null, 'Önizleme (örnek değerlerle)'), onizle,
+      h('hr'), h('strong', null, 'Bilgi (CC) alıcıları'), h('p', { class: 'alt' }, 'Bu olayda posta giderken bilgiye eklenecekler. İşlemi yapan ve asıl alıcı CC’de tekrar yazılmaz; adresi olmayan atlanır.'),
+      h('div', { class: 'satir', style: 'flex-wrap:wrap;gap:14px' }, ...tipKutu), ccKisiKutu, h('div', { class: 'satir', style: 'gap:8px;margin-top:6px' }, ara), sonuc,
+      h('div', { style: 'margin-top:8px' }, ccKaydet)));
+    olayCiz();
   }
   async function liste() {
     const l = await Kopru.cagir('epostaListe', { durum: durumSec.value });
     listeGovde.replaceChildren(...(l.length ? l.map((x) => { const d = DURUM[x.durum] || [x.durum, 'uyari'];
-      return h('tr', null, h('td', null, x.olusturma || '-'), h('td', null, x.alici), h('td', null, x.adres || '—'), h('td', null, x.konu), h('td', null, rozet(d[0], d[1])), h('td', { style: 'font-size:12px;color:var(--soluk)' }, x.hata || (x.gonderim ? 'Gönderim: ' + x.gonderim : ''))); })
-      : [h('tr', null, h('td', { colspan: '6', style: 'text-align:center;padding:18px;color:var(--soluk)' }, 'Kayıt yok.'))]));
+      return h('tr', null, h('td', null, x.olusturma || '-'), h('td', null, x.alici), h('td', null, x.adres || '—'), h('td', { style: 'font-size:12px' }, x.cc || ''), h('td', null, x.konu), h('td', null, rozet(d[0], d[1])), h('td', { style: 'font-size:12px;color:var(--soluk)' }, x.hata || (x.gonderim ? 'Gönderim: ' + x.gonderim : ''))); })
+      : [h('tr', null, h('td', { colspan: '7', style: 'text-align:center;padding:18px;color:var(--soluk)' }, 'Kayıt yok.'))]));
   }
-  async function tumu() { try { await Promise.all([ozet(), turler(), liste()]); } catch (e) { hata(e); } }
+  async function tumu() { try { await Promise.all([ozet(), olayYukle(), liste()]); } catch (e) { hata(e); } }
   genel.onchange = async () => { try { await Kopru.cagir('epostaGenelKaydet', { acik: genel.checked }); toast('Otomatik e-posta ' + (genel.checked ? 'açıldı' : 'kapatıldı'), 'iyi'); await ozet(); } catch (e) { genel.checked = !genel.checked; hata(e); } };
   durumSec.onchange = () => liste().catch(hata);
   const gonder = h('button', { type: 'button', class: 'ana', id: 'eposta-gonder', onclick: async () => {
@@ -46,14 +108,19 @@ async function epostaSayfa() {
     if (!confirm("Hatalı, adresi sonradan gelen ve 1 saatten uzun süredir başka bilgisayarda bekleyen postalar bu bilgisayara alınıp gönderilsin mi?")) return;
     try { const r = await Kopru.cagir('epostaUstlen'); toast(r.adet + " posta bu bilgisayara alındı; birkaç saniye içinde gönderilir.", 'iyi'); await tumu(); } catch (e) { hata(e); }
   } }, 'Takılanları bu bilgisayara al');
+  const tumAc = h('button', { type: 'button', id: 'eposta-tumunu-ac', onclick: async () => { try { await Kopru.cagir('epostaOlayAc', { acik: true }); toast('Tüm olaylar açıldı', 'iyi'); await olayYukle(); } catch (e) { hata(e); } } }, 'Tümünü aç');
+  const tumKapat = h('button', { type: 'button', id: 'eposta-tumunu-kapat', onclick: async () => { if (!confirm('Zorunlu olmayan tüm olaylar kapatılsın mı?')) return; try { await Kopru.cagir('epostaOlayAc', { acik: false }); toast('Zorunlu olmayan olaylar kapatıldı', 'uyari'); await olayYukle(); } catch (e) { hata(e); } } }, 'Tümünü kapat');
   await tumu();
   return h('div', { class: 'icerik', style: 'padding:0' },
     h('div', null, h('h1', null, 'E-posta bildirimleri'), h('p', { class: 'alt' }, "Uygulama içi bildirimler ilgili kişiye e-posta olarak da gider. Posta, işlemi yapan kişinin bilgisayarında, kendi Outlook'u (varsayılan hesabı) ile gönderilir; alıcı adresi Özlük'ten gelir. Kişi kendi işlemi için kendine posta almaz.")),
     uyari,
     h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' },
       h('label', { class: 'satir', style: 'align-items:center;gap:8px;cursor:pointer' }, genel, h('strong', null, 'Otomatik e-posta açık')), h('div', { class: 'satir' }, ustlen, gonder)), ozetKutu),
-    h('section', { class: 'kart' }, h('strong', null, 'Hangi olaylarda posta gitsin?'), h('p', { class: 'alt' }, 'İşaretli olaylar posta üretir. Başlangıçta hepsi açıktır.'),
-      h('div', { class: 'kaydir' }, h('table', { style: 'min-width:480px' }, h('thead', null, h('tr', null, ['Açık', 'Olay', 'Kod'].map((x) => h('th', null, x)))), turGovde))),
+    h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' }, h('strong', null, 'Olaylar, taslaklar ve bilgi (CC) alıcıları'),
+        h('div', { class: 'satir' }, tumAc, tumKapat)),
+      h('p', { class: 'alt' }, 'Her olayın e-posta metni (taslak) ve CC alıcıları buradan yönetilir; başlangıçta hepsi açıktır. Zorunlu olay kapatılamaz.'),
+      h('div', { class: 'kaydir' }, h('table', { style: 'min-width:760px' }, h('thead', null, h('tr', null, ['#', 'Olay', 'Alıcı', 'Bilgi (CC)', '', 'Açık', ''].map((x) => h('th', null, x)))), olayGovde))),
+    duzenKutu,
     h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center;margin-bottom:10px' }, h('strong', null, 'Son postalar'), durumSec),
-      h('div', { class: 'kaydir' }, h('table', { style: 'min-width:760px' }, h('thead', null, h('tr', null, ['Zaman', 'Alıcı', 'Adres', 'Konu', 'Durum', 'Not'].map((x) => h('th', null, x)))), listeGovde))));
+      h('div', { class: 'kaydir' }, h('table', { style: 'min-width:860px' }, h('thead', null, h('tr', null, ['Zaman', 'Alıcı', 'Adres', 'CC', 'Konu', 'Durum', 'Not'].map((x) => h('th', null, x)))), listeGovde))));
 }

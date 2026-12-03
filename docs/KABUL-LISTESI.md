@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 49 – E-posta taslakları ve CC
+- Ayarlar › E-posta (yalnız Yönetici): 15 olay tablosu (açık/kapalı, Zorunlu kilidi, CC özeti), "Taslak / CC" düzenleyici (konu, gövde, yer tutucular, önizleme, varsayılana döndür, CC rolleri + kişi arama), "Tümünü aç/kapat".
+
 ## Dilim 48 – Otomatik e-posta
 - Ayarlar › E-posta (yalnız Yönetici): genel anahtar, tür bazında açma/kapama, sayılar, "Bekleyenleri şimdi gönder", "Takılanları bu bilgisayara al", son postalar.
 - Kullanıcı Yetki › Bölüm Personelleri kartlarında ve Ayarlar › Kadro tablosunda e-posta adresi (Özlük'ten).

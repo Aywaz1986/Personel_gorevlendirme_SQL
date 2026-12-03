@@ -71,4 +71,5 @@ Telefon numaraları (matris) yalnız Yönetici ve Proje Sorumlusuna görünür. 
 
 Dilim 20: bölüm eşleştirmede üçüncü karar **DISI (Kapsam Dışı)**: satır vardır ama rol vermez (kişiler istisnası yoksa hiçbir şey göremez). Satır olmaması = "eşleşme bekliyor" (arayüzde uyarı bandı); davranış aynıdır, fark yalnızca yönetici kararının kayıtlı olmasıdır.
 
+> Dilim 49 (e-posta taslak/CC): `sp_eposta_olay_listele/kaydet/sifirla/ac`, `sp_eposta_cc_listele/kaydet` yalnız Merkez Yönetici (50023). `sp_eposta_uret` doğrudan çağrılmaz (tetiklerden; kuyruğa yazar).
 > Dilim 48 (e-posta): `sp_eposta_liste`, `sp_eposta_tur_listele`, `sp_eposta_tur_kaydet`, `sp_eposta_genel_kaydet`, `sp_eposta_ustlen` yalnız Merkez Yönetici (yetki 50023). `sp_eposta_al`, `sp_eposta_sonuc`, `sp_eposta_ozet` herkes (gönderim sonucu islem_log: EPOSTA_GONDER / EPOSTA_HATA / EPOSTA_TAKILAN); yalnız çağıranın kendi (`gonderen = ORIGINAL_LOGIN()`) satırlarına dokunur.
