@@ -111,7 +111,8 @@ async function epostaSayfa() {
       const r = await Kopru.cagir('epostaTani');
       const ev = (b) => (b === null || b === undefined ? 'okunamadı' : b ? 'YÖNETİCİ' : 'normal');
       taniKutu.replaceChildren(mesajKutu(r.gonderildi ? 'iyi' : 'kotu', r.yorum),
-        h('p', { class: 'alt' }, 'Uygulama yetkisi: ' + ev(r.uygulamaYonetici) + ' · Outlook: ' + (r.outlookCalisiyor ? 'çalışıyor, yetkisi ' + ev(r.outlookYonetici) : 'çalışmıyor') + (r.hesap ? ' · Hesap: ' + r.hesap : '') + ' · Süre: ' + r.sureMs + ' ms'));
+        h('p', { class: 'alt' }, 'Uygulama yetkisi: ' + ev(r.uygulamaYonetici) + ' · Outlook: ' + (r.outlookCalisiyor ? 'çalışıyor, yetkisi ' + ev(r.outlookYonetici) : 'çalışmıyor') + (r.hesap ? ' · Hesap: ' + r.hesap : '') + ' · Süre: ' + r.sureMs + ' ms'),
+        r.yetkiDusurme ? h('p', { class: 'alt' }, 'Yetki düşürme günlüğü: ' + r.yetkiDusurme) : null);
     } catch (e) { hata(e); taniKutu.replaceChildren(); } finally { tani.disabled = false; }
   } }, 'Outlook sınaması');
   const ustlen = h('button', { type: 'button', id: 'eposta-ustlen', onclick: async () => {

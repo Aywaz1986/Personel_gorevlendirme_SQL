@@ -47,7 +47,7 @@ public static class EpostaCommands
             return (object?)new
             {
                 uygulamaYonetici = s.UygulamaYonetici, outlookCalisiyor = s.OutlookCalisiyor, outlookYonetici = s.OutlookYonetici, hesap = s.Hesap,
-                gonderildi = s.Gonderildi, sureMs = s.SureMs, hata = s.Hata, zamanasimi = s.Zamanasimi, yorum = OutlookTani.Yorum(s),
+                gonderildi = s.Gonderildi, sureMs = s.SureMs, hata = s.Hata, zamanasimi = s.Zamanasimi, yorum = OutlookTani.Yorum(s), yetkiDusurme = YetkiDusurucu.SonDurum(),
             };
         }, kapiGerekli: true);
         r.Register("epostaGonder", async (st, a) =>

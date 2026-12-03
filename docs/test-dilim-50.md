@@ -8,3 +8,4 @@
 7. Pencereyi 45 sn onaylama → "Outlook yanıt vermedi… sınıflandırma penceresini onaylayın" uyarısı; sonra onaylayınca posta yine gelir.
 8. Uygulamayı yönetici, Outlook'u normal aç (UAC kapalı değilse): sınama "YÖNETİCİ yetkisiyle çalışıyor… normal açın" der; ekranda yetki satırında "uygulama YÖNETİCİ, Outlook normal" görünür.
 9. Outlook kapalıyken sınama: Outlook arka planda açılır, sonuç gelir.
+10. Yönetici olarak aç → normal yetkili pencere açılmalı. Açılmazsa: Outlook sınamasında "Yetki düşürme günlüğü" satırını (ya da `%LocalAppData%\Gorevlendirme\yetki_dusur.log`) bana ilet; neden orada yazar (kabuk belirteci hatası, 30 sn işareti vb.).
