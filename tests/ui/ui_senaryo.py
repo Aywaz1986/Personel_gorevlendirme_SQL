@@ -452,7 +452,7 @@ def s_baglanti_kutusu(t, idx):
     return h + pg.hata + ps.hata
 
 def s_eposta(t, idx):
-    """Dilim 48: Ayarlar > E-posta: tür açma/kapama, genel anahtar, anında gönderim, takılanları üstlenme; Yetki ekranında adres görünür."""
+    """Dilim 48/49: Ayarlar > E-posta: olay anahtarı/taslak/CC, genel anahtar, anında gönderim, takılanları üstlenme; Yetki ekranında adres görünür."""
     h = []
     pg = sayfa(t, idx, YON)
     pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
@@ -461,11 +461,26 @@ def s_eposta(t, idx):
     for x in ['E-posta bildirimleri', 'Göreve atandınız', 'Atlandı', 'Gönderildi']:
         if x not in govde: h.append(f'E-posta sekmesinde "{x}" yok')
     if 'nullnull' in govde or 'undefined' in govde: h.append('E-posta sekmesinde "null/undefined" metni görünüyor')
-    kutu = pg.locator('input[aria-label="İzin onaylandı için e-posta"]')
-    if not kutu.count(): return h + ['Tür onay kutusu yok']
+    for x in ['Olaylar, taslaklar', 'Zorunlu', 'Talep reddedildi']:
+        if x not in govde: h.append(f'E-posta sekmesinde "{x}" yok')
+    zor = pg.locator('input[aria-label="Çakışmada görevden çıkarma için e-posta"]')
+    if not zor.count() or not zor.first.is_disabled(): h.append('Zorunlu olayın anahtarı kilitli olmalı')
+    kutu = pg.locator('input[aria-label="Talep reddedildi için e-posta"]')
+    if not kutu.count(): return h + ['Olay anahtarı yok']
     kutu.first.uncheck(); pg.wait_for_timeout(300)
-    c = cagrilar(pg, 'epostaTurKaydet')
-    if len(c) != 1 or c[0]['args'].get('tur') != 'IZIN_ONAY' or c[0]['args'].get('acik') is not False: h.append(f'epostaTurKaydet beklenen gibi çağrılmadı: {c}')
+    c = cagrilar(pg, 'epostaOlayAc')
+    if len(c) != 1 or c[0]['args'].get('olay') != 3 or c[0]['args'].get('acik') is not False: h.append(f'epostaOlayAc beklenen gibi çağrılmadı: {c}')
+    pg.locator('button[aria-label="Talep reddedildi taslağını gör"]').click(); pg.wait_for_timeout(300)
+    if 'Önizleme' not in metin(pg) or 'TLP-0042' not in pg.locator('#eposta-onizle').inner_text(): h.append('Taslak önizlemesi örnek değerle dolmadı')
+    pg.locator('#eposta-konu').fill('[Görevlendirme] [{talep_no}] Yeni konu'); pg.locator('#eposta-taslak-kaydet').click(); pg.wait_for_timeout(300)
+    c = cagrilar(pg, 'epostaOlayKaydet')
+    if len(c) != 1 or c[0]['args'].get('olay') != 3 or 'Yeni konu' not in c[0]['args'].get('konu', ''): h.append(f'epostaOlayKaydet beklenen gibi çağrılmadı: {c}')
+    pg.locator('input[aria-label="CC: Talebi açan"]').check(); pg.locator('#eposta-cc-kaydet').click(); pg.wait_for_timeout(300)
+    c = cagrilar(pg, 'epostaCcKaydet')
+    if len(c) != 1 or {'tip': 'TALEP_ACAN'} not in c[0]['args'].get('liste', []): h.append(f'epostaCcKaydet beklenen gibi çağrılmadı: {c}')
+    pg.locator('#eposta-tumunu-ac').click(); pg.wait_for_timeout(300)
+    c = cagrilar(pg, 'epostaOlayAc')
+    if len(c) != 2 or 'olay' in c[1]['args'] or c[1]['args'].get('acik') is not True: h.append(f'Tümünü aç çağrılmadı: {c}')
     pg.locator('#eposta-genel').uncheck(); pg.wait_for_timeout(300)
     c = cagrilar(pg, 'epostaGenelKaydet')
     if len(c) != 1 or c[0]['args'].get('acik') is not False: h.append(f'epostaGenelKaydet beklenen gibi çağrılmadı: {c}')

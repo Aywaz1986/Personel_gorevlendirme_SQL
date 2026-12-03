@@ -22,15 +22,39 @@ public static class EpostaService
     public static async Task<object> ListeAsync(SqlService sql, string? durum) =>
         (await sql.ProcAsync("gorev.sp_eposta_liste", ("@durum", string.IsNullOrWhiteSpace(durum) ? null : durum))).Select(r => new
         {
-            id = r["id"], durum = r["durum"], deneme = r["deneme"], hata = r["hata"], alici = r["alici"], adres = r["alici_adres"],
+            id = r["id"], durum = r["durum"], deneme = r["deneme"], hata = r["hata"], alici = r["alici"], adres = r["alici_adres"], cc = r["cc"], olay = r["olay_no"],
             konu = r["konu"], olusturma = r["olusturma"], gonderim = r["gonderim"], gonderen = r["gonderen"],
         }).ToList();
 
     public static async Task<object> TurListeAsync(SqlService sql) =>
-        (await sql.ProcAsync("gorev.sp_eposta_tur_listele")).Select(r => new { tur = r["tur"], ad = r["ad"], acik = r["acik"] }).ToList();
+        (await sql.ProcAsync("gorev.sp_eposta_tur_listele")).Select(r => new { tur = r["tur"], ad = r["ad"], acik = r["acik"], olay = r["olay_no"] }).ToList();
 
     public static Task TurKaydetAsync(SqlService sql, string tur, bool acik) =>
         sql.ProcAsync("gorev.sp_eposta_tur_kaydet", ("@tur", tur), ("@acik", acik));
+
+    public static async Task<object> OlayListeAsync(SqlService sql)
+    {
+        var cc = (await sql.ProcAsync("gorev.sp_eposta_cc_listele")).ToList();
+        return (await sql.ProcAsync("gorev.sp_eposta_olay_listele")).Select(r => new
+        {
+            olay = r["olay_no"], baslik = r["baslik"], alici = r["alici_kurali"], konu = r["konu_sablon"], govde = r["govde_sablon"],
+            konuVarsayilan = r["konu_varsayilan"], govdeVarsayilan = r["govde_varsayilan"], acik = r["acik"], zorunlu = r["zorunlu"],
+            degistirilmis = r["degistirilmis"], turler = r["turler"],
+            cc = cc.Where(c => Convert.ToInt32(c["olay_no"]) == Convert.ToInt32(r["olay_no"]))
+                   .Select(c => new { tip = c["tip"], sicilNo = c["sicil_no"], ad = c["adi_soyadi"], eposta = c["eposta"] }).ToList(),
+        }).ToList();
+    }
+
+    public static Task OlayKaydetAsync(SqlService sql, int olay, string konu, string govde) =>
+        sql.ProcAsync("gorev.sp_eposta_olay_kaydet", ("@olay_no", olay), ("@konu", konu), ("@govde", govde));
+
+    public static Task OlaySifirlaAsync(SqlService sql, int olay) => sql.ProcAsync("gorev.sp_eposta_olay_sifirla", ("@olay_no", olay));
+
+    public static Task OlayAcAsync(SqlService sql, int? olay, bool acik) => sql.ProcAsync("gorev.sp_eposta_olay_ac", ("@olay_no", olay), ("@acik", acik));
+
+    /// <summary>CC listesi: [{tip, sicilNo}] JSON metni.</summary>
+    public static Task CcKaydetAsync(SqlService sql, int olay, string listeJson) =>
+        sql.ProcAsync("gorev.sp_eposta_cc_kaydet", ("@olay_no", olay), ("@liste", listeJson));
 
     public static Task GenelKaydetAsync(SqlService sql, bool acik) => sql.ProcAsync("gorev.sp_eposta_genel_kaydet", ("@acik", acik));
 
@@ -53,7 +77,7 @@ public static class EpostaService
                 var adres = Convert.ToString(k["alici_adres"]);
                 PostaSonucu s;
                 if (string.IsNullOrWhiteSpace(adres)) s = new PostaSonucu("E-posta adresi yok.");
-                else s = await gonderici.GonderAsync(adres, Convert.ToString(k["konu"]) ?? "", Convert.ToString(k["govde"]) ?? "");
+                else s = await gonderici.GonderAsync(adres, Convert.ToString(k["konu"]) ?? "", Convert.ToString(k["govde"]) ?? "", Convert.ToString(k["cc"]));
                 await sql.ProcAsync("gorev.sp_eposta_sonuc", ("@id", id), ("@ok", s.Basarili), ("@hata", s.Hata));
                 if (s.Basarili) { ok++; continue; }
                 hata++; son = s.Hata;
