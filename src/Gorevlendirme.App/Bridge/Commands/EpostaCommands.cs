@@ -41,6 +41,13 @@ public static class EpostaCommands
         }, kapiGerekli: true);
         r.Register("epostaUstlen", async (st, a) =>
             (object?)new { adet = await EpostaService.UstlenAsync(st.RequireSql) }, kapiGerekli: true);
+        r.Register("epostaBenim", async (st, a) => await EpostaService.BenimAsync(st.RequireSql), kapiGerekli: true);
+        r.Register("epostaTekrar", async (st, a) =>
+        {
+            await EpostaService.TekrarAsync(st.RequireSql, a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("id", out var i) && i.TryGetInt32(out var n) ? n : null);
+            return (object?)new { tamam = true };
+        }, kapiGerekli: true);
+        r.Register("epostaOutlookOneGetir", (st, a) => Task.FromResult((object?)new { bulundu = OutlookPencere.OneGetir() }), kapiGerekli: true);
         r.Register("epostaTani", async (st, a) =>
         {
             var s = await OutlookTani.CalistirAsync();
