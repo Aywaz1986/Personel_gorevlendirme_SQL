@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 51 – Gönderim takibi
+- Her rolde: posta varken köşede "✉ Gönderiliyor/Gönderilemedi" rozeti; tıklayınca durum penceresi (tablo, Tekrar dene, Hatalıları tekrar dene, Outlook'u öne getir, Hata uyarısını gizle). ≥10 sn bekleyen postada üstte onay uyarı bandı.
+
 ## Dilim 50 – Yetki düşürme
 - Exe sağ tık "Yönetici olarak çalıştır" ile açılınca kısa süre sonra normal yetkili pencere açılır; E-posta ekranında yetki uyarısı çıkmaz.
 
