@@ -10,3 +10,4 @@
 9. Outlook kapalıyken sınama: Outlook arka planda açılır, sonuç gelir.
 10. Yönetici olarak aç → normal yetkili pencere açılmalı. Açılmazsa: Outlook sınamasında "Yetki düşürme günlüğü" satırını (ya da `%LocalAppData%\Gorevlendirme\yetki_dusur.log`) bana ilet; neden orada yazar (kabuk belirteci hatası, 30 sn işareti vb.).
 11. Yönetici olarak aç; yine yönetici açılırsa birkaç saniye bekle (yöntemler sırayla denenir, her yeniden başlatma ~birkaç sn). Sonunda Outlook sınamasındaki "Yetki düşürme günlüğü" satırında tanı (`belirteç tipi`, `kabuk yükseltilmiş`, `EnableLUA`, `RUNASADMIN`) görünür; bunu ilet.
+12. Masaüstündeki ve ortak klasördeki exe'yi AYRI AYRI (arada en az 15 sn) yönetici olarak aç; ikisi de normal yetkili açılmalı. Ortak klasördekinde pencere birkaç sn geç gelebilir (yerel kopya).

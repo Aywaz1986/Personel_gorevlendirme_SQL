@@ -13,9 +13,9 @@ namespace Gorevlendirme;
 /// </summary>
 public static class YetkiDusurucu
 {
-    internal static readonly TimeSpan Pencere = TimeSpan.FromSeconds(30);
+    internal static readonly TimeSpan Pencere = TimeSpan.FromSeconds(12);
 
-    /// <summary>Yöntemler sırayla denenir: 0 kabuk belirteci, 1 görev zamanlayıcı (sınırlı yetki), 2 explorer.exe (argümansız).</summary>
+    /// <summary>Yöntemler sırayla denenir: 0 explorer.exe (argümansız; sahada çalışan), 1 kabuk belirteci, 2 görev zamanlayıcı (sınırlı yetki).</summary>
     internal const int YontemSayisi = 3;
 
     /// <summary>Hangi yöntemle denenecek: yönetici değilse ya da tüm yöntemler bittiyse -1. İşaret yakınsa bir sonraki yöntem.</summary>
@@ -77,26 +77,21 @@ public static class YetkiDusurucu
             {
                 son = File.GetLastWriteTimeUtc(Isaret);
                 var t = File.ReadAllText(Isaret).Split('|');
-                if (t.Length > 1 && int.TryParse(t[1], out var y)) sonY = y;
+                if (t.Length > 2 && string.Equals(t[2], exe, StringComparison.OrdinalIgnoreCase) && int.TryParse(t[1], out var y)) sonY = y;   // işaret başka exe'ye aitse yok sayılır
+                else son = null;
             }
             var yontem = Yontem(true, sonY, son, DateTime.UtcNow);
             Yaz("YÖNETİCİ: yöntem " + yontem + " " + Tani(exe));
             if (yontem < 0) { Yaz("YÖNETİCİ: tüm yöntemler denendi, yönetici olarak sürüyor"); return false; }
-            File.WriteAllText(Isaret, DateTime.UtcNow.ToString("O") + "|" + yontem);
-            var satir = Tirnakla(exe) + string.Concat(args.Select(a => " " + Tirnakla(a)));
-            string? hata = yontem switch
-            {
-                0 => KabukBelirteciyleBaslat(exe, satir),
-                1 => GorevZamanlayiciylaBaslat(exe, args),
-                _ => args.Length == 0 ? ExplorerIleBaslat(exe) : "argümanlı: explorer yöntemi atlandı",
-            };
+            File.WriteAllText(Isaret, DateTime.UtcNow.ToString("O") + "|" + yontem + "|" + exe);
+            string? hata = Baslat(yontem, exe, args);
             Yaz(hata is null ? "YÖNETİCİ: yeniden başlatıldı (yöntem " + yontem + ", argüman " + args.Length + ")" : "YÖNETİCİ: yöntem " + yontem + " başarısız: " + hata);
             if (hata is null) return true;
             // bu yöntem başlatamadı: aynı süreçte sıradaki yöntemi dene
             for (var y = yontem + 1; y < YontemSayisi; y++)
             {
-                File.WriteAllText(Isaret, DateTime.UtcNow.ToString("O") + "|" + y);
-                hata = y == 1 ? GorevZamanlayiciylaBaslat(exe, args) : args.Length == 0 ? ExplorerIleBaslat(exe) : "argümanlı: atlandı";
+                File.WriteAllText(Isaret, DateTime.UtcNow.ToString("O") + "|" + y + "|" + exe);
+                hata = Baslat(y, exe, args);
                 Yaz(hata is null ? "YÖNETİCİ: yeniden başlatıldı (yöntem " + y + ")" : "YÖNETİCİ: yöntem " + y + " başarısız: " + hata);
                 if (hata is null) return true;
             }
@@ -105,6 +100,13 @@ public static class YetkiDusurucu
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         { Yaz("YÖNETİCİ: yeniden başlatma hatası: " + ex.Message); return false; }
     }
+
+    private static string? Baslat(int yontem, string exe, string[] args) => yontem switch
+    {
+        0 => args.Length == 0 ? ExplorerIleBaslat(exe) : "argümanlı: explorer yöntemi atlandı",
+        1 => KabukBelirteciyleBaslat(exe, Tirnakla(exe) + string.Concat(args.Select(a => " " + Tirnakla(a)))),
+        _ => GorevZamanlayiciylaBaslat(exe, args),
+    };
 
     private static string? ExplorerIleBaslat(string exe)
     {
