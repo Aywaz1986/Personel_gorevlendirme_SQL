@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 52 – Posta durumu (bağlantı penceresi)
+- Bağlantı penceresinde "Posta" satırı: aktifse ✔ ve yeşil kutu; yetki uyuşmazlığı / klasik Outlook yok → ✖ ve kırmızı kutu; belirsiz → ⚠ ve turuncu kutu.
+
 ## Dilim 51 – Gönderim takibi
 - Her rolde: posta varken köşede "✉ Gönderiliyor/Gönderilemedi" rozeti; tıklayınca durum penceresi (tablo, Tekrar dene, Hatalıları tekrar dene, Outlook'u öne getir, Hata uyarısını gizle). ≥10 sn bekleyen postada üstte onay uyarı bandı.
 

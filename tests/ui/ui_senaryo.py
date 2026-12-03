@@ -527,7 +527,20 @@ def s_posta_izle(t, idx):
     if pg2.locator('#posta-rozet').is_visible(): h.append('Gönderi yokken rozet görünmemeli')
     return h + pg.hata + pg2.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle]
+def s_posta_durum(t, idx):
+    """Dilim 52: bağlantı penceresinde Posta satırı; hata → kutu kırmızı, uyarı → turuncu, aktif → yeşil."""
+    h = []
+    pg = sayfa(t, idx, SAHA); pg.wait_for_timeout(500)
+    if 'Posta gönderimi aktif' not in pg.locator('#bglPosta').inner_text(): h.append('Posta satırı aktif durumu göstermiyor')
+    if pg.locator('#bglPen.posta-hata').count() or pg.locator('#bglPen.posta-uyari').count(): h.append('Aktifken kutu renk değiştirmemeli')
+    pg2 = sayfa(t, idx, SAHA, {'epostaDurum': {'seviye': 'hata', 'metin': 'Posta gönderilmez: uygulama YÖNETİCİ, Outlook normal yetkide. Uygulamayı normal açın.'}}); pg2.wait_for_timeout(500)
+    if not pg2.locator('#bglPen.posta-hata').count(): h.append('Hatada kutu kırmızı (posta-hata) olmadı')
+    if 'Posta gönderilmez' not in pg2.locator('#bglPosta').inner_text(): h.append('Hata metni Posta satırında yok')
+    pg3 = sayfa(t, idx, SAHA, {'epostaDurum': {'seviye': 'uyari', 'metin': 'Belirsiz: Outlook yetkisi okunamadı.'}}); pg3.wait_for_timeout(500)
+    if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
+    return h + pg.hata + pg2.hata + pg3.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

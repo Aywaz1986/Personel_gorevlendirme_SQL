@@ -89,7 +89,22 @@ function baglantiPenceresi() {
       y && b.sunucu ? sat('Sunucu', b.sunucu) : null, y && b.veritabani ? sat('Veritabanı', b.veritabani) : null,
       k ? sat('Kullanıcı', k.hesap) : null, k ? sat('Rol', (k.gorunumler || []).map((g) => ROLAD[g]).join(', ') || '-') : null,
       ortam ? sat('Ortam', ortam) : null, rf, esit, chg));
+  const postaSatir = sat('Posta', 'denetleniyor…'); postaSatir.id = 'bglPosta';
+  rf.before(postaSatir);
   document.body.append(el);
+  // Posta durumu (Dilim 52): uygulama + Outlook yetkisi; yalnız ikisi normalse aktif. Hata olursa kutu kırmızı, belirsizse turuncu. 30 sn'de bir yenilenir.
+  const postaDenetle = async () => {
+    if (!el.isConnected) return;
+    let d;
+    try { d = await Kopru.cagir('epostaDurum'); } catch (e) { d = { seviye: 'hata', metin: 'Posta durumu okunamadı: ' + (e.message || e) }; }
+    const sv = ['aktif', 'uyari', 'hata'].includes(d.seviye) ? d.seviye : 'hata';
+    el.classList.remove('posta-uyari', 'posta-hata'); if (sv !== 'aktif') el.classList.add('posta-' + sv);
+    postaSatir.lastChild.textContent = (sv === 'aktif' ? '✔ ' : sv === 'uyari' ? '⚠ ' : '✖ ') + d.metin;
+    el.title = sv === 'aktif' ? '' : d.metin;
+    const nokta = el.querySelector('.h span'); if (nokta) nokta.style.color = sv === 'hata' ? '#fecaca' : sv === 'uyari' ? '#fde68a' : '#6ee7b7';
+    if (S.postaDurumSon !== d.metin) { S.postaDurumSon = d.metin; if (sv === 'hata') toast(d.metin, 'kotu'); }
+  };
+  postaDenetle(); const postaZaman = setInterval(() => { if (!el.isConnected) { clearInterval(postaZaman); return; } postaDenetle(); }, 30000);
   // Çalışma yeri (Dilim 47): Yerel kopya / Ağ klasöründen / Yerel disk; saha kullanıcısı ve yönetici görür.
   Kopru.cagir('baglantiTani').then((t) => { if (t && t.calismaYeri) { const r = sat('Çalışma yeri', t.calismaYeri); r.id = 'bglYer'; rf.before(r); } }).catch(() => { /* çalışma yeri okunamazsa satır gösterilmez */ });
 

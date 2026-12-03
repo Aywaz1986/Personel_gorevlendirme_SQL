@@ -6,6 +6,9 @@ namespace Gorevlendirme;
 /// <summary>Outlook tanı sonucu (Dilim 50). <c>OutlookYonetici</c> null: öğrenilemedi (erişim reddedildi → büyük olasılıkla yüksek yetkili).</summary>
 public sealed record TaniSonucu(bool UygulamaYonetici, bool OutlookCalisiyor, bool? OutlookYonetici, string? Hesap, bool Gonderildi, long SureMs, string? Hata, bool Zamanasimi);
 
+/// <summary>Açılış / periyodik posta durumu (Dilim 52). Seviye: aktif, uyari, hata.</summary>
+public sealed record PostaDurumu(string Seviye, string Metin, bool UygulamaYonetici, bool OutlookCalisiyor, bool? OutlookYonetici, bool KlasikOutlookVar);
+
 /// <summary>
 /// "Outlook sınaması": yetki düzeylerini denetler, Outlook'un varsayılan hesabına (kendine) bir sınama postası gönderir.
 /// Outlook gönderimden önce sınıflandırma / güvenlik sınıfı penceresi açıyorsa Send() bu pencere onaylanana kadar bekler; süre aşılırsa
@@ -15,6 +18,29 @@ public sealed record TaniSonucu(bool UygulamaYonetici, bool OutlookCalisiyor, bo
 public static class OutlookTani
 {
     internal static readonly TimeSpan Bekleme = TimeSpan.FromSeconds(45);
+
+    /// <summary>Posta göndermeden uygulama ve Outlook yetkisine bakar (açılışta ve ~30 sn'de bir). Gönderim kuyruğuna dokunmaz.</summary>
+    public static PostaDurumu Denetle()
+    {
+        var klasik = OperatingSystem.IsWindows() && Type.GetTypeFromProgID("Outlook.Application") is not null;
+        var uyg = OutlookGonderici.YoneticiMi();
+        var (calisiyor, oy) = OutlookSureci();
+        var (seviye, metin) = Karar(klasik, uyg, calisiyor, oy);
+        return new PostaDurumu(seviye, metin, uyg, calisiyor, oy, klasik);
+    }
+
+    /// <summary>Karar tablosu (birim testli): yalnız ikisi de normal yetkideyse "aktif"; Outlook kapalıysa gönderimde otomatik açılır.</summary>
+    internal static (string Seviye, string Metin) Karar(bool klasikOutlookVar, bool uygulamaYonetici, bool outlookCalisiyor, bool? outlookYonetici)
+    {
+        if (!klasikOutlookVar) return ("hata", "Posta gönderilmez: klasik Outlook kurulu değil (Yeni Outlook desteklenmez).");
+        if (uygulamaYonetici && !outlookCalisiyor) return ("hata", "Posta gönderilmez: uygulama YÖNETİCİ yetkisiyle çalışıyor. Uygulamayı normal açın.");
+        if (!outlookCalisiyor) return ("aktif", "Posta gönderimi aktif (Outlook kapalı; gönderimde otomatik açılır).");
+        if (outlookYonetici is null) return ("uyari", uygulamaYonetici ? "Belirsiz: uygulama YÖNETİCİ, Outlook yetkisi okunamadı. İkisini de normal açın." : "Belirsiz: Outlook yetkisi okunamadı (yönetici olabilir). Outlook'u normal açın.");
+        if (uygulamaYonetici && outlookYonetici == true) return ("uyari", "Uygulama ve Outlook YÖNETİCİ yetkisiyle çalışıyor. İkisini de normal yetkiyle açın.");
+        if (uygulamaYonetici) return ("hata", "Posta gönderilmez: uygulama YÖNETİCİ, Outlook normal yetkide. Uygulamayı normal açın.");
+        if (outlookYonetici == true) return ("hata", "Posta gönderilmez: Outlook YÖNETİCİ yetkisiyle çalışıyor. Outlook'u kapatıp normal açın.");
+        return ("aktif", "Posta gönderimi aktif.");
+    }
 
     public static async Task<TaniSonucu> CalistirAsync()
     {
