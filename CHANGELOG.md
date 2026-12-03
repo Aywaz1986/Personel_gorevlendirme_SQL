@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 52 – Açılışta posta durumu denetimi (bağlantı penceresi) (2026-12-03) — dal `dilim-52-posta-durum` (Dilim 51'in üzerine)
+- Murat: uygulama açılınca önce uygulamanın, sonra Outlook'un yetkisine baksın; posta gönderimi aktif mi bağlantı penceresinde yazsın; hata varsa kutu kırmızı olsun.
+- `OutlookTani.Denetle/Karar` + köprü `epostaDurum` (posta göndermez, kuyruğa dokunmaz): ikisi de normal → **aktif**; Outlook kapalı → aktif ("gönderimde otomatik açılır", kapalı Outlook engel değildir); uygulama yönetici (Outlook normal ya da kapalı) / Outlook yönetici / klasik Outlook yok → **hata**; ikisi de yönetici ya da Outlook yetkisi okunamadı → **uyarı**.
+- Arayüz: bağlantı penceresinde "Posta" satırı (✔/⚠/✖ + metin); hata → kutu kırmızı (`posta-hata`), uyarı → turuncu; açılışta ve 30 sn'de bir yenilenir; hata metni değişince toast.
+- Test: xUnit `PostaDurumuKararTests` (karar tablosu), arayüz senaryosu `posta_durum`. Gerçek Outlook'ta SINANMADI.
+- Oturum devir notu: yapıldı = kod + test + belge; yapılacak = CI, `docs/test-dilim-52.md`.
+
 ### Dilim 51 – Gönderim takibi ve Outlook onay hatırlatması (2026-12-03) — dal `dilim-51-posta-takip` (Dilim 50'nin üzerine)
 - Neden (Murat, saha): Outlook gönderimden önce sınıflandırma / güvenlik sınıfı onayı istiyor; pencere arkada kalıyor, posta bekliyor. Kişi gönderimi takip edebilmeli, onay hatırlatılmalı, atıldı/atılamadı görünmeli.
 - SQL 035: `sp_eposta_benim` (kişinin kendi gönderdiği postalar, son 48 saat, kuyruk durumu + `bekle_sn`), `sp_eposta_tekrar` (kendi hatalı postalarını sıraya alır, `EPOSTA_TEKRAR` günlüğü). Başkasının satırı görünmez/değişmez.

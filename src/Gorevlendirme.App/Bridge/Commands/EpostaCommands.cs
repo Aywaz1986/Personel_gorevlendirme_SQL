@@ -48,6 +48,11 @@ public static class EpostaCommands
             return (object?)new { tamam = true };
         }, kapiGerekli: true);
         r.Register("epostaOutlookOneGetir", (st, a) => Task.FromResult((object?)new { bulundu = OutlookPencere.OneGetir() }), kapiGerekli: true);
+        r.Register("epostaDurum", (st, a) =>
+        {
+            var d = OutlookTani.Denetle();
+            return Task.FromResult((object?)new { seviye = d.Seviye, metin = d.Metin, uygulamaYonetici = d.UygulamaYonetici, outlookCalisiyor = d.OutlookCalisiyor, outlookYonetici = d.OutlookYonetici });
+        }, kapiGerekli: true);
         r.Register("epostaTani", async (st, a) =>
         {
             var s = await OutlookTani.CalistirAsync();
