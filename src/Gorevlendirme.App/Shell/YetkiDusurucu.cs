@@ -15,9 +15,18 @@ public static class YetkiDusurucu
 {
     internal static readonly TimeSpan Pencere = TimeSpan.FromSeconds(30);
 
-    /// <summary>Karar: yalnız yönetici ise ve yakın zamanda denenmemişse yeniden başlat.</summary>
-    internal static bool Yeniden(bool yonetici, DateTime? sonDeneme, DateTime simdi) =>
-        yonetici && (sonDeneme is null || simdi - sonDeneme.Value > Pencere || sonDeneme.Value > simdi);
+    /// <summary>Yöntemler sırayla denenir: 0 kabuk belirteci, 1 görev zamanlayıcı (sınırlı yetki), 2 explorer.exe (argümansız).</summary>
+    internal const int YontemSayisi = 3;
+
+    /// <summary>Hangi yöntemle denenecek: yönetici değilse ya da tüm yöntemler bittiyse -1. İşaret yakınsa bir sonraki yöntem.</summary>
+    internal static int Yontem(bool yonetici, int? sonYontem, DateTime? sonDeneme, DateTime simdi)
+    {
+        if (!yonetici) return -1;
+        var yakin = sonDeneme is not null && sonDeneme.Value <= simdi && simdi - sonDeneme.Value <= Pencere;
+        if (!yakin) return 0;
+        var n = (sonYontem ?? -1) + 1;
+        return n < YontemSayisi ? n : -1;
+    }
 
     private static string Klasor => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Gorevlendirme");
     private static string Isaret => Path.Combine(Path.GetTempPath(), "gorevlendirme_yetki_dusur.tmp");
@@ -36,6 +45,32 @@ public static class YetkiDusurucu
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
+    /// <summary>Son kayıtlar (en çok 6 satır, " | " ile); yoksa null.</summary>
+    public static string? SonDurum()
+    {
+        try { return File.Exists(Gunluk) ? string.Join(" | ", File.ReadLines(Gunluk).TakeLast(6)) : null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    private static string Tani(string exe)
+    {
+        string luA = "?", onay = "?", uyum = "yok";
+        try
+        {
+            using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System");
+            luA = Convert.ToString(k?.GetValue("EnableLUA")) ?? "?"; onay = Convert.ToString(k?.GetValue("ConsentPromptBehaviorAdmin")) ?? "?";
+            foreach (var kok in new[] { Microsoft.Win32.Registry.CurrentUser, Microsoft.Win32.Registry.LocalMachine })
+            {
+                using var l = kok.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers");
+                if (l?.GetValue(exe) is string v && v.Contains("RUNASADMIN", StringComparison.OrdinalIgnoreCase)) uyum = "RUNASADMIN(" + (kok == Microsoft.Win32.Registry.CurrentUser ? "HKCU" : "HKLM") + ")";
+            }
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException) { /* okunamadı */ }
+        bool? kabukYuksek = null;
+        try { GetWindowThreadProcessId(GetShellWindow(), out var pid); if (pid != 0) kabukYuksek = OutlookTani.YuksekMi((int)pid); } catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { }
+        return $"[tanı: belirteç tipi={OutlookTani.BelirecTipi()} (2=yükseltilmiş), kabuk yükseltilmiş={(kabukYuksek is null ? "?" : kabukYuksek.ToString())}, EnableLUA={luA}, ConsentPromptBehaviorAdmin={onay}, uyumluluk={uyum}]";
+    }
+
     /// <summary>true: yeni (normal yetkili) süreç başlatıldı, bu süreç kapanmalı.</summary>
     public static bool Dene(string[] args)
     {
@@ -44,23 +79,64 @@ public static class YetkiDusurucu
             if (!OperatingSystem.IsWindows() || !OutlookGonderici.YoneticiMi()) return false;
             var exe = Environment.ProcessPath;
             if (string.IsNullOrEmpty(exe)) { Yaz("YÖNETİCİ: exe yolu bulunamadı"); return false; }
-            DateTime? son = File.Exists(Isaret) ? File.GetLastWriteTimeUtc(Isaret) : null;
-            if (!Yeniden(true, son, DateTime.UtcNow)) { Yaz("YÖNETİCİ: 30 sn içinde zaten denendi, yeniden başlatılmadı (kabuk de yönetici olabilir)"); return false; }
-            File.WriteAllText(Isaret, DateTime.UtcNow.ToString("O"));
-            var satir = Tirnakla(exe) + string.Concat(args.Select(a => " " + Tirnakla(a)));
-            var hata = KabukBelirteciyleBaslat(exe, satir);
-            if (hata is null) { Yaz("YÖNETİCİ: normal yetkiyle yeniden başlatıldı (kabuk belirteci), argüman " + args.Length); return true; }
-            if (args.Length == 0)
+            DateTime? son = null; int? sonY = null;
+            if (File.Exists(Isaret))
             {
-                var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-                using var p = Process.Start(new ProcessStartInfo(explorer, Tirnakla(exe)) { UseShellExecute = false });
-                if (p is not null) { Yaz("YÖNETİCİ: normal yetkiyle yeniden başlatıldı (explorer); kabuk belirteci hatası: " + hata); return true; }
+                son = File.GetLastWriteTimeUtc(Isaret);
+                var t = File.ReadAllText(Isaret).Split('|');
+                if (t.Length > 1 && int.TryParse(t[1], out var y)) sonY = y;
             }
-            Yaz("YÖNETİCİ: yeniden başlatılamadı: " + hata);
+            var yontem = Yontem(true, sonY, son, DateTime.UtcNow);
+            Yaz("YÖNETİCİ: yöntem " + yontem + " " + Tani(exe));
+            if (yontem < 0) { Yaz("YÖNETİCİ: tüm yöntemler denendi, yönetici olarak sürüyor"); return false; }
+            File.WriteAllText(Isaret, DateTime.UtcNow.ToString("O") + "|" + yontem);
+            var satir = Tirnakla(exe) + string.Concat(args.Select(a => " " + Tirnakla(a)));
+            string? hata = yontem switch
+            {
+                0 => KabukBelirteciyleBaslat(exe, satir),
+                1 => GorevZamanlayiciylaBaslat(exe, args),
+                _ => args.Length == 0 ? ExplorerIleBaslat(exe) : "argümanlı: explorer yöntemi atlandı",
+            };
+            Yaz(hata is null ? "YÖNETİCİ: yeniden başlatıldı (yöntem " + yontem + ", argüman " + args.Length + ")" : "YÖNETİCİ: yöntem " + yontem + " başarısız: " + hata);
+            if (hata is null) return true;
+            // bu yöntem başlatamadı: aynı süreçte sıradaki yöntemi dene
+            for (var y = yontem + 1; y < YontemSayisi; y++)
+            {
+                File.WriteAllText(Isaret, DateTime.UtcNow.ToString("O") + "|" + y);
+                hata = y == 1 ? GorevZamanlayiciylaBaslat(exe, args) : args.Length == 0 ? ExplorerIleBaslat(exe) : "argümanlı: atlandı";
+                Yaz(hata is null ? "YÖNETİCİ: yeniden başlatıldı (yöntem " + y + ")" : "YÖNETİCİ: yöntem " + y + " başarısız: " + hata);
+                if (hata is null) return true;
+            }
             return false;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         { Yaz("YÖNETİCİ: yeniden başlatma hatası: " + ex.Message); return false; }
+    }
+
+    private static string? ExplorerIleBaslat(string exe)
+    {
+        var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+        using var p = Process.Start(new ProcessStartInfo(explorer, Tirnakla(exe)) { UseShellExecute = false });
+        return p is null ? "explorer başlatılamadı" : null;
+    }
+
+    /// <summary>Görev zamanlayıcıda "sınırlı yetki" (/RL LIMITED) ile tek seferlik görev: görev kullanıcının sınırlı belirteciyle çalışır.</summary>
+    private static string? GorevZamanlayiciylaBaslat(string exe, string[] args)
+    {
+        const string ad = "GorevlendirmeNormalYetki";
+        var tr = Tirnakla(exe) + string.Concat(args.Select(a => " " + Tirnakla(a)));
+        var sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        string Calistir(string arg)
+        {
+            using var p = Process.Start(new ProcessStartInfo(Path.Combine(sys, "schtasks.exe"), arg) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true })!;
+            var o = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd(); p.WaitForExit(15000);
+            return p.ExitCode == 0 ? "" : "schtasks " + p.ExitCode + ": " + o.Trim().Replace("\r", " ").Replace("\n", " ");
+        }
+        var h = Calistir($"/Create /TN {ad} /TR \"{tr.Replace("\"", "\\\"")}\" /SC ONCE /ST 00:00 /RL LIMITED /F");
+        if (h != "") return h;
+        h = Calistir($"/Run /TN {ad}");
+        _ = Calistir($"/Delete /TN {ad} /F");   // çalıştırıldıktan sonra görev silinir (başlatılmış süreç etkilenmez)
+        return h == "" ? null : h;
     }
 
     internal static string Tirnakla(string s) => s.Length > 0 && s.IndexOfAny(new[] { ' ', '\t', '"' }) < 0 ? s : "\"" + s.Replace("\"", "\\\"") + "\"";

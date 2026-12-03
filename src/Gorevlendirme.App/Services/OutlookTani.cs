@@ -69,6 +69,32 @@ public static class OutlookTani
     [DllImport("advapi32.dll", SetLastError = true)] private static extern bool OpenProcessToken(IntPtr p, uint access, out IntPtr token);
     [DllImport("advapi32.dll", SetLastError = true)] private static extern bool GetTokenInformation(IntPtr token, int cls, out int value, int len, out int ret);
 
+    /// <summary>Sürecin belirteci yükseltilmiş mi? Okunamazsa null.</summary>
+    internal static bool? YuksekMi(int pid)
+    {
+        var hp = OpenProcess(0x1000, false, pid);   // PROCESS_QUERY_LIMITED_INFORMATION
+        if (hp == IntPtr.Zero) return null;
+        try
+        {
+            if (!OpenProcessToken(hp, 0x8, out var tk)) return null;
+            try { return GetTokenInformation(tk, 20, out var v, 4, out _) ? v != 0 : null; } finally { CloseHandle(tk); }
+        }
+        finally { CloseHandle(hp); }
+    }
+
+    /// <summary>Bu sürecin belirteç tipi: 1 varsayılan (UAC yok), 2 tam (yükseltilmiş), 3 sınırlı; okunamazsa 0.</summary>
+    internal static int BelirecTipi()
+    {
+        var hp = OpenProcess(0x1000, false, Environment.ProcessId);
+        if (hp == IntPtr.Zero) return 0;
+        try
+        {
+            if (!OpenProcessToken(hp, 0x8, out var tk)) return 0;
+            try { return GetTokenInformation(tk, 18, out var v, 4, out _) ? v : 0; } finally { CloseHandle(tk); }
+        }
+        finally { CloseHandle(hp); }
+    }
+
     /// <summary>(çalışıyor mu, yüksek yetkili mi?) — okunamazsa ikincisi null.</summary>
     private static (bool, bool?) OutlookSureci()
     {
@@ -76,17 +102,7 @@ public static class OutlookTani
         {
             var l = Process.GetProcessesByName("OUTLOOK");
             if (l.Length == 0) return (false, null);
-            bool? yuksek = null;
-            if (OperatingSystem.IsWindows())
-            {
-                var hp = OpenProcess(0x1000, false, l[0].Id);   // PROCESS_QUERY_LIMITED_INFORMATION
-                if (hp != IntPtr.Zero)
-                {
-                    try { if (OpenProcessToken(hp, 0x8, out var tk)) { try { if (GetTokenInformation(tk, 20, out var v, 4, out _)) yuksek = v != 0; } finally { CloseHandle(tk); } } }
-                    finally { CloseHandle(hp); }
-                }
-            }
-            return (true, yuksek);
+            return (true, OperatingSystem.IsWindows() ? YuksekMi(l[0].Id) : null);
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { return (false, null); }
     }

@@ -8,11 +8,13 @@ public class YetkiDusurucuTests
 {
     private static readonly DateTime Simdi = new(2026, 12, 3, 9, 0, 0, DateTimeKind.Utc);
 
-    [Fact] public void Normal_yetkide_yeniden_baslatilmaz() => Assert.False(YetkiDusurucu.Yeniden(false, null, Simdi));
-    [Fact] public void Yonetici_ilk_kez_yeniden_baslatilir() => Assert.True(YetkiDusurucu.Yeniden(true, null, Simdi));
-    [Fact] public void Yakin_zamanda_denendiyse_dongu_olmaz() => Assert.False(YetkiDusurucu.Yeniden(true, Simdi.AddSeconds(-5), Simdi));
-    [Fact] public void Eski_isaret_yeniden_denemeye_izin_verir() => Assert.True(YetkiDusurucu.Yeniden(true, Simdi.AddMinutes(-5), Simdi));
-    [Fact] public void Gelecekteki_bozuk_isaret_engellemez() => Assert.True(YetkiDusurucu.Yeniden(true, Simdi.AddHours(2), Simdi));
+    [Fact] public void Normal_yetkide_yeniden_baslatilmaz() => Assert.Equal(-1, YetkiDusurucu.Yontem(false, null, null, Simdi));
+    [Fact] public void Yonetici_ilk_kez_ilk_yontemi_dener() => Assert.Equal(0, YetkiDusurucu.Yontem(true, null, null, Simdi));
+    [Fact] public void Yakin_zamanda_denendiyse_sonraki_yonteme_gecer() => Assert.Equal(1, YetkiDusurucu.Yontem(true, 0, Simdi.AddSeconds(-5), Simdi));
+    [Fact] public void Ikinci_yontem_de_yonetici_dondururse_ucuncuye_gecer() => Assert.Equal(2, YetkiDusurucu.Yontem(true, 1, Simdi.AddSeconds(-5), Simdi));
+    [Fact] public void Tum_yontemler_bitince_durur_dongu_olmaz() => Assert.Equal(-1, YetkiDusurucu.Yontem(true, 2, Simdi.AddSeconds(-5), Simdi));
+    [Fact] public void Eski_isaret_basa_doner() => Assert.Equal(0, YetkiDusurucu.Yontem(true, 2, Simdi.AddMinutes(-5), Simdi));
+    [Fact] public void Gelecekteki_bozuk_isaret_engellemez() => Assert.Equal(0, YetkiDusurucu.Yontem(true, 2, Simdi.AddHours(2), Simdi));
 
     [Theory]
     [InlineData("a", "a")]
