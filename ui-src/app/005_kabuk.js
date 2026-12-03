@@ -38,6 +38,7 @@ function bostaIzleBaslat() {
 async function kabukCiz() {
   bostaIzleBaslat();
   olayIzleBaslat();
+  postaIzleBaslat();
   const k = S.kimlik;
   if (!document.getElementById('bglPen')) baglantiPenceresi();
   const gl = k.gorunumler;

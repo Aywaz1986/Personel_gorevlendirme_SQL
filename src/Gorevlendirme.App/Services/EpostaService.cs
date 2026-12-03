@@ -32,6 +32,17 @@ public static class EpostaService
     public static Task TurKaydetAsync(SqlService sql, string tur, bool acik) =>
         sql.ProcAsync("gorev.sp_eposta_tur_kaydet", ("@tur", tur), ("@acik", acik));
 
+    /// <summary>Kişinin kendi gönderdiği postalar (son 48 saat): Gönderim takibi ekranı.</summary>
+    public static async Task<object> BenimAsync(SqlService sql) =>
+        (await sql.ProcAsync("gorev.sp_eposta_benim")).Select(r => new
+        {
+            id = r["id"], durum = r["durum"], deneme = r["deneme"], hata = r["hata"], alici = r["alici"], adres = r["adres"], cc = r["cc"],
+            olay = r["olay_no"], konu = r["konu"], olusturma = r["olusturma"], gonderim = r["gonderim"], bekleSn = r["bekle_sn"],
+        }).ToList();
+
+    /// <summary>Kişinin hatalı postalarını yeniden sıraya alır (id yoksa hepsi). Yalnız kendi satırları.</summary>
+    public static Task TekrarAsync(SqlService sql, int? id) => sql.ProcAsync("gorev.sp_eposta_tekrar", ("@id", id));
+
     public static async Task<object> OlayListeAsync(SqlService sql)
     {
         var cc = (await sql.ProcAsync("gorev.sp_eposta_cc_listele")).ToList();
