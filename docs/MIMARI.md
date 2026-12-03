@@ -142,6 +142,9 @@ Kabuk (`005_kabuk.js`) her 30 sn: üst sayaçları (`sayaclar`: KPI + sekme roze
 Yazım yolları: (a) sunucuda yordam içinde (hassas evrak `sp_rapor_evrak`, log görüntüleme) — arayüzü atlayan çağrılar da izlenir; (b) `Bridge` olay kancası (`DenetimService.KancaAsync/HataAsync`): hassas okuma, dışa aktarım, reddedilen komut; (c) `oturumBildir`/pencere kapanışı/zaman aşımı; (d) arayüz yığını `olayToplu` (alan/tür beyaz liste, ≤300 olay, etiket ≤60). Kullanıcıyı her zaman sunucu yazar (`ORIGINAL_LOGIN()`); istemci ad göndermez. Sınırlar: (b)-(d) istemci üzerinden geçer, bu yüzden SQL'e doğrudan bağlanıp yordam çağıran biri bu olayları atlatabilir; veri değişiklikleri ve hassas evrak okuması buna rağmen sunucuda kayıtlıdır.
 Ekran: `ui-src/app/004_denetim.js` (+`css/dn.css`, `.dn` kapsamı), tıklama yakalama `004_denetim_olay.js`. Kapsam denetimi: `sp_denetim_kapsam` + CI `kontrol_tarama`/SqlTests (veri yazan her yordam islem_log yazmalı).
 
+## Posta durumu denetimi (Dilim 52)
+Bağlantı penceresi açılışta ve 30 sn'de bir `epostaDurum` çağırır: `OutlookTani.Denetle` uygulamanın yetkisini ve OUTLOOK.EXE'nin belirtecini okur (posta göndermez). Karar `OutlookTani.Karar`: yalnız ikisi de normalse aktif; Outlook kapalıysa gönderimde `Activator.CreateInstance` ile açıldığı için engel sayılmaz.
+
 ## Gönderim takibi (Dilim 51)
 Arayüz 5 sn'de bir `epostaBenim` ile kişinin KENDİ gönderdiği (`gonderen = ORIGINAL_LOGIN()`) kuyruk satırlarını okur. "Gönderiliyor"da ≥10 sn kalan posta, Outlook'ta onay (sınıflandırma) penceresi bekliyor sayılır: uyarı bandı + `OutlookPencere.OneGetir` (Outlook sürecinin sahipsiz üst düzey pencereleri, `GetLastActivePopup` ile modal pencere). Hatalı postayı kişi kendisi `sp_eposta_tekrar` ile sıraya alır.
 
