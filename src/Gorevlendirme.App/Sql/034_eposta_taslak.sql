@@ -141,7 +141,7 @@ CREATE OR ALTER TRIGGER gorev.tr_bildirim_eposta ON gorev.bildirimler AFTER INSE
 AS
 BEGIN
     SET NOCOUNT ON;
-    CREATE TABLE #eposta_kaynak (bildirim_id INT NULL, tur VARCHAR(20) NOT NULL, sicil_no NVARCHAR(50) NOT NULL, talep_id INT NULL, mesaj NVARCHAR(500) NULL);
+    CREATE TABLE #eposta_kaynak (bildirim_id INT NULL, tur VARCHAR(20) COLLATE DATABASE_DEFAULT NOT NULL, sicil_no NVARCHAR(50) COLLATE DATABASE_DEFAULT NOT NULL, talep_id INT NULL, mesaj NVARCHAR(500) COLLATE DATABASE_DEFAULT NULL);
     INSERT INTO #eposta_kaynak (bildirim_id, tur, sicil_no, talep_id, mesaj) SELECT id, tur, sicil_no, talep_id, mesaj FROM inserted;
     EXEC gorev.sp_eposta_uret;
 END;
@@ -152,7 +152,7 @@ CREATE TRIGGER gorev.tr_talep_eposta ON gorev.talepler AFTER INSERT, UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
-    CREATE TABLE #eposta_kaynak (bildirim_id INT NULL, tur VARCHAR(20) NOT NULL, sicil_no NVARCHAR(50) NOT NULL, talep_id INT NULL, mesaj NVARCHAR(500) NULL);
+    CREATE TABLE #eposta_kaynak (bildirim_id INT NULL, tur VARCHAR(20) COLLATE DATABASE_DEFAULT NOT NULL, sicil_no NVARCHAR(50) COLLATE DATABASE_DEFAULT NOT NULL, talep_id INT NULL, mesaj NVARCHAR(500) COLLATE DATABASE_DEFAULT NULL);
     INSERT INTO #eposta_kaynak (bildirim_id, tur, sicil_no, talep_id, mesaj)
     SELECT NULL, 'TALEP_GONDER', y.sicil_no, i.id, i.kod + N' onayınızı bekliyor.'
     FROM inserted i CROSS JOIN gorev.fn_yonetici_sicilleri() y
@@ -167,7 +167,7 @@ CREATE TRIGGER gorev.tr_atama_eposta ON gorev.atamalar AFTER INSERT
 AS
 BEGIN
     SET NOCOUNT ON;
-    CREATE TABLE #eposta_kaynak (bildirim_id INT NULL, tur VARCHAR(20) NOT NULL, sicil_no NVARCHAR(50) NOT NULL, talep_id INT NULL, mesaj NVARCHAR(500) NULL);
+    CREATE TABLE #eposta_kaynak (bildirim_id INT NULL, tur VARCHAR(20) COLLATE DATABASE_DEFAULT NOT NULL, sicil_no NVARCHAR(50) COLLATE DATABASE_DEFAULT NOT NULL, talep_id INT NULL, mesaj NVARCHAR(500) COLLATE DATABASE_DEFAULT NULL);
     INSERT INTO #eposta_kaynak (bildirim_id, tur, sicil_no, talep_id, mesaj)
     SELECT NULL, 'ATAMA_KISI', i.sicil_no, i.talep_id,
            LEFT(t.kod + N' görevine atandınız (' + CONVERT(CHAR(10), MIN(i.tarih), 104) + CASE WHEN MIN(i.tarih) <> MAX(i.tarih) THEN N' – ' + CONVERT(CHAR(10), MAX(i.tarih), 104) ELSE N'' END + N').', 500)
