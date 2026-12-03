@@ -41,6 +41,15 @@ public static class EpostaCommands
         }, kapiGerekli: true);
         r.Register("epostaUstlen", async (st, a) =>
             (object?)new { adet = await EpostaService.UstlenAsync(st.RequireSql) }, kapiGerekli: true);
+        r.Register("epostaTani", async (st, a) =>
+        {
+            var s = await OutlookTani.CalistirAsync();
+            return (object?)new
+            {
+                uygulamaYonetici = s.UygulamaYonetici, outlookCalisiyor = s.OutlookCalisiyor, outlookYonetici = s.OutlookYonetici, hesap = s.Hesap,
+                gonderildi = s.Gonderildi, sureMs = s.SureMs, hata = s.Hata, zamanasimi = s.Zamanasimi, yorum = OutlookTani.Yorum(s),
+            };
+        }, kapiGerekli: true);
         r.Register("epostaGonder", async (st, a) =>
         {
             var o = await EpostaService.BekleyenleriGonderAsync(st.RequireSql, new OutlookGonderici());

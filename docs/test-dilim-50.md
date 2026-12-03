@@ -4,3 +4,7 @@
 3. Ağ klasöründen yönetici olarak aç: normal yetkili örnek yerel kopyayla (Dilim 46) açılır.
 4. Outlook açıkken bir işlem yap (ör. atama): posta kuyruğunda GONDERILDI olur.
 5. UAC kapalı/yerleşik yönetici hesabı: pencere yine yönetici açılırsa (döngü yok, 30 sn içinde ikinci deneme yapılmaz) uyarı sürer; uygulamayı normal hesapla açın.
+6. E-posta ekranında **Outlook sınaması**: normal yetkide Outlook açıkken sınıflandırma penceresi çıkarsa onayla → "Gönderim çalışıyor", kendi gelen kutuna sınama postası düşer.
+7. Pencereyi 45 sn onaylama → "Outlook yanıt vermedi… sınıflandırma penceresini onaylayın" uyarısı; sonra onaylayınca posta yine gelir.
+8. Uygulamayı yönetici, Outlook'u normal aç (UAC kapalı değilse): sınama "YÖNETİCİ yetkisiyle çalışıyor… normal açın" der; ekranda yetki satırında "uygulama YÖNETİCİ, Outlook normal" görünür.
+9. Outlook kapalıyken sınama: Outlook arka planda açılır, sonuç gelir.
