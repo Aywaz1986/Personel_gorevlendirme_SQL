@@ -38,13 +38,6 @@ public static class YetkiDusurucu
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* günlük yazılamadı: önemsiz */ }
     }
 
-    /// <summary>Son kayıt (en çok bir satır); yoksa null.</summary>
-    public static string? SonDurum()
-    {
-        try { return File.Exists(Gunluk) ? File.ReadLines(Gunluk).LastOrDefault() : null; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
-    }
-
     /// <summary>Son kayıtlar (en çok 6 satır, " | " ile); yoksa null.</summary>
     public static string? SonDurum()
     {
