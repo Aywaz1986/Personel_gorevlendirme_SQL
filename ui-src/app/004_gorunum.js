@@ -10,7 +10,7 @@ const YAZI_ALANLARI = [
 ];
 const YAZI_SISTEM = '"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif';
 const YAZI_ORTAK = ['Inter', 'Segoe UI', 'Calibri', 'Arial', 'Tahoma', 'Verdana', 'Trebuchet MS', 'Cambria', 'Georgia', 'Consolas'];
-const GORUNUM_VARSAYILAN = { olcek: 100, tema: 'celik', cam: true, yazi: {}, fontlar: [] };
+const GORUNUM_VARSAYILAN = { olcek: 100, tema: 'celik', cam: true, yazi: {}, fontlar: [], menu: 'ust', menuDar: false };
 
 // Tema: v = renk belirteçleri; cam = buzlu cam; rad = köşe; blur = bulanıklık; opak = kart opaklığı (cam); zemin = 3 renkli degrade zemin.
 const TEMA_RENKLER = [['bg', 'Sayfa zemini'], ['kart', 'Kart zemini'], ['yazi', 'Yazı rengi'], ['soluk', 'Soluk yazı'], ['cizgi', 'Çizgi / kenarlık'], ['vurgu', 'Vurgu rengi'], ['vurguBg', 'Açık vurgu zemini'], ['nav', 'Üst çubuk'], ['nav2', 'Üst şerit (koyu)']];
@@ -127,6 +127,10 @@ function ayarGorunum() {
     const yazi = h('section', { class: 'kart' }, h('h2', null, 'Yazı tipi ve boyutu'),
       h('div', { class: 'alt', style: 'margin-bottom:6px' }, 'Varsayılan yazı tipi (Inter) uygulamaya gömülüdür. Dilediğiniz alan için başka bir yazı tipi ve boyut seçebilirsiniz.'),
       satirlar, h('div', { class: 'satir', style: 'margin-top:10px;align-items:center' }, yerel, ozelFont));
+    // ---- Menü düzeni (Dilim 57) ----
+    const menuKart = h('section', { class: 'kart' }, h('h2', null, 'Menü düzeni'),
+      h('div', { class: 'satir', style: 'align-items:center' }, sec('Menü düzeni', [['ust', 'Üstte (yatay sekmeler)'], ['sol', 'Solda (dikey menü)']], a.menu, (v) => { a.menu = v === 'sol' ? 'sol' : 'ust'; kaydet(); if (typeof kabukCiz === 'function') kabukCiz(); }),
+        h('span', { class: 'alt' }, 'Solda: Yeni talep düğmesi ve ana menü sol sütunda, bağlantı kutusu menünün altındadır; sütun daraltılabilir. Yalnız bu bilgisayarı etkiler.')));
     // ---- Yakınlaştırma ----
     const zm = a.olcek;
     const zmSec = h('select', { 'aria-label': 'Yakınlaştırma' }, Array.from(new Set(zoomAdimlar.concat([zm]))).sort((x, y2) => x - y2).map((v) => h('option', { value: v, selected: v === zm }, '%' + v)));
@@ -172,7 +176,7 @@ function ayarGorunum() {
     const tema = h('section', { class: 'kart' }, h('h2', null, 'Tema'), temaGovde);
     const sifirla = h('div', { class: 'satir' }, h('button', { type: 'button', onclick: () => { const ozel = a.fontlar; Object.assign(a, JSON.parse(JSON.stringify(GORUNUM_VARSAYILAN)), { fontlar: ozel }); duzen = null; kaydet(); ciz(); toast('Varsayılan görünüm yüklendi.'); } }, 'Yazı ve görünümü varsayılana döndür'),
       h('span', { class: 'alt', style: 'align-self:center' }, 'Bu ayarlar yalnız bu bilgisayardaki sizin görünümünüzü etkiler.'));
-    kap.replaceChildren(tema, yazi, yakin, ayarLogo(), sifirla);
+    kap.replaceChildren(tema, menuKart, yazi, yakin, ayarLogo(), sifirla);
   }
   ciz();
   return kap;

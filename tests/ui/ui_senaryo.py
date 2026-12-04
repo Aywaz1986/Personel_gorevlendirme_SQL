@@ -360,6 +360,23 @@ def s_revize_korunur(t, idx):
     if len(c) != 1 or 'Yeni görev metni 54' not in str(c[0]): h.append(f'revizeIste yazılan metinle çağrılmadı: {c}')
     return h + pg.hata
 
+def s_sol_menu(t, idx):
+    """Dilim 57: Ayarlar › Görünüm'de menü düzeni 'Solda' → dikey menü, Yeni talep en üstte, bağlantı kutusu menü altında; daralt/genişlet; 'Üstte'ye dönüş."""
+    pg = sayfa(t, idx, YON); h = []
+    pg.evaluate("lsYaz('ayar.gorunum', JSON.stringify(Object.assign(gorunumOku(), {menu: 'sol', menuDar: false}))); kabukCiz()"); pg.wait_for_timeout(900)
+    if pg.locator('aside.yanmenu nav.sekmeler button').count() < 5: h.append('Sol menüde sekme düğmeleri yok')
+    ilk = pg.locator('aside.yanmenu > *').first
+    if 'Yeni talep' not in (ilk.inner_text() or ''): h.append('Yeni talep düğmesi menünün en üstünde değil')
+    if pg.locator('aside.yanmenu #bglPen').count() != 1: h.append('Bağlantı kutusu menünün altında değil')
+    pg.locator('.daralt').click(); pg.wait_for_timeout(700)
+    if pg.locator('aside.yanmenu.dar').count() != 1: h.append('Menü daralmadı')
+    if pg.locator('aside.yanmenu.dar #bglPen').count() != 1: h.append('Daraltılınca bağlantı kutusu menüde kalmadı')
+    pg.locator('.yeni').click(); pg.wait_for_timeout(800)
+    if 'Yeni' not in metin(pg): h.append('Yeni talep formu açılmadı')
+    pg.evaluate("lsYaz('ayar.gorunum', JSON.stringify(Object.assign(gorunumOku(), {menu: 'ust', menuDar: false}))); kabukCiz()"); pg.wait_for_timeout(900)
+    if pg.locator('aside.yanmenu').count() != 0 or pg.locator('body > #bglPen').count() != 1: h.append('Üstte düzenine dönünce eski görünüm gelmedi')
+    return h + pg.hata
+
 def s_rapor_onay(t, idx):
     """Dilim 55: saha raporu Yönetici onayına gider (bilgi metni); Yönetici onay bekleyen raporu 'onayla/reddet' ile görür."""
     h = []
@@ -572,7 +589,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay, s_sol_menu]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
