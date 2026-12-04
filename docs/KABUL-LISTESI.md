@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 54 – Düzeltmeler
+- Revize formunda Proje sorumlusu devri alanı; ikame ekranında "Başka göreve atandı"; logo/filigran ve bağlantı kutusu tüm personelde aynı.
+
 ## Dilim 53 – Vekâleten talepte posta
 - Vekâleten talep onaya gönderilince sorumlu ve açan kişiye posta kuyruğa girer; Ayarlar › E-posta'da olay 16 görünür.
 

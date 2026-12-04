@@ -155,12 +155,18 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
 
   function revizeFormu(bolum) {
     const t = st.t;
-    if (!st.rv) st.rv = { metin: t.gorevMetni || '', nitelik: t.nitelik || '', sb: t.saatBaslangic, sbit: t.saatBitis, son: null, gunler: t.gunler.map((g) => ({ tarih: g.tarih, zaman: g.zaman, kisi: g.kisi, atanan: (g.atananlar || []).length })) };
+    if (!st.rv) st.rv = { metin: t.gorevMetni || '', nitelik: t.nitelik || '', sb: t.saatBaslangic, sbit: t.saatBitis, son: null, yeniSor: null, neden: '', gunler: t.gunler.map((g) => ({ tarih: g.tarih, zaman: g.zaman, kisi: g.kisi, atanan: (g.atananlar || []).length })) };
     const r = st.rv;
     const metin = h('textarea', { class: 'metin', rows: '3', maxlength: '1000', style: 'width:100%;box-sizing:border-box' }, r.metin);
     const nitelik = h('input', { type: 'text', class: 'metin', maxlength: '1000', value: r.nitelik, style: 'width:100%;box-sizing:border-box', 'aria-label': 'Saha / Operasyon Notu' });
     const sb = h('input', { type: 'text', class: 'metin', value: r.sb, style: 'width:90px', 'aria-label': 'Başlangıç saati' }), sbit = h('input', { type: 'text', class: 'metin', value: r.sbit, style: 'width:90px', 'aria-label': 'Bitiş saati' });
     const neden = alan('Revize nedeni (isteğe bağlı)');
+    // Yazılanlar st.rv'de tutulur: ekran yenilenince (tatil listesi, 30 sn'lik yenileme, sorumlu seçimi) forma yazılan değişiklikler kaybolmaz ("Değişiklik yapılmadı" hatasının nedeni).
+    neden.value = r.neden || '';
+    metin.addEventListener('input', () => { r.metin = metin.value; }); nitelik.addEventListener('input', () => { r.nitelik = nitelik.value; });
+    sb.addEventListener('input', () => { r.sb = sb.value; }); sbit.addEventListener('input', () => { r.sbit = sbit.value; }); neden.addEventListener('input', () => { r.neden = neden.value; });
+    const sorKutu = r.yeniSor ? h('div', { class: 'satir', style: 'align-items:center' }, rozet(r.yeniSor.ad + ' (' + r.yeniSor.sicil + ')', 'bilgi'), h('button', { type: 'button', onclick: () => { r.yeniSor = null; ciz(); } }, 'Vazgeç'))
+      : talepPersonelAra('Sorumluyu devretmek için yeni Proje Sorumlusunun adını yazın (isteğe bağlı)…', (p) => { r.yeniSor = { sicil: p.sicil, ad: p.ad }; ciz(); });
     const kisiler = r.gunler.map((g) => { const i = h('input', { type: 'number', class: 'metin', min: String(Math.max(1, g.atanan)), max: '500', value: String(g.kisi), style: 'width:80px', 'aria-label': takvimTarihYaz(g.tarih) + ' kişi sayısı' }); i.addEventListener('input', () => { g.kisi = Number(i.value) || g.kisi; }); return h('div', { class: 'satir', style: 'align-items:center' }, h('span', { style: 'min-width:190px' }, takvimTarihYaz(g.tarih) + ' ' + takvimGun(g.tarih) + ' · ' + atamaTamAd(g.zaman)), i, h('span', { class: 'alt' }, g.yeni ? '＋ yeni gün' : 'atanan ' + g.atanan)); });
     // Süre: yeni son tarih (uzat ya da kısalt). Uzatmada hafta sonu ve tatiller atlanır; kısaltmada sonraki günler çıkar (atanmış kişi varsa Yönetici için "erken bitir" uygulanır).
     if (st.tatil === undefined) { st.tatil = []; izinTatiller().then((l) => { st.tatil = l; ciz(); }).catch(() => {}); }
@@ -185,7 +191,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const cikan = t.gunler.filter((g) => r.son && g.tarih > r.son), cikanAtanan = cikan.reduce((n, g) => n + (g.atananlar || []).length, 0);
     const sureBilgi = !r.son || r.son === orijSon ? 'Süreyi değiştirmek için yeni son tarihi yazıp Enter\'a basın.' : r.son > orijSon ? (() => { const y = r.gunler.filter((g) => g.yeni), hs = y.filter((g) => [0, 6].includes(new Date(g.tarih + 'T00:00:00').getDay())).length, tt = y.filter((g) => (st.tatil || []).some((x) => x.zaman === 'TAM' && x.baslangic <= g.tarih && (x.bitis || x.baslangic) >= g.tarih)).length; return '＋ ' + y.length + ' gün eklenecek' + (hs || tt ? ' (' + [hs ? hs + ' hafta sonu' : null, tt ? tt + ' tatil' : null].filter(Boolean).join(', ') + ' günü de göreve dahil edilir)' : '') + '; yeni günlere kişi ataması revize sonrası yapılır.'; })() : '− ' + cikan.length + ' gün çıkarılacak' + (cikanAtanan ? ' · bu günlerde ' + cikanAtanan + ' atama var: ' + (yon ? 'uygulandığında atanmış kişiler görevden çıkarılır (erken bitir).' : 'önce kişilerin görevden çıkarılması gerekir.') : '.');
     const sureSatiri = h('div', { class: 'satir', style: 'align-items:center;flex-wrap:wrap' }, h('label', null, 'Yeni son tarih ', sonKutu), h('span', { class: 'alt' }, 'Şimdiki: ' + takvimTarihYaz(orijSon)), h('div', { class: 'alt', style: 'flex-basis:100%' }, sureBilgi));
-    const bilgiAlan = [h('label', null, 'Görev metni'), metin, h('label', null, 'Saha / Operasyon Notu'), nitelik, h('div', { class: 'satir' }, h('label', null, 'Saat ', sb), h('label', null, '– ', sbit))];
+    const bilgiAlan = [h('label', null, 'Görev metni'), metin, h('label', null, 'Saha / Operasyon Notu'), nitelik, h('div', { class: 'satir' }, h('label', null, 'Saat ', sb), h('label', null, '– ', sbit)), h('label', null, 'Proje sorumlusu devri (şu anki: ' + (t.sorumluAdi || '—') + ')'), sorKutu];
     const sureAlan = [h('label', null, 'Süre (uzat / kısalt)'), sureSatiri, h('label', null, 'Gün başına kişi sayısı'), ...kisiler];
     const baslik = bolum === 'bilgi' ? 'Görev metni, saat ve saha notu' : bolum === 'sure' ? 'Süre uzatma, kısaltma ve günlük kişi planı' : (yon ? 'Revize (doğrudan uygulanır)' : 'Revize iste');
     return h('section', { class: 'kart' }, h('h2', null, baslik),
@@ -193,6 +199,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
       h('div', { style: 'display:flex;flex-direction:column;gap:10px' }, ...(bolum === 'bilgi' ? bilgiAlan : bolum === 'sure' ? sureAlan : [...bilgiAlan, ...sureAlan]), neden,
         h('div', { class: 'satir' }, h('button', { class: 'ana', type: 'button', onclick: () => {
           const gonder = { talepId, neden: neden.value };
+          if (r.yeniSor) gonder.yeniSorumlu = r.yeniSor.sicil;
           if (metin.value.trim() !== (t.gorevMetni || '')) gonder.gorevMetni = metin.value;
           if (nitelik.value.trim() !== (t.nitelik || '')) gonder.nitelik = nitelik.value;
           if (sb.value.trim() !== t.saatBaslangic || sbit.value.trim() !== t.saatBitis) { gonder.saatBaslangic = sb.value.trim(); gonder.saatBitis = sbit.value.trim(); }
@@ -213,7 +220,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
 
   function revizeListesi() {
     if (!st.revizeler.length) return null;
-    const ozet = (x) => [x.gorevMetni ? 'metin' : null, x.nitelik ? 'saha notu' : null, x.saatBaslangic ? 'saat ' + x.saatBaslangic + '–' + x.saatBitis : null, (x.gunler || []).length ? 'gün/kişi sayısı' : null].filter(Boolean).join(', ');
+    const ozet = (x) => [x.gorevMetni ? 'metin' : null, x.nitelik ? 'saha notu' : null, x.saatBaslangic ? 'saat ' + x.saatBaslangic + '–' + x.saatBitis : null, x.yeniSorumlu ? 'sorumlu devri → ' + x.yeniSorumlu : null, (x.gunler || []).length ? 'gün/kişi sayısı' : null].filter(Boolean).join(', ');
     return h('section', { style: 'display:flex;flex-direction:column;gap:8px' }, h('h2', { style: 'margin:0' }, 'Revizeler'),
       st.revizeler.map((x) => {
         const ret = st.retId === x.id ? (() => { const n = alan('Ret nedeni (zorunlu)'); return h('div', { class: 'satir', style: 'margin-top:6px' }, n, h('button', { type: 'button', onclick: () => dene(() => Kopru.cagir('revizeReddet', { id: x.id, neden: n.value }), 'Revize reddedildi.') }, 'Reddi kaydet')); })() : null;

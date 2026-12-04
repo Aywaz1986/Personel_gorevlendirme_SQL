@@ -41,11 +41,11 @@ public static class RevizeService
         (await sql.ProcAsync("gorev.sp_sorumlu_devir_listele", ("@talep_id", talepId))).Select(r => new
         { id = r["id"], eski = r["eski"], yeni = r["yeni"], neden = r["neden"], hesap = r["devreden_hesap"], tarih = r["tarih"] }).ToList();
 
-    public static async Task<object> ReviziteAsync(SqlService sql, int talepId, string? gorevMetni, string? nitelik, string? saatBaslangic, string? saatBitis, IEnumerable<GunGirdisi>? gunler, string? neden)
+    public static async Task<object> ReviziteAsync(SqlService sql, int talepId, string? gorevMetni, string? nitelik, string? saatBaslangic, string? saatBitis, IEnumerable<GunGirdisi>? gunler, string? neden, string? yeniSorumlu = null)
     {
         var g = gunler?.ToList();
         var r = (await sql.ProcAsync("gorev.sp_revize_iste", ("@talep_id", talepId), ("@gorev_metni", Bos(gorevMetni)), ("@nitelik", Bos(nitelik)),
-            ("@saat_baslangic", Bos(saatBaslangic)), ("@saat_bitis", Bos(saatBitis)), ("@gunler_json", g == null || g.Count == 0 ? null : GunlerJson(g)), ("@neden", Bos(neden)))).First();
+            ("@saat_baslangic", Bos(saatBaslangic)), ("@saat_bitis", Bos(saatBitis)), ("@gunler_json", g == null || g.Count == 0 ? null : GunlerJson(g)), ("@neden", Bos(neden)), ("@yeni_sorumlu", Bos(yeniSorumlu)))).First();
         return new { id = r["id"], kod = r["kod"], durum = r["durum"], uyari = r.TryGetValue("uyari", out var u) && u is string us ? us : null };
     }
 
@@ -76,6 +76,6 @@ public static class RevizeService
         {
             id = r["id"], kod = r["kod"], talepId = r["talep_id"], talepKod = r["talep_kod"], durum = r["durum"], isteyen = r["isteyen"], neden = r["neden"],
             gorevMetni = r["gorev_metni"], nitelik = r["nitelik"], saatBaslangic = r["saat_baslangic"], saatBitis = r["saat_bitis"], gunler = JsonOku(r["gunler_json"] as string),
-            tarih = r["olusturma"], retNedeni = r["ret_nedeni"],
+            tarih = r["olusturma"], retNedeni = r["ret_nedeni"], yeniSorumlu = r["yeni_sorumlu"],
         }).ToList();
 }

@@ -112,8 +112,9 @@ function baglantiPenceresi() {
   const sayi = (v) => Number.isFinite(v);
   const kisK = () => { try { return JSON.parse(lsOku('gorev_pencere_pos') || 'null'); } catch (e) { return null; } };
   const orgK = () => { const o = S.pencere; return o && sayi(o.x) && sayi(o.y) ? { x: o.x, y: o.y, w: o.w, h: o.h } : null; };
-  const etkin = () => { const kk = kisK(), o = orgK(); return kk && sayi(kk.x) && sayi(kk.y) ? kk : o; };
-  const iglendi = () => { const v = lsOku('gorev_pencere_pin'); return v === '1' || (v === null && !!orgK()); };
+  // Konum herkeste aynıdır (Dilim 54): yalnız kurum varsayılanı; yoksa CSS'teki sabit yer. Kişisel sürükleme/iğne yalnız Yönetici içindir.
+  const etkin = () => orgK();
+  const iglendi = () => !y || lsOku('gorev_pencere_pin') === '1' || (lsOku('gorev_pencere_pin') === null && !!orgK());
   const gecerli = () => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
   const konum = () => {
     const p = etkin();
@@ -132,7 +133,7 @@ function baglantiPenceresi() {
     pin.title = ig ? 'İğneyi kaldır (taşıma ve boyutlandırma açılır)' : 'İğnele: konumu kilitle' + (y ? ' ve tüm kullanıcılar için varsayılan yap' : '');
   };
   const yerles = () => { durum(); konum(); };
-  yerles();
+  yerles(); if (!y) pin.style.display = 'none';
 
   pin.onclick = async (e) => {
     e.stopPropagation();
