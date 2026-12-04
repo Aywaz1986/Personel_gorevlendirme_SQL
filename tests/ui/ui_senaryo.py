@@ -500,7 +500,47 @@ def s_eposta(t, idx):
     if pg3.locator('button', has_text='E-posta').count(): h.append('Saha kullanıcısı E-posta ayar sekmesini görmemeli')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta]
+def s_posta_izle(t, idx):
+    """Dilim 51: Gönderim takibi: köşe rozeti, Outlook onayı bekleyen posta için uyarı bandı + otomatik öne getirme, durum penceresi, tekrar dene."""
+    h = []
+    veri = {'epostaBenim': [
+        {'id': 1, 'durum': 'GONDERILIYOR', 'deneme': 1, 'hata': None, 'alici': 'Ayşe Yılmaz', 'adres': 'ayse@ornek.kurum', 'cc': None, 'olay': 2, 'konu': '[Görevlendirme] Görev Atamanız Onaylandı', 'olusturma': '2026-12-03 10:00', 'gonderim': None, 'bekleSn': 25},
+        {'id': 2, 'durum': 'GONDERILDI', 'deneme': 1, 'hata': None, 'alici': 'Mehmet Demir', 'adres': 'mehmet@ornek.kurum', 'cc': None, 'olay': 3, 'konu': 'Talep reddedildi', 'olusturma': '2026-12-03 09:50', 'gonderim': '2026-12-03 09:51', 'bekleSn': None},
+        {'id': 3, 'durum': 'HATA', 'deneme': 5, 'hata': 'Outlook yanıt vermedi', 'alici': 'Can Kaya', 'adres': 'can@ornek.kurum', 'cc': None, 'olay': 7, 'konu': 'İptal', 'olusturma': '2026-12-03 09:40', 'gonderim': None, 'bekleSn': None}]}
+    pg = sayfa(t, idx, SAHA, veri); pg.wait_for_timeout(600)
+    if not pg.locator('#posta-rozet').is_visible(): h.append('Posta rozeti görünmedi')
+    elif 'Gönderilemedi: 1' not in pg.locator('#posta-rozet').inner_text(): h.append('Rozet hata sayısını göstermiyor')
+    if 'SINIFLANDIRMA' not in pg.locator('#posta-bant').inner_text(): h.append('Onay bekleme bandı görünmedi')
+    if len(cagrilar(pg, 'epostaOutlookOneGetir')) != 1: h.append('Outlook otomatik öne getirilmedi (1 kez beklenir)')
+    pg.locator('#posta-rozet').click(); pg.wait_for_timeout(300)
+    m = pg.locator('#posta-panel').inner_text()
+    for x in ['Ayşe Yılmaz', 'Gönderildi', 'Gönderilemedi', 'Outlook onayı bekleniyor (25 sn)', 'Outlook yanıt vermedi']:
+        if x not in m: h.append(f'Posta panelinde "{x}" yok')
+    pg.locator('#posta-panel button[aria-label="Bu postayı tekrar dene"]').first.click(); pg.wait_for_timeout(300)
+    c = cagrilar(pg, 'epostaTekrar')
+    if len(c) != 1 or c[0]['args'].get('id') != 3: h.append(f'epostaTekrar beklenen gibi çağrılmadı: {c}')
+    pg.locator('#posta-hepsini-dene').click(); pg.wait_for_timeout(300)
+    if len(cagrilar(pg, 'epostaTekrar')) != 2: h.append('Hatalıları tekrar dene çağrılmadı')
+    pg.locator('#posta-gizle').click(); pg.wait_for_timeout(300)
+    if 'Gönderilemedi' in pg.locator('#posta-rozet').inner_text(): h.append('Hata uyarısı gizlenmedi')
+    pg2 = sayfa(t, idx, SAHA); pg2.wait_for_timeout(300)
+    if pg2.locator('#posta-rozet').is_visible(): h.append('Gönderi yokken rozet görünmemeli')
+    return h + pg.hata + pg2.hata
+
+def s_posta_durum(t, idx):
+    """Dilim 52: bağlantı penceresinde Posta satırı; hata → kutu kırmızı, uyarı → turuncu, aktif → yeşil."""
+    h = []
+    pg = sayfa(t, idx, SAHA); pg.wait_for_timeout(500)
+    if 'Posta gönderimi aktif' not in pg.locator('#bglPosta').inner_text(): h.append('Posta satırı aktif durumu göstermiyor')
+    if pg.locator('#bglPen.posta-hata').count() or pg.locator('#bglPen.posta-uyari').count(): h.append('Aktifken kutu renk değiştirmemeli')
+    pg2 = sayfa(t, idx, SAHA, {'epostaDurum': {'seviye': 'hata', 'metin': 'Posta gönderilmez: uygulama YÖNETİCİ, Outlook normal yetkide. Uygulamayı normal açın.'}}); pg2.wait_for_timeout(500)
+    if not pg2.locator('#bglPen.posta-hata').count(): h.append('Hatada kutu kırmızı (posta-hata) olmadı')
+    if 'Posta gönderilmez' not in pg2.locator('#bglPosta').inner_text(): h.append('Hata metni Posta satırında yok')
+    pg3 = sayfa(t, idx, SAHA, {'epostaDurum': {'seviye': 'uyari', 'metin': 'Belirsiz: Outlook yetkisi okunamadı.'}}); pg3.wait_for_timeout(500)
+    if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
+    return h + pg.hata + pg2.hata + pg3.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

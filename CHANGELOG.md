@@ -3,6 +3,29 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 53 – Vekâleten talepte posta (2026-12-04) — dal `dilim-53-vekalet-posta`
+- Murat: vekâleten görev talebi yapılınca proje sorumlusuna ve vekâleten talebi açan personele de posta gitsin.
+- Migrasyon `036_vekalet_posta.sql`: olay 16 "Vekâleten talep gönderildi" (taslak düzenlenebilir, varsayılan açık) + tür `TALEP_VEKALET`; `sp_eposta_uret` ve `tr_talep_eposta` yeniden tanımlandı. Talep onaya gönderilince `acan_hesap` ≠ sorumlu ise sorumluya ve vekâleten açana posta; açan işlemi yapan olsa da kendi kopyasını alır. `ESKI_ARAC` kayıtları vekâlet sayılmaz. Taslak kaydında posta gitmez; yalnız onaya gönderilince.
+- Not: sorumlu ayrıca olay 1 CC kuralından (TALEP_SORUMLUSU) da posta alabilir.
+- Not: Dilim 51 ve 52 PR'ları (#63, #64) yığılı dallara birleşmişti; bu PR onları da `main`'e taşır.
+- Test: SqlTests `EpostaTaslakTests` (16 olay, vekâlet var/yok/eski araç). SQL 036 SINANMADI (CI sql-test dışında gerçek sunucuda).
+- Oturum devir notu: yapıldı = kod + test + belge; yapılacak = CI, PR, `docs/test-dilim-53.md`.
+
+### Dilim 52 – Açılışta posta durumu denetimi (bağlantı penceresi) (2026-12-03) — dal `dilim-52-posta-durum` (Dilim 51'in üzerine)
+- Murat: uygulama açılınca önce uygulamanın, sonra Outlook'un yetkisine baksın; posta gönderimi aktif mi bağlantı penceresinde yazsın; hata varsa kutu kırmızı olsun.
+- `OutlookTani.Denetle/Karar` + köprü `epostaDurum` (posta göndermez, kuyruğa dokunmaz): ikisi de normal → **aktif**; Outlook kapalı → aktif ("gönderimde otomatik açılır", kapalı Outlook engel değildir); uygulama yönetici (Outlook normal ya da kapalı) / Outlook yönetici / klasik Outlook yok → **hata**; ikisi de yönetici ya da Outlook yetkisi okunamadı → **uyarı**.
+- Arayüz: bağlantı penceresinde "Posta" satırı (✔/⚠/✖ + metin); hata → kutu kırmızı (`posta-hata`), uyarı → turuncu; açılışta ve 30 sn'de bir yenilenir; hata metni değişince toast.
+- Test: xUnit `PostaDurumuKararTests` (karar tablosu), arayüz senaryosu `posta_durum`. Gerçek Outlook'ta SINANMADI.
+- Oturum devir notu: yapıldı = kod + test + belge; yapılacak = CI, `docs/test-dilim-52.md`.
+
+### Dilim 51 – Gönderim takibi ve Outlook onay hatırlatması (2026-12-03) — dal `dilim-51-posta-takip` (Dilim 50'nin üzerine)
+- Neden (Murat, saha): Outlook gönderimden önce sınıflandırma / güvenlik sınıfı onayı istiyor; pencere arkada kalıyor, posta bekliyor. Kişi gönderimi takip edebilmeli, onay hatırlatılmalı, atıldı/atılamadı görünmeli.
+- SQL 035: `sp_eposta_benim` (kişinin kendi gönderdiği postalar, son 48 saat, kuyruk durumu + `bekle_sn`), `sp_eposta_tekrar` (kendi hatalı postalarını sıraya alır, `EPOSTA_TEKRAR` günlüğü). Başkasının satırı görünmez/değişmez.
+- C#: `OutlookPencere.OneGetir` (Outlook'un en son açık penceresini, yani onay penceresini öne getirir), köprü `epostaBenim`, `epostaTekrar`, `epostaOutlookOneGetir`.
+- Arayüz (`004_posta_izle.js`, her rol): köşede rozet ("Gönderiliyor: n · Gönderilemedi: n"), tıklayınca **Posta gönderim durumu** penceresi (zaman, alıcı, konu, durum, not, "Tekrar dene", "Hatalıları tekrar dene", "Outlook'u öne getir", "Hata uyarısını gizle"); 5 sn'de bir yenilenir; posta ≥10 sn "Gönderiliyor"da kalırsa üstte **uyarı bandı** çıkar ve Outlook bir kez otomatik öne getirilir; gönderildi / gönderilemedi geçişlerinde toast.
+- Test: SqlTests `EpostaTakipTests`, arayüz senaryosu `posta_izle`. SQL 035 ve pencere öne getirme gerçek makinede SINANMADI. Not: Windows, başka uygulamanın penceresini öne getirmeye kısıtlama koyabilir; bu durumda band uyarısı yine görünür.
+- Oturum devir notu: yapıldı = kod + test + belge; yapılacak = CI, `docs/test-dilim-51.md`.
+
 ### Dilim 50 – Yönetici olarak açılan uygulamayı normal yetkiyle yeniden başlatma (2026-12-03) — dal `dilim-50-yetki-dusur` (Dilim 49'un üzerine)
 - Neden: uygulama "Yönetici olarak çalıştır" ile açılınca Outlook ile yetki düzeyi uyuşmuyor (0x80080005) ve e-posta gitmiyordu; Murat'ın sahada gördüğü uyarı.
 - `Shell/YetkiDusurucu.cs`: açılışta (`Program.Main`, her şeyden önce) süreç yöneticiyse kendini normal yetkiyle yeniden başlatır ve kapanır. **Sahada ilk sürüm (explorer.exe + yalnız argümansız) çalışmadı** (Murat 3.12: uygulama yönetici kaldı); yöntem değişti: masaüstü kabuğunun normal belirteciyle `CreateProcessWithTokenW` (argümanları korur, yerel kopya `--kaynak/--yerel` açılışlarında da çalışır), olmazsa argümansızsa `explorer.exe`. Saha (v0.1.266): yeniden başlatılan süreç yine yönetici çıktı (günlük: "30 sn içinde zaten denendi"), yani kabuk belirteci bu makinede yetkiyi düşürmedi. Saha (v0.1.270): günlükte yalnız **explorer.exe** yöntemi yetkiyi düşürdü (kabuk belirteci ve Görev Zamanlayıcı yönetici döndü); ayrıca iki exe 30 sn içinde art arda açılınca ortak işaret ikincisini engelledi. Bu yüzden sıra **explorer → kabuk belirteci → Görev Zamanlayıcı** oldu, işaret exe yoluna bağlandı, pencere 12 sn. Yöntemler **sırayla** denenir (her yeniden başlatma yönetici dönerse bir sonrakine geçilir, 30 sn işaret dosyasında yöntem no tutulur): 0 `explorer.exe` (argümansız), 1 kabuk belirteci, 2 Görev Zamanlayıcı `/RL LIMITED`; hepsi biterse durur (döngü yok). Günlük artık tanı satırı da yazar: belirteç tipi, kabuk yükseltilmiş mi, `EnableLUA`, `ConsentPromptBehaviorAdmin`, uyumluluk `RUNASADMIN`. Her deneme `%LocalAppData%\Gorevlendirme\yetki_dusur.log` dosyasına yazılır, son satır Outlook sınaması sonucunda görünür (neden bulunabilsin). 30 sn'lik işaret dosyası (`%TEMP%\gorevlendirme_yetki_dusur.tmp`) sonsuz döngüyü önler (UAC kapalı/yerleşik yönetici hesabında yeniden başlatılan süreç yine yönetici kalabilir; bu durumda uyarı sürer).

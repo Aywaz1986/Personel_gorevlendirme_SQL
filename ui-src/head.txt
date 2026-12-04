@@ -124,6 +124,7 @@ select,input[type=search],input.metin{padding:8px 10px;border:1px solid var(--ci
 #bglPen.suruk .h{cursor:grabbing}#bglPen.suruk{opacity:.92}#bglPen.iglendi .h{cursor:default}
 #bglPen.olcu{max-width:none;display:flex;flex-direction:column}#bglPen.olcu .b{overflow:auto;flex:1;min-height:0}
 #bglPen.tasindi{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#bglPen.posta-uyari{background:#92400e}#bglPen.posta-hata{background:#991b1b;box-shadow:0 0 0 2px #fecaca}#bglPen.posta-uyari .r span:first-child,#bglPen.posta-hata .r span:first-child,#bglPen.posta-uyari .h .v,#bglPen.posta-hata .h .v{color:#fde8e8}#bglPen.posta-uyari button.y{background:#b45309}#bglPen.posta-hata button.y{background:#b91c1c}
 #bglPen .rz{position:absolute;z-index:2;display:block}#bglPen .rz.n,#bglPen .rz.s{left:8px;right:8px;height:6px;cursor:ns-resize}#bglPen .rz.n{top:-3px}#bglPen .rz.s{bottom:-3px}
 #bglPen .rz.e,#bglPen .rz.w{top:8px;bottom:8px;width:6px;cursor:ew-resize}#bglPen .rz.e{right:-3px}#bglPen .rz.w{left:-3px}
 #bglPen .rz.ne,#bglPen .rz.nw,#bglPen .rz.se,#bglPen .rz.sw{width:12px;height:12px}#bglPen .rz.ne{top:-4px;right:-4px;cursor:nesw-resize}#bglPen .rz.sw{bottom:-4px;left:-4px;cursor:nesw-resize}#bglPen .rz.nw{top:-4px;left:-4px;cursor:nwse-resize}#bglPen .rz.se{bottom:-4px;right:-4px;cursor:nwse-resize}
