@@ -52,6 +52,8 @@ public static class IzinRaporCommands
             if (string.IsNullOrWhiteSpace(yol) || !File.Exists(yol)) throw new GorevException("dogrulama", "Rapor evrakı seçilmemiş ya da dosya bulunamadı.");
             return await IzinRaporService.RaporKaydetAsync(st.RequireSql, OptS(a, "sicil"), Args.S(a, "ilkTarih"), Args.S(a, "sonTarih"), OptS(a, "aciklama"), await File.ReadAllBytesAsync(yol), Path.GetFileName(yol));
         }, kapiGerekli: true);
+        r.Register("raporOnayla", async (st, a) => await IzinRaporService.RaporOnaylaAsync(st.RequireSql, Args.I(a, "id"), OptS(a, "ilkTarih"), OptS(a, "sonTarih")), kapiGerekli: true);
+        r.Register("raporReddet", async (st, a) => { await IzinRaporService.RaporReddetAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "neden")); return (object?)new { tamam = true }; }, kapiGerekli: true);
         r.Register("raporIptal", async (st, a) => { await IzinRaporService.RaporIptalAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "neden")); return (object?)new { tamam = true }; }, kapiGerekli: true);
         r.Register("raporListe", async (st, a) => await IzinRaporService.RaporListeAsync(st.RequireSql, OptS(a, "sicil"), Args.B(a, "iptalDahil")), kapiGerekli: true);
         r.Register("raporEvrakKaydet", async (st, a) =>

@@ -159,3 +159,4 @@ Akış: bildirim (`gorev.bildirimler`) → tetik `tr_bildirim_eposta` → `gorev
 
 ## Dilim 54 notu
 - Revizede sorumlu devri `revize_talepleri.yeni_sorumlu_sicil` ile; `sp_revize_uygula` devri uygular. İkame listesi `BASKA_GOREV` nedeniyle çakışmada çıkarılan atamaları da içerir. Kurum logosu ve bağlantı kutusu konumu ortak `Gorevlendirme.baglanti.json` dosyasındadır (`logo`, `pencere`).
+- Rapor: `raporlar.durum` AKTIF/ONAY_BEKLIYOR/RED/IPTAL (Dilim 55). Etki (izin iptali, atama durması, `tr_atamalar_izin_rapor`) yalnız AKTIF raporda; onay bekleyen etkisizdir.

@@ -124,12 +124,12 @@ function izvRaporFormu(d, o) {
     try {
       const r = await Kopru.cagir('raporKaydet', { sicil: o.sicil(), ilkTarih: b, sonTarih: s, aciklama: not.value, evrakYol: ev.yol });
       ev = null; hataMsj = ''; bas.value = ''; bit.value = ''; not.value = ''; boya();
-      toast('Rapor kaydedildi (' + (r && r.kod) + ').' + (r && r.cakisanAtama ? ' ' + r.cakisanAtama + ' görev ataması için Yönetici uyarıldı.' : ''));
+      toast(r && r.durum === 'ONAY_BEKLIYOR' ? 'Rapor yüklendi (' + r.kod + '); Yönetici onayı bekleniyor.' : 'Rapor kaydedildi (' + (r && r.kod) + ').' + (r && r.cakisanAtama ? ' ' + r.cakisanAtama + ' görev ataması için Yönetici uyarıldı.' : ''));
       await o.bitti();
     } catch (e) { hata(e); }
   }
   return h('div', { style: 'display:flex;flex-direction:column;gap:14px' },
-    h('div', { class: 'info-callout' }, h('b', null, 'ℹ️ Sistem kuralı: '), 'Rapor yönetici onayı beklemeden takvime işlenir; aynı günlerdeki izin iptal olur, o günlerdeki görevler durur ve Yöneticiye "ikame gerekli" bildirimi gider.'),
+    h('div', { class: 'info-callout' }, h('b', null, 'ℹ️ Sistem kuralı: '), (S.gorunum === 'YONETICI' ? 'Yönetici girişi doğrudan takvime işlenir; aynı günlerdeki izin iptal olur, o günlerdeki görevler durur ve "ikame gerekli" bildirimi gider.' : 'Yüklediğiniz rapor Yönetici onayına gider; onaylanana kadar takvime işlenmez. Tarihleri dikkatle girin; hatalıysa Yönetici onayda düzeltir.')),
     h('div', { class: 'grid-2' }, h('div', null, h('label', { class: 'field-label' }, 'Rapor ilk günü:'), bas), h('div', null, h('label', { class: 'field-label' }, 'Rapor son günü:'), bit)),
     h('div', null, h('label', { class: 'field-label' }, 'Açıklama (isteğe bağlı):'), not),
     h('div', null, h('label', { class: 'field-label' }, 'Rapor belgesi (PDF, JPG, PNG • en fazla 10 MB):'), drop, hataKutu),
@@ -220,8 +220,9 @@ async function izinRaporSayfa() {
       kapat = pencereAc('İkame / Yönet — ' + i.kod, panel);
     } catch (e) { hata(e); }
   }
+  const raporDurum = (r) => r.durum === 'AKTIF' ? ['Geçerli (takvime işli)', 'st-GECERLI'] : r.durum === 'ONAY_BEKLIYOR' ? ['Yönetici onayı bekliyor', 'st-ONAY_BEKLIYOR'] : r.durum === 'RED' ? ['Reddedildi', 'st-IPTAL_EDILDI'] : ['İptal edildi', 'st-IPTAL_EDILDI'];
   function raporPenceresi(r) {
-    const aktif = r.durum === 'AKTIF';
+    const aktif = r.durum === 'AKTIF', bek = r.durum === 'ONAY_BEKLIYOR', iptalEdilir = aktif || bek;
     const b = h('input', { type: 'text', class: 'form-control', style: 'width:100%', placeholder: 'GG.AA.YYYY', value: takvimTarihYaz(r.ilkTarih), 'aria-label': 'Yeni ilk gün' });
     const s2 = h('input', { type: 'text', class: 'form-control', style: 'width:100%', placeholder: 'GG.AA.YYYY', value: takvimTarihYaz(r.sonTarih), 'aria-label': 'Yeni son gün' });
     const dn = h('input', { type: 'text', class: 'form-control', style: 'width:100%', maxlength: '250', placeholder: 'Düzeltme nedeni (isteğe bağlı)' });
@@ -233,18 +234,24 @@ async function izinRaporSayfa() {
         h('div', { style: 'font-size:.75rem;color:var(--text-secondary);line-height:1.5' },
           h('div', null, h('b', null, 'İstirahat süresi: '), izinTarihAralik(r.ilkTarih, r.sonTarih) + ' (' + izvTakvimGun(r.ilkTarih, r.sonTarih) + ' tam gün)'), r.evrakAdi ? h('div', null, h('b', null, 'Evrak: '), r.evrakAdi) : null,
           r.vekaleten ? h('div', null, h('b', null, 'Vekaleten giren: '), r.vekaleten) : null, r.aciklama ? h('div', null, h('b', null, 'Açıklama: '), r.aciklama) : null,
-          !aktif && r.iptalNedeni ? h('div', { style: 'color:var(--brand-rose)' }, h('b', null, 'İptal nedeni: '), r.iptalNedeni) : null)),
+          !iptalEdilir && r.iptalNedeni ? h('div', { style: 'color:var(--brand-rose)' }, h('b', null, r.durum === 'RED' ? 'Ret nedeni: ' : 'İptal nedeni: '), r.iptalNedeni) : null)),
       aktif && r.cakisanAtama > 0 ? h('div', { class: 'conflict-alert-box', style: 'max-width:none' }, '⚠️ Bu aralıkta ' + r.cakisanAtama + ' görev ataması duruyor; ikame için "Sağlık raporları ve ikame" sekmesindeki uyarıyı kullanın.') : null,
-      aktif && yon ? h('div', null, h('div', { style: 'font-weight:800;font-size:.78rem;margin-bottom:8px' }, 'Rapor tarih aralığını düzelt:'),
+      (aktif || bek) && yon ? h('div', null, h('div', { style: 'font-weight:800;font-size:.78rem;margin-bottom:8px' }, bek ? 'Onaylamadan önce tarih aralığını kontrol edin / düzeltin:' : 'Rapor tarih aralığını düzelt:'),
         h('div', { class: 'grid-2' }, h('div', null, h('label', { class: 'field-label' }, 'İlk gün:'), b), h('div', null, h('label', { class: 'field-label' }, 'Son gün:'), s2)), h('div', { style: 'margin-top:8px' }, dn)) : null,
-      aktif ? h('div', null, h('label', { class: 'field-label' }, 'Raporu iptal etme gerekçesi (iptal için zorunlu):'), ipt) : null,
+      iptalEdilir ? h('div', null, h('label', { class: 'field-label' }, bek && yon ? 'Reddetme gerekçesi (ret için zorunlu):' : 'Raporu iptal etme gerekçesi (iptal için zorunlu):'), ipt) : null,
       h('div', { class: 'modal-footer' },
-        aktif ? h('button', { type: 'button', class: 'btn btn-danger btn-sm', onclick: async () => {
-          if (ipt.value.trim().length < 3) { toast('Raporu iptal etmek için gerekçe girmelisiniz.', 'kotu'); return; }
-          try { await Kopru.cagir('raporIptal', { id: r.id, neden: ipt.value.trim() }); kapat(); toast('Rapor iptal edildi.'); await yukle(); } catch (e) { hata(e); } } }, '🚫 Geçersiz raporu iptal et') : h('span'),
+        iptalEdilir ? h('button', { type: 'button', class: 'btn btn-danger btn-sm', onclick: async () => {
+          if (ipt.value.trim().length < 3) { toast(bek && yon ? 'Raporu reddetmek için gerekçe girmelisiniz.' : 'Raporu iptal etmek için gerekçe girmelisiniz.', 'kotu'); return; }
+          try { await Kopru.cagir(bek && yon ? 'raporReddet' : 'raporIptal', { id: r.id, neden: ipt.value.trim() }); kapat(); toast(bek && yon ? 'Rapor reddedildi.' : 'Rapor iptal edildi.'); await yukle(); } catch (e) { hata(e); } } }, bek && yon ? '✖ Raporu reddet' : bek ? '↩ Yüklemeyi geri çek' : '🚫 Geçersiz raporu iptal et') : h('span'),
         h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
           !r.eskiKayit ? h('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => { try { const x = await Kopru.cagir('raporEvrakKaydet', { id: r.id }); if (!x.iptal) toast('Evrak kaydedildi.'); } catch (e) { hata(e); } } }, '💾 Evrakı kaydet') : null,
           h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => kapat() }, 'Kapat'),
+          bek && yon ? h('button', { type: 'button', class: 'btn btn-success', onclick: async () => {
+            const i1 = talepTarihOku(b.value), i2 = talepTarihOku(s2.value);
+            if (!i1 || !i2) { toast('Tarihi GG.AA.YYYY biçiminde yazın.', 'kotu'); return; }
+            if (i2 < i1) { toast('Bitiş tarihi başlangıçtan önce olamaz.', 'kotu'); return; }
+            try { const x = await Kopru.cagir('raporOnayla', { id: r.id, ilkTarih: i1, sonTarih: i2 }); kapat();
+              toast('Rapor onaylandı' + (x.izinIptal ? '; ' + x.izinIptal + ' izin günü iptal oldu' : '') + (x.cakisanAtama ? '; ' + x.cakisanAtama + ' görev ataması etkileniyor' : '') + '.'); await yukle(); } catch (e) { hata(e); } } }, '✓ Onayla (tarihlerle)') : null,
           aktif && yon ? h('button', { type: 'button', class: 'btn btn-success', onclick: async () => {
             const i1 = talepTarihOku(b.value), i2 = talepTarihOku(s2.value);
             if (!i1 || !i2) { toast('Tarihi GG.AA.YYYY biçiminde yazın.', 'kotu'); return; }
@@ -306,7 +313,7 @@ async function izinRaporSayfa() {
     const bek = d.izin.filter((x) => x.durum === 'ONAY_BEKLIYOR').length;
     const dugme = (k, ad, rozetSinif, n) => h('button', { type: 'button', class: 'nav-tab' + (d.sekme === k ? ' active' : ''), onclick: () => { d.sekme = k; ciz(); } }, h('span', null, ad), h('span', { class: 'tab-badge ' + rozetSinif }, String(n)));
     return h('section', { class: 'glass-panel nav-tabs-bar' }, h('div', { class: 'nav-tabs-list', role: 'tablist' },
-      dugme('IZIN', '⏳ İzin onayları ve aktif izinler', 'tab-badge-amber', bek), dugme('RAPOR', '🏥 Sağlık raporları ve ikame uyarıları', 'tab-badge-rose', d.ikame.length), dugme('ARSIV', '📋 İzin ve rapor geçmişi (arşiv)', 'tab-badge-neutral', d.izin.length + d.rapor.length)),
+      dugme('IZIN', '⏳ İzin onayları ve aktif izinler', 'tab-badge-amber', bek), dugme('RAPOR', '🏥 Sağlık raporları ve ikame uyarıları', 'tab-badge-rose', d.ikame.length + d.rapor.filter((r) => r.durum === 'ONAY_BEKLIYOR').length), dugme('ARSIV', '📋 İzin ve rapor geçmişi (arşiv)', 'tab-badge-neutral', d.izin.length + d.rapor.length)),
       h('div', { style: 'font-size:.74rem;color:var(--text-muted);font-weight:600' }, '💡 Gün rozetlerine tıklayarak tekil gün durumlarını inceleyebilirsiniz.'));
   }
   function gunRozetleri(x, tikla) {
@@ -365,17 +372,17 @@ async function izinRaporSayfa() {
         h('div', { style: 'font-size:.74rem;color:var(--text-secondary);margin-top:2px' }, 'Tarih: ', h('b', null, izinTarihAralik(i.ilk, i.son)), ' (' + i.gun + ' gün) • Neden: ' + (nedenAd[i.neden] || i.neden))),
         h('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: () => ikamePenceresi(i) }, '🔄 Hızlı ikame personel ata')))) : null;
     const satir = (r) => {
-      const aktif = r.durum === 'AKTIF';
+      const aktif = r.durum === 'AKTIF', rd = raporDurum(r);
       return h('tr', null, h('td', null, h('div', { style: 'font-family:var(--font-mono);font-size:.72rem;font-weight:800;color:var(--brand-blue)' }, r.kod), kisiBlok(r.ad, r.sicil, r.bolum)),
         h('td', null, h('div', { style: 'font-weight:800' }, izinTarihAralik(r.ilkTarih, r.sonTarih)), h('div', { class: 'staff-block-meta' }, izvTakvimGun(r.ilkTarih, r.sonTarih) + ' gün (ÖÖ+ÖS tam gün kapalı)')),
         h('td', null, r.evrakAdi ? h('div', null, h('div', { style: 'font-weight:700;font-size:.77rem' }, '📎 ' + r.evrakAdi), h('div', { style: 'font-family:var(--font-mono);font-size:.69rem;color:var(--text-muted);margin-top:2px' }, izinBayt(r.evrakBoyut))) : h('span', { class: 'badge badge-type-ozel' }, 'Eski kayıt')),
-        h('td', null, h('div', { style: 'font-size:.76rem;font-weight:700;color:var(--text-secondary);max-width:290px' }, !aktif ? 'Rapor iptal edildi; takvimden düşüldü.' : r.cakisanAtama > 0 ? '⚠️ ' + r.cakisanAtama + ' görev ataması duruyor; ikame gerekli.' : 'Takvime işlendi; çakışan atama yok.')),
-        h('td', null, h('span', { class: 'status-pill ' + (aktif ? 'st-GECERLI' : 'st-IPTAL_EDILDI') }, aktif ? 'Geçerli (takvime işli)' : 'İptal edildi'), !aktif && r.iptalNedeni ? h('div', { style: 'font-size:.70rem;color:var(--brand-rose);margin-top:4px' }, 'İptal nedeni: ' + r.iptalNedeni) : null),
-        h('td', { style: 'text-align:right;white-space:nowrap' }, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => raporPenceresi(r) }, '📄 Evrakı görüntüle / düzenle')));
+        h('td', null, h('div', { style: 'font-size:.76rem;font-weight:700;color:var(--text-secondary);max-width:290px' }, r.durum === 'ONAY_BEKLIYOR' ? 'Onaylanana kadar takvime işlenmez; evrağı ve tarihleri kontrol edin.' : r.durum === 'RED' ? 'Rapor reddedildi; takvime işlenmedi.' : !aktif ? 'Rapor iptal edildi; takvimden düşüldü.' : r.cakisanAtama > 0 ? '⚠️ ' + r.cakisanAtama + ' görev ataması duruyor; ikame gerekli.' : 'Takvime işlendi; çakışan atama yok.')),
+        h('td', null, h('span', { class: 'status-pill ' + rd[1] }, rd[0]), (r.durum === 'IPTAL' || r.durum === 'RED') && r.iptalNedeni ? h('div', { style: 'font-size:.70rem;color:var(--brand-rose);margin-top:4px' }, (r.durum === 'RED' ? 'Ret nedeni: ' : 'İptal nedeni: ') + r.iptalNedeni) : null),
+        h('td', { style: 'text-align:right;white-space:nowrap' }, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => raporPenceresi(r) }, r.durum === 'ONAY_BEKLIYOR' && yon ? '📄 Evrakı incele / onayla' : '📄 Evrakı görüntüle / düzenle')));
     };
     return h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, banner,
       h('section', { class: 'glass-panel', style: 'overflow:hidden' }, h('div', { class: 'filter-toolbar' },
-        h('div', null, h('div', { style: 'font-weight:800;font-size:.92rem' }, 'Belgeli sağlık raporları kayıt listesi'), h('div', { style: 'font-size:.73rem;color:var(--text-muted)' }, 'Raporlar doğrudan takvime işlenir; çakışan izinler otomatik iptal edilir. Evrak veritabanında saklanır.')),
+        h('div', null, h('div', { style: 'font-weight:800;font-size:.92rem' }, 'Belgeli sağlık raporları kayıt listesi'), h('div', { style: 'font-size:.73rem;color:var(--text-muted)' }, 'Yönetici dışı yüklemeler onay bekler; onaylanan rapor takvime işlenir, çakışan izinler iptal edilir. Evrak veritabanında saklanır.')),
         h('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: () => vekaletPenceresi('RAPOR') }, '＋ Vekaleten belgeli rapor gir')),
         h('div', { class: 'table-wrap' }, h('table', { class: 'data-table' }, h('thead', null, h('tr', null, ['Rapor no ve personel', 'Tarih aralığı ve süre', 'Evrak dosyası', 'Çakışma ve otomatik işlem özeti', 'Rapor durumu'].map((x) => h('th', null, x)), h('th', { style: 'text-align:right' }, 'İşlemler'))),
           h('tbody', null, d.rapor.length ? d.rapor.map(satir) : bosSatir(6, 'Rapor kaydı yok.'))))));
@@ -385,7 +392,7 @@ async function izinRaporSayfa() {
     const hepsi = [
       ...d.izin.map((x) => ({ tur: 'IZIN', kod: x.kod, ad: x.ad, sicil: x.sicil, kategori: x.tur, bas: x.ilkTarih, bit: x.sonTarih, ag: izvEtkinAg(x), durum: izvDurum(x), not: x.durum === 'REDDEDILDI' && x.retNedeni ? 'Red gerekçesi: ' + x.retNedeni : (x.aciklama || '') })),
       ...d.rapor.map((r) => ({ tur: 'RAPOR', kod: r.kod, ad: r.ad, sicil: r.sicil, kategori: 'Sağlık raporu', bas: r.ilkTarih, bit: r.sonTarih, ag: r.durum === 'AKTIF' ? izvTakvimGun(r.ilkTarih, r.sonTarih) : 0,
-        durum: r.durum === 'AKTIF' ? ['Geçerli (takvime işli)', 'st-GECERLI'] : ['İptal edildi', 'st-IPTAL_EDILDI'], not: [r.evrakAdi, r.durum === 'IPTAL' && r.iptalNedeni ? 'İptal: ' + r.iptalNedeni : r.aciklama].filter(Boolean).join(' • ') }))].sort((a, b) => b.bas.localeCompare(a.bas));
+        durum: raporDurum(r), not: [r.evrakAdi, r.durum === 'IPTAL' && r.iptalNedeni ? 'İptal: ' + r.iptalNedeni : r.aciklama].filter(Boolean).join(' • ') }))].sort((a, b) => b.bas.localeCompare(a.bas));
     const tablo = h('div', { class: 'table-wrap' });
     let son = [];
     function ciz2() {
@@ -434,12 +441,12 @@ async function izinRaporSayfa() {
   }
   function kendiKayitlar() {
     const geriCek = (x) => h('button', { type: 'button', class: 'btn btn-warning btn-sm', onclick: async () => { if (!confirm(x.kod + ' izni geri çekilsin mi?')) return; try { await Kopru.cagir('izinGeriCek', { id: x.id }); toast('İzin geri çekildi.'); await yukle(); } catch (e) { hata(e); } } }, '↩️ Talebi geri çek');
-    const rap = d.rapor.map((r) => { const aktif = r.durum === 'AKTIF'; return h('tr', null,
+    const rap = d.rapor.map((r) => { const aktif = r.durum === 'AKTIF', rd = raporDurum(r); return h('tr', null,
       h('td', null, h('div', { style: 'font-family:var(--font-mono);font-weight:800;color:var(--brand-emerald)' }, r.kod), h('span', { class: 'badge badge-type-idari', style: 'margin-top:3px' }, '🏥 Sağlık raporu')),
       h('td', null, h('div', { style: 'font-weight:800' }, izinTarihAralik(r.ilkTarih, r.sonTarih)), r.evrakAdi ? h('div', { class: 'staff-block-meta' }, '📎 ' + r.evrakAdi + ' (' + izinBayt(r.evrakBoyut) + ')') : null),
       h('td', { style: 'font-family:var(--font-mono);font-weight:800' }, izvSayi(aktif ? izvTakvimGun(r.ilkTarih, r.sonTarih) : 0) + ' gün'),
-      h('td', null, h('span', { class: 'status-pill ' + (aktif ? 'st-GECERLI' : 'st-IPTAL_EDILDI') }, aktif ? 'Geçerli (takvime işli)' : 'İptal edildi')),
-      h('td', { style: 'font-size:.75rem;color:var(--text-secondary);max-width:340px' }, !aktif && r.iptalNedeni ? 'İptal nedeni: ' + r.iptalNedeni : (aktif && r.cakisanAtama > 0 ? r.cakisanAtama + ' görev ataması için yönetici uyarıldı.' : (r.aciklama || ''))),
+      h('td', null, h('span', { class: 'status-pill ' + rd[1] }, rd[0])),
+      h('td', { style: 'font-size:.75rem;color:var(--text-secondary);max-width:340px' }, (r.durum === 'IPTAL' || r.durum === 'RED') && r.iptalNedeni ? 'Neden: ' + r.iptalNedeni : (aktif && r.cakisanAtama > 0 ? r.cakisanAtama + ' görev ataması için yönetici uyarıldı.' : (r.aciklama || ''))),
       h('td', { style: 'text-align:right' }, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => raporPenceresi(r) }, '📄 Evrak / işlem'))); });
     const izn = d.izin.map((x) => h('tr', null,
       h('td', null, h('div', { style: 'font-family:var(--font-mono);font-weight:800;color:var(--brand-blue)' }, x.kod), h('span', { class: 'badge ' + izvTurSinif(x.tur), style: 'margin-top:3px' }, x.tur)),

@@ -360,6 +360,24 @@ def s_revize_korunur(t, idx):
     if len(c) != 1 or 'Yeni görev metni 54' not in str(c[0]): h.append(f'revizeIste yazılan metinle çağrılmadı: {c}')
     return h + pg.hata
 
+def s_rapor_onay(t, idx):
+    """Dilim 55: saha raporu Yönetici onayına gider (bilgi metni); Yönetici onay bekleyen raporu 'onayla/reddet' ile görür."""
+    h = []
+    ps = sayfa(t, idx, SAHA); sekme(ps, 'Görevlerim')
+    for b in ps.locator('button', has_text='Rapor').all()[:3]:
+        try: b.click(timeout=1500); ps.wait_for_timeout(250)
+        except Exception: pass
+    if 'Yönetici onayına gider' not in metin(ps): h.append('Saha rapor formunda onay bilgisi yok')
+    bek = {'id': 9, 'kod': 'RPR-0009', 'sicil': '1003', 'ad': 'Örnek Personel 3', 'bolum': 'Örnek Bölüm B', 'ilkTarih': '2026-12-07', 'sonTarih': '2026-12-09', 'aciklama': None, 'durum': 'ONAY_BEKLIYOR', 'evrakAdi': 'r.pdf', 'evrakTur': 'application/pdf', 'evrakBoyut': 1000, 'eskiKayit': False, 'vekaleten': None, 'iptalNedeni': None, 'cakisanAtama': 0}
+    pg = sayfa(t, idx, YON, {'raporListe': [bek]})
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='İzin Onayları').first.click(); pg.wait_for_timeout(500)
+    for b in pg.locator('.nav-tab', has_text='Sağlık raporları').all()[:1]: b.click(); pg.wait_for_timeout(300)
+    m = metin(pg)
+    if 'Yönetici onayı bekliyor' not in m: h.append('Yönetici: onay bekleyen rapor durumu görünmüyor')
+    if 'Evrakı incele / onayla' not in m: h.append('Yönetici: Evrakı incele / onayla düğmesi yok')
+    return h + pg.hata + ps.hata
+
 def s_havuz_hedef_arama(t, idx):
     """Dilim 45: Taşı ve Birleştir pencerelerinde hedef listesi yazarak aranır; eşleşme yokken işlem yapılmaz."""
     pg = sayfa(t, idx, YON); h = []
@@ -554,7 +572,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

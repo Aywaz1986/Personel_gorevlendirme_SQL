@@ -81,9 +81,11 @@
 | `gorev.sp_personel_ara` | ROL/KAPSAM | okur | 006_talep.sql | TalepService.cs |
 | `gorev.sp_rapor_duzelt` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_rapor_evrak` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | IzinRaporService.cs |
-| `gorev.sp_rapor_iptal` | ROL/KAPSAM | yazar | 009_izin_rapor.sql | IzinRaporService.cs |
-| `gorev.sp_rapor_kaydet` | ROL/KAPSAM | yazar | 009_izin_rapor.sql | IzinRaporService.cs |
-| `gorev.sp_rapor_listele` | ROL/KAPSAM | okur | 009_izin_rapor.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_iptal` | ROL/KAPSAM | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_kaydet` | ROL/KAPSAM | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_listele` | ROL/KAPSAM | okur | 038_rapor_onay.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_onayla` | YÖNETİCİ | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_reddet` | YÖNETİCİ | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
 | `gorev.sp_revize_fazlalik` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | RevizeService.cs |
 | `gorev.sp_revize_geri_cek` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |
 | `gorev.sp_revize_iste` | ROL/KAPSAM | yazar | 037_revize_devir_ikame.sql | RevizeService.cs |

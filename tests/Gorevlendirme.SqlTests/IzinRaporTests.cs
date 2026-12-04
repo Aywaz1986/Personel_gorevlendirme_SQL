@@ -145,9 +145,12 @@ public class IzinRaporTests
         Assert.Equal("yetki", await Kod(() => IzinRaporService.RaporKaydetAsync(o.Saha2, "1002", D(70), D(72), "grip", Pdf, "rapor.pdf")));
         Assert.Equal("dogrulama", await Kod(() => IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(72), D(70), "grip", Pdf, "rapor.pdf")));    // son < ilk
 
-        var r = await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(70), D(72), "grip", Pdf, "rapor.pdf");
+        var bek = await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(70), D(72), "grip", Pdf, "rapor.pdf");
+        Assert.Equal("ONAY_BEKLIYOR", P(bek, "durum")); Assert.Equal("0", P(bek, "izinIptal"));      // Yönetici onayına kadar etkisiz
+        Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {talep} AND durum = 'AKTIF'")));
+        var rid = N(bek.GetType().GetProperty("id")!.GetValue(bek));
+        var r = await IzinRaporService.RaporOnaylaAsync(o.Yonetici, rid, null, null);
         Assert.Equal("1", P(r, "izinIptal")); Assert.Equal("1", P(r, "cakisanAtama"));
-        var rid = N(r.GetType().GetProperty("id")!.GetValue(r));
         Assert.Equal("RAPORLA_IPTAL", Convert.ToString(await o.T.SkalerAsync("SELECT TOP 1 durum FROM gorev.izin_talepleri")));
         Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {talep} AND durum = 'AKTIF'")));    // atama durur
         Assert.True(await BildirimSayisi(o.Yonetici, "RAPOR_CAKISMA") >= 1);

@@ -80,7 +80,9 @@ public class Dilim12Tests
         var o = await KurAsync(); await using var _t = o.T; var p = Pazartesi();
         var r1 = await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(p, 10), D(p, 12), "grip", Pdf, "rapor.pdf");
         var id1 = N(Al(r1, "id"));
-        await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(p, 20), D(p, 21), "kontrol", Pdf, "rapor2.pdf");
+        await IzinRaporService.RaporOnaylaAsync(o.Yonetici, id1, null, null);
+        var r2 = await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(p, 20), D(p, 21), "kontrol", Pdf, "rapor2.pdf");
+        await IzinRaporService.RaporOnaylaAsync(o.Yonetici, N(Al(r2, "id")), null, null);
         await SenaryoService.RaporDuzeltAsync(o.Yonetici, id1, D(p, 11), D(p, 14), "tarih yanlış girilmişti");
         Assert.Equal(D(p, 11), Convert.ToDateTime(await o.T.SkalerAsync($"SELECT ilk_tarih FROM gorev.raporlar WHERE id = {id1}")).ToString("yyyy-MM-dd"));
         Assert.Equal(D(p, 14), Convert.ToDateTime(await o.T.SkalerAsync($"SELECT son_tarih FROM gorev.raporlar WHERE id = {id1}")).ToString("yyyy-MM-dd"));
@@ -119,7 +121,8 @@ public class Dilim12Tests
         var id = await TalepAsync(o, 1, D(p, 0));
         await AtamaService.OnaylaAsync(o.Yonetici, id, new[] { new AtamaService.AtamaGirdisi("1002", D(p, 0), "TAM") }, "REDDET");
         // 1002 ertesi gün raporlu
-        await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(p, 1), D(p, 1), "grip", Pdf, "rapor.pdf");
+        var rr = await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(p, 1), D(p, 1), "grip", Pdf, "rapor.pdf");
+        await IzinRaporService.RaporOnaylaAsync(o.Yonetici, N(Al(rr, "id")), null, null);
         var r = await RevizeService.ReviziteAsync(o.Sorumlu, id, null, null, null, null,
             new[] { new RevizeService.GunGirdisi(D(p, 0), "TAM", 1), new RevizeService.GunGirdisi(D(p, 1), "TAM", 1), new RevizeService.GunGirdisi(D(p, 2), "TAM", 1) }, "uzatma");
         var rid = N(Al(r, "id"));

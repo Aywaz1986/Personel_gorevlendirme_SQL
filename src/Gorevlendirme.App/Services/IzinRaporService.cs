@@ -58,8 +58,16 @@ public static class IzinRaporService
         var tur = EvrakTuru(evrak, evrakAdi);
         var r = (await sql.ProcAsync("gorev.sp_rapor_kaydet", ("@sicil", string.IsNullOrWhiteSpace(sicil) ? null : sicil), ("@ilk_tarih", ilk), ("@son_tarih", son),
             ("@aciklama", aciklama), ("@evrak", evrak), ("@evrak_adi", Path.GetFileName(evrakAdi)), ("@evrak_tur", tur))).First();
+        return new { id = r["id"], kod = r["kod"], izinIptal = r["izin_iptal"], cakisanAtama = r["cakisan_atama"], durum = r["durum"] };
+    }
+
+    public static async Task<object> RaporOnaylaAsync(SqlService sql, int id, string? ilk, string? son)
+    {
+        var r = (await sql.ProcAsync("gorev.sp_rapor_onayla", ("@id", id), ("@ilk_tarih", string.IsNullOrWhiteSpace(ilk) ? null : ilk), ("@son_tarih", string.IsNullOrWhiteSpace(son) ? null : son))).First();
         return new { id = r["id"], kod = r["kod"], izinIptal = r["izin_iptal"], cakisanAtama = r["cakisan_atama"] };
     }
+
+    public static Task RaporReddetAsync(SqlService sql, int id, string neden) => sql.ProcAsync("gorev.sp_rapor_reddet", ("@id", id), ("@neden", neden));
 
     public static Task RaporIptalAsync(SqlService sql, int id, string neden) => sql.ProcAsync("gorev.sp_rapor_iptal", ("@id", id), ("@neden", neden));
 

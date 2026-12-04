@@ -89,7 +89,8 @@ public class Dilim16Tests
     public async Task Sorumlu_izin_rapor_bilgisini_yalniz_okur()
     {
         var o = await KurAsync(); await using var _t = o.T;
-        await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(1), D(3), "grip", System.Text.Encoding.ASCII.GetBytes("%PDF-1.4 ornek rapor"), "rapor.pdf");
+        var rk = await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(1), D(3), "grip", System.Text.Encoding.ASCII.GetBytes("%PDF-1.4 ornek rapor"), "rapor.pdf");
+        await IzinRaporService.RaporOnaylaAsync(o.Yonetici, Convert.ToInt32(rk.GetType().GetProperty("id")!.GetValue(rk)), null, null);
         var l = Liste(await TalepService.IzinRaporBilgiAsync(o.Sorumlu, 14));
         Assert.Contains(l, x => P(x, "sicil") == "1002" && P(x, "tur") == "RAPOR");
         Assert.Equal("yetki", await Kod(() => TalepService.IzinRaporBilgiAsync(o.Saha1, 14)));
