@@ -133,6 +133,10 @@ BEGIN
     BEGIN
         INSERT INTO gorev.bildirimler (sicil_no, tur, mesaj, talep_id)
         SELECT y.sicil_no, 'RAPOR_CAKISMA', LEFT(@kod + N': ' + @ad + N' raporu onaylandı; ' + CAST(@cakisan AS NVARCHAR(10)) + N' görev ataması etkileniyor. İkame gerekli.', 500), NULL FROM gorev.fn_yonetici_sicilleri() y;
+        INSERT INTO gorev.bildirimler (sicil_no, tur, mesaj, talep_id)
+        SELECT t.sorumlu_sicil_no, 'RAPOR_CAKISMA',
+               LEFT(t.kod + N': ' + @ad + N' raporlu (' + STUFF((SELECT N', ' + CONVERT(CHAR(10), a2.tarih, 104) FROM #a a2 WHERE a2.talep_id = t.id ORDER BY a2.tarih FOR XML PATH(N''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, N'') + N'). İkame gerekebilir.', 500), t.id
+        FROM gorev.talepler t WHERE t.id IN (SELECT talep_id FROM #a);
     END;
     INSERT INTO gorev.bildirimler (sicil_no, tur, mesaj, talep_id)
     VALUES (@sicil, 'RAPOR_ONAY', LEFT(@kod + N' raporunuz onaylandı (' + CONVERT(CHAR(10), @ilk_tarih, 104) + N' - ' + CONVERT(CHAR(10), @son_tarih, 104) + N').', 500), NULL);
