@@ -22,7 +22,7 @@ public static class BaglantiCommands
         {
             var (c, kaynak) = SharedConnection.LoadKaynakli();
             if (c is null) { c = ConnectionStore.Load(); kaynak = c is null ? null : "yerel"; }
-            return Task.FromResult<object?>(new { kayit = c is not null, kaynak, pencere = PencereKonumu.Read(), logo = KurumLogosu.Read() });
+            return Task.FromResult<object?>(new { kayit = c is not null, kaynak });
         });
 
         // Yönetici: bu bilgisayarın (exe klasörünün) varsayılan bağlantısı. Yalnızca etkin Yönetici yazabilir.
@@ -54,36 +54,23 @@ public static class BaglantiCommands
                 ozlukDosyasi = SharedConnection.Read(SharedConnection.OzlukPath) is not null };
         }, kapiGerekli: true);
 
-        // Yönetici: yüzen pencerenin konumunu tüm kullanıcılar için varsayılan yapar (x,y,w,h) ya da kaldırır (sil=true).
+        // Arayüz ayarları veritabanında (Dilim 56): bağlantı kutusu konumu ve logo/filigran tüm kullanıcılar için ortak.
+        r.Register("arayuzAyar", async (st, a) => await ArayuzAyarService.OkuAsync(st.RequireSql), kapiGerekli: true);
         r.Register("pencereKonumYaz", async (st, a) =>
         {
             await YoneticiAsync(st);
-            try
-            {
-                if (Args.B(a, "sil")) return (object?)new { tamam = true, silindi = PencereKonumu.Delete(PencereKonumu.DefaultPath) };
-                var k = new PencereKonumu.Konum(Args.I(a, "x"), Args.I(a, "y"), Args.I(a, "w"), Args.I(a, "h"));
-                if (!PencereKonumu.Gecerli(k)) throw new GorevException("dogrulama", "Konum geçersiz.");
-                PencereKonumu.Write(PencereKonumu.DefaultPath, k);
-                return (object?)new { tamam = true };
-            }
-            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
-            { throw new GorevException("dosya", "Konum dosyası yazılamadı: " + ex.Message); }
+            if (Args.B(a, "sil")) { await ArayuzAyarService.YazAsync(st.RequireSql, "pencere", null); return (object?)new { tamam = true }; }
+            var json = ArayuzAyarService.KonumJson(Args.I(a, "x"), Args.I(a, "y"), Args.I(a, "w"), Args.I(a, "h"));
+            await ArayuzAyarService.YazAsync(st.RequireSql, "pencere", json);
+            return (object?)new { tamam = true };
         }, kapiGerekli: true);
-
-        // Yönetici: kurum logosu/filigranı tüm kullanıcılar için (Dilim 54); sil=true kaldırır.
         r.Register("logoYaz", async (st, a) =>
         {
             await YoneticiAsync(st);
-            try
-            {
-                if (Args.B(a, "sil")) return (object?)new { tamam = true, silindi = KurumLogosu.Delete(SharedConnection.DefaultPath) };
-                var l = new KurumLogosu.Logo(Args.S(a, "img"), Args.B(a, "ust", true), Args.B(a, "filigran", true), Args.I(a, "opak"));
-                if (!KurumLogosu.Gecerli(l)) throw new GorevException("dogrulama", "Logo geçersiz (PNG/JPG/SVG/WebP, en çok 300 KB, koyuluk 2-30).");
-                KurumLogosu.Write(SharedConnection.DefaultPath, l);
-                return (object?)new { tamam = true };
-            }
-            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
-            { throw new GorevException("dosya", "Logo dosyası yazılamadı: " + ex.Message); }
+            if (Args.B(a, "sil")) { await ArayuzAyarService.YazAsync(st.RequireSql, "logo", null); return (object?)new { tamam = true }; }
+            var json = ArayuzAyarService.LogoJson(Args.S(a, "img"), Args.B(a, "ust", true), Args.B(a, "filigran", true), Args.I(a, "opak"), Args.I(a, "boyut"));
+            await ArayuzAyarService.YazAsync(st.RequireSql, "logo", json);
+            return (object?)new { tamam = true };
         }, kapiGerekli: true);
 
         r.Register("baglan", async (st, a) =>

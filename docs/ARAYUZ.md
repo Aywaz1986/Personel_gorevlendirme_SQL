@@ -12,11 +12,12 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `baglan` | `server, database, encrypt, trust, kaydet` | `{kayit, bagli, info, sunucu, veritabani}` | – | yalnız Windows kimliği |
 | `baglantiKapat` / `baglantiUnut` | – | `{tamam}` | – | Unut: kayıtlı bağlantıyı siler |
 | `baglantiTani` | – | `{metin, calismaYeri}` | – | Dilim 46: son başarısız bağlantının tanı metni (parola yok); bağlantı gerekmez |
-| `baglantiBilgi` | – | `{kayit, kaynak, pencere:{x,y,w,h}\|null}` | – | bağlantı gerekmez; sunucu adı DÖNMEZ |
+| `baglantiBilgi` | – | `{kayit, kaynak}` | – | bağlantı gerekmez; sunucu adı DÖNMEZ |
 | `varsayilanBaglantiYaz` | `server, database, encrypt, trust` | `{tamam, yol}` | Yönetici | exe klasörüne `Gorevlendirme.baglanti.json`; yazılamazsa `dosya` hatası |
 | `varsayilanBaglantiSil` / `varsayilanBaglantiDurum` | – | `{tamam, silindi}` / `{mevcut, yol, sunucu, veritabani, ozlukDosyasi}` | Yönetici | |
-| `pencereKonumYaz` | `x, y, w, h` ya da `sil:true` | `{tamam}` | Yönetici | yüzen pencerenin kurum varsayılan konumu; `Gorevlendirme.baglanti.json` içindeki `pencere` anahtarı (Dilim 42: ayrı pencere dosyası yok; eskisi okunur ve ilk yazmada taşınır) |
-| `logoYaz` | `img (data URL), ust, filigran, opak (2-30)` ya da `sil:true` | `{tamam}` | Yönetici | kurum logosu/filigranı; `Gorevlendirme.baglanti.json` içindeki `logo` anahtarı (Dilim 54); `baglantiBilgi` artık `logo` da döner, herkeste görünür |
+| `pencereKonumYaz` | `x, y, w, h` ya da `sil:true` | `{tamam}` | Yönetici | yüzen pencerenin kurum varsayılan konumu; `Gorevlendirme.baglanti.json` içindeki `pencere` anahtarı (Dilim 42: ayrı pencere dosyası yok; eskisi okunur ve ilk yazmada taşınır) | konum veritabanında (Dilim 56), tüm kullanıcılar için |
+| `logoYaz` | `img (data URL), ust, filigran, opak (2-30), boyut (10-200)` ya da `sil:true` | `{tamam}` | Yönetici | kurum logosu/filigranı veritabanında (`gorev.arayuz_ayar`, Dilim 56) |
+| `arayuzAyar` | – | `{pencere, logo}` | kayıtlı herkes | bağlantı kutusu konumu ve logo/filigran; giriş sonrası okunur, herkeste aynı |
 | `surumDurum` | – | `{durum, mesaj, engelle, uygulama, hedefSema, sema, asgari, ortam, hesap, pollingSaniye}` | – | `AppState.Engel`'i ayarlar |
 | `semaDurum` | – | harmanlama, şema sahibi, uygulanan/bekleyen betikler | – | |
 | `semaUygula` | `zorla` | `{uygulananlar}` | – | db_owner gerekir |
@@ -149,7 +150,7 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 | Komut | Girdi | Çıktı | Yetki | Not |
 |---|---|---|---|---|
 | `talepIletisim` | `talepId` | `{talepId, kod, sahaNotu, sorumluAd, sorumluGsm, vekilAdi?, atananlar?[{sicil, ad, bolum, gsm}]}` | Yönetici; kendi talebinin Sorumlusu; atanmış Saha | `atananlar` yalnız aktif atama varken ve Yönetici/Sorumlu için |
-| `sayaclar` | – | `{bekleyenTalep?, izinOnay?, revizeBekleyen, ikameUyari, onaylanan?, reddedilen?, bildirim}` | kayıtlı herkes | sekme rozetleri ve KPI kartları; role göre boş alanlar; Yönetici için ayrıca `sahadaBugun`, `sahaToplam` (Dilim 14) |
+| `sayaclar` | – | `{bekleyenTalep?, izinOnay?, raporOnay?, revizeBekleyen, ikameUyari, onaylanan?, reddedilen?, bildirim}` | kayıtlı herkes | sekme rozetleri ve KPI kartları; role göre boş alanlar; Yönetici için ayrıca `sahadaBugun`, `sahaToplam` (Dilim 14) |
 | `ikameBekleyenler` | – | `[{talepId, kod, ad, sicil, ilk, son, gun, neden (RAPOR/AYRILDI/BIRIM)}]` | Yönetici (tümü), Sorumlu (kendi) | ileri tarihli aktif atama |
 
 Değişen: `matrisHafta`/`matrisExcel` + `konum?` (yerleşke süzgeci, son isteğe bağlı bağımsız değişken); `atamaAdaylar` + `toplamGorev, adamGun, yerlesker, talepGun, izinRaporGun`; `analizPersonel` + `musaitGun?` (yalnız Yönetici), `tatilGun`, `tatilCalismaGun`; `rapor evrakı` dosya adı `Ad_Soyad_yyyymmdd_KOD.uzantı`; `talepKaydet/revizeIste` `nitelik` = Saha / Operasyon Notu (≤1000).

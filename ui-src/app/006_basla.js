@@ -11,6 +11,7 @@ async function baslaSonrasi() {
   if (!k.kayitli) { Kopru.cagir('oturumBildir', { durum: 'yetkisiz', ayrinti: 'Windows hesabı uygulamada tanımlı değil ya da rolü yok; veri gösterilmedi.' }).catch(() => {}); yetkisizSayfa(k); return; }
   Kopru.cagir('oturumBildir', { durum: 'ac', ayrinti: 'Windows kimlik doğrulaması başarılı. Roller: ' + ((k.gorunumler || []).join(', ') || '-') + '.' }).catch(() => {});
   S.gorunum = k.varsayilan; S.sayfa = null;
+  try { const ay = await Kopru.cagir('arayuzAyar'); S.pencere = ay.pencere || null; S.kurumLogo = ay.logo || null; logoUygula(); } catch (e) { /* ayar okunamazsa varsayılan konum/logo */ }
   await kabukCiz();
 }
 // Sessiz bağlantı: önce exe klasöründeki ortak dosya (ya da kullanıcıya özel kayıt); form yalnızca yönetici bağlantısıyla açılır.
@@ -25,6 +26,5 @@ async function otoBaglan() {
 (async () => {
   try { gorunumUygula(); } catch (e) { /* görünüm tercihi okunamazsa varsayılan */ }
   try { logoUygula(); } catch (e) { /* logo okunamazsa yok say */ }
-  try { const b = await Kopru.cagir('baglantiBilgi'); S.pencere = b.pencere; S.kurumLogo = b.logo || null; logoUygula(); } catch (e) { /* konum okunamazsa pencere kendi yerinde açılır */ }
   await otoBaglan();
 })();

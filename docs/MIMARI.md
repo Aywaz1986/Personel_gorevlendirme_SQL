@@ -157,6 +157,10 @@ Bildirim türleri 16 olaya eşlenir (16 = vekâleten talep: `tr_talep_eposta` `a
 ## Otomatik e-posta (Dilim 48)
 Akış: bildirim (`gorev.bildirimler`) → tetik `tr_bildirim_eposta` → `gorev.eposta_kuyrugu` (`gonderen = ORIGINAL_LOGIN()` = işlemi yapan) → o kişinin uygulaması (`MainForm` 15 sn zamanlayıcısı) `sp_eposta_al` ile kendi satırlarını alır, `OutlookGonderici` (COM, geç bağlama, STA) ile gönderir, `sp_eposta_sonuc` ile sonucu yazar. Alıcı adresi `gorev.personel.eposta` (Özlük `e_mail_int`, yoksa `e_mail`; kadro eşitlemeyle gelir). Kişinin kendi işlemi için kendine posta üretilmez. Tür bazında ayar `eposta_tur_ayar`, genel anahtar `sistem_ayarlari.EPOSTA_BILDIRIM`. Outlook ile uygulama aynı yetki düzeyinde olmalıdır (yönetici + normal karışımı 0x80080005 verir; kalıcı hata sayılır). Takılan satır 10 dk sonra yeniden sıraya girer; 5 denemeden sonra HATA; Yönetici `sp_eposta_ustlen` ile kendi bilgisayarına alabilir.
 
+## Dilim 56 notu
+- Arayüz ayarları (bağlantı kutusu konumu `pencere`, kurum logosu `logo`) `gorev.arayuz_ayar` tablosunda (JSON, anahtar başına tek satır); okuma `sp_arayuz_ayar_oku` (kayıtlı herkes), yazma `sp_arayuz_ayar_yaz` (Yönetici). Dosya (`baglanti.json`) yalnız bağlantı bilgisini taşır.
+- `fn_ikame_bekleyenler` CIKARILDI atamaları da (başka göreve atama, Yönetici çıkarması, izin nedeniyle çıkarma) listeler; bunlar için ikame ONAY_BEKLIYOR taleplerde de çalışır.
+
 ## Dilim 54 notu
 - Revizede sorumlu devri `revize_talepleri.yeni_sorumlu_sicil` ile; `sp_revize_uygula` devri uygular. İkame listesi `BASKA_GOREV` nedeniyle çakışmada çıkarılan atamaları da içerir. Kurum logosu ve bağlantı kutusu konumu ortak `Gorevlendirme.baglanti.json` dosyasındadır (`logo`, `pencere`).
 - Rapor: `raporlar.durum` AKTIF/ONAY_BEKLIYOR/RED/IPTAL (Dilim 55). Etki (izin iptali, atama durması, `tr_atamalar_izin_rapor`) yalnız AKTIF raporda; onay bekleyen etkisizdir.

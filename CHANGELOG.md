@@ -3,6 +3,15 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 56 – Rapor postası/göstergesi, her değişiklikte ikame, ayarlar veritabanında (2026-12-04) — dal `dilim-56-eposta-ikame-ayar`
+- Migrasyon `039_dilim56.sql`: e-posta olay 17 (rapor onay bekliyor → Yöneticiler) ve 18 (rapor onaylandı/reddedildi → rapor sahibi); metinler Ayarlar › E-posta'dan düzenlenir.
+- `sp_sayaclar.rapor_onay`: Yönetici'ye bekleyen rapor sayısı; İzin menü rozeti ve ana ekran kutusu "İzin / Rapor Onayları" (izin + rapor).
+- Görevden her çıkarma (Yönetici çıkardı, izin onayı nedeniyle çıkarma, başka göreve atama) kişiyi **İkame Personeller**'e düşürür (nedenler: Görevden çıkarıldı / İzin nedeniyle çıkarıldı / Başka göreve atandı); tek kişilik görevde talep bekleyen havuza dönse de ikame yapılabilir (`fn_ikame_bekleyenler`, `sp_atama_ikame` yeniden tanımlandı).
+- Bağlantı kutusu konumu ve logo/filigran artık veritabanında (`gorev.arayuz_ayar`, `sp_arayuz_ayar_oku/yaz`); Dilim 54'teki JSON dosyası yöntemi kaldırıldı. Giriş sonrası `arayuzAyar` komutu okur. Logo ayarına **filigran boyutu** (10–200) eklendi. Güncelleme sonrası Yönetici logoyu bir kez kaydeder, kutuyu bir kez iğneler.
+- Ertelendi: revize talebinin "yöneticiye iletilmedi" sorunu (kullanımda ayrıntı gelince).
+- Test: SqlTests `Dilim56Tests`, `EpostaTaslakTests` (18 olay); `docs/test-dilim-56.md`. SQL 039 SINANMADI.
+- Oturum devir notu: yapıldı = kod+test+belge; yapılacak = CI, PR, kullanıcı sınaması.
+
 ### Dilim 55 – Rapor yönetici onayı (2026-12-04) — dal `dilim-55-rapor-onay`
 - Murat: saha personelinin rapor yüklemesinde Yönetici onayı istensin; hatalı tarih girilince sorun oluyordu (rapor anında izin iptal edip atamaları durduruyordu).
 - Migrasyon `038_rapor_onay.sql`: rapor durumları `ONAY_BEKLIYOR`/`RED` eklendi; Yönetici dışı yükleme `ONAY_BEKLIYOR` olur ve onaylanana kadar hiçbir etki yapmaz (izin iptali, atama durması yok). Yönetici girişi (vekâleten dahil) eskisi gibi doğrudan `AKTIF`.

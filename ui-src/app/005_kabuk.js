@@ -63,14 +63,14 @@ async function kabukCiz() {
       S.sonYenileme = Date.now();
       const topla = (...a) => a.reduce((t, x) => t + (Number(x) || 0), 0);
       const yon = S.gorunum === 'YONETICI';
-      const ver = { talep: yon ? topla(c.bekleyenTalep, c.revizeBekleyen, c.ikameUyari, c.izinOnay) : topla(c.onaylanan, c.reddedilen, c.revizeBekleyen, c.ikameUyari), izin: yon ? topla(c.izinOnay) : 0, revize: topla(c.revizeBekleyen, c.ikameUyari), gorevim: topla(c.bildirim) };
+      const ver = { talep: yon ? topla(c.bekleyenTalep, c.revizeBekleyen, c.ikameUyari, c.izinOnay, c.raporOnay) : topla(c.onaylanan, c.reddedilen, c.revizeBekleyen, c.ikameUyari), izin: yon ? topla(c.izinOnay, c.raporOnay) : 0, revize: topla(c.revizeBekleyen, c.ikameUyari), gorevim: topla(c.bildirim) };
       const ipucu = { talep: yon ? 'Bekleyen talep ' + (c.bekleyenTalep || 0) : 'Onaylanan ' + (c.onaylanan || 0) + ' · reddedilen ' + (c.reddedilen || 0) + ' · revize bekleyen ' + (c.revizeBekleyen || 0) + ' · ikame ihtiyacı ' + (c.ikameUyari || 0),
-        izin: 'Onay bekleyen izin ' + (c.izinOnay || 0), revize: 'Revize ' + (c.revizeBekleyen || 0) + ' · ikame uyarısı ' + (c.ikameUyari || 0), gorevim: 'Okunmamış bildirim ' + (c.bildirim || 0) };
+        izin: 'Onay bekleyen izin ' + (c.izinOnay || 0) + ' · rapor ' + (c.raporOnay || 0), revize: 'Revize ' + (c.revizeBekleyen || 0) + ' · ikame uyarısı ' + (c.ikameUyari || 0), gorevim: 'Okunmamış bildirim ' + (c.bildirim || 0) };
       const renk = { talep: '', izin: 'sari', revize: 'kirmizi', gorevim: '' };
       for (const id of Object.keys(rozetler)) { const n = ver[id] || 0; rozetler[id].hidden = n === 0; rozetler[id].textContent = String(n); rozetler[id].title = ipucu[id] || ''; rozetler[id].className = 'sayac ' + (renk[id] || ''); }
       if (yon) {
         kpiKutu.hidden = false;
-        kpiKutu.replaceChildren(kpiKart('t1', 'Bekleyen Talepler', c.bekleyenTalep || 0, 'Onay / Kısmi'), kpiKart('t2', 'İzin Onayları', c.izinOnay || 0, 'Tam / Yarım Gün'), kpiKart('t3', 'Revize Talepleri', c.revizeBekleyen || 0, 'Süre / Kişi'),
+        kpiKutu.replaceChildren(kpiKart('t1', 'Bekleyen Talepler', c.bekleyenTalep || 0, 'Onay / Kısmi'), kpiKart('t2', 'İzin / Rapor Onayları', (c.izinOnay || 0) + (c.raporOnay || 0), 'İzin ' + (c.izinOnay || 0) + ' · Rapor ' + (c.raporOnay || 0), c.raporOnay > 0 ? ' acil' : ''), kpiKart('t3', 'Revize Talepleri', c.revizeBekleyen || 0, 'Süre / Kişi'),
           kpiKart('t4', 'Rapor Kaynaklı İkame', c.ikameUyari || 0, 'Acil İkame', c.ikameUyari > 0 ? ' acil' : ''),
           kpiKart('t5', 'Aktif Sahadaki Personel', h('span', null, String(c.sahadaBugun || 0), ' ', h('small', null, '/ ' + (c.sahaToplam || 0))), 'Bugün Sahada'));
       }
