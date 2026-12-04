@@ -50,6 +50,7 @@ public class Dilim54Tests
     {
         var o = await KurAsync(); await using var _t = o.T;
         var id = await TalepAsync(o, G(D(40)));
+        await Ata(o, id, "1002", D(40));
         Assert.Equal("dogrulama", await Kod(() => RevizeService.ReviziteAsync(o.Sorumlu, id, null, null, null, null, null, null, "1001")));   // kendisi
         Assert.Equal("dogrulama", await Kod(() => RevizeService.ReviziteAsync(o.Sorumlu, id, null, null, null, null, null, null, "9999")));   // kadroda yok
         var r = await RevizeService.ReviziteAsync(o.Sorumlu, id, null, null, null, null, null, "Sorumlu değişti", "1007");
@@ -63,8 +64,8 @@ public class Dilim54Tests
     public async Task Baska_goreve_atanan_kisinin_eski_gorevi_ikame_listesine_duser_ve_ikameyle_dolar()
     {
         var o = await KurAsync(); await using var _t = o.T;
-        var a = await TalepAsync(o, G(D(40)));
-        await Ata(o, a, "1002", D(40));
+        var a = await TalepAsync(o, G(D(40), 2));      // iki kişilik: biri çıkınca talep KISMEN_ATANDI kalır (tek kişilikte bekleyen talep havuzuna döner)
+        await Ata(o, a, "1002", D(40)); await Ata(o, a, "1007", D(40));
         var b = await TalepAsync(o, G(D(40)));
         await AtamaService.OnaylaAsync(o.Yonetici, b, new[] { new AtamaService.AtamaGirdisi("1002", D(40), "TAM") }, "CIKAR");   // 1002 B'ye geçer, A'dan çıkar
         Assert.Equal(0, await Aktif(o, a, "1002"));
