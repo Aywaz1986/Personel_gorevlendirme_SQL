@@ -13,6 +13,7 @@ GO
 
 CREATE OR ALTER PROCEDURE gorev.sp_eposta_uret
 AS
+-- islem_log: kuyruk satırları kaynak kaydın (bildirim/talep/atama) izini taşır, ayrıca günlüğe yazılmaz.
 BEGIN
     SET NOCOUNT ON;
     INSERT INTO gorev.eposta_kuyrugu (bildirim_id, olay_no, tur, alici_sicil, alici_adres, cc, talep_id, konu, govde, durum, hata)
