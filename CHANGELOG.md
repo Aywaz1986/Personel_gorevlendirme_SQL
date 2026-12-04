@@ -3,6 +3,14 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 53 – Vekâleten talepte posta (2026-12-04) — dal `dilim-53-vekalet-posta`
+- Murat: vekâleten görev talebi yapılınca proje sorumlusuna ve vekâleten talebi açan personele de posta gitsin.
+- Migrasyon `036_vekalet_posta.sql`: olay 16 "Vekâleten talep gönderildi" (taslak düzenlenebilir, varsayılan açık) + tür `TALEP_VEKALET`; `sp_eposta_uret` ve `tr_talep_eposta` yeniden tanımlandı. Talep onaya gönderilince `acan_hesap` ≠ sorumlu ise sorumluya ve vekâleten açana posta; açan işlemi yapan olsa da kendi kopyasını alır. `ESKI_ARAC` kayıtları vekâlet sayılmaz. Taslak kaydında posta gitmez; yalnız onaya gönderilince.
+- Not: sorumlu ayrıca olay 1 CC kuralından (TALEP_SORUMLUSU) da posta alabilir.
+- Not: Dilim 51 ve 52 PR'ları (#63, #64) yığılı dallara birleşmişti; bu PR onları da `main`'e taşır.
+- Test: SqlTests `EpostaTaslakTests` (16 olay, vekâlet var/yok/eski araç). SQL 036 SINANMADI (CI sql-test dışında gerçek sunucuda).
+- Oturum devir notu: yapıldı = kod + test + belge; yapılacak = CI, PR, `docs/test-dilim-53.md`.
+
 ### Dilim 52 – Açılışta posta durumu denetimi (bağlantı penceresi) (2026-12-03) — dal `dilim-52-posta-durum` (Dilim 51'in üzerine)
 - Murat: uygulama açılınca önce uygulamanın, sonra Outlook'un yetkisine baksın; posta gönderimi aktif mi bağlantı penceresinde yazsın; hata varsa kutu kırmızı olsun.
 - `OutlookTani.Denetle/Karar` + köprü `epostaDurum` (posta göndermez, kuyruğa dokunmaz): ikisi de normal → **aktif**; Outlook kapalı → aktif ("gönderimde otomatik açılır", kapalı Outlook engel değildir); uygulama yönetici (Outlook normal ya da kapalı) / Outlook yönetici / klasik Outlook yok → **hata**; ikisi de yönetici ya da Outlook yetkisi okunamadı → **uyarı**.

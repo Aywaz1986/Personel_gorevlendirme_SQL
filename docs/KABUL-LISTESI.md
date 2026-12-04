@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 53 – Vekâleten talepte posta
+- Vekâleten talep onaya gönderilince sorumlu ve açan kişiye posta kuyruğa girer; Ayarlar › E-posta'da olay 16 görünür.
+
 ## Dilim 52 – Posta durumu (bağlantı penceresi)
 - Bağlantı penceresinde "Posta" satırı: aktifse ✔ ve yeşil kutu; yetki uyuşmazlığı / klasik Outlook yok → ✖ ve kırmızı kutu; belirsiz → ⚠ ve turuncu kutu.
 

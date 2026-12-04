@@ -189,6 +189,9 @@ Bkz. CHANGELOG Dilim 46. Ağ klasöründen açılan exe, TLS el sıkışması za
 ## Dilim 47 – Vekâlet yetkisi, kişi bazlı hariç tutma, bağlantı kutusu (Murat 2.12.2026)
 Bkz. CHANGELOG Dilim 47. SQL 030/031 gerçek sunucuda sınanmadı.
 
+## Dilim 53 – Vekâleten talepte posta (Murat 4.12.2026)
+Bkz. CHANGELOG Dilim 53: olay 16; vekâleten onaya gönderilen talepte sorumluya ve vekâleten açana posta.
+
 ## Dilim 52 – Posta durumu denetimi (Murat 3.12.2026)
 Bkz. CHANGELOG Dilim 52: bağlantı penceresinde uygulama + Outlook yetki denetimi, hata/uyarıda kırmızı/turuncu kutu.
 

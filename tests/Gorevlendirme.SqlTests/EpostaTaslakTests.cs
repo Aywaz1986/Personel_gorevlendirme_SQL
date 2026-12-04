@@ -35,9 +35,9 @@ public class EpostaTaslakTests
     public async Task On_bes_olay_tohumlanir_hepsi_acik_yalniz_5_zorunlu()
     {
         var (t, yon, _, _) = await HazirAsync(); await using var _t = t;
-        Assert.Equal(15, await N(t, "SELECT COUNT(*) FROM gorev.eposta_taslak WHERE acik = 1"));
+        Assert.Equal(16, await N(t, "SELECT COUNT(*) FROM gorev.eposta_taslak WHERE acik = 1"));
         Assert.Equal("5", await S(t, "SELECT CAST(olay_no AS NVARCHAR(5)) FROM gorev.eposta_taslak WHERE zorunlu = 1"));
-        Assert.Equal(15, ((System.Collections.IList)await EpostaService.OlayListeAsync(yon)).Count);
+        Assert.Equal(16, ((System.Collections.IList)await EpostaService.OlayListeAsync(yon)).Count);
     }
 
     [SqlFact]
@@ -83,7 +83,31 @@ public class EpostaTaslakTests
         await t.ExecAsync("INSERT INTO gorev.bildirimler (sicil_no, tur, mesaj) VALUES (N'2', 'GOREV_CIKARILDI', N'Çıkarıldınız');");
         Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 5"));
         await EpostaService.OlayAcAsync(yon, null, true);
-        Assert.Equal(15, await N(t, "SELECT COUNT(*) FROM gorev.eposta_taslak WHERE acik = 1"));
+        Assert.Equal(16, await N(t, "SELECT COUNT(*) FROM gorev.eposta_taslak WHERE acik = 1"));
+    }
+
+    [SqlFact]
+    public async Task Vekaleten_talep_gidince_sorumluya_ve_vekaleten_acana_olay_16_postasi_gider()
+    {
+        var (t, _, _, id) = await HazirAsync(); await using var _t = t;
+        await t.ExecAsync($"UPDATE gorev.talepler SET acan_hesap = (SELECT hesap FROM gorev.kullanici_yetki_istisna WHERE sicil_no = N'9') WHERE id = {id};");
+        await t.ExecAsync($"UPDATE gorev.talepler SET durum = 'ONAY_BEKLIYOR' WHERE id = {id};");
+        Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 16 AND alici_sicil = N'1'"));
+        Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 16 AND alici_sicil = N'9'"));
+        var govde = await S(t, "SELECT TOP 1 govde FROM gorev.eposta_kuyrugu WHERE olay_no = 16");
+        Assert.Contains("vekâleten", govde); Assert.DoesNotContain("{", govde);
+    }
+
+    [SqlFact]
+    public async Task Vekalet_degilse_ya_da_eski_arac_kaydiysa_olay_16_gitmez()
+    {
+        var (t, _, _, id) = await HazirAsync(); await using var _t = t;
+        await t.ExecAsync($"UPDATE gorev.talepler SET durum = 'ONAY_BEKLIYOR' WHERE id = {id};");   // acan_hesap boş
+        Assert.Equal(0, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 16"));
+        await t.ExecAsync($"UPDATE gorev.talepler SET durum = 'TASLAK' WHERE id = {id};");
+        await t.ExecAsync($"UPDATE gorev.talepler SET acan_hesap = (SELECT hesap FROM gorev.kullanici_yetki_istisna WHERE sicil_no = N'9'), kaynak = 'ESKI_ARAC' WHERE id = {id};");
+        await t.ExecAsync($"UPDATE gorev.talepler SET durum = 'ONAY_BEKLIYOR' WHERE id = {id};");
+        Assert.Equal(0, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 16"));
     }
 
     [SqlFact]

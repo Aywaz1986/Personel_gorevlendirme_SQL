@@ -37,7 +37,7 @@
 | `gorev.sp_eposta_tekrar` | KİMLİK | yazar | 035_eposta_takip.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
-| `gorev.sp_eposta_uret` | KİMLİK | yazar | 034_eposta_taslak.sql | — |
+| `gorev.sp_eposta_uret` | KİMLİK | yazar | 036_vekalet_posta.sql | — |
 | `gorev.sp_eposta_ustlen` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eski_aktar` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_durum` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
