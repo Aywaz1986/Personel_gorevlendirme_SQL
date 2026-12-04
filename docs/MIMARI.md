@@ -156,3 +156,6 @@ Bildirim türleri 16 olaya eşlenir (16 = vekâleten talep: `tr_talep_eposta` `a
 
 ## Otomatik e-posta (Dilim 48)
 Akış: bildirim (`gorev.bildirimler`) → tetik `tr_bildirim_eposta` → `gorev.eposta_kuyrugu` (`gonderen = ORIGINAL_LOGIN()` = işlemi yapan) → o kişinin uygulaması (`MainForm` 15 sn zamanlayıcısı) `sp_eposta_al` ile kendi satırlarını alır, `OutlookGonderici` (COM, geç bağlama, STA) ile gönderir, `sp_eposta_sonuc` ile sonucu yazar. Alıcı adresi `gorev.personel.eposta` (Özlük `e_mail_int`, yoksa `e_mail`; kadro eşitlemeyle gelir). Kişinin kendi işlemi için kendine posta üretilmez. Tür bazında ayar `eposta_tur_ayar`, genel anahtar `sistem_ayarlari.EPOSTA_BILDIRIM`. Outlook ile uygulama aynı yetki düzeyinde olmalıdır (yönetici + normal karışımı 0x80080005 verir; kalıcı hata sayılır). Takılan satır 10 dk sonra yeniden sıraya girer; 5 denemeden sonra HATA; Yönetici `sp_eposta_ustlen` ile kendi bilgisayarına alabilir.
+
+## Dilim 54 notu
+- Revizede sorumlu devri `revize_talepleri.yeni_sorumlu_sicil` ile; `sp_revize_uygula` devri uygular. İkame listesi `BASKA_GOREV` nedeniyle çakışmada çıkarılan atamaları da içerir. Kurum logosu ve bağlantı kutusu konumu ortak `Gorevlendirme.baglanti.json` dosyasındadır (`logo`, `pencere`).

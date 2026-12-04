@@ -3,6 +3,15 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 54 – Revizede sorumlu devri, ikame düşmesi, sabit logo/bağlantı kutusu, revize düzeltmesi (2026-12-04) — dal `dilim-54-duzeltmeler`
+- Revize talebinde (Görev Bilgileri) isteğe bağlı **Proje sorumlusu devri**: Sorumlu yeni sorumluyu seçer, Yönetici onaylayınca devir uygulanır (sorumlu_devir kaydı, bildirimler, log); Yönetici kendi isteğinde anında. Migrasyon `037_revize_devir_ikame.sql` (`revize_talepleri.yeni_sorumlu_sicil`).
+- Çakışmada "çıkar ve yeni göreve ata" ile başka göreve geçen kişinin eski görevi, o gün/dilim eksik kaldıysa **İkame Personeller**'e "Başka göreve atandı" nedeniyle düşer; ikame ataması bu satırı da çözer (`fn_ikame_bekleyenler`, `sp_atama_ikame`).
+- Bağlantı kutusu konumu herkeste aynı (yalnız kurum varsayılanı; kişisel sürükleme/iğne yalnız Yönetici).
+- Sol üst logo ve filigran: Yönetici kaydedince ortak `Gorevlendirme.baglanti.json` içine (`logo`) yazılır, tüm personelde görünür (önceden bilgisayara özel localStorage'tı). Yeni komut `logoYaz`.
+- Revize formu: yazılan değişiklikler ekran yenilenince (tatil listesi, 30 sn'lik yenileme) kayboluyordu → "değişiklik yok" hatası; artık durumda tutulur.
+- Test: SqlTests `Dilim54Tests`, `BaglantiYapilandirmaTests` (logo), UI senaryosu `revize_korunur`. SQL 037 SINANMADI.
+- Oturum devir notu: yapıldı = kod+test+belge; yapılacak = CI, PR, kullanıcıdan "revize yöneticiye iletilmedi" ayrıntısı.
+
 ### Dilim 53 – Vekâleten talepte posta (2026-12-04) — dal `dilim-53-vekalet-posta`
 - Murat: vekâleten görev talebi yapılınca proje sorumlusuna ve vekâleten talebi açan personele de posta gitsin.
 - Migrasyon `036_vekalet_posta.sql`: olay 16 "Vekâleten talep gönderildi" (taslak düzenlenebilir, varsayılan açık) + tür `TALEP_VEKALET`; `sp_eposta_uret` ve `tr_talep_eposta` yeniden tanımlandı. Talep onaya gönderilince `acan_hesap` ≠ sorumlu ise sorumluya ve vekâleten açana posta; açan işlemi yapan olsa da kendi kopyasını alır. `ESKI_ARAC` kayıtları vekâlet sayılmaz. Taslak kaydında posta gitmez; yalnız onaya gönderilince.

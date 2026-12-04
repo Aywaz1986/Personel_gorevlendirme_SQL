@@ -1,6 +1,9 @@
 // Logo (Dilim 17): Özlük'teki gibi sol üst köşede küçük logo + ekranın arkasında silik filigran. Bu bilgisayarda saklanır (tarayıcı deposu).
 const LOGO_MAX = 300 * 1024;
 function logoOku() {
+  // Kurum logosu (Yönetici ortak dosyaya yazar, Dilim 54) varsa herkeste o görünür; yoksa bu bilgisayarın kendi ayarı.
+  const k = S.kurumLogo;
+  if (k && typeof k.img === 'string' && k.img) return { img: k.img, ust: k.ust !== false, filigran: k.filigran !== false, opak: Math.max(2, Math.min(30, Number(k.opak) || 8)), kurum: true };
   let a = {};
   try { a = JSON.parse(lsOku('ayar.logo') || '{}') || {}; } catch (e) { a = {}; }
   return { img: typeof a.img === 'string' && /^data:image\/(png|jpeg|svg\+xml|webp);base64,/.test(a.img) ? a.img : '', ust: a.ust !== false, filigran: a.filigran !== false, opak: Math.max(2, Math.min(30, Number(a.opak) || 8)) };
@@ -21,7 +24,12 @@ function logoKutusu() {
 function ayarLogo() {
   const a = logoOku();
   const kap = h('section', { class: 'kart' }, h('h2', null, 'Logo ve filigran'));
-  const kaydet = () => { logoYaz(a); logoUygula(); };
+  const yon = !!(S.kimlik && S.kimlik.yonetici);
+  const kaydet = () => {
+    logoYaz(a); logoUygula();
+    if (yon && a.img) Kopru.cagir('logoYaz', { img: a.img, ust: a.ust, filigran: a.filigran, opak: a.opak }).then(() => { S.kurumLogo = { img: a.img, ust: a.ust, filigran: a.filigran, opak: a.opak }; }).catch((e) => toast('Kurum logosu kaydedilemedi: ' + (e.message || e), 'kotu'));
+  };
+  const kaldir = () => { a.img = ''; logoYaz(a); logoUygula(); if (yon) Kopru.cagir('logoYaz', { sil: true }).then(() => { S.kurumLogo = null; logoUygula(); ciz(); }).catch((e) => toast('Kurum logosu kaldırılamadı: ' + (e.message || e), 'kotu')); ciz(); };
   function ciz() {
     const dosya = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/svg+xml,image/webp', 'aria-label': 'Logo dosyası' });
     dosya.addEventListener('change', () => {
@@ -34,11 +42,11 @@ function ayarLogo() {
     const opak = h('input', { type: 'range', min: 2, max: 30, value: a.opak, 'aria-label': 'Filigran koyuluğu' });
     opak.addEventListener('input', () => { a.opak = +opak.value; kaydet(); });
     kap.replaceChildren(h('h2', null, 'Logo ve filigran'),
-      h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Seçtiğiniz logo sol üst köşede görünür; ekranın arkasında silik filigran olarak da durur. PNG, JPG, SVG veya WebP; en çok 300 KB. Yalnız bu bilgisayarda saklanır.'),
+      h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Seçtiğiniz logo sol üst köşede görünür; ekranın arkasında silik filigran olarak da durur. PNG, JPG, SVG veya WebP; en çok 300 KB. ' + (yon ? 'Yönetici olarak kaydettiğiniz logo tüm personelde görünür.' : 'Kurum logosu Yönetici tarafından belirlenir; yoksa yalnız bu bilgisayarda saklanır.')),
       h('div', { class: 'satir', style: 'align-items:center' },
         a.img ? h('img', { src: a.img, alt: 'Logo önizleme', style: 'height:48px;max-width:160px;object-fit:contain;border:1px solid var(--cizgi);border-radius:8px;padding:4px;background:#fff' }) : h('span', { class: 'alt' }, 'Henüz logo seçilmedi.'),
         dosya,
-        a.img ? h('button', { type: 'button', onclick: () => { a.img = ''; kaydet(); ciz(); } }, 'Logoyu kaldır') : null),
+        a.img ? h('button', { type: 'button', onclick: kaldir }, 'Logoyu kaldır') : null),
       h('div', { class: 'satir', style: 'align-items:center;margin-top:10px' },
         h('label', { class: 'onay' }, h('input', { type: 'checkbox', checked: a.ust, onchange: (e) => { a.ust = e.target.checked; kaydet(); } }), ' Sol üstte göster'),
         h('label', { class: 'onay' }, h('input', { type: 'checkbox', checked: a.filigran, onchange: (e) => { a.filigran = e.target.checked; kaydet(); } }), ' Arka planda filigran'),

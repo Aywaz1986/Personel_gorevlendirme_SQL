@@ -22,7 +22,7 @@ public static class BaglantiCommands
         {
             var (c, kaynak) = SharedConnection.LoadKaynakli();
             if (c is null) { c = ConnectionStore.Load(); kaynak = c is null ? null : "yerel"; }
-            return Task.FromResult<object?>(new { kayit = c is not null, kaynak, pencere = PencereKonumu.Read() });
+            return Task.FromResult<object?>(new { kayit = c is not null, kaynak, pencere = PencereKonumu.Read(), logo = KurumLogosu.Read() });
         });
 
         // Yönetici: bu bilgisayarın (exe klasörünün) varsayılan bağlantısı. Yalnızca etkin Yönetici yazabilir.
@@ -68,6 +68,22 @@ public static class BaglantiCommands
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
             { throw new GorevException("dosya", "Konum dosyası yazılamadı: " + ex.Message); }
+        }, kapiGerekli: true);
+
+        // Yönetici: kurum logosu/filigranı tüm kullanıcılar için (Dilim 54); sil=true kaldırır.
+        r.Register("logoYaz", async (st, a) =>
+        {
+            await YoneticiAsync(st);
+            try
+            {
+                if (Args.B(a, "sil")) return (object?)new { tamam = true, silindi = KurumLogosu.Delete(SharedConnection.DefaultPath) };
+                var l = new KurumLogosu.Logo(Args.S(a, "img"), Args.B(a, "ust", true), Args.B(a, "filigran", true), Args.I(a, "opak"));
+                if (!KurumLogosu.Gecerli(l)) throw new GorevException("dogrulama", "Logo geçersiz (PNG/JPG/SVG/WebP, en çok 300 KB, koyuluk 2-30).");
+                KurumLogosu.Write(SharedConnection.DefaultPath, l);
+                return (object?)new { tamam = true };
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            { throw new GorevException("dosya", "Logo dosyası yazılamadı: " + ex.Message); }
         }, kapiGerekli: true);
 
         r.Register("baglan", async (st, a) =>

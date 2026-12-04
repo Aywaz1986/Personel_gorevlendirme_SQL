@@ -13,7 +13,7 @@
 | `gorev.sp_atama_adaylar` | YÖNETİCİ | okur | 017_dilim16.sql | AtamaService.cs |
 | `gorev.sp_atama_cakisma_kontrol` | YÖNETİCİ | okur | 007_atama.sql | AtamaService.cs |
 | `gorev.sp_atama_cikar` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
-| `gorev.sp_atama_ikame` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
+| `gorev.sp_atama_ikame` | YÖNETİCİ | yazar | 037_revize_devir_ikame.sql | RevizeService.cs |
 | `gorev.sp_atama_onayla` | YÖNETİCİ | yazar | 017_dilim16.sql | AtamaService.cs |
 | `gorev.sp_ben` | KİMLİK | okur | 031_personel_haric.sql | KimlikService.cs |
 | `gorev.sp_bildirim_listele` | KİMLİK | okur | 007_atama.sql | AtamaService.cs |
@@ -86,12 +86,12 @@
 | `gorev.sp_rapor_listele` | ROL/KAPSAM | okur | 009_izin_rapor.sql | IzinRaporService.cs |
 | `gorev.sp_revize_fazlalik` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | RevizeService.cs |
 | `gorev.sp_revize_geri_cek` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |
-| `gorev.sp_revize_iste` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |
-| `gorev.sp_revize_listele` | ROL/KAPSAM | okur | 030_talep_yetki.sql | RevizeService.cs |
+| `gorev.sp_revize_iste` | ROL/KAPSAM | yazar | 037_revize_devir_ikame.sql | RevizeService.cs |
+| `gorev.sp_revize_listele` | ROL/KAPSAM | okur | 037_revize_devir_ikame.sql | RevizeService.cs |
 | `gorev.sp_revize_musaitlik` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |
 | `gorev.sp_revize_onayla` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | RevizeService.cs |
 | `gorev.sp_revize_reddet` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
-| `gorev.sp_revize_uygula` | KİMLİK | yazar | 026_uzatma_atama.sql | — |
+| `gorev.sp_revize_uygula` | KİMLİK | yazar | 037_revize_devir_ikame.sql | — |
 | `gorev.sp_rol_personel` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | SenaryoService.cs |
 | `gorev.sp_sayaclar` | ROL/KAPSAM | okur | 015_sayac_sahada.sql | SenaryoService.cs |
 | `gorev.sp_sorumlu_devir_listele` | ROL/KAPSAM | okur | 030_talep_yetki.sql | RevizeService.cs |

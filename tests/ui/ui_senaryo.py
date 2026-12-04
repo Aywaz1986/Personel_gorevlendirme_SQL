@@ -346,6 +346,20 @@ def s_atanan_sirala_vazgec(t, idx):
         if pg.locator('.y-sekme-btn').count(): h.append(f'Vazgeç #{i + 1} Görevi Yönet ekranını kapatmadı')
     return h + pg.hata
 
+def s_revize_korunur(t, idx):
+    """Dilim 54: revize formuna yazılan metin revizeIste çağrısına girer; sorumlu devri seçici görünür."""
+    pg = sayfa(t, idx, YON); h = []
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    pg.locator('.y-sekme-btn', has_text='Görev Bilgileri').first.click(); pg.wait_for_timeout(300)
+    if 'Proje sorumlusu devri' not in metin(pg): h.append('Revize formunda Proje sorumlusu devri alanı yok')
+    pg.locator('textarea').first.fill('Yeni görev metni 54'); pg.wait_for_timeout(100)
+    pg.locator('button', has_text='Revizeyi uygula').first.click(); pg.wait_for_timeout(500)
+    c = cagrilar(pg, 'revizeIste')
+    if len(c) != 1 or 'Yeni görev metni 54' not in str(c[0]): h.append(f'revizeIste yazılan metinle çağrılmadı: {c}')
+    return h + pg.hata
+
 def s_havuz_hedef_arama(t, idx):
     """Dilim 45: Taşı ve Birleştir pencerelerinde hedef listesi yazarak aranır; eşleşme yokken işlem yapılmaz."""
     pg = sayfa(t, idx, YON); h = []
@@ -540,7 +554,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

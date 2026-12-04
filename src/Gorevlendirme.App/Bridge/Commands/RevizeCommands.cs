@@ -33,7 +33,7 @@ public static class RevizeCommands
         r.Register("atamaIkame", async (st, a) => await RevizeService.IkameAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "eski"), Args.S(a, "yeni"), OptS(a, "bastan"), OptS(a, "karar") ?? "REDDET", OptS(a, "neden")), kapiGerekli: true);
         r.Register("sorumluDevret", async (st, a) => { await RevizeService.DevretAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "yeniSicil"), OptS(a, "neden")); return (object?)new { tamam = true }; }, kapiGerekli: true);
         r.Register("sorumluDevirListe", async (st, a) => await RevizeService.DevirListeAsync(st.RequireSql, Args.I(a, "talepId")), kapiGerekli: true);
-        r.Register("revizeIste", async (st, a) => await RevizeService.ReviziteAsync(st.RequireSql, Args.I(a, "talepId"), OptS(a, "gorevMetni"), OptS(a, "nitelik"), OptS(a, "saatBaslangic"), OptS(a, "saatBitis"), Gunler(a), OptS(a, "neden")), kapiGerekli: true);
+        r.Register("revizeIste", async (st, a) => await RevizeService.ReviziteAsync(st.RequireSql, Args.I(a, "talepId"), OptS(a, "gorevMetni"), OptS(a, "nitelik"), OptS(a, "saatBaslangic"), OptS(a, "saatBitis"), Gunler(a), OptS(a, "neden"), OptS(a, "yeniSorumlu")), kapiGerekli: true);
         r.Register("revizeOnayla", async (st, a) => await RevizeService.RevizeOnaylaAsync(st.RequireSql, Args.I(a, "id"), Cikar(a)), kapiGerekli: true);
         r.Register("revizeFazlalik", async (st, a) => await RevizeService.FazlalikAsync(st.RequireSql, Args.I(a, "id")), kapiGerekli: true);
         r.Register("revizeMusaitlik", async (st, a) => await RevizeService.MusaitlikAsync(st.RequireSql, Args.I(a, "id")), kapiGerekli: true);

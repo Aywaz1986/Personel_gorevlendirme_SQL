@@ -357,7 +357,7 @@ async function izinRaporSayfa() {
   }
 
   function raporSekmesi() {
-    const nedenAd = { RAPOR: 'Raporlu', AYRILDI: 'Ayrıldı / pasif', BIRIM: 'Birim değişikliği' };
+    const nedenAd = { RAPOR: 'Raporlu', AYRILDI: 'Ayrıldı / pasif', BIRIM: 'Birim değişikliği', BASKA_GOREV: 'Başka göreve atandı' };
     const banner = d.ikame.length ? h('section', { class: 'ikame-banner' },
       h('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px' }, h('div', { style: 'font-size:.92rem;font-weight:800;color:#be123c' }, '🚨 İkame personel bekleyen aktif görevler (' + d.ikame.length + ' görev)'),
         h('span', { style: 'font-size:.73rem;font-weight:700;color:var(--text-secondary)' }, 'Rapor / ayrılış nedeniyle boşalan görevlere müsait personel atayın')),

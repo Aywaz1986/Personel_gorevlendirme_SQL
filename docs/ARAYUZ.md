@@ -16,6 +16,7 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `varsayilanBaglantiYaz` | `server, database, encrypt, trust` | `{tamam, yol}` | Yönetici | exe klasörüne `Gorevlendirme.baglanti.json`; yazılamazsa `dosya` hatası |
 | `varsayilanBaglantiSil` / `varsayilanBaglantiDurum` | – | `{tamam, silindi}` / `{mevcut, yol, sunucu, veritabani, ozlukDosyasi}` | Yönetici | |
 | `pencereKonumYaz` | `x, y, w, h` ya da `sil:true` | `{tamam}` | Yönetici | yüzen pencerenin kurum varsayılan konumu; `Gorevlendirme.baglanti.json` içindeki `pencere` anahtarı (Dilim 42: ayrı pencere dosyası yok; eskisi okunur ve ilk yazmada taşınır) |
+| `logoYaz` | `img (data URL), ust, filigran, opak (2-30)` ya da `sil:true` | `{tamam}` | Yönetici | kurum logosu/filigranı; `Gorevlendirme.baglanti.json` içindeki `logo` anahtarı (Dilim 54); `baglantiBilgi` artık `logo` da döner, herkeste görünür |
 | `surumDurum` | – | `{durum, mesaj, engelle, uygulama, hedefSema, sema, asgari, ortam, hesap, pollingSaniye}` | – | `AppState.Engel`'i ayarlar |
 | `semaDurum` | – | harmanlama, şema sahibi, uygulanan/bekleyen betikler | – | |
 | `semaUygula` | `zorla` | `{uygulananlar}` | – | db_owner gerekir |
@@ -126,11 +127,11 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 | `atamaIkame` | `talepId, eski, yeni, bastan?, karar?, neden?` | `{talepId, durum, degisen, cikarilan, uyari}` | Yönetici | çakışmada `REDDET` → `cakisma` (50030); `CIKAR`; izin/rapor `izin_rapor` |
 | `sorumluDevret` | `talepId, yeniSicil, neden?` | `{tamam}` | Yönetici | kapanmış talepte yok; her iki sorumluya bildirim |
 | `sorumluDevirListe` | `talepId` | `[{id, eski, yeni, neden, hesap, tarih}]` | Yönetici; Sorumlu kendi talebi | |
-| `revizeIste` | `talepId, gorevMetni?, nitelik?, saatBaslangic?, saatBitis?, gunler?[{tarih, zaman, kisi}], neden?` | `{id, kod, durum}` | Yönetici (anında uygular); Sorumlu kendi talebi (BEKLIYOR) | bir talepte tek bekleyen revize; boş alan değişmez |
+| `revizeIste` | `talepId, gorevMetni?, nitelik?, saatBaslangic?, saatBitis?, gunler?[{tarih, zaman, kisi}], neden?, yeniSorumlu?` | `{id, kod, durum}` | Yönetici (anında uygular); Sorumlu kendi talebi (BEKLIYOR) | bir talepte tek bekleyen revize; boş alan değişmez |
 | `revizeOnayla` | `id` | `{id, durum}` | Yönetici | atanmış kişiden az kişi sayısı / atanmış gün kaldırma → `dogrulama`, revize bekler |
 | `revizeReddet` | `id, neden` (≥3) | `{tamam}` | Yönetici | |
 | `revizeGeriCek` | `id` | `{tamam}` | isteyen Sorumlu / Yönetici | |
-| `revizeListe` | `talepId?, durum?` | `[{id, kod, talepId, talepKod, durum, isteyen, neden, gorevMetni, nitelik, saatBaslangic, saatBitis, gunler[], tarih, retNedeni}]` | Yönetici hepsi; Sorumlu kendi talepleri | |
+| `revizeListe` | `talepId?, durum?` | `[{id, kod, talepId, talepKod, durum, isteyen, neden, gorevMetni, nitelik, saatBaslangic, saatBitis, gunler[], tarih, retNedeni, yeniSorumlu}]` | Yönetici hepsi; Sorumlu kendi talepleri | |
 
 ## Dilim 9 komutları (analiz ve arşiv)
 | Komut | Girdi | Çıktı | Yetki | Not |
