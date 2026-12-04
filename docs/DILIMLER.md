@@ -189,6 +189,9 @@ Bkz. CHANGELOG Dilim 46. Ağ klasöründen açılan exe, TLS el sıkışması za
 ## Dilim 47 – Vekâlet yetkisi, kişi bazlı hariç tutma, bağlantı kutusu (Murat 2.12.2026)
 Bkz. CHANGELOG Dilim 47. SQL 030/031 gerçek sunucuda sınanmadı.
 
+## Dilim 55 – Rapor yönetici onayı (Murat 4.12.2026)
+Bkz. CHANGELOG Dilim 55: Yönetici dışı rapor yüklemesi onay bekler; onayda tarih düzeltilir.
+
 ## Dilim 54 – Düzeltmeler (Murat 4.12.2026)
 Bkz. CHANGELOG Dilim 54: revizede sorumlu devri, ikame düşmesi, sabit logo/bağlantı kutusu, revize formu kaybı.
 

@@ -108,7 +108,9 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 | `izinKisalt` | `id, yeniSon` | `{tamam}` | Yönetici | kalan gün yoksa GERI_CEKILDI |
 | `izinListe` | `durum?, sicil?` | `[{id, kod, sicil, ad, bolum, durum, tur, aciklama, vekaleten, retNedeni, ilkTarih, sonTarih, gunSayisi, cakisanAtama, gunler[]}]` | herkes | Yönetici hepsini, diğerleri kendi kayıtlarını görür |
 | `raporEvrakSec` | – | `{iptal, yol?, ad?, boyut?}` | herkes | açma penceresi (STA); PDF/JPG/PNG ≤10 MB |
-| `raporKaydet` | `sicil?, ilkTarih, sonTarih, aciklama?, evrakYol` | `{id, kod, cakisanAtama}` | herkes | dosya C# tarafında okunur, tür imzadan doğrulanır; izin günleri iptal, çakışan atama durur + bildirim |
+| `raporKaydet` | `sicil?, ilkTarih, sonTarih, aciklama?, evrakYol` | `{id, kod, izinIptal, cakisanAtama, durum}` | herkes | Yönetici dışı girişte durum `ONAY_BEKLIYOR` (etkisiz); dosya C# tarafında okunur, tür imzadan doğrulanır; izin günleri iptal, çakışan atama durur + bildirim |
+| `raporOnayla` | `id, ilkTarih?, sonTarih?` | `{id, kod, izinIptal, cakisanAtama}` | Yönetici | onay bekleyen raporu AKTIF yapar (tarih düzeltilebilir), izin iptali/atama durması bu anda uygulanır (Dilim 55) |
+| `raporReddet` | `id, neden` | `{tamam}` | Yönetici | onay bekleyen raporu reddeder, kişiye bildirim |
 | `raporIptal` | `id, neden` (≥3) | `{tamam}` | sahibi / Yönetici | |
 | `raporListe` | `sicil?, iptalDahil?` | `[{id, kod, ..., evrakAdi, evrakBoyut, cakisanAtama}]` | herkes | evrak baytı dönmez |
 | `raporEvrakKaydet` | `id` | `{iptal, yol?}` | sahibi / Yönetici | kayıt penceresi |

@@ -3,6 +3,14 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 55 – Rapor yönetici onayı (2026-12-04) — dal `dilim-55-rapor-onay`
+- Murat: saha personelinin rapor yüklemesinde Yönetici onayı istensin; hatalı tarih girilince sorun oluyordu (rapor anında izin iptal edip atamaları durduruyordu).
+- Migrasyon `038_rapor_onay.sql`: rapor durumları `ONAY_BEKLIYOR`/`RED` eklendi; Yönetici dışı yükleme `ONAY_BEKLIYOR` olur ve onaylanana kadar hiçbir etki yapmaz (izin iptali, atama durması yok). Yönetici girişi (vekâleten dahil) eskisi gibi doğrudan `AKTIF`.
+- Yeni `sp_rapor_onayla` (onayda tarihler düzeltilebilir; izin iptali ve çakışma bildirimi bu anda), `sp_rapor_reddet` (neden zorunlu, kişiye bildirim), `sp_rapor_iptal` bekleyen raporu sahibine geri çektirir, `sp_rapor_listele` bekleyenleri ve kişinin kendi retlerini gösterir. Bildirim türleri `RAPOR_ONAY_BEKLIYOR`, `RAPOR_ONAY`, `RAPOR_RED` (uygulama içi; e-posta olayı eşlenmedi).
+- Arayüz: Saha formunda onay bilgisi; rapor listesinde "Yönetici onayı bekliyor"; Yönetici "Evrakı incele / onayla" penceresinde tarihleri düzeltip onaylar ya da gerekçeyle reddeder; sekme rozeti bekleyenleri sayar. Komutlar `raporOnayla`, `raporReddet`.
+- Test: SqlTests `Dilim55Tests`; mevcut testlerde saha raporu sonrası onay adımı eklendi. UI senaryosu `rapor_onay`. SQL 038 SINANMADI.
+- Oturum devir notu: yapıldı = kod+test+belge; yapılacak = CI, PR.
+
 ### Dilim 54 – Revizede sorumlu devri, ikame düşmesi, sabit logo/bağlantı kutusu, revize düzeltmesi (2026-12-04) — dal `dilim-54-duzeltmeler`
 - Revize talebinde (Görev Bilgileri) isteğe bağlı **Proje sorumlusu devri**: Sorumlu yeni sorumluyu seçer, Yönetici onaylayınca devir uygulanır (sorumlu_devir kaydı, bildirimler, log); Yönetici kendi isteğinde anında. Migrasyon `037_revize_devir_ikame.sql` (`revize_talepleri.yeni_sorumlu_sicil`).
 - Çakışmada "çıkar ve yeni göreve ata" ile başka göreve geçen kişinin eski görevi, o gün/dilim eksik kaldıysa **İkame Personeller**'e "Başka göreve atandı" nedeniyle düşer; ikame ataması bu satırı da çözer (`fn_ikame_bekleyenler`, `sp_atama_ikame`).
