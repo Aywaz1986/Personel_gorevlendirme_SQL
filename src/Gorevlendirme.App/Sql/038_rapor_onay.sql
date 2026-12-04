@@ -3,6 +3,16 @@
 -- Sınanmadı (SQL Server gerekir): Dilim55Tests.
 IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_rapor_durum' AND parent_object_id = OBJECT_ID(N'gorev.raporlar')) ALTER TABLE gorev.raporlar DROP CONSTRAINT CK_rapor_durum;
 GO
+DROP INDEX IX_rapor_kisi ON gorev.raporlar;
+GO
+ALTER TABLE gorev.raporlar DROP CONSTRAINT DF_rapor_durum;
+GO
+ALTER TABLE gorev.raporlar ALTER COLUMN durum VARCHAR(15) NOT NULL;
+GO
+ALTER TABLE gorev.raporlar ADD CONSTRAINT DF_rapor_durum DEFAULT 'AKTIF' FOR durum;
+GO
+CREATE INDEX IX_rapor_kisi ON gorev.raporlar (sicil_no, durum, ilk_tarih, son_tarih);
+GO
 ALTER TABLE gorev.raporlar ADD CONSTRAINT CK_rapor_durum CHECK (durum IN ('AKTIF','IPTAL','ONAY_BEKLIYOR','RED'));
 GO
 IF COL_LENGTH(N'gorev.raporlar', N'onay_hesap') IS NULL ALTER TABLE gorev.raporlar ADD onay_hesap NVARCHAR(256) NULL, onay_tarihi DATETIME2(0) NULL;
@@ -173,7 +183,7 @@ BEGIN
     SET @neden = LTRIM(RTRIM(ISNULL(@neden, N'')));
     IF LEN(@neden) < 3 THROW 50024, N'İptal nedeni zorunludur.', 1;
     BEGIN TRANSACTION;
-    DECLARE @durum VARCHAR(10), @sicil NVARCHAR(50), @kod NVARCHAR(20);
+    DECLARE @durum VARCHAR(15), @sicil NVARCHAR(50), @kod NVARCHAR(20);
     SELECT @durum = durum, @sicil = sicil_no, @kod = kod FROM gorev.raporlar WITH (UPDLOCK) WHERE id = @id;
     IF @@ROWCOUNT = 0 THROW 50024, N'Rapor bulunamadı.', 1;
     IF @yon = 0 AND @sicil <> ISNULL(@ben, N'') THROW 50023, N'Yalnız kendi raporunuzu iptal edebilirsiniz.', 1;
