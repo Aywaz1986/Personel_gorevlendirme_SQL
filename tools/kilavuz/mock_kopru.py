@@ -28,7 +28,7 @@ VERI = {
     {"tur": "IZIN_ONAY", "ad": "İzin onaylandı", "acik": True},
     {"tur": "REVIZE_ONAY", "ad": "Revize onaylandı", "acik": True},
   ],
-  "epostaTurKaydet": {"tamam": True}, "epostaGenelKaydet": {"tamam": True}, "epostaUstlen": {"adet": 2},
+  "epostaTurKaydet": {"tamam": True}, "epostaGenelKaydet": {"tamam": True}, "epostaKisayol": {"deger": "https://ornek/uygulama"}, "epostaKisayolKaydet": {"tamam": True}, "epostaUstlen": {"adet": 2},
   "epostaDurum": {"seviye": "aktif", "metin": "Posta gönderimi aktif.", "uygulamaYonetici": False, "outlookCalisiyor": True, "outlookYonetici": False},
   "epostaBenim": [], "epostaTekrar": {"tamam": True}, "epostaOutlookOneGetir": {"bulundu": True},
   "epostaTani": {"uygulamaYonetici": False, "outlookCalisiyor": True, "outlookYonetici": False, "hesap": "ornek.yonetici@ornek.kurum", "gonderildi": True, "sureMs": 1840, "hata": None, "zamanasimi": False, "yorum": "Gönderim çalışıyor: sınama postası ornek.yonetici@ornek.kurum adresine gönderildi (1840 ms). Gelen kutunuzda görmelisiniz."},
