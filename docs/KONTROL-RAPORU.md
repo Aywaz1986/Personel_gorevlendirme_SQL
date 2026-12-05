@@ -33,3 +33,34 @@ Kapsam ve yöntem: main üzerinde (Dilim 37 sonrası) statik tarama + otomatik a
 
 ## Çalıştırılamayanlar (kullanıcı sunucusu gerekir)
 Gerçek SQL Server'a karşı kabul listeleri (`docs/test-dilim-*.md`) Murat'ın ana bilgisayarında yapılır; CI'daki `sql` işi SqlTests'i geçici sunucuda çalıştırır (yeşil).
+
+---
+# Kapsamlı yapı kontrolü (Dilim 63, 5.12.2026) — Dilim 62 sonrası
+
+**Yöntem:** salt okuma; düzeltme yok. Araçlar: `kontrol_tarama.py`, `arayuz_denetim.py`, `arayuz_lint.py`, `yetki_haritasi.py`, `dbo_koruma.py` (+ test), tam duman testi, ek betikler (JS/CSS/C#/SQL ölü kod, yinelenen ad, innerHTML, C# kalıpları).
+
+## Sonuç özeti
+| Kontrol | Sonuç |
+|---|---|
+| Tam arayüz duman testi (4 rol × tüm sekme × tüm düğme) | 297 tıklama, 0 bulgu → **cevapsız düğme yok** |
+| Köprü ↔ arayüz ↔ ARAYUZ.md | 0 hata; 12 uyarı (alan adları elle doğrulanacak, bilinen), 11 komut arayüzde kullanılmıyor |
+| Yinelenen üst düzey JS adı | 0 |
+| Kullanılmayan JS adı | 0 (HZ_HAZIR/HZ_VARSAYILAN yanlış alarm: kullanılıyor) |
+| `dbo` koruma, yetki haritası (115 yordam) | 0 ihlal / 0 hata |
+| C# kalıpları (`async void`, `.Result`, `.Wait`) | 0; yalnız bilinen temizlik `catch { }` (UiHost, WebViewLocator, YerelCalistirici) |
+| Kullanılmayan C# metodu | 0 |
+| Çağrılmayan SQL nesnesi | 0 (5 aday da SQL içinde çağrılıyor) |
+| `innerHTML` kaçışları | takvim şablonları `tkEsc` kullanıyor; sayısal `${hata}` güvenli |
+| TODO/FIXME/console.log | 0 |
+
+## Bulgular
+**K-6 (düşük, kesin ölü) kullanılmayan CSS sınıfları:** `dn.css`: `.dn .modal-ust`, `.dn .modal-govde`; `izv.css`: `.izv .role-switcher`, `.izv .role-tab-btn` (+ `:hover`, `.active`), `.izv .session-pill` (+ koyu tema kuralı). JS/HTML'de hiç geçmiyor (taşınan modül artığı). Dinamik adlandırılanlar (`day-chip-*`, `cell-*`, `tk-*`, `yog-*`) ölü değil.
+
+**K-7 (bilgi, şüpheli) arayüzde kullanılmayan köprü komutları:**
+- Eski veri taşıma (canlıya geçiş tamamlandı, Ayarlar'da "Eski veri" sekmesi yok): `eskiAktarDurum`, `eskiAktar`, `eskiAktarGeriAl`, `eskiVeriDenetle` (+ `CanliService`, `EskiAktarim`, `EskiVeri`, `EskiVeriDenetimi`, ilgili testler). SQL göçleri değişmez; silinirse yalnız C# tarafı.
+- E-posta tür ayarı: `epostaTurListe`, `epostaTurKaydet` (tür bazlı anahtar artık olay tablosundaki anahtarla yapılıyor; ekran bu komutları çağırmıyor).
+- `logIslemTurleri` (SenaryoCommands), `baglantiBilgi`, `baglantiUnut`: arayüz çağırmıyor.
+- `ping`, `runtime`: tanılama için bırakılmış.
+
+**K-8 (bilgi) `gorev.talepler` üzerinde 2 etkin AFTER tetikleyici** (`trg_talepler_kod`, `tr_talep_eposta`): sıra belirsiz; Dilim 58'de sıradan bağımsız yazıldı. Yeni tetikleyici eklenirse aynı kural geçerli. SQL sunucuda sınanmadı.
+
