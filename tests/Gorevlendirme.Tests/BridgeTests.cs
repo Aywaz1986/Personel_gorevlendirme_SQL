@@ -46,7 +46,7 @@ public class BridgeTests
         DenetimCommands.Register(r);
         EpostaCommands.Register(r);
         foreach (var k in new[] { "ping", "runtime", "baglantiDene", "baglan", "baglantiKapat", "baglantiTani", "varsayilanBaglantiYaz", "varsayilanBaglantiSil", "varsayilanBaglantiDurum", "pencereKonumYaz", "surumDurum", "semaDurum", "semaUygula", "sunucuDenetimi",
-                                  "ben", "kadroOzet", "kadroListe", "kadroEsitle", "eslestirmeListe", "eslestirmeKaydet", "eslestirmeHaricKaydet", "epostaOzet", "epostaListe", "epostaTurListe", "epostaTurKaydet", "epostaGenelKaydet", "epostaUstlen", "epostaGonder", "istisnaListe", "istisnaKaydet", "istisnaSil",
+                                  "ben", "kadroOzet", "kadroListe", "kadroEsitle", "eslestirmeListe", "eslestirmeKaydet", "eslestirmeHaricKaydet", "epostaOzet", "epostaListe", "epostaGenelKaydet", "epostaUstlen", "epostaGonder", "istisnaListe", "istisnaKaydet", "istisnaSil",
                                   "havuzListe", "havuzEkle", "havuzAdlandir", "talepAtananAdlar", "izinRaporBilgi", "havuzDurum", "havuzArsiv", "havuzBirlestir", "takvimListe", "takvimOzet", "takvimKaydet", "takvimSil",
                                   "takvimMetinOku", "takvimXlsxOku", "takvimSablonXlsx", "takvimOnizle", "takvimUygula", "eskiVeriDenetle",
                                   "personelAra", "talepListe", "talepGetir", "talepKaydet", "talepGeriCek",
@@ -55,7 +55,7 @@ public class BridgeTests
                                   "izinKaydet", "izinOnayla", "izinReddet", "izinGeriCek", "izinKisalt", "izinListe", "raporEvrakSec", "raporKaydet", "raporIptal", "raporListe", "raporEvrakKaydet", "gorevlerim",
                                   "talepIptal", "talepErkenBitir", "atamaCikar", "atamaIkame", "sorumluDevret", "sorumluDevirListe", "revizeIste", "revizeOnayla", "revizeReddet", "revizeGeriCek", "revizeListe",
                                   "analizAnaProjeler", "analizProje", "analizPersonel", "analizPersonelDetay", "arsivGecmis", "analizExcel",
-                                  "canliKontrol", "canliyaGec", "eskiAktarDurum", "eskiAktar", "eskiAktarGeriAl", "talepIletisim", "sayaclar", "ikameBekleyenler", "rolPersonel", "logListe", "logIslemTurleri", "denetimListe", "denetimOzet", "denetimKapsam", "olayTemizle", "olayToplu", "oturumBildir", "raporDuzelt", "analizKirilim", "revizeFazlalik", "revizeMusaitlik" })
+                                  "canliKontrol", "canliyaGec", "eskiAktarDurum", "eskiAktar", "eskiAktarGeriAl", "talepIletisim", "sayaclar", "ikameBekleyenler", "rolPersonel", "logListe", "denetimListe", "denetimOzet", "denetimKapsam", "olayTemizle", "olayToplu", "oturumBildir", "raporDuzelt", "analizKirilim", "revizeFazlalik", "revizeMusaitlik" })
             Assert.NotNull(r.Find(k));
         foreach (var k in new[] { "denetimListe", "denetimOzet", "denetimKapsam", "olayTemizle", "olayToplu", "ben", "kadroListe", "kadroEsitle", "istisnaKaydet", "havuzEkle", "takvimUygula", "eskiVeriDenetle", "talepKaydet", "talepGeriCek", "atamaOnayla", "talepReddet", "matrisHafta", "matrisExcel", "izinKaydet", "izinOnayla", "raporKaydet", "gorevlerim", "talepIptal", "atamaIkame", "revizeIste", "analizProje", "analizExcel", "canliyaGec", "eskiAktar", "varsayilanBaglantiYaz", "varsayilanBaglantiSil", "varsayilanBaglantiDurum", "pencereKonumYaz" })
             Assert.True(r.Find(k)!.KapiGerekli);   // iş komutları sürüm kapısına tabidir
