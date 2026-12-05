@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 58 – Postada talep no
+Bkz. docs/test-dilim-58.md.
+
 ## Dilim 57 – Sol menü
 Bkz. docs/test-dilim-57.md.
 

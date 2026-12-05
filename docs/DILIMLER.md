@@ -189,6 +189,9 @@ Bkz. CHANGELOG Dilim 46. Ağ klasöründen açılan exe, TLS el sıkışması za
 ## Dilim 47 – Vekâlet yetkisi, kişi bazlı hariç tutma, bağlantı kutusu (Murat 2.12.2026)
 Bkz. CHANGELOG Dilim 47. SQL 030/031 gerçek sunucuda sınanmadı.
 
+## Dilim 58 – Postada talep numarası (Murat 5.12.2026)
+Bkz. CHANGELOG Dilim 58: TLP-0-0000 hatası, tetikleyici sırası + canlı kod okuma.
+
 ## Dilim 57 – Sol menü düzeni (Murat 4.12.2026)
 Bkz. CHANGELOG Dilim 57: Ayarlar › Görünüm › Menü düzeni (Üstte/Solda), daraltma, Yeni talep en üstte, bağlantı kutusu menü altında.
 

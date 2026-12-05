@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 58 – Postada talep numarası düzeltmesi (2026-12-05) — dal `dilim-58-talep-kodu-posta` (Dilim 57 üzerine)
+- Hata (Murat): Proje Sorumlusu yeni görev talebi yapınca postada/bildirimde talep no "TLP-0-0000" çıkıyordu.
+- Neden: talep kodu (yıl+sıra) `trg_talepler_kod` AFTER INSERT tetikleyicisinde atanır; `tr_talep_eposta` aynı INSERT'te ondan önce çalışıp henüz 0 olan kodu (`inserted.kod` ve `{talep_no}`) okuyordu. Etkilenen: olay 1 (onay bekliyor) ve olay 16 (vekâlet) postaları ile "… onayınızı bekliyor" bildirimi.
+- Çözüm (`040_talep_kodu_posta.sql`, tetikleyici sırasından bağımsız): `tr_talep_eposta` INSERT'te posta üretmez; kod atandığı anda (`trg_talepler_kod`'un yil_sira 0→n UPDATE'i) ya da durum ONAY_BEKLIYOR'a geçince (yil_sira>0) üretir. Daha önce gönderilmiş/kuyruktaki postalar düzelmez.
+- Test: SqlTests `Dilim58Tests` (kuyruk ve bildirimde gerçek kod, TLP-0-0000 yok). docs/test-dilim-58.md. SQL 040 SINANMADI (CI sql-test sınar).
+- Oturum devir notu: yapıldı = SQL+test+belge; yapılacak = CI, PR (#68, #69 sonrası), kullanıcı sınaması.
+
 ### Dilim 57 – Sol menü düzeni (isteğe bağlı tema ayarı) (2026-12-04) — dal `dilim-57-sol-menu` (Dilim 56 üzerine)
 - Murat: ana menüdeki sekmeler sol menü olarak da seçilebilsin; mevcut tasarım (üst sekmeler) varsayılan kalsın.
 - Ayarlar › Görünüm › **Menü düzeni**: Üstte (varsayılan) / Solda. Tercih bu bilgisayarda saklanır (`ayar.gorunum.menu`).
