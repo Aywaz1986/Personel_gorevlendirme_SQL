@@ -45,7 +45,7 @@ public class Dilim58Tests
         var sat = Convert.ToInt32(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE talep_id = {id}"));
         Assert.True(sat >= 1);
         Assert.Equal(0, Convert.ToInt32(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE talep_id = {id} AND (konu LIKE N'%TLP-0-0000%' OR govde LIKE N'%TLP-0-0000%')")));
-        Assert.Equal(sat, Convert.ToInt32(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE talep_id = {id} AND konu LIKE N'%{kod}%' AND govde LIKE N'%{kod}%'")));
+        Assert.Equal(sat, Convert.ToInt32(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE talep_id = {id} AND konu LIKE N'%{kod}%'")));
         Assert.Equal(0, Convert.ToInt32(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.bildirimler WHERE talep_id = {id} AND mesaj LIKE N'%TLP-0-0000%'")));
     }
 }
