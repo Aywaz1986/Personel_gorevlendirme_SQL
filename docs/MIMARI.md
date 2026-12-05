@@ -157,6 +157,9 @@ Bildirim türleri 16 olaya eşlenir (16 = vekâleten talep: `tr_talep_eposta` `a
 ## Otomatik e-posta (Dilim 48)
 Akış: bildirim (`gorev.bildirimler`) → tetik `tr_bildirim_eposta` → `gorev.eposta_kuyrugu` (`gonderen = ORIGINAL_LOGIN()` = işlemi yapan) → o kişinin uygulaması (`MainForm` 15 sn zamanlayıcısı) `sp_eposta_al` ile kendi satırlarını alır, `OutlookGonderici` (COM, geç bağlama, STA) ile gönderir, `sp_eposta_sonuc` ile sonucu yazar. Alıcı adresi `gorev.personel.eposta` (Özlük `e_mail_int`, yoksa `e_mail`; kadro eşitlemeyle gelir). Kişinin kendi işlemi için kendine posta üretilmez. Tür bazında ayar `eposta_tur_ayar`, genel anahtar `sistem_ayarlari.EPOSTA_BILDIRIM`. Outlook ile uygulama aynı yetki düzeyinde olmalıdır (yönetici + normal karışımı 0x80080005 verir; kalıcı hata sayılır). Takılan satır 10 dk sonra yeniden sıraya girer; 5 denemeden sonra HATA; Yönetici `sp_eposta_ustlen` ile kendi bilgisayarına alabilir.
 
+## Dilim 62 notu
+- `arayuz_denetim.py` sabit px/rem `font-size` yazımını hata sayar (Dilim 60 ölçeği korunur). İstisna gerekirse `var(--fs-…)` kullan; denetimi gevşetme.
+
 ## Dilim 60 notu
 - Yazı ölçeği: her px/rem yazı boyutu `calc(N * var(--yk,1))`. `--yk` alan köklerinde (body, h1–h4, table, input/select/textarea, `.tk/.atama-kok`, `.ayar-kok`) `--yk-<alan>` değerine ayarlanır (`css/zz_yazi.css`); `gorunumUygula` `--fs-<alan>`, `--ff-<alan>`, `--yk-<alan>` yazar. `--k` renk değişkenidir, ölçek için kullanılmaz. Yeni CSS'te yazı boyutunu daima `calc(Npx * var(--yk,1))` yaz. Mono (`--ff-mono`) bilerek ayrı.
 

@@ -117,3 +117,11 @@ Anahtarlar: her tabloda `INT/BIGINT IDENTITY id`, iş anahtarı ayrı `UNIQUE`, 
 
 ## Not (Dilim 12)
 `014` yeni yordamlar ve `sp_matris_hafta`/`sp_revize_onayla` için `CREATE OR ALTER`; dinamik SQL yok. Sunucuda sınanmadı; CI SqlTests (Dilim12Tests) doğrular.
+
+## 8. Migrasyon öncesi kontrol listesi (sistem canlıda, Dilim 62)
+1. `SST_Ozluk` tam yedeği alındı ve geri yüklenebildiği biliniyor (Özlük verisi aynı veritabanında).
+2. Betik yalnız `gorev.*` nesnelerine dokunuyor; `python3 tools/dbo_koruma.py` temiz.
+3. Migrasyon `Sql/NNN_*.sql` olarak yeni numarayla eklendi; uygulanmış bir migrasyon değiştirilmedi.
+4. CI (derle, sql-test, dbo-koruma) yeşil; betik sunucuda sınanmadıysa PR'da "sınanmadı" yazıyor.
+5. Kullanımın az olduğu saatte çalıştırıldı; sonrasında ilgili ekran elle denendi (örn. örnek posta ya da talep).
+6. Geri dönüş notu yazıldı: hangi nesne değişti, eski tanım hangi migrasyonda, gerekirse yedekten dönüş.

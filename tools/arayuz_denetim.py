@@ -5,6 +5,8 @@ Denetlenenler:
  1. Arayüzün Kopru.cagir('komut') ile çağırdığı her komut C#'ta Register edilmiş mi?  (yoksa: "düğme var, komut yok")
  2. C#'ta kayıtlı her komut docs/ARAYUZ.md'de geçiyor mu?
  3. Arayüzün gönderdiği alan adları, komut işleyicisinin okuduğu alan adlarında var mı?  (yazım/ad uyuşmazlığı)
+ 5. Yazı ölçeği (Dilim 62): ui-src altında sabit px/rem `font-size` yazılamaz; `calc(Npx * var(--yk,1))` ya da `var(--fs-...)` kullanılmalı
+    (aksi hâlde Ayarlar › Yazı ayarları o metni kapsamaz).
  4. Kayıtlı ama arayüzde hiç çağrılmayan komutlar bilgi olarak listelenir (hata değildir).
 Bilinen/bilinçli istisnalar tools/arayuz_denetim_izinler.json içinde, gerekçesiyle tutulur.
 """
@@ -95,6 +97,19 @@ def js_cagrilar():
 def js_metinleri():
     return '\n'.join(oku(f) for f in js_dosyalari())
 
+YAZI_SABIT = re.compile(r"font-size\s*[:=]\s*['\"]?\s*-?\d*\.?\d+\s*(px|rem|pt)\b")
+
+def yazi_olcegi_hatalari():
+    """Ölçeğe bağlanmamış sabit yazı boyutlarını bulur (Dilim 62)."""
+    sonuc = []
+    dosyalar = glob.glob(os.path.join(KOK, 'ui-src', '**', '*'), recursive=True)
+    for f in sorted(dosyalar):
+        if not f.endswith(('.css', '.js', '.txt')) or not os.path.isfile(f): continue
+        for n, satir in enumerate(oku(f).splitlines(), 1):
+            for m in YAZI_SABIT.finditer(satir):
+                sonuc.append(f"{os.path.relpath(f, KOK)}:{n}: sabit yazı boyutu '{m.group(0)}' — calc(Npx * var(--yk,1)) kullanın (Ayarlar › Yazı kapsamı dışında kalır)")
+    return sonuc
+
 def main():
     izin = json.load(open(os.path.join(KOK, 'tools', 'arayuz_denetim_izinler.json'), encoding='utf-8'))
     cs = cs_komutlar(); belge = oku(os.path.join(KOK, 'docs', 'ARAYUZ.md'))
@@ -130,6 +145,7 @@ def main():
     metin = js_metinleri()
     kullanilmayan = [k for k in sorted(cs) if k not in kullanilan and f"'{k}'" not in metin and k not in izin['arayuzsuz_komutlar']]
 
+    hatalar += yazi_olcegi_hatalari()
     print(f"arayüz denetimi: {len(cagrilar)} çağrı, {len(cs)} komut, {len(hatalar)} hata, {len(uyarilar)} uyarı, {len(kullanilmayan)} arayüzde kullanılmayan komut")
     for u in uyarilar: print("  uyarı:", u)
     for k in kullanilmayan: print("  bilgi: arayüzde kullanılmıyor:", k)
