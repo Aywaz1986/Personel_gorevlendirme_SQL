@@ -7,12 +7,6 @@ public static class EpostaCommands
     {
         r.Register("epostaOzet", async (st, a) => await EpostaService.OzetAsync(st.RequireSql, OutlookGonderici.YoneticiMi()), kapiGerekli: true);
         r.Register("epostaListe", async (st, a) => await EpostaService.ListeAsync(st.RequireSql, Args.S(a, "durum")), kapiGerekli: true);
-        r.Register("epostaTurListe", async (st, a) => await EpostaService.TurListeAsync(st.RequireSql), kapiGerekli: true);
-        r.Register("epostaTurKaydet", async (st, a) =>
-        {
-            await EpostaService.TurKaydetAsync(st.RequireSql, Args.S(a, "tur"), Args.B(a, "acik"));
-            return (object?)new { tamam = true };
-        }, kapiGerekli: true);
         r.Register("epostaGenelKaydet", async (st, a) =>
         {
             await EpostaService.GenelKaydetAsync(st.RequireSql, Args.B(a, "acik"));

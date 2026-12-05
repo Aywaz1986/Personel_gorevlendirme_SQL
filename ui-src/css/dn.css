@@ -71,8 +71,6 @@
 .dn .log-tablo tbody tr.tiklanabilir{cursor: pointer;}
 .dn .log-tablo tbody tr.tiklanabilir:hover td{background: var(--vurgu-bg);}
 .dn .log-tablo tr.grup-satir td{background: var(--kart-alt); font-weight: 800; border-top: 1px solid var(--cizgi);}
-.dn .modal-ust{padding: 14px 18px; background: var(--kart-alt); border-bottom: 1px solid var(--cizgi); display: flex; align-items: center; justify-content: space-between; gap: 10px;}
-.dn .modal-govde{padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 76vh; overflow-y: auto;}
 .dn .detay-tablo{width: 100%; border-collapse: collapse; font-size:calc(12.5px * var(--yk,1));}
 .dn .detay-tablo td{padding: 7px 6px; border-bottom: 1px solid var(--cizgi);}
 .dn .detay-tablo td:first-child{width: 175px; color: var(--soluk); font-weight: 700;}

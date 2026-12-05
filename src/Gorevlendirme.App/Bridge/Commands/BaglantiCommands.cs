@@ -17,14 +17,6 @@ public static class BaglantiCommands
         r.Register("baglantiTani", (st, a) =>
             Task.FromResult<object?>(new { metin = st.SonTani ?? "", calismaYeri = CalismaYeri.Ozet() }));
 
-        // Bağlantı yokken de çağrılır: kayıt var mı, hangi kaynaktan, yüzen pencerenin kurum varsayılan konumu. Sunucu adı DÖNMEZ.
-        r.Register("baglantiBilgi", (st, a) =>
-        {
-            var (c, kaynak) = SharedConnection.LoadKaynakli();
-            if (c is null) { c = ConnectionStore.Load(); kaynak = c is null ? null : "yerel"; }
-            return Task.FromResult<object?>(new { kayit = c is not null, kaynak });
-        });
-
         // Yönetici: bu bilgisayarın (exe klasörünün) varsayılan bağlantısı. Yalnızca etkin Yönetici yazabilir.
         r.Register("varsayilanBaglantiYaz", async (st, a) =>
         {
@@ -85,13 +77,6 @@ public static class BaglantiCommands
 
         r.Register("baglantiKapat", (st, a) =>
         {
-            st.Sql = null; st.Engel = null;
-            return Task.FromResult<object?>(new { tamam = true });
-        });
-
-        r.Register("baglantiUnut", (st, a) =>
-        {
-            ConnectionStore.Clear();
             st.Sql = null; st.Engel = null;
             return Task.FromResult<object?>(new { tamam = true });
         });

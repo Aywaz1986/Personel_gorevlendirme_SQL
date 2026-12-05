@@ -64,3 +64,6 @@ Gerçek SQL Server'a karşı kabul listeleri (`docs/test-dilim-*.md`) Murat'ın 
 
 **K-8 (bilgi) `gorev.talepler` üzerinde 2 etkin AFTER tetikleyici** (`trg_talepler_kod`, `tr_talep_eposta`): sıra belirsiz; Dilim 58'de sıradan bağımsız yazıldı. Yeni tetikleyici eklenirse aynı kural geçerli. SQL sunucuda sınanmadı.
 
+## Dilim 63 temizlik durumu
+K-6 uygulandı (CSS sınıfları silindi). K-7'de `epostaTurListe/Kaydet`, `logIslemTurleri`, `baglantiBilgi/Unut` köprü komutları silindi; eski veri taşıma komutları ve `ping/runtime` bilerek bırakıldı. Servis metotları testlerde kullanıldığı için durdu.
+
