@@ -33,7 +33,7 @@ async function matrisSayfa() {
     t: { ...HZ_VARSAYILAN, ...hzOku('gorev_hafta_tercih', {}) }, ozel: hzOku('gorev_hafta_goruntuler', []), sabit: new Set(hzOku('gorev_hafta_sabit', [])), aktif: null };
   const kap = h('div', { class: 'hz' });
   const kpiKap = h('section', { class: 'hz-kpis' }), hazirKap = h('div', { class: 'hz-hazir' }), lejantKap = h('section', { class: 'hz-lejant' }), tabloKap = h('div', { style: 'min-width:0' });
-  const yenileYazi = h('span', { class: 'alt', style: 'font-size:12px;color:var(--soluk)' });
+  const yenileYazi = h('span', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1));color:var(--soluk)' });
 
   async function tatilYukle() {
     const yillar = new Set([d.bas.slice(0, 4), matrisGunEkle(d.bas, 6).slice(0, 4)]); d.tatiller = [];
@@ -276,13 +276,13 @@ async function matrisSayfa() {
           sat('Proje sorumlusu:', h('span', null, '🧍‍♂️ ', h('strong', null, c.sorumlu), c.sorumluGsm ? '  📞 ' + c.sorumluGsm : '', c.vekilAdi ? ' (Talep Eden: ' + c.vekilAdi + ')' : '')),
           sat('Görev Metni:', t && t.gorevMetni ? t.gorevMetni : '—'));
         const kadro = h('div', { style: 'background:var(--kart-alt);border:1px solid var(--cizgi);border-radius:8px;padding:10px 12px;margin-top:12px' },
-          h('div', { style: 'font-size:11.5px;font-weight:800;color:var(--soluk);margin-bottom:6px' }, 'Atanan Personel Kadrosu (' + kisiler.size + ' Kişi)'),
+          h('div', { style: 'font-size:calc(11.5px * var(--yk,1));font-weight:800;color:var(--soluk);margin-bottom:6px' }, 'Atanan Personel Kadrosu (' + kisiler.size + ' Kişi)'),
           [...kisiler.values()].map((a) => h('div', { class: 'satir-aralik', style: 'padding:4px 0' }, h('span', null, h('strong', null, a.ad), a.bolum ? ' (' + a.bolum + ')' : ''),
             s.cakisma && a.sicil === k.sicil ? h('span', { class: 'rozet kotu' }, (s.cakisma.tur === 'RAPOR' ? 'Rapor' : 'İzin') + ' çakışması (' + s.cakisma.kod + ')') : h('span', { class: 'rozet iyi' }, '✓ Uygun'))));
         const alt = h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:14px' }, kapatBtn(),
           yonetici && c.talepId ? h('button', { type: 'button', class: 'ana', onclick: () => { kapat(); gorevYonet(c.talepId, c.kod); } }, '⚙️ Görevi Yönet') : null);
         const icerik = h('div', null,
-          h('div', { style: 'font-size:11px;font-weight:700;color:var(--soluk);margin-bottom:6px' }, 'Haftalık Özet › Günlük Görev Kartı · ' + k.ad + ' · ' + takvimGun(g.iso) + ' ' + takvimTarihYaz(g.iso) + ' · ' + atamaTamAd(c.zaman) + (k.gsm ? ' · 📞 ' + k.gsm : '')),
+          h('div', { style: 'font-size:calc(11px * var(--yk,1));font-weight:700;color:var(--soluk);margin-bottom:6px' }, 'Haftalık Özet › Günlük Görev Kartı · ' + k.ad + ' · ' + takvimGun(g.iso) + ' ' + takvimTarihYaz(g.iso) + ' · ' + atamaTamAd(c.zaman) + (k.gsm ? ' · 📞 ' + k.gsm : '')),
           h('div', { class: 'satir-aralik', style: 'margin-bottom:8px' }, h('span', null, h('span', { class: 'rozet bilgi mono' }, c.kod), ' ', h('span', { class: 'rozet ' + durumSinif }, durumAd))),
           s.cakisma ? h('div', { class: 'hz-uyari' }, h('b', null, 'Çakışma / İkame Nedeni: '), (s.cakisma.tur === 'RAPOR' ? 'Rapor' : 'İzin') + ' (' + s.cakisma.kod + ') bu gün/zaman dilimiyle çakışıyor; ' + c.kod + ' görevi için ikame personel gerekli.') : null,
           yer, kadro, alt);
@@ -327,11 +327,11 @@ async function matrisSayfa() {
     });
     if (!govde.length) govde.push(h('tr', null, h('td', { colspan: String(say), style: 'text-align:center;padding:28px;color:var(--soluk)' }, d.q ? 'Arama kriterine uygun personel veya görev kaydı bulunamadı.' : d.t.odak && d.t.odak !== 'YOK' ? 'Bu hafta seçili odağa uyan personel yok (Odağı kaldırarak tümünü görebilirsiniz).' : d.musait ? 'Bu hafta hafta içi boş günü olan personel yok.' : d.sadece || d.ana ? 'Bu hafta, seçili filtrelerle görevlendirilmiş personel yok.' : 'Eşleşen personel yok.')));
     const tablo = h('table', { class: 'hz-tablo yog-' + d.t.yogunluk },
-      h('thead', null, h('tr', null, h('th', { class: 'hz-pers' }, h('div', { style: 'font-weight:800' }, 'Saha Personeli'), h('div', { class: 'alt', style: 'font-size:11px;font-weight:600' }, 'Sabitleme (📌) • Ad Soyad')), gorunen.map(kolon))),
+      h('thead', null, h('tr', null, h('th', { class: 'hz-pers' }, h('div', { style: 'font-weight:800' }, 'Saha Personeli'), h('div', { class: 'alt', style: 'font-size:calc(11px * var(--yk,1));font-weight:600' }, 'Sabitleme (📌) • Ad Soyad')), gorunen.map(kolon))),
       h('tbody', null, govde),
       h('tfoot', null, h('tr', null, h('th', { class: 'hz-pers' }, 'Günlük görevli sayısı'), gorunen.map((i) => h('td', { style: 'text-align:center;font-weight:700;padding:8px' }, String(gorSay[i]))))));
     tabloKap.replaceChildren(h('div', { class: 'hz-tab' }, h('div', { class: 'kaydir' }, tablo)),
-      h('div', { class: 'alt', style: 'font-size:12px;margin-top:6px' }, 'Üst yarı = öğleden önce (ÖÖ), alt yarı = öğleden sonra (ÖS), tek blok = tam gün. İzin kesikli çerçeve = onay bekliyor. Bölünmüş hücrelerde her yarı ayrı tıklanır.'));
+      h('div', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1));margin-top:6px' }, 'Üst yarı = öğleden önce (ÖÖ), alt yarı = öğleden sonra (ÖS), tek blok = tam gün. İzin kesikli çerçeve = onay bekliyor. Bölünmüş hücrelerde her yarı ayrı tıklanır.'));
   }
   function ciz(yalnizMatris) { if (!yalnizMatris) { kpi(); hazirCiz(); lejant(); } matrisCiz(); }
 
@@ -353,15 +353,15 @@ async function matrisSayfa() {
       odak.value = d.t.odak;
       const sc = yan.querySelector('.hz-cg'); const y = sc ? sc.scrollTop : 0;
       yan.replaceChildren(
-        h('div', { class: 'hz-cb' }, h('div', null, h('h2', { style: 'margin:0;font-size:16px' }, '⚙️ Görünümü Özelleştir'), h('div', { class: 'alt', style: 'font-size:12px' }, 'Bu bilgisayardaki matris ayarlarınız')), h('button', { type: 'button', 'aria-label': 'Kapat', onclick: kapat }, '✕')),
+        h('div', { class: 'hz-cb' }, h('div', null, h('h2', { style: 'margin:0;font-size:calc(16px * var(--yk,1))' }, '⚙️ Görünümü Özelleştir'), h('div', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1))' }, 'Bu bilgisayardaki matris ayarlarınız')), h('button', { type: 'button', 'aria-label': 'Kapat', onclick: kapat }, '✕')),
         h('div', { class: 'hz-cg' },
           katman('Katman 1 — Hücre Yoğunluğu', seg('yogunluk', [['KOMPAKT', 'Kompakt'], ['STANDART', 'Standart'], ['DETAYLI', 'Detaylı']]), not(h('b', null, 'Kompakt:'), ' Tek satır proje/konum • ', h('b', null, 'Standart:'), ' Sorumlu & tel • ', h('b', null, 'Detaylı:'), ' Faaliyet ve talep kodu dahil.')),
           katman('Katman 2 — Hücre Bilgi Alanları', kutu('konum', 'Yerleşke / Konum'), kutu('kod', 'Talep No (TLP-…)'), kutu('sorumlu', 'Proje Sorumlusu'), kutu('gsm', 'Telefonlar (sorumlu ve personel)'), kutu('musait', 'Boş Günlerde "Müsait" Etiketi')),
           katman('Katman 3 — Satır Gruplama & Sabitleme', h('div', { class: 'hz-radyo' }, [['YOK', 'Düz Alfabetik Liste'], ['DURUM', 'Duruma Göre Grupla'], ['PROJE', 'Ana Projeye Göre Grupla'], ['YERLESKE', 'Yerleşkeye Göre Grupla']].map(([v, ad]) => h('button', { type: 'button', class: d.t.grup === v ? 'on' : '', onclick: () => ayar('grup', v) }, ad))),
             not('📌 Sol sütundaki iğneyle sabitlediğiniz personel her zaman en üstte ', h('b', null, '"📌 Sabitlenen Personel"'), ' grubunda görünür.')),
           katman('Katman 4 — Renk Kodlama Modu', seg('renk', [['DURUM', 'Durum Bazlı'], ['PROJE', 'Ana Proje'], ['YERLESKE', 'Yerleşke']]), not(h('b', null, 'Ana Proje:'), ' her ana proje farklı sol renk şeridi alır • ', h('b', null, 'Yerleşke:'), ' Merkez (Gölbaşı) ve şehir dışı saha ayrışır.')),
-          katman('Katman 5 — Akıllı Odak & Sütun Düzeni', h('label', { style: 'font-size:12px;font-weight:700;display:block;margin-bottom:4px' }, 'Odak Vurgusu (Spotlight):'), odak,
-            h('label', { style: 'font-size:12px;font-weight:700;display:block;margin:10px 0 4px' }, 'Hafta Sonu Sütunları (CT / PZ):'), seg('haftaSonu', [['NORMAL', 'Normal Göster'], ['DAR', 'Dar Sütun'], ['GIZLI', 'Gizle (PT–C)']]), kutu('takvim', 'Akademik / Kurumsal Tatilleri Yansıt'))),
+          katman('Katman 5 — Akıllı Odak & Sütun Düzeni', h('label', { style: 'font-size:calc(12px * var(--yk,1));font-weight:700;display:block;margin-bottom:4px' }, 'Odak Vurgusu (Spotlight):'), odak,
+            h('label', { style: 'font-size:calc(12px * var(--yk,1));font-weight:700;display:block;margin:10px 0 4px' }, 'Hafta Sonu Sütunları (CT / PZ):'), seg('haftaSonu', [['NORMAL', 'Normal Göster'], ['DAR', 'Dar Sütun'], ['GIZLI', 'Gizle (PT–C)']]), kutu('takvim', 'Akademik / Kurumsal Tatilleri Yansıt'))),
         h('div', { class: 'hz-cs' }, h('span', { class: 'hz-kay' }, '✓ Tercihler kaydedildi'), h('button', { type: 'button', class: 'ana', onclick: kapat }, 'Tamam')));
       const yg = yan.querySelector('.hz-cg'); if (yg) yg.scrollTop = y;
     }
@@ -370,7 +370,7 @@ async function matrisSayfa() {
 
   kap.append(
     h('section', { class: 'hz-bas-kart' }, h('span', { class: 'hz-ikon', 'aria-hidden': 'true' }, '🗓'),
-      h('div', { style: 'min-width:0' }, h('h1', { style: 'margin:0;font-size:20px' }, 'Haftalık Özet — 7 Günlük Personel Durum Matrisi'), h('div', { class: 'alt', style: 'font-size:12px' }, 'Merkezi Personel Görevlendirme Aracı • ÖÖ / ÖS bölünmüş hücreler • izin, rapor ve takvim tatilleri birlikte')),
+      h('div', { style: 'min-width:0' }, h('h1', { style: 'margin:0;font-size:calc(20px * var(--yk,1))' }, 'Haftalık Özet — 7 Günlük Personel Durum Matrisi'), h('div', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1))' }, 'Merkezi Personel Görevlendirme Aracı • ÖÖ / ÖS bölünmüş hücreler • izin, rapor ve takvim tatilleri birlikte')),
       h('span', { style: 'flex:1' }), yenileYazi, h('button', { type: 'button', onclick: () => excelKaydet() }, "Excel'e aktar"), h('button', { type: 'button', class: 'hz-ozel', onclick: cekmece }, '⚙️ Görünümü Özelleştir')),
     kpiKap,
     h('section', { class: 'hz-kontrol' },

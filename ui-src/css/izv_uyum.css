@@ -12,3 +12,6 @@
 .izv .pill-group{max-width:100%}
 
 .izv .container-max{max-width:none;padding-left:0;padding-right:0}
+
+/* Yazı ayarları (Dilim 60): bu modülün sans yazı tipi arayüzün seçili yazı tipini izler; --font-mono (tarih/kod) sabit aralıklı kalır. */
+.izv{--font-sans:inherit}

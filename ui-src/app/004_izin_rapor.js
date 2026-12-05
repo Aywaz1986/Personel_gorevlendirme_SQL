@@ -49,7 +49,7 @@ function izvIzinFormu(d, o) {
   const calc = h('div', { class: 'calc-preview-box' }), cak = h('div');
   const kart = [['TAM', 'Tam gün', '1,0 adam-gün'], ['OO', 'Öğleden önce (ÖÖ)', '0,5 adam-gün'], ['OS', 'Öğleden sonra (ÖS)', '0,5 adam-gün']].map(([v, a, s]) => {
     const k = h('div', { class: 'slot-radio-card' + (v === 'TAM' ? ' selected' : ''), role: 'radio', tabindex: '0', onclick: () => { f.zaman = v; kart.forEach((x) => x.classList.toggle('selected', x.dataset.v === v)); hesap(); } },
-      h('span', { style: 'font-weight:800;font-size:.76rem' }, a), h('span', { style: 'font-size:.69rem;color:var(--text-muted)' }, s));
+      h('span', { style: 'font-weight:800;font-size:calc(.76rem * var(--yk,1))' }, a), h('span', { style: 'font-size:calc(.69rem * var(--yk,1));color:var(--text-muted)' }, s));
     k.dataset.v = v; return k;
   });
   function hesap() {
@@ -59,7 +59,7 @@ function izvIzinFormu(d, o) {
     const u = talepGunleriUret(b, s, '', atla.checked ? d.tatiller : []);
     calc.append(h('div', { style: 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap' }, h('span', { style: 'font-weight:700;color:var(--text-secondary)' }, 'Hesaplanan net izin süresi:'),
       h('span', { style: 'font-family:var(--font-mono);font-weight:800;color:var(--brand-blue)' }, izvSayi(u.gunler.length * izvAg(f.zaman)) + ' adam-gün (' + u.gunler.length + ' iş günü)')));
-    if (u.atlanan.length) calc.append(h('div', { style: 'font-size:.72rem;color:var(--brand-emerald);font-weight:600' }, 'ℹ️ Takvim kuralı uygulandı: ' + u.atlanan.join(', ')));
+    if (u.atlanan.length) calc.append(h('div', { style: 'font-size:calc(.72rem * var(--yk,1));color:var(--brand-emerald);font-weight:600' }, 'ℹ️ Takvim kuralı uygulandı: ' + u.atlanan.join(', ')));
     const cg = (o.gorevler ? o.gorevler() : []).filter((g) => g.tarih >= b && g.tarih <= s);
     if (cg.length) calc.append(h('div', { class: 'conflict-alert-box', style: 'max-width:none' }, '⚠️ Görev çakışma uyarısı: seçili tarihlerde ' + cg.length + ' görev gününüz var (' + cg[0].ana + (cg[0].konum ? ', ' + cg[0].konum : '') + '); onayda yönetici karar verecek.'));
   }
@@ -92,7 +92,7 @@ function izvIzinFormu(d, o) {
     h('div', { class: 'grid-2' }, h('div', null, h('label', { class: 'field-label' }, 'Başlangıç tarihi:'), bas), h('div', null, h('label', { class: 'field-label' }, 'Bitiş tarihi:'), bit)),
     h('div', null, h('label', { class: 'field-label' }, 'Zaman dilimi:'), h('div', { class: 'radio-slot-grid', role: 'radiogroup' }, kart)),
     h('div', null, h('label', { class: 'field-label' }, 'Açıklama (isteğe bağlı):'), not),
-    h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:.76rem' }, atla, 'Hafta sonu ve resmi/idari tatil günlerini atla'),
+    h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:calc(.76rem * var(--yk,1))' }, atla, 'Hafta sonu ve resmi/idari tatil günlerini atla'),
     calc, cak,
     h('div', { style: 'display:flex;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn btn-primary', onclick: () => gonder('REDDET') }, o.yon ? '✓ Kaydet ve onayla' : '📨 İzin talebini onaya gönder')));
   return { el, hesap };
@@ -106,10 +106,10 @@ function izvRaporFormu(d, o) {
   const not = h('input', { type: 'text', class: 'form-control', style: 'width:100%', maxlength: '300', placeholder: 'Kısa not (isteğe bağlı)', 'aria-label': 'Açıklama' });
   const drop = h('div', { class: 'file-dropzone', role: 'button', tabindex: '0', onclick: async () => {
     try { const r = await Kopru.cagir('raporEvrakSec', {}); if (!r.iptal) { ev = r; hataMsj = ''; boya(); } } catch (e) { ev = null; hataMsj = e.message || String(e); boya(); } } });
-  const hataKutu = h('div'), ad = h('div', { style: 'font-family:var(--font-mono);font-size:.75rem;font-weight:800;color:var(--brand-blue)' });
+  const hataKutu = h('div'), ad = h('div', { style: 'font-family:var(--font-mono);font-size:calc(.75rem * var(--yk,1));font-weight:800;color:var(--brand-blue)' });
   function boya() {
-    drop.replaceChildren(ev ? h('div', { style: 'font-weight:800;color:var(--brand-emerald);font-size:.82rem' }, '✅ Seçilen belge: ' + ev.ad + ' (' + izinBayt(ev.boyut) + ')') : h('div', { style: 'font-weight:700;font-size:.80rem' }, '📄 Rapor dosyasını seçmek için tıklayın'),
-      h('div', { style: 'font-size:.71rem;color:var(--text-muted);margin-top:3px' }, ev ? 'Farklı bir dosya seçmek için tıklayın' : 'Yalnızca .pdf, .jpg, .png ve en fazla 10 MB'));
+    drop.replaceChildren(ev ? h('div', { style: 'font-weight:800;color:var(--brand-emerald);font-size:calc(.82rem * var(--yk,1))' }, '✅ Seçilen belge: ' + ev.ad + ' (' + izinBayt(ev.boyut) + ')') : h('div', { style: 'font-weight:700;font-size:calc(.80rem * var(--yk,1))' }, '📄 Rapor dosyasını seçmek için tıklayın'),
+      h('div', { style: 'font-size:calc(.71rem * var(--yk,1));color:var(--text-muted);margin-top:3px' }, ev ? 'Farklı bir dosya seçmek için tıklayın' : 'Yalnızca .pdf, .jpg, .png ve en fazla 10 MB'));
     hataKutu.replaceChildren(...(hataMsj ? [h('div', { class: 'conflict-alert-box', style: 'max-width:none;margin-top:6px' }, '❌ Dosya doğrulama hatası: ' + hataMsj)] : []));
     const b = talepTarihOku(bas.value);
     ad.textContent = 'Ad_Soyad_' + (b ? b.replaceAll('-', '') : 'YYYYMMDD') + '_KOD.' + (ev ? String(ev.ad).split('.').pop().toLowerCase() : 'pdf');
@@ -133,7 +133,7 @@ function izvRaporFormu(d, o) {
     h('div', { class: 'grid-2' }, h('div', null, h('label', { class: 'field-label' }, 'Rapor ilk günü:'), bas), h('div', null, h('label', { class: 'field-label' }, 'Rapor son günü:'), bit)),
     h('div', null, h('label', { class: 'field-label' }, 'Açıklama (isteğe bağlı):'), not),
     h('div', null, h('label', { class: 'field-label' }, 'Rapor belgesi (PDF, JPG, PNG • en fazla 10 MB):'), drop, hataKutu),
-    h('div', { class: 'calc-preview-box' }, h('div', { style: 'font-size:.71rem;color:var(--text-muted);font-weight:700' }, 'Kayıtta evrak dosya adı otomatik standartlaştırılır:'), ad),
+    h('div', { class: 'calc-preview-box' }, h('div', { style: 'font-size:calc(.71rem * var(--yk,1));color:var(--text-muted);font-weight:700' }, 'Kayıtta evrak dosya adı otomatik standartlaştırılır:'), ad),
     h('div', { style: 'display:flex;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn btn-success', onclick: kaydet }, '🏥 Raporu takvime işle')));
 }
 
@@ -187,7 +187,7 @@ async function izinRaporSayfa() {
     const kapat = izvModal('✂️ Erken dönüş / izin süresi kısaltma', x.ad + ' • ' + x.tur + ' (' + x.kod + ')',
       h('div', { class: 'info-callout' }, 'Personel planlanandan erken döndüyse kullanılmayan son günlerin işaretini kaldırın. Yalnızca izin sonundaki günler kısaltılabilir; iptal edilen günler Müsait olur, kullanılan günler korunur.'),
       h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, gunler.map((g, i) => h('label', { style: 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--glass-sub-bg);border:1px solid var(--glass-border);cursor:pointer' },
-        h('div', { style: 'display:flex;align-items:center;gap:10px' }, kutu[i], h('span', { style: 'font-family:var(--font-mono);font-weight:800' }, takvimTarihYaz(g.tarih)), h('span', { style: 'font-size:.74rem;color:var(--text-secondary)' }, '(' + izvSayi(izvAg(g.zaman)) + ' adam-gün)')),
+        h('div', { style: 'display:flex;align-items:center;gap:10px' }, kutu[i], h('span', { style: 'font-family:var(--font-mono);font-weight:800' }, takvimTarihYaz(g.tarih)), h('span', { style: 'font-size:calc(.74rem * var(--yk,1));color:var(--text-secondary)' }, '(' + izvSayi(izvAg(g.zaman)) + ' adam-gün)')),
         h('span', { class: 'day-chip day-chip-' + izvGunSinif(x, g), style: 'cursor:default' }, izvGunAd(izvGunSinif(x, g)))))),
       h('div', { class: 'modal-footer' }, h('span'), h('div', { style: 'display:flex;gap:8px' }, h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => kapat() }, 'Vazgeç'),
         h('button', { type: 'button', class: 'btn btn-success', onclick: async () => {
@@ -229,14 +229,14 @@ async function izinRaporSayfa() {
     const ipt = h('input', { type: 'text', class: 'form-control', style: 'width:100%', maxlength: '300', placeholder: 'Örn: Mükerrer belge yüklemesi veya okunaksız evrak…' });
     const kapat = izvModal('📄 Sağlık raporu evrak detayı (' + r.kod + ')', (yon ? r.ad + ' (Sicil: ' + r.sicil + ')' : 'Kendi raporunuz'),
       h('div', { class: 'doc-preview-mock' },
-        h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap' }, h('span', { style: 'font-weight:800;font-size:.84rem;color:var(--brand-blue)' }, '🏥 İstirahat raporu'),
+        h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap' }, h('span', { style: 'font-weight:800;font-size:calc(.84rem * var(--yk,1));color:var(--brand-blue)' }, '🏥 İstirahat raporu'),
           r.evrakAdi ? h('span', { class: 'badge badge-type-idari' }, izinBayt(r.evrakBoyut)) : h('span', { class: 'badge badge-type-ozel' }, 'Eski kayıt (evrak yok)')),
-        h('div', { style: 'font-size:.75rem;color:var(--text-secondary);line-height:1.5' },
+        h('div', { style: 'font-size:calc(.75rem * var(--yk,1));color:var(--text-secondary);line-height:1.5' },
           h('div', null, h('b', null, 'İstirahat süresi: '), izinTarihAralik(r.ilkTarih, r.sonTarih) + ' (' + izvTakvimGun(r.ilkTarih, r.sonTarih) + ' tam gün)'), r.evrakAdi ? h('div', null, h('b', null, 'Evrak: '), r.evrakAdi) : null,
           r.vekaleten ? h('div', null, h('b', null, 'Vekaleten giren: '), r.vekaleten) : null, r.aciklama ? h('div', null, h('b', null, 'Açıklama: '), r.aciklama) : null,
           !iptalEdilir && r.iptalNedeni ? h('div', { style: 'color:var(--brand-rose)' }, h('b', null, r.durum === 'RED' ? 'Ret nedeni: ' : 'İptal nedeni: '), r.iptalNedeni) : null)),
       aktif && r.cakisanAtama > 0 ? h('div', { class: 'conflict-alert-box', style: 'max-width:none' }, '⚠️ Bu aralıkta ' + r.cakisanAtama + ' görev ataması duruyor; ikame için "Sağlık raporları ve ikame" sekmesindeki uyarıyı kullanın.') : null,
-      (aktif || bek) && yon ? h('div', null, h('div', { style: 'font-weight:800;font-size:.78rem;margin-bottom:8px' }, bek ? 'Onaylamadan önce tarih aralığını kontrol edin / düzeltin:' : 'Rapor tarih aralığını düzelt:'),
+      (aktif || bek) && yon ? h('div', null, h('div', { style: 'font-weight:800;font-size:calc(.78rem * var(--yk,1));margin-bottom:8px' }, bek ? 'Onaylamadan önce tarih aralığını kontrol edin / düzeltin:' : 'Rapor tarih aralığını düzelt:'),
         h('div', { class: 'grid-2' }, h('div', null, h('label', { class: 'field-label' }, 'İlk gün:'), b), h('div', null, h('label', { class: 'field-label' }, 'Son gün:'), s2)), h('div', { style: 'margin-top:8px' }, dn)) : null,
       iptalEdilir ? h('div', null, h('label', { class: 'field-label' }, bek && yon ? 'Reddetme gerekçesi (ret için zorunlu):' : 'Raporu iptal etme gerekçesi (iptal için zorunlu):'), ipt) : null,
       h('div', { class: 'modal-footer' },
@@ -314,7 +314,7 @@ async function izinRaporSayfa() {
     const dugme = (k, ad, rozetSinif, n) => h('button', { type: 'button', class: 'nav-tab' + (d.sekme === k ? ' active' : ''), onclick: () => { d.sekme = k; ciz(); } }, h('span', null, ad), h('span', { class: 'tab-badge ' + rozetSinif }, String(n)));
     return h('section', { class: 'glass-panel nav-tabs-bar' }, h('div', { class: 'nav-tabs-list', role: 'tablist' },
       dugme('IZIN', '⏳ İzin onayları ve aktif izinler', 'tab-badge-amber', bek), dugme('RAPOR', '🏥 Sağlık raporları ve ikame uyarıları', 'tab-badge-rose', d.ikame.length + d.rapor.filter((r) => r.durum === 'ONAY_BEKLIYOR').length), dugme('ARSIV', '📋 İzin ve rapor geçmişi (arşiv)', 'tab-badge-neutral', d.izin.length + d.rapor.length)),
-      h('div', { style: 'font-size:.74rem;color:var(--text-muted);font-weight:600' }, '💡 Gün rozetlerine tıklayarak tekil gün durumlarını inceleyebilirsiniz.'));
+      h('div', { style: 'font-size:calc(.74rem * var(--yk,1));color:var(--text-muted);font-weight:600' }, '💡 Gün rozetlerine tıklayarak tekil gün durumlarını inceleyebilirsiniz.'));
   }
   function gunRozetleri(x, tikla) {
     return h('div', { class: 'day-pills-wrap' }, (x.gunler || []).map((g) => {
@@ -324,7 +324,7 @@ async function izinRaporSayfa() {
     }));
   }
   function kisiBlok(ad, sicil, bolum) { return h('div', null, h('div', { class: 'staff-block-name' }, ad), h('div', { class: 'staff-block-meta' }, 'Sicil: ' + sicil + (bolum ? ' • ' + bolum : ''))); }
-  function durumHap(x) { const [a, c] = izvDurum(x); return h('div', null, h('span', { class: 'status-pill ' + c }, a), x.durum === 'REDDEDILDI' && x.retNedeni ? h('div', { style: 'font-size:.70rem;color:var(--brand-rose);margin-top:4px;max-width:210px' }, 'Gerekçe: ' + x.retNedeni) : null); }
+  function durumHap(x) { const [a, c] = izvDurum(x); return h('div', null, h('span', { class: 'status-pill ' + c }, a), x.durum === 'REDDEDILDI' && x.retNedeni ? h('div', { style: 'font-size:calc(.70rem * var(--yk,1));color:var(--brand-rose);margin-top:4px;max-width:210px' }, 'Gerekçe: ' + x.retNedeni) : null); }
   const bosSatir = (n, m) => h('tr', null, h('td', { colspan: String(n), style: 'text-align:center;padding:32px;color:var(--text-muted)' }, m));
 
   function izinSekmesi() {
@@ -344,11 +344,11 @@ async function izinRaporSayfa() {
           ? h('div', { class: 'conflict-alert-box' }, '⚠️ ' + x.cakisanAtama + ' görev ataması çakışıyor — ' + (bek ? 'onaylarken karar sorulacak.' : 'ikame için "Sağlık raporları ve ikame" sekmesine bakın.')) : h('span', { class: 'conflict-ok-text' }, '✅ Çakışma yok');
         const eylem = bek ? h('div', { style: 'display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn btn-success btn-sm', onclick: () => onayla(x, 'REDDET') }, '✅ Onayla'), h('button', { type: 'button', class: 'btn btn-danger btn-sm', onclick: () => retPenceresi(x) }, '❌ Reddet'))
           : onayli ? ((x.gunler || []).some((g) => g.durum === 'ONAYLI') ? h('div', { style: 'display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn btn-warning btn-sm', onclick: () => kisaltPenceresi(x) }, '✂️ Erken dönüş / kısalt'), h('button', { type: 'button', class: 'btn btn-danger btn-sm', onclick: () => iptalPenceresi(x) }, '🚫 İzni iptal et'))
-            : h('span', { style: 'font-size:.72rem;color:var(--text-muted)' }, 'Aktif gün kalmadı')) : h('span', { style: 'font-size:.72rem;color:var(--text-muted)' }, 'Kapalı kayıt');
+            : h('span', { style: 'font-size:calc(.72rem * var(--yk,1));color:var(--text-muted)' }, 'Aktif gün kalmadı')) : h('span', { style: 'font-size:calc(.72rem * var(--yk,1));color:var(--text-muted)' }, 'Kapalı kayıt');
         return h('tr', null, h('td', null, kisiBlok(x.ad, x.sicil, x.bolum)),
           h('td', null, h('div', null, h('span', { class: 'badge ' + izvTurSinif(x.tur) }, x.tur)), x.vekaleten ? h('div', null, h('span', { class: 'badge badge-proxy' }, '🛡️ Yönetici girişi')) : null),
-          h('td', null, h('div', { style: 'font-weight:800;font-size:.80rem' }, izinTarihAralik(x.ilkTarih, x.sonTarih)), gunRozetleri(x, true)),
-          h('td', null, h('div', { style: 'font-weight:700;font-size:.76rem' }, izvDilimAd(x)), h('div', { style: 'font-family:var(--font-mono);font-size:.75rem;font-weight:800;color:var(--brand-blue);margin-top:2px' }, 'Toplam: ' + izvSayi(izvEtkinAg(x)) + ' adam-gün')),
+          h('td', null, h('div', { style: 'font-weight:800;font-size:calc(.80rem * var(--yk,1))' }, izinTarihAralik(x.ilkTarih, x.sonTarih)), gunRozetleri(x, true)),
+          h('td', null, h('div', { style: 'font-weight:700;font-size:calc(.76rem * var(--yk,1))' }, izvDilimAd(x)), h('div', { style: 'font-family:var(--font-mono);font-size:calc(.75rem * var(--yk,1));font-weight:800;color:var(--brand-blue);margin-top:2px' }, 'Toplam: ' + izvSayi(izvEtkinAg(x)) + ' adam-gün')),
           h('td', null, cak), h('td', null, durumHap(x)), h('td', { style: 'text-align:right;white-space:nowrap' }, eylem));
       };
       tablo.replaceChildren(h('table', { class: 'data-table' }, h('thead', null, h('tr', null, ['Personel', 'İzin türü ve kaynak', 'Tarih aralığı ve gün kırılımı', 'Zaman dilimi ve adam-gün', 'Görev çakışma durumu', 'Onay durumu'].map((x) => h('th', null, x)), h('th', { style: 'text-align:right' }, 'İşlemler'))),
@@ -366,23 +366,23 @@ async function izinRaporSayfa() {
   function raporSekmesi() {
     const nedenAd = { RAPOR: 'Raporlu', AYRILDI: 'Ayrıldı / pasif', BIRIM: 'Birim değişikliği', BASKA_GOREV: 'Başka göreve atandı', GOREVDEN_CIKARILDI: 'Görevden çıkarıldı', IZIN_CIKARILDI: 'İzin nedeniyle çıkarıldı' };
     const banner = d.ikame.length ? h('section', { class: 'ikame-banner' },
-      h('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px' }, h('div', { style: 'font-size:.92rem;font-weight:800;color:#be123c' }, '🚨 İkame personel bekleyen aktif görevler (' + d.ikame.length + ' görev)'),
-        h('span', { style: 'font-size:.73rem;font-weight:700;color:var(--text-secondary)' }, 'Rapor / ayrılış nedeniyle boşalan görevlere müsait personel atayın')),
-      d.ikame.map((i) => h('div', { class: 'ikame-item-row' }, h('div', null, h('div', { style: 'font-weight:800;font-size:.84rem' }, i.ad + ' (Sicil: ' + i.sicil + ') — ', h('span', { style: 'color:var(--brand-blue)' }, i.kod)),
-        h('div', { style: 'font-size:.74rem;color:var(--text-secondary);margin-top:2px' }, 'Tarih: ', h('b', null, izinTarihAralik(i.ilk, i.son)), ' (' + i.gun + ' gün) • Neden: ' + (nedenAd[i.neden] || i.neden))),
+      h('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px' }, h('div', { style: 'font-size:calc(.92rem * var(--yk,1));font-weight:800;color:#be123c' }, '🚨 İkame personel bekleyen aktif görevler (' + d.ikame.length + ' görev)'),
+        h('span', { style: 'font-size:calc(.73rem * var(--yk,1));font-weight:700;color:var(--text-secondary)' }, 'Rapor / ayrılış nedeniyle boşalan görevlere müsait personel atayın')),
+      d.ikame.map((i) => h('div', { class: 'ikame-item-row' }, h('div', null, h('div', { style: 'font-weight:800;font-size:calc(.84rem * var(--yk,1))' }, i.ad + ' (Sicil: ' + i.sicil + ') — ', h('span', { style: 'color:var(--brand-blue)' }, i.kod)),
+        h('div', { style: 'font-size:calc(.74rem * var(--yk,1));color:var(--text-secondary);margin-top:2px' }, 'Tarih: ', h('b', null, izinTarihAralik(i.ilk, i.son)), ' (' + i.gun + ' gün) • Neden: ' + (nedenAd[i.neden] || i.neden))),
         h('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: () => ikamePenceresi(i) }, '🔄 Hızlı ikame personel ata')))) : null;
     const satir = (r) => {
       const aktif = r.durum === 'AKTIF', rd = raporDurum(r);
-      return h('tr', null, h('td', null, h('div', { style: 'font-family:var(--font-mono);font-size:.72rem;font-weight:800;color:var(--brand-blue)' }, r.kod), kisiBlok(r.ad, r.sicil, r.bolum)),
+      return h('tr', null, h('td', null, h('div', { style: 'font-family:var(--font-mono);font-size:calc(.72rem * var(--yk,1));font-weight:800;color:var(--brand-blue)' }, r.kod), kisiBlok(r.ad, r.sicil, r.bolum)),
         h('td', null, h('div', { style: 'font-weight:800' }, izinTarihAralik(r.ilkTarih, r.sonTarih)), h('div', { class: 'staff-block-meta' }, izvTakvimGun(r.ilkTarih, r.sonTarih) + ' gün (ÖÖ+ÖS tam gün kapalı)')),
-        h('td', null, r.evrakAdi ? h('div', null, h('div', { style: 'font-weight:700;font-size:.77rem' }, '📎 ' + r.evrakAdi), h('div', { style: 'font-family:var(--font-mono);font-size:.69rem;color:var(--text-muted);margin-top:2px' }, izinBayt(r.evrakBoyut))) : h('span', { class: 'badge badge-type-ozel' }, 'Eski kayıt')),
-        h('td', null, h('div', { style: 'font-size:.76rem;font-weight:700;color:var(--text-secondary);max-width:290px' }, r.durum === 'ONAY_BEKLIYOR' ? 'Onaylanana kadar takvime işlenmez; evrağı ve tarihleri kontrol edin.' : r.durum === 'RED' ? 'Rapor reddedildi; takvime işlenmedi.' : !aktif ? 'Rapor iptal edildi; takvimden düşüldü.' : r.cakisanAtama > 0 ? '⚠️ ' + r.cakisanAtama + ' görev ataması duruyor; ikame gerekli.' : 'Takvime işlendi; çakışan atama yok.')),
-        h('td', null, h('span', { class: 'status-pill ' + rd[1] }, rd[0]), (r.durum === 'IPTAL' || r.durum === 'RED') && r.iptalNedeni ? h('div', { style: 'font-size:.70rem;color:var(--brand-rose);margin-top:4px' }, (r.durum === 'RED' ? 'Ret nedeni: ' : 'İptal nedeni: ') + r.iptalNedeni) : null),
+        h('td', null, r.evrakAdi ? h('div', null, h('div', { style: 'font-weight:700;font-size:calc(.77rem * var(--yk,1))' }, '📎 ' + r.evrakAdi), h('div', { style: 'font-family:var(--font-mono);font-size:calc(.69rem * var(--yk,1));color:var(--text-muted);margin-top:2px' }, izinBayt(r.evrakBoyut))) : h('span', { class: 'badge badge-type-ozel' }, 'Eski kayıt')),
+        h('td', null, h('div', { style: 'font-size:calc(.76rem * var(--yk,1));font-weight:700;color:var(--text-secondary);max-width:290px' }, r.durum === 'ONAY_BEKLIYOR' ? 'Onaylanana kadar takvime işlenmez; evrağı ve tarihleri kontrol edin.' : r.durum === 'RED' ? 'Rapor reddedildi; takvime işlenmedi.' : !aktif ? 'Rapor iptal edildi; takvimden düşüldü.' : r.cakisanAtama > 0 ? '⚠️ ' + r.cakisanAtama + ' görev ataması duruyor; ikame gerekli.' : 'Takvime işlendi; çakışan atama yok.')),
+        h('td', null, h('span', { class: 'status-pill ' + rd[1] }, rd[0]), (r.durum === 'IPTAL' || r.durum === 'RED') && r.iptalNedeni ? h('div', { style: 'font-size:calc(.70rem * var(--yk,1));color:var(--brand-rose);margin-top:4px' }, (r.durum === 'RED' ? 'Ret nedeni: ' : 'İptal nedeni: ') + r.iptalNedeni) : null),
         h('td', { style: 'text-align:right;white-space:nowrap' }, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => raporPenceresi(r) }, r.durum === 'ONAY_BEKLIYOR' && yon ? '📄 Evrakı incele / onayla' : '📄 Evrakı görüntüle / düzenle')));
     };
     return h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, banner,
       h('section', { class: 'glass-panel', style: 'overflow:hidden' }, h('div', { class: 'filter-toolbar' },
-        h('div', null, h('div', { style: 'font-weight:800;font-size:.92rem' }, 'Belgeli sağlık raporları kayıt listesi'), h('div', { style: 'font-size:.73rem;color:var(--text-muted)' }, 'Yönetici dışı yüklemeler onay bekler; onaylanan rapor takvime işlenir, çakışan izinler iptal edilir. Evrak veritabanında saklanır.')),
+        h('div', null, h('div', { style: 'font-weight:800;font-size:calc(.92rem * var(--yk,1))' }, 'Belgeli sağlık raporları kayıt listesi'), h('div', { style: 'font-size:calc(.73rem * var(--yk,1));color:var(--text-muted)' }, 'Yönetici dışı yüklemeler onay bekler; onaylanan rapor takvime işlenir, çakışan izinler iptal edilir. Evrak veritabanında saklanır.')),
         h('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: () => vekaletPenceresi('RAPOR') }, '＋ Vekaleten belgeli rapor gir')),
         h('div', { class: 'table-wrap' }, h('table', { class: 'data-table' }, h('thead', null, h('tr', null, ['Rapor no ve personel', 'Tarih aralığı ve süre', 'Evrak dosyası', 'Çakışma ve otomatik işlem özeti', 'Rapor durumu'].map((x) => h('th', null, x)), h('th', { style: 'text-align:right' }, 'İşlemler'))),
           h('tbody', null, d.rapor.length ? d.rapor.map(satir) : bosSatir(6, 'Rapor kaydı yok.'))))));
@@ -401,7 +401,7 @@ async function izinRaporSayfa() {
       tablo.replaceChildren(h('table', { class: 'data-table' }, h('thead', null, h('tr', null, ['Kayıt no', 'Personel', 'Kayıt türü', 'Tarih aralığı', 'Geçerli adam-gün', 'Durum', 'Açıklama / sistem özeti'].map((x) => h('th', null, x)))),
         h('tbody', null, son.length ? son.map((i) => h('tr', null, h('td', { style: 'font-family:var(--font-mono);font-weight:800;color:var(--brand-blue)' }, i.kod), h('td', null, kisiBlok(i.ad, i.sicil)),
           h('td', null, h('span', { class: 'badge ' + (i.tur === 'RAPOR' ? 'badge-type-idari' : izvTurSinif(i.kategori)) }, i.kategori)), h('td', { style: 'font-weight:700' }, izinTarihAralik(i.bas, i.bit)),
-          h('td', { style: 'font-family:var(--font-mono);font-weight:800' }, izvSayi(i.ag) + ' gün'), h('td', null, h('span', { class: 'status-pill ' + i.durum[1] }, i.durum[0])), h('td', { style: 'font-size:.75rem;color:var(--text-secondary);max-width:340px' }, i.not))) : bosSatir(7, 'Kayıt bulunamadı.'))));
+          h('td', { style: 'font-family:var(--font-mono);font-weight:800' }, izvSayi(i.ag) + ' gün'), h('td', null, h('span', { class: 'status-pill ' + i.durum[1] }, i.durum[0])), h('td', { style: 'font-size:calc(.75rem * var(--yk,1));color:var(--text-secondary);max-width:340px' }, i.not))) : bosSatir(7, 'Kayıt bulunamadı.'))));
     }
     const ara = h('input', { type: 'text', class: 'form-control', style: 'min-width:230px', placeholder: 'Arşivde personel, sicil veya kayıt no ara…', value: d.arsAra, 'aria-label': 'Arşivde ara' });
     ara.addEventListener('input', () => { d.arsAra = ara.value; ciz2(); });
@@ -419,7 +419,7 @@ async function izinRaporSayfa() {
   function gorevBolumu() {
     if (!saha) return null;
     const hucre = { style: 'white-space:nowrap' };
-    return h('section', { class: 'glass-panel', style: 'overflow:hidden' }, h('div', { class: 'filter-toolbar' }, h('div', null, h('h3', { style: 'font-size:.96rem;font-weight:800' }, 'Görevlerim'), h('p', { style: 'font-size:.73rem;color:var(--text-muted)' }, 'Son 14 gün ve önümüzdeki 90 gün.'))),
+    return h('section', { class: 'glass-panel', style: 'overflow:hidden' }, h('div', { class: 'filter-toolbar' }, h('div', null, h('h3', { style: 'font-size:calc(.96rem * var(--yk,1));font-weight:800' }, 'Görevlerim'), h('p', { style: 'font-size:calc(.73rem * var(--yk,1));color:var(--text-muted)' }, 'Son 14 gün ve önümüzdeki 90 gün.'))),
       h('div', { class: 'table-wrap' }, h('table', { class: 'data-table' }, h('thead', null, h('tr', null, ['Tarih', 'Dilim', 'Proje / faaliyet', 'Konum · saat', 'Sorumlu', 'Not · iletişim'].map((x) => h('th', null, x)))),
         h('tbody', null, d.gorev.length ? d.gorev.flatMap((g) => [h('tr', null, h('td', hucre, takvimTarihYaz(g.tarih)), h('td', null, atamaTamAd(g.zaman)),
           h('td', null, h('b', null, g.ana), ' › ' + g.alt + ' › ' + g.faaliyet, h('div', { class: 'staff-block-meta' }, g.kod)), h('td', null, (g.konum || '') + ' · ' + (g.saat || '')), h('td', null, g.sorumlu),
@@ -429,7 +429,7 @@ async function izinRaporSayfa() {
   }
   function iletisimBlok(i) {
     const tel = (g) => g ? h('a', { href: 'tel:' + String(g).replace(/\s+/g, ''), style: 'margin-left:6px' }, g) : h('span', { style: 'margin-left:6px;color:var(--text-muted)' }, 'telefon kayıtlı değil');
-    return h('div', { style: 'font-size:.78rem' }, i.sahaNotu ? h('div', { style: 'white-space:pre-wrap;margin-bottom:4px' }, h('b', null, 'Saha / operasyon notu: '), i.sahaNotu) : h('div', { style: 'color:var(--text-muted)' }, 'Bu talep için saha notu girilmemiş.'),
+    return h('div', { style: 'font-size:calc(.78rem * var(--yk,1))' }, i.sahaNotu ? h('div', { style: 'white-space:pre-wrap;margin-bottom:4px' }, h('b', null, 'Saha / operasyon notu: '), i.sahaNotu) : h('div', { style: 'color:var(--text-muted)' }, 'Bu talep için saha notu girilmemiş.'),
       h('div', null, h('b', null, 'Proje sorumlusu: '), i.sorumluAd, tel(i.sorumluGsm), i.vekilAdi ? h('span', { style: 'margin-left:4px;color:var(--text-secondary)' }, '(Talep Eden: ' + i.vekilAdi + ')') : ''));
   }
 
@@ -446,16 +446,16 @@ async function izinRaporSayfa() {
       h('td', null, h('div', { style: 'font-weight:800' }, izinTarihAralik(r.ilkTarih, r.sonTarih)), r.evrakAdi ? h('div', { class: 'staff-block-meta' }, '📎 ' + r.evrakAdi + ' (' + izinBayt(r.evrakBoyut) + ')') : null),
       h('td', { style: 'font-family:var(--font-mono);font-weight:800' }, izvSayi(aktif ? izvTakvimGun(r.ilkTarih, r.sonTarih) : 0) + ' gün'),
       h('td', null, h('span', { class: 'status-pill ' + rd[1] }, rd[0])),
-      h('td', { style: 'font-size:.75rem;color:var(--text-secondary);max-width:340px' }, (r.durum === 'IPTAL' || r.durum === 'RED') && r.iptalNedeni ? 'Neden: ' + r.iptalNedeni : (aktif && r.cakisanAtama > 0 ? r.cakisanAtama + ' görev ataması için yönetici uyarıldı.' : (r.aciklama || ''))),
+      h('td', { style: 'font-size:calc(.75rem * var(--yk,1));color:var(--text-secondary);max-width:340px' }, (r.durum === 'IPTAL' || r.durum === 'RED') && r.iptalNedeni ? 'Neden: ' + r.iptalNedeni : (aktif && r.cakisanAtama > 0 ? r.cakisanAtama + ' görev ataması için yönetici uyarıldı.' : (r.aciklama || ''))),
       h('td', { style: 'text-align:right' }, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => raporPenceresi(r) }, '📄 Evrak / işlem'))); });
     const izn = d.izin.map((x) => h('tr', null,
       h('td', null, h('div', { style: 'font-family:var(--font-mono);font-weight:800;color:var(--brand-blue)' }, x.kod), h('span', { class: 'badge ' + izvTurSinif(x.tur), style: 'margin-top:3px' }, x.tur)),
       h('td', null, h('div', { style: 'font-weight:800' }, izinTarihAralik(x.ilkTarih, x.sonTarih)), gunRozetleri(x, false)),
       h('td', { style: 'font-family:var(--font-mono);font-weight:800' }, izvSayi(izvEtkinAg(x)) + ' adam-gün'), h('td', null, durumHap(x)),
-      h('td', { style: 'font-size:.75rem;max-width:340px;color:var(--text-secondary)' }, x.durum === 'REDDEDILDI' && x.retNedeni ? h('div', { class: 'conflict-alert-box', style: 'max-width:none' }, '❌ Yönetici red gerekçesi: ' + x.retNedeni) : (x.vekaleten ? 'Vekaleten giren: ' + x.vekaleten + (x.aciklama ? ' • ' : '') : '') + (x.aciklama || '')),
-      h('td', { style: 'text-align:right;white-space:nowrap' }, x.durum === 'ONAY_BEKLIYOR' ? geriCek(x) : h('span', { style: 'font-size:.72rem;color:var(--text-muted)' }, '—'))));
+      h('td', { style: 'font-size:calc(.75rem * var(--yk,1));max-width:340px;color:var(--text-secondary)' }, x.durum === 'REDDEDILDI' && x.retNedeni ? h('div', { class: 'conflict-alert-box', style: 'max-width:none' }, '❌ Yönetici red gerekçesi: ' + x.retNedeni) : (x.vekaleten ? 'Vekaleten giren: ' + x.vekaleten + (x.aciklama ? ' • ' : '') : '') + (x.aciklama || '')),
+      h('td', { style: 'text-align:right;white-space:nowrap' }, x.durum === 'ONAY_BEKLIYOR' ? geriCek(x) : h('span', { style: 'font-size:calc(.72rem * var(--yk,1));color:var(--text-muted)' }, '—'))));
     return h('section', { class: 'glass-panel', style: 'overflow:hidden' }, h('div', { class: 'filter-toolbar' },
-      h('div', null, h('h3', { style: 'font-size:.96rem;font-weight:800' }, 'Kişisel izin ve rapor kayıtlarım'), h('p', { style: 'font-size:.73rem;color:var(--text-muted)' }, 'Onay bekleyen izin taleplerinizi geri çekebilir, reddedilen taleplerin gerekçesini görebilirsiniz.')),
+      h('div', null, h('h3', { style: 'font-size:calc(.96rem * var(--yk,1));font-weight:800' }, 'Kişisel izin ve rapor kayıtlarım'), h('p', { style: 'font-size:calc(.73rem * var(--yk,1));color:var(--text-muted)' }, 'Onay bekleyen izin taleplerinizi geri çekebilir, reddedilen taleplerin gerekçesini görebilirsiniz.')),
       h('span', { class: 'badge badge-type-yillik' }, d.izin.length + ' izin • ' + d.rapor.length + ' sağlık raporu')),
       h('div', { class: 'table-wrap' }, h('table', { class: 'data-table' }, h('thead', null, h('tr', null, ['Kayıt no ve tür', 'Tarih aralığı ve gün kırılımı', 'Süre / adam-gün', 'Durum', 'Yönetici açıklaması / sistem notu'].map((x) => h('th', null, x)), h('th', { style: 'text-align:right' }, 'İşlemler'))),
         h('tbody', null, rap.length + izn.length ? [...rap, ...izn] : bosSatir(6, 'Henüz kaydınız yok.')))));

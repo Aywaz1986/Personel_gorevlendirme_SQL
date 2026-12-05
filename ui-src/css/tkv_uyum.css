@@ -6,3 +6,6 @@
 .tkv button{font-family:inherit}
 
 .tkv .container-max{padding-left:0;padding-right:0}
+
+/* Yazı ayarları (Dilim 60) */
+.tkv{--font-sans:inherit}

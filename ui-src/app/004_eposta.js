@@ -90,7 +90,7 @@ async function epostaSayfa() {
   async function liste() {
     const l = await Kopru.cagir('epostaListe', { durum: durumSec.value });
     listeGovde.replaceChildren(...(l.length ? l.map((x) => { const d = DURUM[x.durum] || [x.durum, 'uyari'];
-      return h('tr', null, h('td', null, x.olusturma || '-'), h('td', null, x.alici), h('td', null, x.adres || '—'), h('td', { style: 'font-size:12px' }, x.cc || ''), h('td', null, x.konu), h('td', null, rozet(d[0], d[1])), h('td', { style: 'font-size:12px;color:var(--soluk)' }, x.hata || (x.gonderim ? 'Gönderim: ' + x.gonderim : ''))); })
+      return h('tr', null, h('td', null, x.olusturma || '-'), h('td', null, x.alici), h('td', null, x.adres || '—'), h('td', { style: 'font-size:calc(12px * var(--yk,1))' }, x.cc || ''), h('td', null, x.konu), h('td', null, rozet(d[0], d[1])), h('td', { style: 'font-size:calc(12px * var(--yk,1));color:var(--soluk)' }, x.hata || (x.gonderim ? 'Gönderim: ' + x.gonderim : ''))); })
       : [h('tr', null, h('td', { colspan: '7', style: 'text-align:center;padding:18px;color:var(--soluk)' }, 'Kayıt yok.'))]));
   }
   async function tumu() { try { await Promise.all([ozet(), olayYukle(), liste()]); } catch (e) { hata(e); } }

@@ -56,8 +56,8 @@ function postaIzleBaslat() {
       const d = POSTA_DURUM[x.durum] || [x.durum, ''];
       const not = x.durum === 'HATA' ? (x.hata || '') : (x.durum === 'GONDERILIYOR' && Number(x.bekleSn || 0) >= POSTA_BEKLE_SN ? 'Outlook onayı bekleniyor (' + x.bekleSn + ' sn)' : (x.durum === 'GONDERILDI' && x.gonderim ? x.gonderim : ''));
       const tek = x.durum === 'HATA' ? h('button', { type: 'button', class: 'kucuk', 'aria-label': 'Bu postayı tekrar dene', onclick: async () => { try { await Kopru.cagir('epostaTekrar', { id: x.id }); toast('Sıraya alındı', 'iyi'); await yukle(); } catch (e) { hata(e); } } }, 'Tekrar dene') : '';
-      return h('tr', null, h('td', null, x.olusturma || '-'), h('td', null, x.alici || '-', h('div', { style: 'font-size:12px;color:var(--soluk)' }, x.adres || '')), h('td', null, x.konu),
-        h('td', null, rozet(d[0], d[1])), h('td', { style: 'font-size:12px' }, not), h('td', null, tek));
+      return h('tr', null, h('td', null, x.olusturma || '-'), h('td', null, x.alici || '-', h('div', { style: 'font-size:calc(12px * var(--yk,1));color:var(--soluk)' }, x.adres || '')), h('td', null, x.konu),
+        h('td', null, rozet(d[0], d[1])), h('td', { style: 'font-size:calc(12px * var(--yk,1))' }, not), h('td', null, tek));
     });
     g.replaceChildren(...[
       onayBekleyen().length ? mesajKutu('uyari', "Outlook'ta sınıflandırma / güvenlik sınıfı penceresi onay bekliyor olabilir. Pencereyi onaylayınca posta gider.") : null,

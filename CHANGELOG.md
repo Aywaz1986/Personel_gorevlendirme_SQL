@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 60 – Yazı ayarları tüm alanlara (2026-12-05) — dal `dilim-60-yazi-kapsam` (Dilim 59 üzerine)
+- Ayarlar › Görünüm › Yazı tipi ve boyutu artık **kapsam dışı alan bırakmaz**: Genel, Başlıklar, Tablolar, Formlar, Talep kartları/Atama, Ayarlar ekranı. Her alanın açıklaması hangi ekranları kapsadığını ayrıntılı yazar; Tablo/Form/Talep/Ayar "Genel'i izle" ya da özel boyut/yazı tipi alabilir.
+- Mekanizma: sabit px/rem yazı boyutlarının tümü (381 yer) `calc(N * var(--yk,1))` oldu; alan kökleri `--yk` ölçeğini ayarlar (boyut/14, başlık boyut/22). Grafik (SVG) etiketleri, taşınan izin/takvim modülleri (`.izv/.tkv`) dahil. Öntanımlı görünüm değişmedi (7 sayfada karşılaştırıldı).
+- Bilinçli istisna: TLP kodları ve tarih hücreleri eş aralıklı (monospace) kalır (yazı türünden etkilenmez; boyut değişir). Ayarlar'daki kartta belirtildi.
+- Test: `ui_senaryo` `yazi_kapsam` (tüm alanlarda boyut değişmeyen metin kalmaz); docs/test-dilim-60.md. SQL değişikliği yok.
+- Oturum devir notu: yapıldı = arayüz+test+belge; yapılacak = CI, PR (#71 sonrası), kullanıcı sınaması.
 ### Dilim 59 – HASC e-posta şablonları + Uygulama kısayolu (2026-12-05) — dal `dilim-59-eposta-sablon` (Dilim 58 üzerine)
 - Murat'ın verdiği "HASC Görevlendirme – E-posta Bildirim Şablonları" metinlerine göre 18 olayın konu/gövdesi yeniden yazıldı (`041_eposta_sablon.sql`): konu ön eki `HASC Görevlendirme - `, `DURUM:` başlığı, simgeli alan satırları (📍🕣📅📑📡🙋‍♀️👷 …), tarih "30 Kasım - 4 Aralık (5 gün)" biçiminde.
 - Yeni yer tutucular: `{proje_adi}` (Ana › Alt), `{faaliyet}`, `{konum}`, `{tarih_araligi}`, `{saha_personeli}` (atanan, yoksa "(Önerilen)"), `{vekalet_acan}`, `{ret_nedeni}`, `{karar}`, izin (`{izin_sahibi} {izin_turu} {izin_tarih} {izin_kapsami} {izin_aciklama} {isbasi}`), rapor (`{rapor_sahibi} {rapor_tarih} {rapor_dosya} {rapor_aciklama}`), `{uygulama_linki}`. Eski yer tutucular çalışmaya devam eder. İzin/rapor alanları bildirim iletisinin başındaki koddan (IZN-/RPR-) çözülür.
