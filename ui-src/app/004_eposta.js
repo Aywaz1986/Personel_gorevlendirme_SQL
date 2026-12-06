@@ -127,7 +127,7 @@ async function epostaSayfa() {
     try { await Kopru.cagir('epostaKisayolKaydet', { deger: kisayol.value.trim() }); toast('Uygulama kısayolu kaydedildi', 'iyi'); } catch (e) { hata(e); } } }, 'Kaydet');
   try { kisayol.value = (await Kopru.cagir('epostaKisayol')).deger || ''; } catch (e) { hata(e); }
   const kisayolKart = h('section', { class: 'kart' }, h('strong', null, 'Uygulama kısayolu'),
-    h('p', { class: 'alt' }, 'Bağlantıyı buraya yapıştırın; tüm e-postaların sonundaki "🔗 Uygulama Bağlantısı" satırı buradan alınır. Boş bırakılırsa "-" yazılır. Şablonlarda {uygulama_linki} kullanılır.'),
+    h('p', { class: 'alt' }, 'Bağlantıyı buraya yapıştırın; tüm e-postalardaki "🔗 [işlem adı]" bağlantısı buradan alınır; alıcı açık adresi değil işlem adını (ör. "Talebi İncele ve Onayla") görür. Boş bırakılırsa işlem adı bağlantısız yazılır. Şablonlarda [işlem adı]({uygulama_linki}) biçimi kullanılır.'),
     h('div', { class: 'satir', style: 'gap:8px;align-items:center' }, kisayol, kisayolKaydet));
   await tumu();
   return h('div', { class: 'icerik', style: 'padding:0' },

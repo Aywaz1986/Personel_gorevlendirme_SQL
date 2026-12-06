@@ -1,4 +1,5 @@
 # Dilim 59 sınama listesi (SQL 041 gerçek sunucuda sınanmadı)
+0. (6.12.2026) Postada açık adres görünmez: son satır tıklanabilir **işlem adı** (ör. "Talebi İncele ve Onayla"), tıklayınca Uygulama kısayolundaki adrese gider. Saha talebi postalarında 📋 Talep No satırı var (TLP-yy-nnnn). Kısayol boşsa işlem adı bağlantısız yazılır.
 1. Ayarlar › E-posta: üstte **Uygulama kısayolu** kutusu. Bağlantıyı yapıştırıp Kaydet → "kaydedildi". Boş bırakılabilir.
 2. Yeni görev talebi gönder: yöneticiye giden postada konu `HASC Görevlendirme - Yeni Görev Talebi Onay Bekliyor (Proje / Konum - TLP-…)`; gövde `DURUM: YÖNETİCİ ONAYI BEKLİYOR`, simgeli 📍🕣📅📑📡🙋‍♀️👷 satırları, tarih "30 Kasım - 4 Aralık (5 gün)" biçiminde, sonda "🔗 Uygulama Bağlantısı: <yapıştırdığın bağlantı>".
 3. Atama onayla / talep reddet (ret gerekçesi 📌 satırında) / ikame / iptal / erken bitiş / uzatma: konu "HASC Görevlendirme - …", gövde şablona uygun; olaya özgü ayrıntı "📝/📌 Bilgi" satırında.
