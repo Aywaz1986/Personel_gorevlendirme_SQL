@@ -18,6 +18,12 @@ public static class EpostaCommands
             await EpostaService.GenelKaydetAsync(st.RequireSql, Args.B(a, "acik"));
             return (object?)new { tamam = true };
         }, kapiGerekli: true);
+        r.Register("epostaKisayol", async (st, a) => (object?)new { deger = await EpostaService.KisayolOkuAsync(st.RequireSql) }, kapiGerekli: true);
+        r.Register("epostaKisayolKaydet", async (st, a) =>
+        {
+            await EpostaService.KisayolKaydetAsync(st.RequireSql, Args.S(a, "deger"));
+            return (object?)new { tamam = true };
+        }, kapiGerekli: true);
         r.Register("epostaOlayListe", async (st, a) => await EpostaService.OlayListeAsync(st.RequireSql), kapiGerekli: true);
         r.Register("epostaOlayKaydet", async (st, a) =>
         {

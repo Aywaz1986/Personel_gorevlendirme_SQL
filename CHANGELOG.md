@@ -3,6 +3,15 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 59 – HASC e-posta şablonları + Uygulama kısayolu (2026-12-05) — dal `dilim-59-eposta-sablon` (Dilim 58 üzerine)
+- Murat'ın verdiği "HASC Görevlendirme – E-posta Bildirim Şablonları" metinlerine göre 18 olayın konu/gövdesi yeniden yazıldı (`041_eposta_sablon.sql`): konu ön eki `HASC Görevlendirme - `, `DURUM:` başlığı, simgeli alan satırları (📍🕣📅📑📡🙋‍♀️👷 …), tarih "30 Kasım - 4 Aralık (5 gün)" biçiminde.
+- Yeni yer tutucular: `{proje_adi}` (Ana › Alt), `{faaliyet}`, `{konum}`, `{tarih_araligi}`, `{saha_personeli}` (atanan, yoksa "(Önerilen)"), `{vekalet_acan}`, `{ret_nedeni}`, `{karar}`, izin (`{izin_sahibi} {izin_turu} {izin_tarih} {izin_kapsami} {izin_aciklama} {isbasi}`), rapor (`{rapor_sahibi} {rapor_tarih} {rapor_dosya} {rapor_aciklama}`), `{uygulama_linki}`. Eski yer tutucular çalışmaya devam eder. İzin/rapor alanları bildirim iletisinin başındaki koddan (IZN-/RPR-) çözülür.
+- **Ayarlar › E-posta › Uygulama kısayolu**: tek merkez bağlantı (`sistem_ayarlari.UYGULAMA_KISAYOL`); tüm postaların "🔗 Uygulama Bağlantısı" satırı buradan gelir (boşsa "-"). Köprü: `epostaKisayol`, `epostaKisayolKaydet` (Yönetici).
+- Not: Şablonlar yeniden yazıldığı için daha önce Ayarlar'dan yapılmış metin değişiklikleri sıfırlanır. Olaya özgü ayrıntılar (ikame/uzatma/erken bitiş/revize/çıkarma) sistem iletisiyle (`{mesaj}`) gelir; "önceki tarih → yeni tarih" gibi yapısal alanlar ayrı bir dilimde eklenebilir. Derin bağlantı (talep numaralı) yok: tek kısayol.
+- Düzeltme (Murat, 6.12.2026; 041 henüz hiçbir sunucuda uygulanmadığından aynı dosyada): (1) postada açık adres yok; her olayda işlem adı bağlantısı `🔗 [Talebi İncele ve Onayla]({uygulama_linki})` (olaya özgü ad); gönderimde `PostaBicim` bunu HTML bağlantıya çevirir (`m.HTMLBody`), adres boş/geçersizse yalnız işlem adı yazılır. (2) Saha talebi olaylarının (14 olay) gövdesine `📋 Talep No: {talep_no}` satırı eklendi (izin/rapor olaylarında talep no yoktur).
+- Test: SqlTests `Dilim59Tests`, `EpostaTaslakTests/EpostaTests` güncellendi; `PostaBicimTests` (SQL'siz); docs/test-dilim-59.md. SQL 041 SINANMADI.
+- Oturum devir notu: yapıldı = SQL+C#+arayüz+test+belge; yapılacak = CI, PR (#70 sonrası), kullanıcı sınaması.
+
 ### Dilim 58 – Postada talep numarası düzeltmesi (2026-12-05) — dal `dilim-58-talep-kodu-posta` (Dilim 57 üzerine)
 - Hata (Murat): Proje Sorumlusu yeni görev talebi yapınca postada/bildirimde talep no "TLP-0-0000" çıkıyordu.
 - Neden: talep kodu (yıl+sıra) `trg_talepler_kod` AFTER INSERT tetikleyicisinde atanır; `tr_talep_eposta` aynı INSERT'te ondan önce çalışıp henüz 0 olan kodu (`inserted.kod` ve `{talep_no}`) okuyordu. Etkilenen: olay 1 (onay bekliyor) ve olay 16 (vekâlet) postaları ile "… onayınızı bekliyor" bildirimi.

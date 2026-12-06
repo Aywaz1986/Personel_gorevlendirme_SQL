@@ -63,7 +63,7 @@ public class EpostaTests
         await Bildirim(t, "1", "ATANDI"); await Bildirim(t, "2", "ATANDI");
         Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE alici_sicil = N'1' AND durum = 'BEKLIYOR' AND alici_adres = N'adresli@ornek.kurum'"));
         Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE alici_sicil = N'2' AND durum = 'ATLANDI' AND hata LIKE N'%adresi yok%'"));
-        Assert.Contains("Görev Atamanız Onaylandı", Convert.ToString(await t.SkalerAsync("SELECT konu FROM gorev.eposta_kuyrugu WHERE alici_sicil = N'1'")));
+        Assert.Contains("Görevlendirme Onaylandı", Convert.ToString(await t.SkalerAsync("SELECT konu FROM gorev.eposta_kuyrugu WHERE alici_sicil = N'1'")));
 
         await t.ExecAsync("UPDATE gorev.eposta_tur_ayar SET acik = 0 WHERE tur = 'IZIN_ONAY';");
         await Bildirim(t, "1", "IZIN_ONAY");

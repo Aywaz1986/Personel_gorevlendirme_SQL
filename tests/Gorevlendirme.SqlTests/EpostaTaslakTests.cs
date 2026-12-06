@@ -49,9 +49,9 @@ public class EpostaTaslakTests
         var konu = await S(t, "SELECT konu FROM gorev.eposta_kuyrugu WHERE olay_no = 1");
         var govde = await S(t, "SELECT govde FROM gorev.eposta_kuyrugu WHERE olay_no = 1");
         Assert.Contains("TLP-", konu); Assert.DoesNotContain("{", konu + govde);
-        Assert.Contains("Sayın Yönetici Kişi", govde); Assert.Contains("Ana › Alt › Faaliyet", govde);
-        Assert.Contains("Yerleşke X", govde); Assert.Contains("12.01.2027", govde); Assert.Contains("08:30 - 17:30", govde);
-        Assert.Contains("Sorumlu Kişi (Tel: 0555 111 22 33)", govde);
+        Assert.Contains("Sayın Yönetici Kişi", govde); Assert.Contains("Ana › Alt", govde); Assert.Contains("Faaliyet", govde);
+        Assert.Contains("Yerleşke X", govde); Assert.Contains("12 Ocak - 14 Ocak (3 gün)", govde); Assert.Contains("08:30 - 17:30", govde);
+        Assert.Contains("Proje Sorumlusu: Sorumlu Kişi", govde);
         await t.ExecAsync($"UPDATE gorev.talepler SET gorev_metni = N'Değişti' WHERE id = {id};");   // durum aynı: yeni posta yok
         Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 1"));
     }
