@@ -368,7 +368,9 @@ def s_sol_menu(t, idx):
     ilk = pg.locator('aside.yanmenu > *').first
     if 'Yeni talep' not in (ilk.inner_text() or ''): h.append('Yeni talep düğmesi menünün en üstünde değil')
     if pg.locator('aside.yanmenu #bglPen').count() != 1: h.append('Bağlantı kutusu menünün altında değil')
+    pg.evaluate("window.__isaret = document.createElement('div'); window.__isaret.id = 'isaret'; (document.querySelector('.govde2 > :not(aside)') || document.body).appendChild(window.__isaret)")
     pg.locator('.daralt').click(); pg.wait_for_timeout(700)
+    if pg.locator('#isaret').count() != 1: h.append('Daralt düğmesi sayfayı yeniden çizdi (ekran sıfırlandı)')
     if pg.locator('aside.yanmenu.dar').count() != 1: h.append('Menü daralmadı')
     if pg.locator('aside.yanmenu.dar #bglPen').count() != 1: h.append('Daraltılınca bağlantı kutusu menüde kalmadı')
     pg.locator('.yeni').click(); pg.wait_for_timeout(800)
