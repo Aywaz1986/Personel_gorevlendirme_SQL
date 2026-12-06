@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 62 – Yazı ölçeği denetimi + SQL yedek kontrol listesi (2026-12-05) — dal `dilim-62-yazi-denetim` (Dilim 61 üzerine)
+- `tools/arayuz_denetim.py` kural 5: `ui-src` altında sabit px/rem/pt `font-size` yazılırsa CI kırılır; `calc(Npx * var(--yk,1))` ya da `var(--fs-…)` kullanılmalı (aksi hâlde Ayarlar › Yazı kapsamı o metni dışarıda bırakır). Şu anki kod temiz.
+- `docs/SQL.md` §8 "Migrasyon öncesi kontrol listesi": yedek, ortam bayrağı, dbo denetimi, sıra, geri dönüş notu (canlı kullanım başladığı için).
+- SQL değişikliği yok; kod davranışı değişmedi.
+- Oturum devir notu: yapıldı = denetim+belge; yapılacak = CI, PR (#73 sonrası).
 ### Dilim 61 – Atamada "Hepsi" kutusu + logo boyutu kaydırıcısı (2026-12-05) — dal `dilim-61-hepsini-sec` (Dilim 60 üzerine)
 - Atama paneli gün tablosunun başlığına **Hepsi** kutusu: tüm (dolu olmayan) gün/dilimleri tek tıkla seçer/bırakır; sonra personelin yanındaki "Seçili günlere ata" ile tek seferde atanır.
 - Ayarlar › Görünüm › Logo ve filigran: Filigran koyuluğu ve **boyutu** kaydırıcıları ayrı satıra alındı, geniş (260 px), renkli ve yüzde değeri yanında yazılı (küçük/silik kalıyordu).
