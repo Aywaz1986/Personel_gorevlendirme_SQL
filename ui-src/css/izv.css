@@ -14,12 +14,6 @@
 :root[data-koyu="1"] .izv .brand-icon{color: #38bdf8;}
 .izv .brand-title{font-size:calc(1.12rem * var(--yk,1)); font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary);}
 .izv .brand-subtitle{font-size:calc(0.75rem * var(--yk,1)); color: var(--text-muted); margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;}
-.izv .session-pill{font-family: var(--font-mono); font-size:calc(0.71rem * var(--yk,1)); font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(0, 112, 192, 0.12); color: var(--brand-blue); border: 1px solid rgba(0, 112, 192, 0.25);}
-:root[data-koyu="1"] .izv .session-pill{color: #7dd3fc;}
-.izv .role-switcher{display: inline-flex; flex-wrap: wrap; align-items: center; background: var(--glass-sub-bg); padding: 4px; border-radius: 14px; border: 1px solid var(--glass-border-strong); gap: 4px;}
-.izv .role-tab-btn{border: none; background: transparent; color: var(--text-secondary); font-family: var(--font-sans); font-size:calc(0.77rem * var(--yk,1)); font-weight: 700; padding: 7px 14px; border-radius: 10px; cursor: pointer; transition: all var(--transition-fast); display: inline-flex; align-items: center; gap: 6px;}
-.izv .role-tab-btn:hover{color: var(--text-primary); background: var(--btn-ghost-bg);}
-.izv .role-tab-btn.active{background: linear-gradient(135deg, #0070C0 0%, #0284c7 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 112, 192, 0.28);}
 .izv .header-actions{display: flex; flex-wrap: wrap; align-items: center; gap: 9px;}
 .izv .btn{display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius-md); font-family: var(--font-sans); font-size:calc(0.77rem * var(--yk,1)); font-weight: 700; border: 1px solid transparent; cursor: pointer; transition: all var(--transition-fast); white-space: nowrap; min-height: 37px;}
 .izv .btn:active{transform: scale(0.98);}

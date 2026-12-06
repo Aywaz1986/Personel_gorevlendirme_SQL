@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 63 – Kapsamlı yapı kontrolü ve güvenli temizlik (2026-12-05) — dal `dilim-63-kontrol` (Dilim 62 üzerine)
+- Kontrol raporu: `docs/KONTROL-RAPORU.md` (Dilim 63 bölümü). Tam duman testi 297 tıklama 0 bulgu; yinelenen ad, `dbo` ihlali, `async void`, ölü C#/SQL: 0.
+- Silindi (Murat onayıyla, düşük risk): kullanılmayan CSS sınıfları (`.modal-ust`, `.modal-govde`, `.role-switcher`, `.role-tab-btn`, `.session-pill`); arayüzün çağırmadığı köprü komutları `epostaTurListe`, `epostaTurKaydet`, `logIslemTurleri`, `baglantiBilgi`, `baglantiUnut` (+ kullanılmaz kalan `ConnectionStore.Clear`).
+- Bilerek bırakıldı: eski veri taşıma komutları (`eskiAktar*`, `eskiVeriDenetle`) ve `ping`/`runtime`; ayrıca `EpostaService.TurListe/TurKaydet` ve `SenaryoService.LogIslemTurleri` servis metotları (SQL kapısı/yordam testleri onları kullanıyor). SQL değişmedi.
+- Oturum devir notu: yapıldı = temizlik+belge; yapılacak = CI, PR (#74 sonrası).
 ### Dilim 62 – Yazı ölçeği denetimi + SQL yedek kontrol listesi (2026-12-05) — dal `dilim-62-yazi-denetim` (Dilim 61 üzerine)
 - `tools/arayuz_denetim.py` kural 5: `ui-src` altında sabit px/rem/pt `font-size` yazılırsa CI kırılır; `calc(Npx * var(--yk,1))` ya da `var(--fs-…)` kullanılmalı (aksi hâlde Ayarlar › Yazı kapsamı o metni dışarıda bırakır). Şu anki kod temiz.
 - `docs/SQL.md` §8 "Migrasyon öncesi kontrol listesi": yedek, ortam bayrağı, dbo denetimi, sıra, geri dönüş notu (canlı kullanım başladığı için).

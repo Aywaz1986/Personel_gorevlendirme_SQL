@@ -55,7 +55,7 @@ with sync_playwright() as P:
     sh(ac(ben(False, False, False, False, [])), '05_yetkisiz')
     pg.locator('#bglCol').click(); sh(pg, '18_baglanti_penceresi', '#bglPen')
     pg.locator('#bglPen button', has_text='Bağlantıyı değiştir').click(); sh(pg, '19_baglanti_formu')
-    v0 = dict(VERI); v0["baglantiDene"] = {"kayit": False}; v0["baglantiBilgi"] = {"kayit": False, "kaynak": None, "pencere": None}
+    v0 = dict(VERI); v0["baglantiDene"] = {"kayit": False};
     q = b.new_page(viewport={'width': 1200, 'height': 700}); q.add_init_script(mock(ben(True, False, False, True, ["SAHA"])).replace(json.dumps(dict(VERI, ben=ben(True, False, False, True, ["SAHA"]))), json.dumps(dict(v0, ben=ben(True, False, False, True, ["SAHA"])))))
     q.goto('file:///tmp/gorev_idx.html'); sh(q, '20_baglanti_yok')
     ps = ac(ben(True, False, True, False, ["SORUMLU"]))
