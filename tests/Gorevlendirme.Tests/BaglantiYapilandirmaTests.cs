@@ -84,20 +84,6 @@ public class BaglantiYapilandirmaTests : IDisposable
     }
 
     [Fact]
-    public void Kurum_logosu_yaz_oku_sil_ve_gecersizi_reddet()
-    {
-        var y = Yol("l.json");
-        var l = new KurumLogosu.Logo("data:image/png;base64,iVBORw0KGgo=", true, true, 8);
-        Assert.Null(KurumLogosu.Read(y));
-        KurumLogosu.Write(y, l);
-        Assert.Equal(l, KurumLogosu.Read(y));
-        Assert.Throws<ArgumentException>(() => KurumLogosu.Write(y, l with { Img = "javascript:alert(1)" }));
-        Assert.Throws<ArgumentException>(() => KurumLogosu.Write(y, l with { Opak = 99 }));
-        Assert.True(KurumLogosu.Delete(y));
-        Assert.Null(KurumLogosu.Read(y));
-    }
-
-    [Fact]
     public void Tek_dosya_baglanti_yazimi_pencere_konumunu_korur_ve_tersi()
     {
         var y = Yol("Gorevlendirme.baglanti.json");

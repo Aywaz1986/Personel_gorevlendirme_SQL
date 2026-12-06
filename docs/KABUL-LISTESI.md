@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 56 – Posta, ikame, ayar
+Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan kişinin ikame listesi, kutu konumu ve logo (boyut) herkeste aynı.
+
 ## Dilim 55 – Rapor onayı
 - Saha raporu "Yönetici onayı bekliyor"; Yönetici onayla (tarih düzeltmeli) / reddet; onaydan önce izin ve atama etkilenmez.
 

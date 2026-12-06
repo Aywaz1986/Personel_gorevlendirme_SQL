@@ -45,6 +45,7 @@
     <Compile Include="..\..\src\Gorevlendirme.App\Shell\AppInfo.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\SurumBilgisi.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\SunucuDenetimi.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Services\ArayuzAyarService.cs" />
     <EmbeddedResource Include="..\..\src\Gorevlendirme.App\Sql\*.sql" LogicalName="Sql/%(Filename)%(Extension)" />
   </ItemGroup>
 

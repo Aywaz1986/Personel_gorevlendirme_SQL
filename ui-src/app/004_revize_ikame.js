@@ -1,5 +1,5 @@
 // "Revize & İkame Uyarıları" sekmesi (Yönetici): onay bekleyen revizeler ile ikame bekleyen görevler. Karar/ikame işlemleri "Yönet…" paneliyle yapılır.
-const IKAME_NEDEN = { RAPOR: 'Raporlu', AYRILDI: 'Ayrıldı / pasif', BIRIM: 'Birim değişikliği', BASKA_GOREV: 'Başka göreve atandı' };
+const IKAME_NEDEN = { RAPOR: 'Raporlu', AYRILDI: 'Ayrıldı / pasif', BIRIM: 'Birim değişikliği', BASKA_GOREV: 'Başka göreve atandı', GOREVDEN_CIKARILDI: 'Görevden çıkarıldı', IZIN_CIKARILDI: 'İzin nedeniyle çıkarıldı' };
 async function revizeIkameSayfa() {
   const kap = h('div', { style: 'display:flex;flex-direction:column;gap:14px;min-width:0' });
   let panel = null;

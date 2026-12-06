@@ -127,7 +127,7 @@ VERI = {
   "eskiAktarDurum": {"talep": 180, "atama": 640, "izin": 25, "rapor": 6, "gecmis": 179, "havuz": 31, "ortam": "TEST"},
   "rolPersonel": [{"sicil": "1002", "ad": "Örnek Personel 2", "bolum": "Örnek Bölüm B"}, {"sicil": "1003", "ad": "Örnek Personel 3", "bolum": "Örnek Bölüm B"}],
   "ikameBekleyenler": [{"talepId": 1, "kod": "TLP-0001", "ad": "Örnek Personel 6", "sicil": "1006", "ilk": "2026-11-30", "son": "2026-12-02", "gun": 3, "neden": "RAPOR"}],
-  "sayaclar": {"bekleyenTalep": 2, "izinOnay": 1, "revizeBekleyen": 1, "ikameUyari": 1, "sahadaBugun": 3, "sahaToplam": 6, "onaylanan": 0, "reddedilen": 0, "bildirim": 0},
+  "sayaclar": {"bekleyenTalep": 2, "izinOnay": 1, "raporOnay": 1, "revizeBekleyen": 1, "ikameUyari": 1, "sahadaBugun": 3, "sahaToplam": 6, "onaylanan": 0, "reddedilen": 0, "bildirim": 0},
   "logIslemTurleri": [{"islem": "TALEP_KAYDET", "adet": 3}, {"islem": "ATAMA_ONAY", "adet": 2}],
   "logListe": [{"id": 5, "zaman": "2026-11-23 08:20:11", "kullanici": "ALAN\\ornek.yonetici", "adSoyad": "Örnek Yönetici", "islem": "ATAMA_ONAY", "nesne": "talepler", "nesneId": "1", "ayrinti": "TLP-0001: 2 atama"}],
   "denetimListe": [
