@@ -3,6 +3,56 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 64 – Talep No satırı Konum'un üstünde (2026-12-06) — dal `dilim-64-talep-no-konum` (main üzerine)
+- Murat: "📍 Konum" satırının üstüne "📇 Talep No: TLP-2026-0100" gelsin; talep no izin/rapor dışındaki her postada görünsün. 14 saha olayında yapıldı; izin/rapor postalarında talep no yoktur.
+- `042_eposta_talep_no.sql`: 18 şablonun son hâli yeniden yazılır (041 sunucuda eski metinle uygulanmış olabileceğinden yeni göç; 041'deki simge de 📇 yapıldı). İşlem adı bağlantısı da (Dilim 59 düzeltmesi) bu göçle sunucuya ulaşır. Ayarlar'da elle yapılmış şablon değişiklikleri sıfırlanır.
+- Test: SqlTests `Dilim59Tests.Talep_no_satiri_konumun_ustunde_izin_rapor_haric`. SQL 042 SINANMADI (CI sql-test sınar). docs/test-dilim-64.md.
+- Oturum devir notu: yapıldı = SQL+test+belge; yapılacak = CI, PR (main), kullanıcı sınaması.
+### Dilim 63 – Kapsamlı yapı kontrolü ve güvenli temizlik (2026-12-05) — dal `dilim-63-kontrol` (Dilim 62 üzerine)
+- Kontrol raporu: `docs/KONTROL-RAPORU.md` (Dilim 63 bölümü). Tam duman testi 297 tıklama 0 bulgu; yinelenen ad, `dbo` ihlali, `async void`, ölü C#/SQL: 0.
+- Silindi (Murat onayıyla, düşük risk): kullanılmayan CSS sınıfları (`.modal-ust`, `.modal-govde`, `.role-switcher`, `.role-tab-btn`, `.session-pill`); arayüzün çağırmadığı köprü komutları `epostaTurListe`, `epostaTurKaydet`, `logIslemTurleri`, `baglantiBilgi`, `baglantiUnut` (+ kullanılmaz kalan `ConnectionStore.Clear`).
+- Bilerek bırakıldı: eski veri taşıma komutları (`eskiAktar*`, `eskiVeriDenetle`) ve `ping`/`runtime`; ayrıca `EpostaService.TurListe/TurKaydet` ve `SenaryoService.LogIslemTurleri` servis metotları (SQL kapısı/yordam testleri onları kullanıyor). SQL değişmedi.
+- Oturum devir notu: yapıldı = temizlik+belge; yapılacak = CI, PR (#74 sonrası).
+### Dilim 62 – Yazı ölçeği denetimi + SQL yedek kontrol listesi (2026-12-05) — dal `dilim-62-yazi-denetim` (Dilim 61 üzerine)
+- `tools/arayuz_denetim.py` kural 5: `ui-src` altında sabit px/rem/pt `font-size` yazılırsa CI kırılır; `calc(Npx * var(--yk,1))` ya da `var(--fs-…)` kullanılmalı (aksi hâlde Ayarlar › Yazı kapsamı o metni dışarıda bırakır). Şu anki kod temiz.
+- `docs/SQL.md` §8 "Migrasyon öncesi kontrol listesi": yedek, ortam bayrağı, dbo denetimi, sıra, geri dönüş notu (canlı kullanım başladığı için).
+- SQL değişikliği yok; kod davranışı değişmedi.
+- Oturum devir notu: yapıldı = denetim+belge; yapılacak = CI, PR (#73 sonrası).
+### Dilim 61 – Atamada "Hepsi" kutusu + logo boyutu kaydırıcısı (2026-12-05) — dal `dilim-61-hepsini-sec` (Dilim 60 üzerine)
+- Atama paneli gün tablosunun başlığına **Hepsi** kutusu: tüm (dolu olmayan) gün/dilimleri tek tıkla seçer/bırakır; sonra personelin yanındaki "Seçili günlere ata" ile tek seferde atanır.
+- Ayarlar › Görünüm › Logo ve filigran: Filigran koyuluğu ve **boyutu** kaydırıcıları ayrı satıra alındı, geniş (260 px), renkli ve yüzde değeri yanında yazılı (küçük/silik kalıyordu).
+- Test: `ui_senaryo` `atama_hepsi`; docs/test-dilim-61.md. SQL değişikliği yok.
+- Oturum devir notu: yapıldı = arayüz+test+belge; yapılacak = CI, PR (#72 sonrası), kullanıcı sınaması.
+### Dilim 60 – Yazı ayarları tüm alanlara (2026-12-05) — dal `dilim-60-yazi-kapsam` (Dilim 59 üzerine)
+- Ayarlar › Görünüm › Yazı tipi ve boyutu artık **kapsam dışı alan bırakmaz**: Genel, Başlıklar, Tablolar, Formlar, Talep kartları/Atama, Ayarlar ekranı. Her alanın açıklaması hangi ekranları kapsadığını ayrıntılı yazar; Tablo/Form/Talep/Ayar "Genel'i izle" ya da özel boyut/yazı tipi alabilir.
+- Mekanizma: sabit px/rem yazı boyutlarının tümü (381 yer) `calc(N * var(--yk,1))` oldu; alan kökleri `--yk` ölçeğini ayarlar (boyut/14, başlık boyut/22). Grafik (SVG) etiketleri, taşınan izin/takvim modülleri (`.izv/.tkv`) dahil. Öntanımlı görünüm değişmedi (7 sayfada karşılaştırıldı).
+- Bilinçli istisna: TLP kodları ve tarih hücreleri eş aralıklı (monospace) kalır (yazı türünden etkilenmez; boyut değişir). Ayarlar'daki kartta belirtildi.
+- Test: `ui_senaryo` `yazi_kapsam` (tüm alanlarda boyut değişmeyen metin kalmaz); docs/test-dilim-60.md. SQL değişikliği yok.
+- Oturum devir notu: yapıldı = arayüz+test+belge; yapılacak = CI, PR (#71 sonrası), kullanıcı sınaması.
+### Dilim 59 – HASC e-posta şablonları + Uygulama kısayolu (2026-12-05) — dal `dilim-59-eposta-sablon` (Dilim 58 üzerine)
+- Murat'ın verdiği "HASC Görevlendirme – E-posta Bildirim Şablonları" metinlerine göre 18 olayın konu/gövdesi yeniden yazıldı (`041_eposta_sablon.sql`): konu ön eki `HASC Görevlendirme - `, `DURUM:` başlığı, simgeli alan satırları (📍🕣📅📑📡🙋‍♀️👷 …), tarih "30 Kasım - 4 Aralık (5 gün)" biçiminde.
+- Yeni yer tutucular: `{proje_adi}` (Ana › Alt), `{faaliyet}`, `{konum}`, `{tarih_araligi}`, `{saha_personeli}` (atanan, yoksa "(Önerilen)"), `{vekalet_acan}`, `{ret_nedeni}`, `{karar}`, izin (`{izin_sahibi} {izin_turu} {izin_tarih} {izin_kapsami} {izin_aciklama} {isbasi}`), rapor (`{rapor_sahibi} {rapor_tarih} {rapor_dosya} {rapor_aciklama}`), `{uygulama_linki}`. Eski yer tutucular çalışmaya devam eder. İzin/rapor alanları bildirim iletisinin başındaki koddan (IZN-/RPR-) çözülür.
+- **Ayarlar › E-posta › Uygulama kısayolu**: tek merkez bağlantı (`sistem_ayarlari.UYGULAMA_KISAYOL`); tüm postaların "🔗 Uygulama Bağlantısı" satırı buradan gelir (boşsa "-"). Köprü: `epostaKisayol`, `epostaKisayolKaydet` (Yönetici).
+- Not: Şablonlar yeniden yazıldığı için daha önce Ayarlar'dan yapılmış metin değişiklikleri sıfırlanır. Olaya özgü ayrıntılar (ikame/uzatma/erken bitiş/revize/çıkarma) sistem iletisiyle (`{mesaj}`) gelir; "önceki tarih → yeni tarih" gibi yapısal alanlar ayrı bir dilimde eklenebilir. Derin bağlantı (talep numaralı) yok: tek kısayol.
+- Düzeltme (Murat, 6.12.2026; 041 henüz hiçbir sunucuda uygulanmadığından aynı dosyada): (1) postada açık adres yok; her olayda işlem adı bağlantısı `🔗 [Talebi İncele ve Onayla]({uygulama_linki})` (olaya özgü ad); gönderimde `PostaBicim` bunu HTML bağlantıya çevirir (`m.HTMLBody`), adres boş/geçersizse yalnız işlem adı yazılır. (2) Saha talebi olaylarının (14 olay) gövdesine `📋 Talep No: {talep_no}` satırı eklendi (izin/rapor olaylarında talep no yoktur).
+- Test: SqlTests `Dilim59Tests`, `EpostaTaslakTests/EpostaTests` güncellendi; `PostaBicimTests` (SQL'siz); docs/test-dilim-59.md. SQL 041 SINANMADI.
+- Oturum devir notu: yapıldı = SQL+C#+arayüz+test+belge; yapılacak = CI, PR (#70 sonrası), kullanıcı sınaması.
+
+### Dilim 58 – Postada talep numarası düzeltmesi (2026-12-05) — dal `dilim-58-talep-kodu-posta` (Dilim 57 üzerine)
+- Hata (Murat): Proje Sorumlusu yeni görev talebi yapınca postada/bildirimde talep no "TLP-0-0000" çıkıyordu.
+- Neden: talep kodu (yıl+sıra) `trg_talepler_kod` AFTER INSERT tetikleyicisinde atanır; `tr_talep_eposta` aynı INSERT'te ondan önce çalışıp henüz 0 olan kodu (`inserted.kod` ve `{talep_no}`) okuyordu. Etkilenen: olay 1 (onay bekliyor) ve olay 16 (vekâlet) postaları ile "… onayınızı bekliyor" bildirimi.
+- Çözüm (`040_talep_kodu_posta.sql`, tetikleyici sırasından bağımsız): `tr_talep_eposta` INSERT'te posta üretmez; kod atandığı anda (`trg_talepler_kod`'un yil_sira 0→n UPDATE'i) ya da durum ONAY_BEKLIYOR'a geçince (yil_sira>0) üretir. Daha önce gönderilmiş/kuyruktaki postalar düzelmez.
+- Test: SqlTests `Dilim58Tests` (kuyruk ve bildirimde gerçek kod, TLP-0-0000 yok). docs/test-dilim-58.md. SQL 040 SINANMADI (CI sql-test sınar).
+- Oturum devir notu: yapıldı = SQL+test+belge; yapılacak = CI, PR (#68, #69 sonrası), kullanıcı sınaması.
+
+### Dilim 57 – Sol menü düzeni (isteğe bağlı tema ayarı) (2026-12-04) — dal `dilim-57-sol-menu` (Dilim 56 üzerine)
+- Murat: ana menüdeki sekmeler sol menü olarak da seçilebilsin; mevcut tasarım (üst sekmeler) varsayılan kalsın.
+- Ayarlar › Görünüm › **Menü düzeni**: Üstte (varsayılan) / Solda. Tercih bu bilgisayarda saklanır (`ayar.gorunum.menu`).
+- Solda: **Yeni talep** düğmesi menünün en üstünde (Yönetici ve Sorumlu); sekme düğmeleri simgeli, dikey; rozetler ve seçili durum aynı; sayfadaki eski "Yeni talep" düğmesi gizlenir.
+- **Bağlantı kutusu** sol menünün altına yerleşir (sabit; sürükleme/iğne kapalı); menü **daraltılabilir** (yalnız simge; kutu da yalnız durum noktasına küçülür). Daraltma tercihi saklanır (`menuDar`).
+- Veritabanı/köprü değişikliği yok. Test: UI senaryosu `sol_menu`. docs/test-dilim-57.md.
+- Oturum devir notu: yapıldı = kod+test+belge; yapılacak = CI, PR (Dilim 56 birleşince), kullanıcı sınaması.
+
 ### Dilim 56 – Rapor postası/göstergesi, her değişiklikte ikame, ayarlar veritabanında (2026-12-04) — dal `dilim-56-eposta-ikame-ayar`
 - Migrasyon `039_dilim56.sql`: e-posta olay 17 (rapor onay bekliyor → Yöneticiler) ve 18 (rapor onaylandı/reddedildi → rapor sahibi); metinler Ayarlar › E-posta'dan düzenlenir.
 - `sp_sayaclar.rapor_onay`: Yönetici'ye bekleyen rapor sayısı; İzin menü rozeti ve ana ekran kutusu "İzin / Rapor Onayları" (izin + rapor).

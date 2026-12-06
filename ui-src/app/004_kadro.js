@@ -1,9 +1,9 @@
 // Merkez Yönetici sayfası: Kadro. (Bölüm–rol eşleştirme ve kişi istisnaları: 004_yetki.js, Dilim 20.)
 async function kadroSayfa() {
   const sayilar = h('div', { class: 'sayilar' });
-  const son = h('div', { style: 'color:var(--soluk);font-size:13px' });
+  const son = h('div', { style: 'color:var(--soluk);font-size:calc(13px * var(--yk,1))' });
   const tablo = h('tbody'); const arama = h('input', { type: 'search', placeholder: 'Ara (ad, sicil, bölüm, hesap)', 'aria-label': 'Ara' });
-  const sayac = h('span', { style: 'color:var(--soluk);font-size:13px' });
+  const sayac = h('span', { style: 'color:var(--soluk);font-size:calc(13px * var(--yk,1))' });
   let veri = [];
   const sayiKutu = (d, a) => h('div', { class: 'sayi' }, h('b', null, d ?? '-'), h('span', null, a));
   function ciz() {

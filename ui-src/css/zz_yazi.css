@@ -1,0 +1,14 @@
+/* Yazı ayarları kapsamı (Dilim 60): Ayarlar › Görünüm › Yazı tipi ve boyutu.
+   --yk-<alan> = seçilen punto / alanın varsayılanı (varsayılanda 1); tüm sabit punto değerleri calc(Npx * var(--yk,1)) olarak yazılır, böylece
+   her alan kendi kapsamındaki bütün metni (rozet, alt yazı, düğme, tablo hücresi, modal dahil) birlikte ölçekler. Yazı tipi --ff-<alan> ile gelir. */
+:root{--yk:1;--yk-genel:1;--yk-baslik:1;--yk-tablo:1;--yk-form:1;--yk-talep:1;--yk-ayar:1;--fs-tablo:inherit;--fs-form:inherit;--fs-talep:inherit;--fs-ayar:inherit}
+body{--yk:var(--yk-genel,1)}
+h1,h2,h3,h4{--yk:var(--yk-baslik,1);font-family:var(--ff-baslik,inherit)}
+h2{font-size:calc(21px * var(--yk,1))}
+h3{font-size:calc(16.4px * var(--yk,1))}
+h4{font-size:calc(14px * var(--yk,1))}
+table{--yk:var(--yk-tablo,1);font-size:var(--fs-tablo,inherit);font-family:var(--ff-tablo,inherit)}
+input,select,textarea{--yk:var(--yk-form,1);font-size:var(--fs-form,inherit);font-family:var(--ff-form,inherit)}
+.tk,.atama-kok{--yk:var(--yk-talep,1);font-size:var(--fs-talep,inherit);font-family:var(--ff-talep,inherit)}
+.ayar-kok{--yk:var(--yk-ayar,1);font-size:var(--fs-ayar,inherit);font-family:var(--ff-ayar,inherit)}
+button,summary,label{font-family:inherit}

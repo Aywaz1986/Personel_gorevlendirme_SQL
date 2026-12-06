@@ -189,6 +189,30 @@ Bkz. CHANGELOG Dilim 46. Ağ klasöründen açılan exe, TLS el sıkışması za
 ## Dilim 47 – Vekâlet yetkisi, kişi bazlı hariç tutma, bağlantı kutusu (Murat 2.12.2026)
 Bkz. CHANGELOG Dilim 47. SQL 030/031 gerçek sunucuda sınanmadı.
 
+## Dilim 64 – Talep No Konum'un üstünde (Murat 6.12.2026)
+Bkz. CHANGELOG Dilim 64.
+
+## Dilim 63 – Kapsamlı kontrol, temizlik (5.12.2026)
+Bkz. CHANGELOG Dilim 63 ve KONTROL-RAPORU.
+
+## Dilim 62 – Yazı ölçeği denetimi, SQL yedek listesi (5.12.2026)
+Bkz. CHANGELOG Dilim 62.
+
+## Dilim 61 – Atamada Hepsi kutusu, logo kaydırıcısı (Murat 5.12.2026)
+Bkz. CHANGELOG Dilim 61.
+
+## Dilim 60 – Yazı ayarları tüm alanlara (Murat 5.12.2026)
+Bkz. CHANGELOG Dilim 60: 6 yazı alanı, `--yk` ölçeği, kapsam dışı kalan yer yok.
+
+## Dilim 59 – HASC e-posta şablonları (Murat 5.12.2026)
+Bkz. CHANGELOG Dilim 59: 18 şablon, yeni yer tutucular, Ayarlar › E-posta › Uygulama kısayolu.
+
+## Dilim 58 – Postada talep numarası (Murat 5.12.2026)
+Bkz. CHANGELOG Dilim 58: TLP-0-0000 hatası, tetikleyici sırası + canlı kod okuma.
+
+## Dilim 57 – Sol menü düzeni (Murat 4.12.2026)
+Bkz. CHANGELOG Dilim 57: Ayarlar › Görünüm › Menü düzeni (Üstte/Solda), daraltma, Yeni talep en üstte, bağlantı kutusu menü altında.
+
 ## Dilim 56 – Posta, gösterge, ikame, ayar (Murat 4.12.2026)
 Bkz. CHANGELOG Dilim 56: rapor postaları (olay 17/18), rapor göstergesi, her çıkarmada ikame, konum/logo veritabanında + filigran boyutu.
 

@@ -76,7 +76,7 @@ async function yetkiSayfa() {
         h('td', null, h('div', { class: 'yt-ad' }, i.adiSoyadi || '-'), h('div', { class: 'yt-alt' }, h('span', null, 'Sicil: ', h('b', null, i.sicilNo || '-')), ' • ', h('span', { class: 'yt-win' }, i.hesap))),
         h('td', null, h('span', { class: 'yt-pill', title: 'Özlük kadrosundan salt okunur gelir' }, '🏢 ' + ((k && k.bolum) || '-'))),
         h('td', null, h('div', { class: 'yt-rozetler' }, r.map(rolRozet), i.saha && i.sahaListede === false ? h('span', { class: 'yt-rb', title: 'Saha ekranlarını kullanır; saha personeli listelerinde görünmez ve göreve atanamaz' }, '⊘ Listede değil') : null, r.length > 1 ? h('span', { class: 'yt-rb coklu', title: 'Birden fazla rolü olduğu için üst menüde görünüm geçişi açılır' }, '⇄ Üst Menü Görünüm Geçişi') : null)),
-        h('td', { style: 'max-width:300px;font-size:12px;color:var(--soluk)' }, i.aciklama || h('i', null, 'Gerekçe girilmemiş')),
+        h('td', { style: 'max-width:300px;font-size:calc(12px * var(--yk,1));color:var(--soluk)' }, i.aciklama || h('i', null, 'Gerekçe girilmemiş')),
         h('td', null, h('div', { class: 'yt-durum' }, h('button', { type: 'button', class: 'yt-tog ' + (i.aktif ? 'ak' : 'pa'), title: 'Aktif / Pasif durumunu değiştir',
           onclick: () => istCagir('istisnaKaydet', { hesap: i.hesap, sicilNo: i.sicilNo, yonetici: i.yonetici, sorumlu: i.sorumlu, saha: i.saha, sahaListede: i.sahaListede !== false, aktif: !i.aktif, aciklama: i.aciklama }, i.aktif ? 'Yetki kaydı pasife alındı.' : 'Yetki kaydı aktifleştirildi.', i.yonetici) }, i.aktif ? '● Aktif' : '○ Pasif'),
           son ? h('span', { class: 'yt-kilit' }, '🔒 Son Yönetici') : null)),
@@ -121,12 +121,12 @@ async function yetkiSayfa() {
         h('td', null, h('button', { type: 'button', class: 'yt-kisi', onclick: () => { D.acik = acik ? null : x.bolum; ciz(); } }, '👥 ' + x.kisi + ' Personel ' + (acik ? '▴' : '▾'))),
         h('td', null, h('div', { class: 'yt-seg', role: 'group', 'aria-label': x.bolum + ' rol seçimi' }, [['SORUMLU', '📋 Proje Sorumlusu', 'sor'], ['SAHA', '👷 Saha Personeli', 'sah'], ['DISI', '🚫 Kapsam Dışı (Erişimsiz)', 'dis']].map(([k, a, c]) =>
           h('button', { type: 'button', class: rol === k ? 'sec ' + c : '', onclick: () => { if (kayitliRol(x.bolum) === k) D.hazir.delete(x.bolum); else D.hazir.set(x.bolum, k); ciz(); } }, a)))),
-        h('td', { style: 'max-width:330px;font-size:12px;color:var(--soluk)' }, YT_OZET[rol]),
+        h('td', { style: 'max-width:330px;font-size:calc(12px * var(--yk,1));color:var(--soluk)' }, YT_OZET[rol]),
         h('td', { style: 'white-space:nowrap' }, taslak ? h('div', { class: 'yt-win', style: 'color:var(--uyari)' }, 'Kaydedilmedi') : [h('div', { class: 'yt-win' }, x.sonKullanici || '—'), h('div', { class: 'yt-alt' }, x.sonZaman ? tarih(x.sonZaman) : (bek ? 'Özlükten yeni okundu' : '—'))]));
       if (!acik) return [sat];
       const ac = h('tr', { class: 'yt-acik' }, h('td', { colspan: '5' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' }, h('b', null, '👥 ' + x.bolum + ' — Aktif Özlük Personel Listesi (' + kis.length + ' Kişi)'), h('div', { class: 'satir' }, haricToplu(kis, rol), h('button', { type: 'button', class: 'hv-b', onclick: () => { D.acik = null; ciz(); } }, 'Listeyi Daralt ▴'))),
         h('div', { class: 'yt-mini' }, kis.slice(0, 80).map((k) => { const i = istDe(k); return h('div', { class: 'yt-mk' }, h('div', { class: 'satir', style: 'justify-content:space-between' }, h('b', null, k.adiSoyadi), h('span', { class: 'yt-alt' }, 'Sicil: ' + k.sicilNo)), h('div', { class: 'yt-win' }, k.kullaniciAdi || '—'), h('div', { class: 'yt-alt' + (k.eposta ? '' : ' yt-epyok') }, k.eposta ? '✉ ' + k.eposta : '✉ E-posta adresi yok (Özlük)'),
-          i ? h('span', { class: 'yt-rb coklu', style: 'font-size:11px' }, '⚡ Bölüm 1 İstisnası Aktif (' + istRoller(i).map((r) => YT_ROL_AD[r]).join(' + ') + ')') : h('span', { class: 'yt-alt' }, haricMi(k) ? '🚫 Bölüm rolünden hariç tutuldu' : 'Bölüm varsayılan rolünü kullanır'), haricKutu(k, rol, !!i)); }),
+          i ? h('span', { class: 'yt-rb coklu', style: 'font-size:calc(11px * var(--yk,1))' }, '⚡ Bölüm 1 İstisnası Aktif (' + istRoller(i).map((r) => YT_ROL_AD[r]).join(' + ') + ')') : h('span', { class: 'yt-alt' }, haricMi(k) ? '🚫 Bölüm rolünden hariç tutuldu' : 'Bölüm varsayılan rolünü kullanır'), haricKutu(k, rol, !!i)); }),
           kis.length > 80 ? h('div', { class: 'yt-alt' }, '… ve ' + (kis.length - 80) + ' kişi daha (aramak için Kadro listesini kullanın)') : null)));
       return [sat, ac];
     }) : [h('tr', null, h('td', { colspan: '5', style: 'text-align:center;padding:26px;color:var(--soluk)' }, 'Seçili filtreye uygun Özlük bölümü bulunamadı.'))];
@@ -139,7 +139,7 @@ async function yetkiSayfa() {
       bekleyen.length ? h('div', { class: 'yt-bant uyari', role: 'status' }, h('div', null, '⚠️ ', h('b', null, 'Eşleşme bekleyen Özlük bölümü: '), bekleyen.map((b) => b.bolum + ' (' + b.kisi + ' personel)').join(', '), ' — bu bölümlerdeki kişiler (istisnası yoksa) hiçbir şey göremez. Lütfen rol ataması yapın.'),
         h('button', { type: 'button', class: 'hv-b', onclick: () => { D.f2 = 'BEKLIYOR'; ciz(); } }, 'Bekleyen Bölümü Göster')) : null,
       h('div', { class: 'yt-fb' }, h('div', { class: 'hv-seg' }, pil('TUMU', 'Tümü (' + D.esl.length + ')'), pil('BEKLIYOR', 'Eşleşme Bekleyenler (' + bekleyen.length + ')'), pil('SORUMLU', 'Proje Sorumlusu'), pil('SAHA', 'Saha Personeli'), pil('DISI', 'Kapsam Dışı')),
-        h('span', { class: 'alt', style: 'font-size:12px;font-weight:600' }, '💡 Bölüm personelini görmek için "👥 Personel ▾" düğmesine basın.')),
+        h('span', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1));font-weight:600' }, '💡 Bölüm personelini görmek için "👥 Personel ▾" düğmesine basın.')),
       h('div', { class: 'kaydir' }, h('table', { class: 'yt-tablo' }, h('thead', null, h('tr', null, ['Özlük Bölüm Adı', 'Bölüm Personelleri', 'Varsayılan Sistem Rolü', 'Açılış Ekranı & Yetki Özeti', 'Son Güncelleme'].map((x) => h('th', null, x)))), h('tbody', null, satirlar))));
   }
   async function kaydet2() {
@@ -235,8 +235,8 @@ async function yetkiSayfa() {
   function ciz() {
     const y = window.scrollY;
     kap.replaceChildren(
-      h('section', { class: 'hz-bas-kart' }, h('span', { class: 'hz-ikon', 'aria-hidden': 'true' }, '🛡️'), h('div', { style: 'min-width:0' }, h('h1', { style: 'margin:0;font-size:20px' }, 'Kullanıcı Yetki Yönetimi'),
-        h('div', { class: 'alt', style: 'font-size:12px' }, 'Yetkilendirme & Özlük Rol Eşleştirme Merkezi • Kişi bazlı istisna her zaman bölüm kuralının önündedir')), h('span', { style: 'flex:1' }), h('button', { type: 'button', onclick: () => simulator() }, '🔍 Etkin Yetki Test Et')),
+      h('section', { class: 'hz-bas-kart' }, h('span', { class: 'hz-ikon', 'aria-hidden': 'true' }, '🛡️'), h('div', { style: 'min-width:0' }, h('h1', { style: 'margin:0;font-size:calc(20px * var(--yk,1))' }, 'Kullanıcı Yetki Yönetimi'),
+        h('div', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1))' }, 'Yetkilendirme & Özlük Rol Eşleştirme Merkezi • Kişi bazlı istisna her zaman bölüm kuralının önündedir')), h('span', { style: 'flex:1' }), h('button', { type: 'button', onclick: () => simulator() }, '🔍 Etkin Yetki Test Et')),
       kpi(), bolum1(), bolum2());
     window.scrollTo(0, y);
   }

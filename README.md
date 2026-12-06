@@ -57,6 +57,14 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 48 | **Otomatik e-posta bildirimleri**: Özlük'ten adres, bildirimden kuyruk, işlemi yapanın Outlook'u ile gönderim, tür bazında açma/kapama | kodlandı, CI bekliyor |
 | 50 | **Yetki düşürme**: yönetici olarak açılan exe normal yetkiyle yeniden başlar (Outlook ile uyum) | kodlandı, CI bekliyor |
 | 56 | **Rapor postası + göstergesi, her çıkarmada ikame, konum/logo veritabanında (filigran boyutu)** | kodlandı, CI bekliyor |
+| 57 | **Sol menü düzeni** (Ayarlar › Görünüm, isteğe bağlı), daraltma, Yeni talep en üstte, bağlantı kutusu menü altında | kodlandı, CI bekliyor |
+| 58 | **Postada talep numarası düzeltmesi** (TLP-0-0000 → gerçek kod) | kodlandı, CI bekliyor |
+| 64 | **Talep No satırı Konum'un üstünde** (izin/rapor hariç tüm postalar; SQL 042) | kodlandı, CI bekliyor |
+| 63 | **Kapsamlı yapı kontrolü** + güvenli temizlik (ölü CSS, arayüzün çağırmadığı 5 köprü komutu) | kodlandı, CI bekliyor |
+| 62 | **Yazı ölçeği denetimi** (CI) + SQL migrasyon öncesi kontrol listesi | kodlandı, CI bekliyor |
+| 61 | **Atamada "Hepsi" kutusu** (tüm günleri tek tıkla seç) + logo boyutu kaydırıcısı belirginleştirildi | kodlandı, CI bekliyor |
+| 60 | **Yazı ayarları tüm alanlara** (genel, başlık, tablo, form, talep, ayar; kapsam dışı yok) | kodlandı, CI bekliyor |
+| 59 | **HASC e-posta şablonları** (18 olay) + Ayarlar › E-posta › Uygulama kısayolu | kodlandı, CI bekliyor |
 | 55 | **Rapor yönetici onayı**: saha raporu onay bekler, onayda tarih düzeltme, ret | kodlandı, CI bekliyor |
 | 54 | **Düzeltmeler**: revizede sorumlu devri, ikame düşmesi, sabit logo/bağlantı kutusu, revize formu kaybı | kodlandı, CI bekliyor |
 | 53 | **Vekâleten talepte posta**: vekâleten onaya gönderilen talepte proje sorumlusuna ve vekâleten açana posta (olay 16) | kodlandı, CI bekliyor |

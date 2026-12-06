@@ -15,12 +15,12 @@ function bilgiEkrani(durum, mesaj) {
     : durum === 'yetkisiz' ? 'Windows hesabınız bu uygulamada tanımlı değil. Erişim için yöneticinize başvurun.'
     : 'Sunucuya şu an ulaşılamıyor. Biraz sonra yeniden deneyin; sorun sürerse yöneticinize başvurun.';
   goster(h('div', { class: 'tam' }, h('div', { class: 'kutu' },
-    h('h1', { style: 'font-size:20px;margin:0' }, baslik),
+    h('h1', { style: 'font-size:calc(20px * var(--yk,1));margin:0' }, baslik),
     h('p', { style: 'margin:0;color:var(--soluk)' }, aciklama),
     mesaj && durum !== 'yok' ? h('div', { class: 'mesaj kotu', style: 'text-align:left;white-space:pre-wrap;width:100%;box-sizing:border-box' }, mesaj) : null,
     durum === 'yok' ? null : h('button', { class: 'ana', onclick: () => otoBaglan() }, 'Yeniden dene'),
     durum === 'baglanamadi' ? taniKutusu() : null,
-    h('p', { style: 'margin:6px 0 0;font-size:11px' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(durum === 'yok' ? '' : mesaj); } }, 'Yönetici: bağlantı ayarları')))));
+    h('p', { style: 'margin:6px 0 0;font-size:calc(11px * var(--yk,1))' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(durum === 'yok' ? '' : mesaj); } }, 'Yönetici: bağlantı ayarları')))));
 }
 
 // Bağlantı formu: yalnızca yönetici bağlantısı (bilgi ekranındaki bağlantı) ya da pencereden "Bağlantıyı değiştir" ile açılır.
@@ -60,7 +60,7 @@ function baglantiFormu(hataMetni) {
     Kopru.cagir('varsayilanBaglantiDurum', {}).then((d) => { bilgi.textContent = d.mevcut ? 'Bu bilgisayarın varsayılan bağlantısı: ' + d.sunucu + ' / ' + d.veritabani + ' (' + d.yol + ')' : 'Bu bilgisayarda varsayılan bağlantı dosyası yok.'; bilgi.hidden = false; }).catch(() => { /* durum okunamazsa form yine çalışır */ });
   }
   goster(h('div', { class: 'tam' }, h('div', { class: 'kutu', style: 'text-align:left;justify-items:stretch' },
-    h('h1', { style: 'font-size:20px;margin:0' }, 'Personel Görevlendirme'),
+    h('h1', { style: 'font-size:calc(20px * var(--yk,1));margin:0' }, 'Personel Görevlendirme'),
     h('p', { class: 'alt', style: 'margin:0;color:var(--soluk)' }, 'SQL Server bağlantısı (Windows kimliğiyle). Yetkiniz Windows hesabınızdan belirlenir.'),
     h('label', null, 'Sunucu', sunucu), h('label', null, 'Veritabanı', db),
     h('label', { class: 'onay' }, sif, ' Şifreli bağlantı'), h('label', { class: 'onay' }, guv, ' Sertifikaya güven'),
@@ -117,6 +117,7 @@ function baglantiPenceresi() {
   const iglendi = () => !y || lsOku('gorev_pencere_pin') === '1' || (lsOku('gorev_pencere_pin') === null && !!orgK());
   const gecerli = () => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
   const konum = () => {
+    if (el.classList.contains('yanda')) { el.style.cssText = ''; el.classList.remove('tasindi', 'olcu'); return; }   // sol menüde sabit, menünün altında (Dilim 57)
     const p = etkin();
     if (!p) { el.style.left = el.style.top = el.style.bottom = el.style.width = el.style.height = ''; el.classList.remove('tasindi', 'olcu'); return; }
     const [x, yy] = klemp(p.x, p.y);
@@ -134,6 +135,12 @@ function baglantiPenceresi() {
   };
   const yerles = () => { durum(); konum(); };
   yerles(); if (!y) pin.style.display = 'none';
+  // Sol menü (Dilim 57): menü düzeni "Solda" ise kutu menünün altına (#yanAlt) taşınır; kabukCiz her çizimde 'menuYer' gönderir.
+  el.addEventListener('menuYer', () => {
+    const yn = document.getElementById('yanAlt');
+    if (yn) { yn.prepend(el); el.classList.add('yanda'); el.classList.remove('tasindi', 'olcu'); el.style.cssText = ''; }
+    else { if (el.parentNode !== document.body) document.body.append(el); el.classList.remove('yanda'); yerles(); }
+  });
 
   pin.onclick = async (e) => {
     e.stopPropagation();
@@ -170,7 +177,7 @@ function baglantiPenceresi() {
   let s = null;
   const hd = el.querySelector('.h');
   hd.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button') || e.button || iglendi()) return;
+    if (e.target.closest('button') || e.button || iglendi() || el.classList.contains('yanda')) return;
     const r = el.getBoundingClientRect();
     s = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
     hd.setPointerCapture && hd.setPointerCapture(e.pointerId);
@@ -195,7 +202,7 @@ function baglantiPenceresi() {
   let rs = null;
   el.querySelectorAll('.rz').forEach((hh) => {
     hh.addEventListener('pointerdown', (e) => {
-      if (e.button || iglendi()) return;
+      if (e.button || iglendi() || el.classList.contains('yanda')) return;
       e.stopPropagation(); e.preventDefault();
       rs = { d: hh.dataset.d, x: e.clientX, y: e.clientY, g: gecerli() };
       hh.setPointerCapture && hh.setPointerCapture(e.pointerId); el.classList.add('suruk');
@@ -233,7 +240,7 @@ function taniKutusu() {
     try {
       const t = await Kopru.cagir('baglantiTani');
       const metin = t.metin || 'Tanı bilgisi yok (bağlantı denemesi yapılmadı).';
-      const alan = h('textarea', { id: 'tani-metin', readonly: true, rows: 12, style: 'width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:11px' });
+      const alan = h('textarea', { id: 'tani-metin', readonly: true, rows: 12, style: 'width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:calc(11px * var(--yk,1))' });
       alan.value = metin;
       const kopya = h('button', { type: 'button', id: 'tani-kopya', onclick: async () => {
         try { await navigator.clipboard.writeText(metin); } catch (e) { alan.select(); document.execCommand('copy'); }

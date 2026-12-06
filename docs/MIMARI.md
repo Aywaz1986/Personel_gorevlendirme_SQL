@@ -157,6 +157,21 @@ Bildirim türleri 16 olaya eşlenir (16 = vekâleten talep: `tr_talep_eposta` `a
 ## Otomatik e-posta (Dilim 48)
 Akış: bildirim (`gorev.bildirimler`) → tetik `tr_bildirim_eposta` → `gorev.eposta_kuyrugu` (`gonderen = ORIGINAL_LOGIN()` = işlemi yapan) → o kişinin uygulaması (`MainForm` 15 sn zamanlayıcısı) `sp_eposta_al` ile kendi satırlarını alır, `OutlookGonderici` (COM, geç bağlama, STA) ile gönderir, `sp_eposta_sonuc` ile sonucu yazar. Alıcı adresi `gorev.personel.eposta` (Özlük `e_mail_int`, yoksa `e_mail`; kadro eşitlemeyle gelir). Kişinin kendi işlemi için kendine posta üretilmez. Tür bazında ayar `eposta_tur_ayar`, genel anahtar `sistem_ayarlari.EPOSTA_BILDIRIM`. Outlook ile uygulama aynı yetki düzeyinde olmalıdır (yönetici + normal karışımı 0x80080005 verir; kalıcı hata sayılır). Takılan satır 10 dk sonra yeniden sıraya girer; 5 denemeden sonra HATA; Yönetici `sp_eposta_ustlen` ile kendi bilgisayarına alabilir.
 
+## Dilim 62 notu
+- `arayuz_denetim.py` sabit px/rem `font-size` yazımını hata sayar (Dilim 60 ölçeği korunur). İstisna gerekirse `var(--fs-…)` kullan; denetimi gevşetme.
+
+## Dilim 60 notu
+- Yazı ölçeği: her px/rem yazı boyutu `calc(N * var(--yk,1))`. `--yk` alan köklerinde (body, h1–h4, table, input/select/textarea, `.tk/.atama-kok`, `.ayar-kok`) `--yk-<alan>` değerine ayarlanır (`css/zz_yazi.css`); `gorunumUygula` `--fs-<alan>`, `--ff-<alan>`, `--yk-<alan>` yazar. `--k` renk değişkenidir, ölçek için kullanılmaz. Yeni CSS'te yazı boyutunu daima `calc(Npx * var(--yk,1))` yaz. Mono (`--ff-mono`) bilerek ayrı.
+
+## Dilim 59 notu
+- `sp_eposta_uret` yer tutucu zinciri: yapısal alanlar önce, kullanıcı kaynaklı metinler (`{ret_nedeni}`, `{izin_aciklama}`, `{rapor_aciklama}`, `{mesaj}`, `{alici_adi}`) en dışta uygulanır; içlerindeki `{...}` dönüşmez. İzin/rapor alanları bildirim iletisinin ilk sözcüğündeki koddan (IZN-/RPR-) çözülür. Uygulama bağlantısı `sistem_ayarlari.UYGULAMA_KISAYOL` (tek merkez).
+
+## Dilim 58 notu
+- `gorev.talepler` kodu (`kod` = yıl + yıl_sira) INSERT sonrası `trg_talepler_kod` ile atanır; AFTER INSERT tetikleyici sırası belirsiz olduğundan `tr_talep_eposta` INSERT satırında posta üretmez, kod atanınca (yil_sira 0→n UPDATE'i, iç içe tetikleyici) ya da durum ONAY_BEKLIYOR'a geçince üretir. Sunucuda iç içe tetikleyici (NESTED_TRIGGERS) kapatılmamalı.
+
+## Dilim 57 notu
+- Menü düzeni yalnız arayüz tercihidir (`ayar.gorunum.menu` 'ust'|'sol', `menuDar`; yerel). `kabukCiz` aynı `nav.sekmeler` düğmelerini sol modda `aside.yanmenu` içine koyar (sayaç/rozet kodu değişmez); bağlantı kutusu `menuYer` olayıyla `#yanAlt` içine taşınır, `kabukCiz` başında gövdeye geri alınır (goster() eski menüyü sildiği için).
+
 ## Dilim 56 notu
 - Arayüz ayarları (bağlantı kutusu konumu `pencere`, kurum logosu `logo`) `gorev.arayuz_ayar` tablosunda (JSON, anahtar başına tek satır); okuma `sp_arayuz_ayar_oku` (kayıtlı herkes), yazma `sp_arayuz_ayar_yaz` (Yönetici). Dosya (`baglanti.json`) yalnız bağlantı bilgisini taşır.
 - `fn_ikame_bekleyenler` CIKARILDI atamaları da (başka göreve atama, Yönetici çıkarması, izin nedeniyle çıkarma) listeler; bunlar için ikame ONAY_BEKLIYOR taleplerde de çalışır.

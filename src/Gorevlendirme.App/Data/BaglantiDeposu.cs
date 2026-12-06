@@ -28,10 +28,6 @@ public static class ConnectionStore
         catch { return null; }
     }
 
-    public static void Clear()
-    {
-        try { if (File.Exists(FilePath)) File.Delete(FilePath); } catch { /* silinemezse sorun değil */ }
-    }
 }
 
 /// <summary>

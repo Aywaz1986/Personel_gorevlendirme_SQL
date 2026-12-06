@@ -129,7 +129,7 @@ async function analizSayfa() {
     const sol = E('div', 'yatay-grafik-liste', agac.map((p) => {
       const x = ms.get(p.ad) || { merkez: 0, saha: 0 }, t = (x.merkez + x.saha) || 1, olcek = (p.adamGun / enYuksek) * 100;
       const mg = (x.merkez / t) * olcek, sg = (x.saha / t) * olcek;
-      const sat = E('div', 'yg-satir', E('div', 'yg-ust', h('strong', null, p.ad), h('span', { class: 'mono', style: 'font-size:11.5px' }, sayi(p.adamGun) + ' ag (%' + sayi((p.adamGun / toplam) * 100) + ')')),
+      const sat = E('div', 'yg-satir', E('div', 'yg-ust', h('strong', null, p.ad), h('span', { class: 'mono', style: 'font-size:calc(11.5px * var(--yk,1))' }, sayi(p.adamGun) + ' ag (%' + sayi((p.adamGun / toplam) * 100) + ')')),
         E('div', 'yg-cubuk', h('div', { class: 'yg-merkez', style: 'width:' + mg.toFixed(1) + '%' }, mg > 15 ? sayi(x.merkez) + ' Merkez' : ''), h('div', { class: 'yg-saha', style: 'width:' + sg.toFixed(1) + '%' }, sg > 15 ? sayi(x.saha) + ' Saha' : '')));
       ipucuAyar(sat, () => [h('strong', null, p.ad), h('br'), 'Toplam: ' + sayi(p.adamGun) + ' ag', h('br'), '🏢 Merkez: ' + sayi(x.merkez) + ' ag', h('br'), '🛰️ Dış saha: ' + sayi(x.saha) + ' ag']);
       return sat;
@@ -142,19 +142,19 @@ async function analizSayfa() {
     const ns = 'http://www.w3.org/2000/svg';
     const sv = (tag, a, t) => { const e = document.createElementNS(ns, tag); Object.entries(a || {}).forEach(([k, v]) => e.setAttribute(k, v)); if (t != null) e.textContent = t; return e; };
     const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'En yoğun efor kalemleri' }); svg.style.cssText = 'min-width:420px;height:auto;display:block';
-    for (let i = 0; i <= 4; i++) { const v = (mx / 4) * i, y = pT + ch - (v / mx) * ch; svg.append(sv('line', { x1: pL, y1: y, x2: W - pR, y2: y, stroke: 'var(--cizgi)', 'stroke-dasharray': '3 3' }), sv('text', { x: pL - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--soluk)', 'font-size': 10, 'font-weight': 700 }, String(Math.round(v)))); }
+    for (let i = 0; i <= 4; i++) { const v = (mx / 4) * i, y = pT + ch - (v / mx) * ch; svg.append(sv('line', { x1: pL, y1: y, x2: W - pR, y2: y, stroke: 'var(--cizgi)', 'stroke-dasharray': '3 3' }), sv('text', { x: pL - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--soluk)', style: 'font-size:calc(10px * var(--yk,1))', 'font-weight': 700 }, String(Math.round(v)))); }
     kalem.forEach((it, i) => {
       const xm = pL + adim * i + adim / 2, bw = Math.min(34, adim * 0.54), bh = (it.deger / mx) * ch, y = pT + ch - bh;
       const g = sv('g', { style: 'cursor:pointer' });
-      g.append(sv('rect', { x: xm - bw / 2, y, width: bw, height: bh, rx: 5, fill: 'var(--vurgu)' }), sv('text', { x: xm, y: y - 5, 'text-anchor': 'middle', fill: 'var(--yazi)', 'font-size': 10.5, 'font-weight': 800 }, sayi(it.deger)),
-        sv('text', { x: xm, y: H - 22, 'text-anchor': 'middle', fill: 'var(--yazi)', 'font-size': 10, 'font-weight': 700 }, it.et.length > 13 ? it.et.slice(0, 12) + '…' : it.et), sv('text', { x: xm, y: H - 9, 'text-anchor': 'middle', fill: 'var(--soluk)', 'font-size': 9 }, (it.alt || '').slice(0, 14)));
+      g.append(sv('rect', { x: xm - bw / 2, y, width: bw, height: bh, rx: 5, fill: 'var(--vurgu)' }), sv('text', { x: xm, y: y - 5, 'text-anchor': 'middle', fill: 'var(--yazi)', style: 'font-size:calc(10.5px * var(--yk,1))', 'font-weight': 800 }, sayi(it.deger)),
+        sv('text', { x: xm, y: H - 22, 'text-anchor': 'middle', fill: 'var(--yazi)', style: 'font-size:calc(10px * var(--yk,1))', 'font-weight': 700 }, it.et.length > 13 ? it.et.slice(0, 12) + '…' : it.et), sv('text', { x: xm, y: H - 9, 'text-anchor': 'middle', fill: 'var(--soluk)', style: 'font-size:calc(9px * var(--yk,1))' }, (it.alt || '').slice(0, 14)));
       ipucuAyar(g, () => [h('strong', null, it.et), h('br'), it.alt, h('br'), 'Efor: ' + sayi(it.deger) + ' adam-gün', h('br'), it.ek]);
       svg.append(g);
     });
     const mod = (k, ad) => h('button', { type: 'button', class: 'btn kucuk' + (d.sagMod === k ? ' aktif-donem' : ''), onclick: () => { d.sagMod = k; ciz(); } }, ad);
     return E('section', 'kart',
       E('div', 'grafik-panel-ust', h('button', { type: 'button', class: 'grafik-ac-btn', onclick: () => { d.panelAcik = !d.panelAcik; ciz(); } }, h('span', null, d.panelAcik ? '▾' : '▸'), h('span', null, 'Görsel efor ve kapasite dağılımı')),
-        h('span', { style: 'font-size:11.5px;color:var(--soluk)' }, 'Merkez – dış saha yük dağılımı ve en yoğun efor kalemleri (yerleşke adında Merkez/Gölbaşı geçenler Merkez sayılır)')),
+        h('span', { style: 'font-size:calc(11.5px * var(--yk,1));color:var(--soluk)' }, 'Merkez – dış saha yük dağılımı ve en yoğun efor kalemleri (yerleşke adında Merkez/Gölbaşı geçenler Merkez sayılır)')),
       d.panelAcik ? E('div', 'grafik-izgara',
         E('div', 'grafik-kutu', E('div', 'gk-baslik', h('span', null, 'Ana proje bazlı Merkez ve dış saha'), E('div', 'lejant-satir', E('span', 'lejant-og', h('span', { class: 'lejant-kare', style: 'background:var(--vurgu)' }), 'Merkez'), E('span', 'lejant-og', h('span', { class: 'lejant-kare', style: 'background:#d97706' }), 'Dış saha'))), agac.length ? sol : h('div', { class: 'alt' }, 'Bu dönemde atama yok.')),
         E('div', 'grafik-kutu', E('div', 'gk-baslik', h('span', null, 'En yoğun efor kalemleri (adam-gün)'), E('div', 'satir', mod('FAALIYET', 'Alt proje / faaliyet'), mod('PERSONEL', 'Personel'))), kalem.length ? h('div', { style: 'width:100%;overflow-x:auto' }, svg) : h('div', { class: 'alt' }, 'Bu dönemde atama yok.'))) : null);
@@ -187,9 +187,9 @@ async function analizSayfa() {
   const sirala = (liste, tablo) => { const { s, y } = d.sira[tablo]; return liste.sort((a, b) => { const x = a[s], z = b[s], c = typeof x === 'number' ? x - z : String(x == null ? '' : x).localeCompare(String(z == null ? '' : z), 'tr'); return y === 'asc' ? c : -c; }); };
   const suz = (liste, tablo) => Object.entries(d.filtre[tablo]).reduce((l, [k, v]) => l.filter((r) => v.includes(String(r[k] == null ? '' : r[k]))), liste);
   const tarihAralik = (a, b) => (a ? takvimTarihYaz(a) : '-') + ' → ' + (b ? takvimTarihYaz(b) : '-');
-  const payHucre = (pay, sol) => h('td', null, E('div', 'pay-cubuk-sar', E('div', 'pay-iz', h('div', { class: 'pay-dolgu', style: 'width:' + Math.min(100, pay).toFixed(1) + '%' + (sol ? ';opacity:.75' : '') })), h('span', { class: 'mono', style: 'font-size:11.5px' }, '%' + sayi(pay))));
+  const payHucre = (pay, sol) => h('td', null, E('div', 'pay-cubuk-sar', E('div', 'pay-iz', h('div', { class: 'pay-dolgu', style: 'width:' + Math.min(100, pay).toFixed(1) + '%' + (sol ? ';opacity:.75' : '') })), h('span', { class: 'mono', style: 'font-size:calc(11.5px * var(--yk,1))' }, '%' + sayi(pay))));
   const agacBtn = (ac, tikla) => h('button', { type: 'button', class: 'agac-btn', onclick: tikla }, ac ? '▾' : '▸');
-  const aracSatir = (baslik, aciklama, ...sag) => E('div', 'tablo-arac-satir', h('div', null, h('strong', { style: 'font-size:14px' }, baslik), h('div', { style: 'font-size:11.5px;color:var(--soluk)' }, aciklama)), E('div', 'satir', ...sag));
+  const aracSatir = (baslik, aciklama, ...sag) => E('div', 'tablo-arac-satir', h('div', null, h('strong', { style: 'font-size:calc(14px * var(--yk,1))' }, baslik), h('div', { style: 'font-size:calc(11.5px * var(--yk,1));color:var(--soluk)' }, aciklama)), E('div', 'satir', ...sag));
   const bosKart = (m) => E('div', 'kart', h('span', { style: 'color:var(--soluk)' }, m));
 
   // ---- 1. Proje adam-gün ----
@@ -199,12 +199,12 @@ async function analizSayfa() {
     const satir = [];
     liste.forEach((p) => {
       const ac = Boolean(d.acik[p.id]);
-      satir.push(h('tr', { class: 'grup-ana' }, h('td', null, agacBtn(ac, () => { d.acik[p.id] = !ac; ciz(); }), ' ', E('span', 'sv-hap sv-ANA', 'ANA'), ' ' + p.ad), payHucre((p.adamGun / toplam) * 100), mono(tarihAralik(p.ilk, p.son), false, 'font-size:11.5px'), mono(p.kisi, true), mono(p.gun, true), mono(p.talep, true), mono(sayi(p.adamGun), true, 'color:var(--vurgu)')));
+      satir.push(h('tr', { class: 'grup-ana' }, h('td', null, agacBtn(ac, () => { d.acik[p.id] = !ac; ciz(); }), ' ', E('span', 'sv-hap sv-ANA', 'ANA'), ' ' + p.ad), payHucre((p.adamGun / toplam) * 100), mono(tarihAralik(p.ilk, p.son), false, 'font-size:calc(11.5px * var(--yk,1))'), mono(p.kisi, true), mono(p.gun, true), mono(p.talep, true), mono(sayi(p.adamGun), true, 'color:var(--vurgu)')));
       if (!ac) return;
       p.altlar.forEach((a) => {
         const aa = Boolean(d.acik[a.id]);
-        satir.push(h('tr', { class: 'grup-alt' }, h('td', { style: 'padding-left:32px' }, agacBtn(aa, () => { d.acik[a.id] = !aa; ciz(); }), ' ', E('span', 'sv-hap sv-ALT', 'ALT'), ' ' + a.ad), payHucre((a.adamGun / toplam) * 100, true), mono(tarihAralik(a.ilk, a.son), false, 'font-size:11px;color:var(--soluk)'), mono(a.kisi, true), mono(a.gun, true), mono(a.talep, true), mono(sayi(a.adamGun), true)));
-        if (aa) a.fa.forEach((f) => satir.push(h('tr', null, h('td', { style: 'padding-left:64px;color:var(--soluk)' }, E('span', 'sv-hap sv-PRS', 'FAALİYET'), ' ' + f.ad), mono('%' + sayi((f.adamGun / toplam) * 100), false, 'font-size:11px;color:var(--soluk)'), mono(tarihAralik(f.ilk, f.son), false, 'font-size:11px;color:var(--soluk)'), mono(f.kisi, true), mono(f.gun, true), mono(f.talep, true), mono(sayi(f.adamGun), true))));
+        satir.push(h('tr', { class: 'grup-alt' }, h('td', { style: 'padding-left:32px' }, agacBtn(aa, () => { d.acik[a.id] = !aa; ciz(); }), ' ', E('span', 'sv-hap sv-ALT', 'ALT'), ' ' + a.ad), payHucre((a.adamGun / toplam) * 100, true), mono(tarihAralik(a.ilk, a.son), false, 'font-size:calc(11px * var(--yk,1));color:var(--soluk)'), mono(a.kisi, true), mono(a.gun, true), mono(a.talep, true), mono(sayi(a.adamGun), true)));
+        if (aa) a.fa.forEach((f) => satir.push(h('tr', null, h('td', { style: 'padding-left:64px;color:var(--soluk)' }, E('span', 'sv-hap sv-PRS', 'FAALİYET'), ' ' + f.ad), mono('%' + sayi((f.adamGun / toplam) * 100), false, 'font-size:calc(11px * var(--yk,1));color:var(--soluk)'), mono(tarihAralik(f.ilk, f.son), false, 'font-size:calc(11px * var(--yk,1));color:var(--soluk)'), mono(f.kisi, true), mono(f.gun, true), mono(f.talep, true), mono(sayi(f.adamGun), true))));
       });
     });
     const hepsi = (ac) => { agacProje().forEach((p) => { d.acik[p.id] = ac; p.altlar.forEach((a) => { d.acik[a.id] = ac; }); }); ciz(); };
@@ -258,7 +258,7 @@ async function analizSayfa() {
       const t = Math.max(1, (k.gun || 0) + (k.izinGun || 0) + (k.raporGun || 0) + (k.musaitGun || 0)), yz = (x) => ((x || 0) / t * 100).toFixed(1) + '%';
       const cubuk = E('div', 'kapasite-cubuk', h('div', { class: 'kap-gorev', style: 'width:' + yz(k.gun) }), yon ? [h('div', { class: 'kap-izin', style: 'width:' + yz(k.izinGun) }), h('div', { class: 'kap-rapor', style: 'width:' + yz(k.raporGun) }), h('div', { class: 'kap-musait', style: 'width:' + yz(k.musaitGun) })] : null);
       return h('tr', { class: 'tiklanabilir', onclick: () => cekmeceAc(k) },
-        h('td', null, h('strong', null, k.ad), ' ', h('span', { class: 'mono', style: 'font-size:11px;color:var(--soluk)' }, '(#' + k.sicil + ')')), h('td', { style: 'font-size:12px' }, k.bolum || ''), h('td', null, cubuk),
+        h('td', null, h('strong', null, k.ad), ' ', h('span', { class: 'mono', style: 'font-size:calc(11px * var(--yk,1));color:var(--soluk)' }, '(#' + k.sicil + ')')), h('td', { style: 'font-size:calc(12px * var(--yk,1))' }, k.bolum || ''), h('td', null, cubuk),
         h('td', { class: 'sayisal' }, yon ? rozet('%' + sayi(k.doluluk), k.doluluk >= 75 ? 'iyi' : 'bilgi') : '—'), mono(sayi(k.adamGun), true, 'color:var(--vurgu)'), mono(k.gun, true),
         yon ? [mono(k.izinGun == null ? '' : sayi(k.izinGun), true, 'color:' + (k.izinGun > 0 ? 'var(--uyari)' : 'var(--soluk)')), mono(k.raporGun == null ? '' : k.raporGun, true, 'color:' + (k.raporGun > 0 ? 'var(--kotu)' : 'var(--soluk)')), mono(k.musaitGun == null ? '' : sayi(k.musaitGun), true, 'color:var(--iyi)'), mono(k.tatilCalismaGun == null ? '' : sayi(k.tatilCalismaGun), true, 'color:' + (k.tatilCalismaGun > 0 ? 'var(--mor)' : 'var(--soluk)'))] : null,
         h('td', null, (k.projeler || []).map((p) => E('span', 'proje-cip', p.ana))));
@@ -291,14 +291,14 @@ async function analizSayfa() {
     const kapat = () => { if (durum.arka) durum.arka.remove(); document.removeEventListener('keydown', durum.esc); };
     durum.esc = (ev) => { if (ev.key === 'Escape') kapat(); };
     const arka = E('div', 'cekmeceler-arka acik', E('div', 'cekmece-panel',
-      E('div', 'cekmece-ust', h('div', null, h('div', { style: 'font-size:11px;text-transform:uppercase;opacity:.8' }, 'Personel dönem detayı ve günlük zaman çizelgesi'), h('h2', { style: 'font-size:18px;margin:2px 0 0' }, k.ad + ' ', h('span', { class: 'mono', style: 'font-size:13px;opacity:.85' }, '(#' + k.sicil + ')')), h('div', { style: 'font-size:12px;opacity:.85' }, k.bolum || '')), h('button', { type: 'button', class: 'btn kucuk', onclick: kapat }, '✕ Kapat')),
+      E('div', 'cekmece-ust', h('div', null, h('div', { style: 'font-size:calc(11px * var(--yk,1));text-transform:uppercase;opacity:.8' }, 'Personel dönem detayı ve günlük zaman çizelgesi'), h('h2', { style: 'font-size:calc(18px * var(--yk,1));margin:2px 0 0' }, k.ad + ' ', h('span', { class: 'mono', style: 'font-size:calc(13px * var(--yk,1));opacity:.85' }, '(#' + k.sicil + ')')), h('div', { style: 'font-size:calc(12px * var(--yk,1));opacity:.85' }, k.bolum || '')), h('button', { type: 'button', class: 'btn kucuk', onclick: kapat }, '✕ Kapat')),
       E('div', 'cekmece-ic',
         h('div', { style: 'display:flex;flex-wrap:wrap;gap:7px' }, rozet('Toplam efor: ' + sayi(k.adamGun) + ' adam-gün', 'bilgi'), rozet('Görev günü: ' + k.gun, 'iyi'),
           yon ? [rozet('İzin: ' + (k.izinGun == null ? 0 : sayi(k.izinGun)), 'uyari'), rozet('Rapor: ' + (k.raporGun || 0), 'kotu'), rozet('Müsait: ' + (k.musaitGun == null ? 0 : sayi(k.musaitGun)), 'iyi'), rozet('Tatilde çalışma: ' + sayi(k.tatilCalismaGun), 'mor')] : rozet('İzin/rapor kayıtları bu rolde gizlidir', 'uyari')),
-        E('div', 'kart', h('strong', { style: 'font-size:13px' }, 'Günlük zaman çizelgesi (' + takvimTarihYaz(d.bas) + ' – ' + takvimTarihYaz(d.bit) + ')'), h('div', { style: 'height:8px' }), izgara),
-        E('div', 'kart', h('strong', { style: 'font-size:13px;display:block;margin-bottom:9px' }, 'Konum / yerleşke detaylı görev tablosu (' + gorevler.length + ' kayıt)'),
+        E('div', 'kart', h('strong', { style: 'font-size:calc(13px * var(--yk,1))' }, 'Günlük zaman çizelgesi (' + takvimTarihYaz(d.bas) + ' – ' + takvimTarihYaz(d.bit) + ')'), h('div', { style: 'height:8px' }), izgara),
+        E('div', 'kart', h('strong', { style: 'font-size:calc(13px * var(--yk,1));display:block;margin-bottom:9px' }, 'Konum / yerleşke detaylı görev tablosu (' + gorevler.length + ' kayıt)'),
           E('div', 'tablo-sar', h('table', { class: 'veri-tablo' }, h('thead', null, h('tr', null, h('th', null, 'Tarih'), h('th', null, 'Dilim'), h('th', null, 'Ana / alt proje / faaliyet'), h('th', null, 'Kod'), h('th', null, 'Sorumlu'))),
-            h('tbody', null, gorevler.map((r) => h('tr', null, mono(takvimTarihYaz(r.tarih) + ' ' + takvimGun(r.tarih), false, 'font-size:11.5px'), h('td', null, rozet(atamaTamAd(r.zaman), 'bilgi')), h('td', null, h('strong', null, r.ana + ' › ' + r.alt), ' › ' + r.faaliyet), mono(r.kod || '', false, 'font-size:11.5px'), h('td', null, r.sorumlu || ''))))))),
+            h('tbody', null, gorevler.map((r) => h('tr', null, mono(takvimTarihYaz(r.tarih) + ' ' + takvimGun(r.tarih), false, 'font-size:calc(11.5px * var(--yk,1))'), h('td', null, rozet(atamaTamAd(r.zaman), 'bilgi')), h('td', null, h('strong', null, r.ana + ' › ' + r.alt), ' › ' + r.faaliyet), mono(r.kod || '', false, 'font-size:calc(11.5px * var(--yk,1))'), h('td', null, r.sorumlu || ''))))))),
         h('div', { class: 'satir' }, h('button', { type: 'button', class: 'btn excel', onclick: () => excel({ tur: 'detay', sicil: k.sicil }) }, '📥 Excel\'e aktar')))));
     durum.arka = arka;
     arka.addEventListener('click', (ev) => { if (ev.target === arka) kapat(); });

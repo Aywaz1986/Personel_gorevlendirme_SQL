@@ -7,7 +7,7 @@ async function atamaPaneli(talepId, retAcik, geri) {
   let iletisim = null;
   try { iletisim = await Kopru.cagir('talepIletisim', { talepId }); } catch (e) { /* telefon bilgisi yoksa panel yine açılır */ }
   const st = { secili: new Set(), asama: [], cakisma: null, retAcik: !!retAcik };
-  const kap = h('div', { style: 'display:flex;flex-direction:column;gap:14px' });
+  const kap = h('div', { class: 'atama-kok', style: 'display:flex;flex-direction:column;gap:14px' });
   const anahtar = (g) => g.tarih + '|' + g.zaman;
   const mevcut = (g) => g.atananlar || [];
   const asamaSayi = (g) => st.asama.filter((x) => x.tarih === g.tarih && x.zaman === g.zaman).length;
@@ -34,8 +34,12 @@ async function atamaPaneli(talepId, retAcik, geri) {
   }
 
   function gunTablo() {
+    const secilebilir = t.gunler.filter((g) => !dolu(g));
+    const tumu = h('input', { type: 'checkbox', 'aria-label': 'Tüm günleri seç', title: 'Tüm günleri seç / bırak', disabled: !secilebilir.length });
+    tumu.checked = secilebilir.length > 0 && secilebilir.every((g) => st.secili.has(anahtar(g)));
+    tumu.addEventListener('change', () => { secilebilir.forEach((g) => { if (tumu.checked) st.secili.add(anahtar(g)); else st.secili.delete(anahtar(g)); }); ciz(); });
     return h('table', { style: 'border-collapse:collapse;width:100%;min-width:520px' },
-      h('thead', null, h('tr', null, ['', 'Gün', 'Dilim', 'İstenen', 'Atananlar'].map((x) => h('th', { style: 'text-align:left;font-size:12px;padding:4px 8px' }, x)))),
+      h('thead', null, h('tr', null, h('th', { style: 'text-align:left;padding:4px 8px;white-space:nowrap' }, tumu, h('span', { style: 'font-size:calc(12px * var(--yk,1));margin-left:4px' }, 'Hepsi')), ['Gün', 'Dilim', 'İstenen', 'Atananlar'].map((x) => h('th', { style: 'text-align:left;font-size:calc(12px * var(--yk,1));padding:4px 8px' }, x)))),
       h('tbody', null, t.gunler.map((g) => {
         const n = mevcut(g).length + asamaSayi(g);
         const kutu = h('input', { type: 'checkbox', checked: st.secili.has(anahtar(g)), disabled: dolu(g), 'aria-label': takvimTarihYaz(g.tarih) + ' ' + atamaTamAd(g.zaman) + ' seç' });
@@ -44,7 +48,7 @@ async function atamaPaneli(talepId, retAcik, geri) {
           h('td', { style: 'padding:8px' }, kutu), h('td', { style: 'padding:8px' }, takvimTarihYaz(g.tarih) + ' ' + takvimGun(g.tarih)), h('td', { style: 'padding:8px' }, atamaTamAd(g.zaman)),
           h('td', { style: 'padding:8px' }, g.kisi + ' kişi'),
           h('td', { style: 'padding:8px' }, rozet(n + ' / ' + g.kisi, n >= g.kisi ? 'iyi' : n > 0 ? 'uyari' : 'bilgi'), ' ',
-            h('span', { style: 'font-size:13px' }, [...mevcut(g).map((a) => a.ad), ...st.asama.filter((x) => x.tarih === g.tarih && x.zaman === g.zaman).map((x) => adSicil(x.sicil) + ' (bekliyor)')].join(', '))));
+            h('span', { style: 'font-size:calc(13px * var(--yk,1))' }, [...mevcut(g).map((a) => a.ad), ...st.asama.filter((x) => x.tarih === g.tarih && x.zaman === g.zaman).map((x) => adSicil(x.sicil) + ' (bekliyor)')].join(', '))));
       })));
   }
 
@@ -90,7 +94,7 @@ async function atamaPaneli(talepId, retAcik, geri) {
           h('button', { type: 'button', onclick: () => { st.retAcik = false; ciz(); } }, 'Vazgeç')));
     })() : null;
     const cakKutu = st.cakisma ? h('section', { class: 'mesaj uyari', style: 'border:2px solid var(--uyari)' },
-      h('h2', { style: 'margin:0 0 8px;font-size:16px' }, 'Çakışma kararı'),
+      h('h2', { style: 'margin:0 0 8px;font-size:calc(16px * var(--yk,1))' }, 'Çakışma kararı'),
       h('div', null, 'Aşağıdaki kişiler seçilen gün/dilimde başka görevde. Sistem kendi başına karar vermez:'),
       h('ul', { style: 'margin:8px 0' }, st.cakisma.map((c) => h('li', null, c.ad + ' — ' + takvimTarihYaz(c.tarih) + ' ' + atamaTamAd(c.zaman) + ' atanacak; ' + c.cakisanKod + ' (' + atamaTamAd(c.cakisanZaman) + ', sorumlu ' + c.cakisanSorumlu + ') görevinde.'))),
       h('div', { class: 'satir' },
@@ -98,7 +102,7 @@ async function atamaPaneli(talepId, retAcik, geri) {
         h('button', { class: 'ana', type: 'button', onclick: () => onayla('CIKAR') }, 'Çakışan görevden çıkar ve bu göreve ata')),
       h('div', { class: 'alt', style: 'margin-top:8px;color:inherit' }, 'Çıkarılan görevin sorumlusuna bildirim gider ve işlem denetim kaydına yazılır. İzin ve rapor çakışmasında bu seçenek yoktur (atama reddedilir).')) : null;
     kap.replaceChildren(
-      h('div', { class: 'satir', style: 'align-items:center' }, h('h2', { style: 'margin:0;font-size:18px' }, t.kod + ' · atama'), h('span', { style: 'flex:1' }), rozet(talepDurumAd(t.durum), talepDurumTur(t.durum)),
+      h('div', { class: 'satir', style: 'align-items:center' }, h('h2', { style: 'margin:0;font-size:calc(18px * var(--yk,1))' }, t.kod + ' · atama'), h('span', { style: 'flex:1' }), rozet(talepDurumAd(t.durum), talepDurumTur(t.durum)),
         t.durum === 'ONAY_BEKLIYOR' ? h('button', { type: 'button', onclick: () => { st.retAcik = true; ciz(); } }, 'Reddet…') : null, h('button', { type: 'button', onclick: () => geri(false) }, 'Listeye dön')),
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start' },
         h('div', { style: 'flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px' },
@@ -107,11 +111,11 @@ async function atamaPaneli(talepId, retAcik, geri) {
           h('section', { class: 'kart' }, h('h2', null, '2. Adaylar'), adayListesi()),
           cakKutu),
         h('aside', { style: 'flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px' },
-          h('section', { class: 'kart' }, h('h2', null, 'Talep özeti'), oz.map(([em, ad, v]) => h('div', { style: 'display:flex;flex-direction:column;gap:1px;padding:6px 0;border-bottom:1px solid var(--cizgi)' }, h('span', { style: 'font-size:12px;color:var(--soluk)' }, em + ' ' + ad), h('span', { style: 'font-weight:500' }, v))),
+          h('section', { class: 'kart' }, h('h2', null, 'Talep özeti'), oz.map(([em, ad, v]) => h('div', { style: 'display:flex;flex-direction:column;gap:1px;padding:6px 0;border-bottom:1px solid var(--cizgi)' }, h('span', { style: 'font-size:calc(12px * var(--yk,1));color:var(--soluk)' }, em + ' ' + ad), h('span', { style: 'font-weight:500' }, v))),
             h('div', { class: 'alt', style: 'margin-top:8px' }, t.gorevMetni)),
           h('section', { class: 'kart' }, h('h2', null, 'Karar'),
             h('div', { style: 'margin-bottom:8px' }, 'Atanmış: ', h('b', null, String(atanan)), ' · Bekleyen seçim: ', h('b', null, String(st.asama.length)), ' · Eksik: ', h('b', null, String(eksik))),
-            st.asama.length ? h('ul', { style: 'margin:0 0 8px;padding-left:18px;font-size:13px' }, st.asama.map((x, i) => h('li', null, adSicil(x.sicil) + ' — ' + takvimTarihYaz(x.tarih) + ' ' + atamaTamAd(x.zaman) + ' ',
+            st.asama.length ? h('ul', { style: 'margin:0 0 8px;padding-left:18px;font-size:calc(13px * var(--yk,1))' }, st.asama.map((x, i) => h('li', null, adSicil(x.sicil) + ' — ' + takvimTarihYaz(x.tarih) + ' ' + atamaTamAd(x.zaman) + ' ',
               h('button', { type: 'button', 'aria-label': 'Seçimi kaldır', style: 'min-height:0;padding:0 6px', onclick: () => { st.asama.splice(i, 1); st.cakisma = null; ciz(); } }, '×')))) : h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Henüz seçim yok.'),
             h('div', { style: 'margin-bottom:10px' }, rozet('Onaylanırsa: ' + tahmin, 'bilgi')),
             h('button', { class: 'ana', type: 'button', disabled: !st.asama.length, style: 'width:100%', onclick: kontrolEt }, 'Atamayı onayla')))));

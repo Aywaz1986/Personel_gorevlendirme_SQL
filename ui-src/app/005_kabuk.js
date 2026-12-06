@@ -5,6 +5,7 @@ const SAYFALAR = {
   SORUMLU: [['talep', 'Yeni Görev Talebi & Aktif Taleplerim', talepSayfa], ['matris', 'Haftalık Özet', matrisSayfa], ['analiz', 'Ana Proje & Personel Analizi', analizSayfa], ['izin', 'İzin / Rapor Bilgisi', izinBilgiSayfa], ['takvim', 'Akademik Takvim', takvimSekmesi], ['ayarlar', 'Ayarlar', ayarlarSayfa]],
   SAHA: [['gorevim', 'Görevlerim, İzin Talebi & Rapor Beyanı', izinRaporSayfa], ['matris', 'Haftalık Özet', matrisSayfa], ['takvim', 'Akademik Takvim', takvimSekmesi], ['ayarlar', 'Ayarlar', ayarlarSayfa]],
 };
+const MENU_SIMGE = { talep: '📥', gorevim: '📋', matris: '🗓️', analiz: '📊', havuz: '🗂️', takvim: '🎓', yetki: '🔐' };
 const ROL_DUGME = { YONETICI: 'Merkez Yönetici Paneli', SORUMLU: 'Proje Sorumlusu Talep Arayüzü', SAHA: 'Saha Personeli İzleme & Beyan' };
 const SAYFA_BASLIK = {
   YONETICI: ['Merkez Yönetici ve Atama Paneli', 'Kesin manuel onay ilkesi • Eşzamanlı ÖÖ/ÖS zaman dilimi kilidi ve vekalet yönetimi'],
@@ -26,7 +27,7 @@ function bostaIzleBaslat() {
     if (!k || !k.kayitli || (k.gorunumler || []).includes('YONETICI')) return;
     const gecen = Date.now() - son, sinir = BOSTA_SINIR_DK * 60000;
     if (gecen >= sinir) {
-      document.body.replaceChildren(h('div', { class: 'tam' }, h('div', { class: 'kutu' }, h('h1', { style: 'font-size:20px;margin:0' }, 'Oturum zaman aşımı'), h('p', { style: 'margin:0' }, BOSTA_SINIR_DK + ' dakika işlem yapılmadığı için uygulama kapatılıyor.'))));
+      document.body.replaceChildren(h('div', { class: 'tam' }, h('div', { class: 'kutu' }, h('h1', { style: 'font-size:calc(20px * var(--yk,1));margin:0' }, 'Oturum zaman aşımı'), h('p', { style: 'margin:0' }, BOSTA_SINIR_DK + ' dakika işlem yapılmadığı için uygulama kapatılıyor.'))));
       try { await olayGonder(); await Kopru.cagir('uygulamaKapat', { neden: 'zamanAsimi' }); } catch (e) { /* kapanmazsa pencere açık kalır; veri gösterilmez */ }
     } else if (gecen >= sinir - 60000 && !uyari) {
       uyari = h('div', { class: 'toast uyari', role: 'alert', style: 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999' }, 'Uzun süredir işlem yapılmadı: uygulama 1 dakika içinde kapanacak. Devam etmek için fareyi oynatın ya da bir tuşa basın.');
@@ -40,6 +41,7 @@ async function kabukCiz() {
   olayIzleBaslat();
   postaIzleBaslat();
   const k = S.kimlik;
+  { const eb = document.getElementById('bglPen'); if (eb && eb.parentNode !== document.body) document.body.append(eb); }   // sol menüden çıkar: goster() eski menüyü siler (Dilim 57)
   if (!document.getElementById('bglPen')) baglantiPenceresi();
   const gl = k.gorunumler;
   const sayfalar = SAYFALAR[S.gorunum];
@@ -53,8 +55,9 @@ async function kabukCiz() {
     if (id === 'ayarlar') continue;   // Ayarlar sekme değil; Yenile düğmesinin yanındaki ⚙ düğmesiyle açılır
     const r = h('span', { class: 'sayac', hidden: true });
     rozetler[id] = r;
-    sekmeler.append(h('button', { class: id === S.sayfa ? 'secili' : '', onclick: () => { S.sayfa = id; kabukCiz(); } }, ad, r));
+    sekmeler.append(h('button', { class: id === S.sayfa ? 'secili' : '', title: ad, onclick: () => { S.sayfa = id; kabukCiz(); } }, h('span', { class: 'mik', 'aria-hidden': 'true' }, MENU_SIMGE[id] || '•'), h('span', { class: 'mad' }, ad), r));
   }
+  const solMenu = gorunumOku().menu === 'sol';
   const kpiKart = (t, ad, n, cip, ek) => h('div', { class: 'kpi ' + t + (ek || '') }, h('div', { class: 'ad' }, ad), h('div', { class: 'alt2' }, h('div', { class: 'n' }, n), h('span', { class: 'cp' }, cip)));
   // Sayaçlar (30 sn): Yönetici → KPI kartları + sekme rozetleri; Sorumlu → Talepler; Saha → Görevlerim (okunmamış bildirim).
   async function sayacYukle() {
@@ -135,14 +138,25 @@ async function kabukCiz() {
       } }, '+ Doğrudan Görev / İzin / Rapor Girişi (Vekalet)')) : null);
   } else if (S.gorunum === 'SAHA') {
     baslik = h('div', { class: 'kart', style: 'background:linear-gradient(90deg,var(--nav2),var(--celik));color:#fff;border:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between' },
-      h('div', null, h('div', { style: 'font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.85' }, 'SAHA PERSONELİ İZLEME VE BEYAN GÖRÜNÜMÜ'),
-        h('div', { style: 'font-size:22px;font-weight:700' }, k.adiSoyadi, h('span', { style: 'font-size:13px;font-weight:400;opacity:.9' }, '  (' + [k.sicilNo ? 'Sicil: ' + k.sicilNo : null, 'Windows: ' + k.hesap, k.bolum].filter(Boolean).join(' • ') + ')'))));
+      h('div', null, h('div', { style: 'font-size:calc(11px * var(--yk,1));font-weight:700;letter-spacing:.06em;opacity:.85' }, 'SAHA PERSONELİ İZLEME VE BEYAN GÖRÜNÜMÜ'),
+        h('div', { style: 'font-size:calc(22px * var(--yk,1));font-weight:700' }, k.adiSoyadi, h('span', { style: 'font-size:calc(13px * var(--yk,1));font-weight:400;opacity:.9' }, '  (' + [k.sicilNo ? 'Sicil: ' + k.sicilNo : null, 'Windows: ' + k.hesap, k.bolum].filter(Boolean).join(' • ') + ')'))));
   }
 
   const altbilgi = h('footer', { class: 'altbilgi' },
     h('span', null, h('b', null, 'Merkezi Görevlendirme Sistemi' + (S.surum && S.surum.uygulama ? ' v' + S.surum.uygulama : '')), ' • Özlük kadro kaynağı: ', h('code', null, 'gorev.personel')),
     h('span', null, 'Standart Adam-Gün: ', h('b', null, 'Tam = 1.0'), ' | ', h('b', null, 'ÖÖ = 0.5'), ' | ', h('b', null, 'ÖS = 0.5')));
-  goster(h('div', { class: 'kabuk' }, ust1, ust2, h('main', { class: 'icerik', style: 'flex:1' }, baslik, S.gorunum === 'YONETICI' ? kpiKutu : null, sekmeler, icerik), altbilgi));
+  // Menü düzeni (Dilim 57): Ayarlar › Görünüm'den "Solda" seçilirse aynı sekme düğmeleri dikey menü olur (rozet/sayaç kodu aynı kalır).
+  let govdeKap = null;
+  if (solMenu) {
+    const dar = !!gorunumOku().menuDar;
+    const yeniT = (S.gorunum === 'YONETICI' || S.gorunum === 'SORUMLU') ? h('button', { class: 'yeni', type: 'button', title: 'Yeni talep', onclick: () => { S.sayfa = 'talep'; S.acilis = 'yeniTalep'; kabukCiz(); } }, h('span', { class: 'mik' }, '＋'), h('span', { class: 'mad' }, 'Yeni talep')) : null;
+    const daralt = h('button', { class: 'daralt', type: 'button', title: dar ? 'Menüyü genişlet' : 'Menüyü daralt', 'aria-label': dar ? 'Menüyü genişlet' : 'Menüyü daralt', onclick: (ev) => { const g = gorunumOku(); g.menuDar = !g.menuDar; gorunumYaz(g); const b = ev.currentTarget, d = !!g.menuDar; (b.closest('.govde2') || document).classList.toggle('dar', d); (b.closest('.yanmenu') || document).classList.toggle('dar', d); b.title = d ? 'Menüyü genişlet' : 'Menüyü daralt'; b.setAttribute('aria-label', b.title); b.firstChild.textContent = d ? '▶' : '◀'; } }, dar ? '▶' : '◀', h('span', { class: 'mad' }, ' Menüyü daralt'));
+    const yanKap = h('aside', { class: 'yanmenu' + (dar ? ' dar' : ''), 'aria-label': 'Yan menü' }, yeniT, yeniT ? h('div', { class: 'ayrac' }) : null, sekmeler, h('div', { class: 'yanalt', id: 'yanAlt' }, daralt));
+    sekmeler.classList.add('dikey');
+    govdeKap = h('div', { class: 'govde2' + (dar ? ' dar' : '') }, yanKap, icerik);
+  }
+  goster(h('div', { class: 'kabuk' }, ust1, ust2, h('main', { class: 'icerik', style: 'flex:1' }, baslik, S.gorunum === 'YONETICI' ? kpiKutu : null, solMenu ? govdeKap : sekmeler, solMenu ? null : icerik), altbilgi));
+  { const bp = document.getElementById('bglPen'); if (bp && bp.dispatchEvent) bp.dispatchEvent(new CustomEvent('menuYer')); }
   // icerik, main içinde: sayfa gövdesi ayrı kapta
   icerik.className = 'sayfa-govde'; icerik.style.cssText = 'display:grid;gap:16px;min-width:0';
   const sayfa = sayfalar.find((x) => x[0] === S.sayfa);
@@ -163,9 +177,9 @@ async function kabukCiz() {
 function yetkisizSayfa(k) {
   const kopya = h('button', { onclick: async () => { try { await navigator.clipboard.writeText(k.hesap); toast('Hesap adı kopyalandı.'); } catch (e) { toast('Kopyalanamadı; hesap adını elle yazın.', 'uyari'); } } }, 'Hesap adını kopyala');
   goster(h('div', { class: 'tam' }, h('div', { class: 'kutu' },
-    h('h1', { style: 'font-size:20px;margin:0' }, 'Yetkisiz Erişim'),
+    h('h1', { style: 'font-size:calc(20px * var(--yk,1));margin:0' }, 'Yetkisiz Erişim'),
     h('p', { style: 'margin:0;color:var(--soluk)' }, 'Windows hesabınız bu uygulamada tanımlı değil ya da hiçbir rolü yok. Veritabanına bağlanabilmek yetki anlamına gelmez.'),
-    h('div', { class: 'kod' }, k.hesap), h('p', { style: 'margin:0;color:var(--soluk);font-size:13px' }, 'Erişim için bu hesap adını merkez yöneticisine iletin.'),
+    h('div', { class: 'kod' }, k.hesap), h('p', { style: 'margin:0;color:var(--soluk);font-size:calc(13px * var(--yk,1))' }, 'Erişim için bu hesap adını merkez yöneticisine iletin.'),
     kopya, h('button', { onclick: () => otoBaglan() }, 'Yeniden dene'),
-    h('p', { style: 'margin:6px 0 0;font-size:11px' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(); } }, 'Yönetici: bağlantı ayarları')))));
+    h('p', { style: 'margin:6px 0 0;font-size:calc(11px * var(--yk,1))' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(); } }, 'Yönetici: bağlantı ayarları')))));
 }

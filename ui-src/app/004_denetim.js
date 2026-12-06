@@ -111,13 +111,13 @@ async function denetimSayfa() {
   function satir(k) {
     const a = dnAlan(k.alan);
     return h('tr', { class: 'tiklanabilir', onclick: () => ayrintiAc(k), title: 'Tam denetim kaydını ve KVKK bilgisini incelemek için tıklayın' },
-      h('td', { class: 'mono', style: 'font-size:11.5px;white-space:nowrap' }, dnZaman(k.zaman)),
+      h('td', { class: 'mono', style: 'font-size:calc(11.5px * var(--yk,1));white-space:nowrap' }, dnZaman(k.zaman)),
       h('td', { style: 'white-space:nowrap;font-weight:700' }, a.ikon + ' ' + a.ad),
       h('td', null, dnTipRozet(k.tip)),
-      h('td', { class: 'mono', style: 'font-size:11.5px;color:var(--vurgu);white-space:nowrap' }, k.yordam || k.islem),
-      h('td', { class: 'mono', style: 'font-size:11.5px;white-space:nowrap', title: k.adSoyad || '' }, k.kullanici + (k.adSoyad ? ' · ' + k.adSoyad : '')),
-      h('td', { style: 'white-space:nowrap' }, h('span', { style: 'color:var(--soluk);font-size:11.5px' }, (k.nesne || '-') + ': '), h('strong', { class: 'mono', style: 'font-size:11.5px' }, k.nesneNo || '-')),
-      h('td', { style: 'font-size:12px;min-width:300px;max-width:480px' }, k.ayrinti || ''));
+      h('td', { class: 'mono', style: 'font-size:calc(11.5px * var(--yk,1));color:var(--vurgu);white-space:nowrap' }, k.yordam || k.islem),
+      h('td', { class: 'mono', style: 'font-size:calc(11.5px * var(--yk,1));white-space:nowrap', title: k.adSoyad || '' }, k.kullanici + (k.adSoyad ? ' · ' + k.adSoyad : '')),
+      h('td', { style: 'white-space:nowrap' }, h('span', { style: 'color:var(--soluk);font-size:calc(11.5px * var(--yk,1))' }, (k.nesne || '-') + ': '), h('strong', { class: 'mono', style: 'font-size:calc(11.5px * var(--yk,1))' }, k.nesneNo || '-')),
+      h('td', { style: 'font-size:calc(12px * var(--yk,1));min-width:300px;max-width:480px' }, k.ayrinti || ''));
   }
   function tablo(kayitlar, gruplu) {
     if (!kayitlar.length) return h('div', { style: 'padding:20px;text-align:center;color:var(--soluk);background:var(--kart-alt);border:1px solid var(--cizgi);border-radius:8px' }, 'Seçili süzgeç ölçütlerine uygun denetim kaydı bulunamadı.');
@@ -142,11 +142,11 @@ async function denetimSayfa() {
       const hap = (ad, v) => h('span', { class: 'kanal-hap ' + (v ? 'aktif' : 'pasif') }, (v ? '✓' : '—') + ' ' + ad);
       return h('article', { class: 'alan-kart' },
         h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
-          h('div', { class: 'satir-aralik' }, h('strong', { style: 'font-size:13.5px' }, a.ikon + ' ' + (i + 1) + '. ' + a.ad), h('span', { class: 'rozet notr' }, ozetAlan.reduce((n, x) => n + Number(x.adet), 0) + ' Kayıt')),
-          h('p', { style: 'font-size:12px;color:var(--soluk)' }, a.acik),
+          h('div', { class: 'satir-aralik' }, h('strong', { style: 'font-size:calc(13.5px * var(--yk,1))' }, a.ikon + ' ' + (i + 1) + '. ' + a.ad), h('span', { class: 'rozet notr' }, ozetAlan.reduce((n, x) => n + Number(x.adet), 0) + ' Kayıt')),
+          h('p', { style: 'font-size:calc(12px * var(--yk,1));color:var(--soluk)' }, a.acik),
           h('div', { class: 'kanal-matris' }, hap('YAZMA', a.kanal.yazma), hap('OKUMA', a.kanal.okuma), hap('DIŞA AKTARIM', a.kanal.disa), hap('HATA (50023/24)', a.kanal.hata), hap('ARAYÜZ', a.kanal.arayuz)),
           h('div', { class: 'yordam-liste' }, a.yordam)),
-        h('div', { class: 'sayac-ozet-satir' }, h('span', { style: 'color:var(--soluk);font-size:11px' }, parca.join(' · ') || 'Kayıt yok'),
+        h('div', { class: 'sayac-ozet-satir' }, h('span', { style: 'color:var(--soluk);font-size:calc(11px * var(--yk,1))' }, parca.join(' · ') || 'Kayıt yok'),
           h('button', { type: 'button', class: 'btn kucuk', onclick: () => { D.alan = a.id; D.tip = ''; D.sekme = ozetAlan.some((x) => x.katman === 'olay_log') ? 'OLAY' : 'ISLEM'; ciz(); toast('"' + a.ad + '" modülü için kayıtlar süzüldü.'); } }, 'Bu Alanın Kayıtlarını Aç →')));
     });
     const akordeon = DN_ALANLAR.map((a, i) => {
@@ -155,7 +155,7 @@ async function denetimSayfa() {
       return h('div', { class: 'akordeon-kutu' },
         h('div', { class: 'akordeon-baslik', role: 'button', tabindex: 0, 'aria-expanded': acik ? 'true' : 'false', onclick: () => { D.acik[a.id] = !acik; ciz(); },
           onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); D.acik[a.id] = !acik; ciz(); } } },
-          h('div', { class: 'satir' }, h('span', { style: 'font-weight:800;font-size:13px' }, (acik ? '▾' : '▸') + ' ' + a.ikon + ' ' + (i + 1) + '. ' + a.ad), h('span', { class: 'rozet notr' }, g.length + ' kayıt')),
+          h('div', { class: 'satir' }, h('span', { style: 'font-weight:800;font-size:calc(13px * var(--yk,1))' }, (acik ? '▾' : '▸') + ' ' + a.ikon + ' ' + (i + 1) + '. ' + a.ad), h('span', { class: 'rozet notr' }, g.length + ' kayıt')),
           h('div', { class: 'satir' }, v(['YAZMA']) ? h('span', { class: 'rozet yazma' }, 'YAZMA') : null, v(['OKUMA']) ? h('span', { class: 'rozet okuma' }, 'OKUMA') : null, v(['DISA_AKTARIM']) ? h('span', { class: 'rozet disa' }, 'DIŞA AKTARIM') : null,
             v(['OTURUM']) ? h('span', { class: 'rozet oturum' }, 'OTURUM') : null, v(['YETKI_HATASI', 'DOGRULAMA']) ? h('span', { class: 'rozet yetki' }, 'ENGEL / HATA') : null, v(['ARAYUZ']) ? h('span', { class: 'rozet arayuz' }, 'ARAYÜZ') : null)),
         acik ? h('div', { style: 'padding:10px 12px' }, tablo(g, false)) : null);
@@ -164,14 +164,14 @@ async function denetimSayfa() {
     return h('div', { class: 'dn' },
       h('section', { class: 'kart', style: 'display:flex;flex-direction:column;gap:12px' },
         h('div', { class: 'satir-aralik' },
-          h('div', null, h('h2', { style: 'font-size:15.5px;font-weight:800' }, 'Hangi Alanda Ne İşlem Loglanıyor? (8 Uygulama Modülü Kapsam Matrisi)'),
-            h('div', { style: 'font-size:12px;color:var(--soluk)' }, 'Veri değişiklikleri ', h('code', null, 'gorev.islem_log'), ' tablosuna; hassas okumalar, oturum/zaman aşımı, 50023/50024 hataları, Excel/CSV aktarımları ve 10 sn toplu arayüz olayları ', h('code', null, 'gorev.olay_log'), ' tablosuna yazılır.')),
+          h('div', null, h('h2', { style: 'font-size:calc(15.5px * var(--yk,1));font-weight:800' }, 'Hangi Alanda Ne İşlem Loglanıyor? (8 Uygulama Modülü Kapsam Matrisi)'),
+            h('div', { style: 'font-size:calc(12px * var(--yk,1));color:var(--soluk)' }, 'Veri değişiklikleri ', h('code', null, 'gorev.islem_log'), ' tablosuna; hassas okumalar, oturum/zaman aşımı, 50023/50024 hataları, Excel/CSV aktarımları ve 10 sn toplu arayüz olayları ', h('code', null, 'gorev.olay_log'), ' tablosuna yazılır.')),
           h('span', { class: 'rozet ' + (eksik.length ? 'dogrula' : 'yazma'), title: eksik.length ? 'islem_log yazmayan: ' + eksik.map((x) => x.yordam).join(', ') : '' },
             (eksik.length ? '⚠ ' : '✓ ') + (yazar.length - eksik.length) + '/' + yazar.length + ' Yazan Yordam' + (eksik.length ? ' (eksik: ' + eksik.length + ')' : ' + Tüm Hassas Okumalar Kapsamda'))),
         h('div', { class: 'alan-izgara' }, kartlar)),
       filtreBar(false),
       h('section', { style: 'display:flex;flex-direction:column;gap:10px' },
-        h('div', { class: 'satir-aralik' }, h('h2', { style: 'font-size:15.5px;font-weight:800' }, 'Alana Göre Gruplanmış Son Hareketler (' + suz.length + ' Kayıt)'),
+        h('div', { class: 'satir-aralik' }, h('h2', { style: 'font-size:calc(15.5px * var(--yk,1));font-weight:800' }, 'Alana Göre Gruplanmış Son Hareketler (' + suz.length + ' Kayıt)'),
           h('div', { class: 'satir' }, h('button', { type: 'button', class: 'btn kucuk', onclick: () => { DN_ALANLAR.forEach((a) => { D.acik[a.id] = true; }); ciz(); } }, 'Tüm Grupları Aç'),
             h('button', { type: 'button', class: 'btn kucuk', onclick: () => { DN_ALANLAR.forEach((a) => { D.acik[a.id] = false; }); ciz(); } }, 'Tümünü Daralt'))),
         h('div', { class: 'akordeon-yigin' }, akordeon)));
@@ -182,8 +182,8 @@ async function denetimSayfa() {
     return h('div', { class: 'dn' }, filtreBar(true),
       h('section', { class: 'kart', style: 'display:flex;flex-direction:column;gap:12px' },
         h('div', { class: 'satir-aralik' },
-          h('div', null, h('h2', { style: 'font-size:15.5px;font-weight:800' }, islem ? ['Veri Değişiklikleri — ', h('code', null, 'gorev.islem_log'), ' (' + liste.length + ' Kayıt)'] : ['Kullanıcı Hareketleri & Güvenlik Olayları — ', h('code', null, 'gorev.olay_log'), ' (' + liste.length + ' Kayıt)']),
-            h('div', { style: 'font-size:12px;color:var(--soluk)' }, islem ? 'Yalnızca veritabanında kalıcı değişiklik yapan yordamlar sunucu ORIGINAL_LOGIN() kimliğiyle kaydedilir.' : 'Hassas okumalar, Excel/CSV dışa aktarımları, giriş/20 dk zaman aşımı, 50023/50024 engelleri ve 10 sn toplu arayüz olayları burada izlenir.')),
+          h('div', null, h('h2', { style: 'font-size:calc(15.5px * var(--yk,1));font-weight:800' }, islem ? ['Veri Değişiklikleri — ', h('code', null, 'gorev.islem_log'), ' (' + liste.length + ' Kayıt)'] : ['Kullanıcı Hareketleri & Güvenlik Olayları — ', h('code', null, 'gorev.olay_log'), ' (' + liste.length + ' Kayıt)']),
+            h('div', { style: 'font-size:calc(12px * var(--yk,1));color:var(--soluk)' }, islem ? 'Yalnızca veritabanında kalıcı değişiklik yapan yordamlar sunucu ORIGINAL_LOGIN() kimliğiyle kaydedilir.' : 'Hassas okumalar, Excel/CSV dışa aktarımları, giriş/20 dk zaman aşımı, 50023/50024 engelleri ve 10 sn toplu arayüz olayları burada izlenir.')),
           islem ? h('span', { class: 'rozet yazma' }, '🔒 Trigger Korumalı • Süresiz Denetim İzi')
             : h('div', { class: 'satir' }, [''].concat(DN_OLAY_ALTTIPLER).map((t) => h('button', { type: 'button', class: 'btn kucuk' + (D.tip === t ? ' ana' : ''), onclick: () => { D.tip = t; ciz(); } }, t ? dnTip(t)[1].replace(/^\S+\s/, '') : 'Tümü')))),
         D.kesik ? mesajKutu('uyari', 'En yeni 2000 kayıt yüklendi; daha eski kayıtlar için tarih aralığını daraltın.') : null,
@@ -205,7 +205,7 @@ async function denetimSayfa() {
         sat('Hedef Nesne:', [(k.nesne || '-') + ' — ', h('strong', { class: 'mono' }, k.nesneNo || '-')]),
         sat('KVKK Saklama Politikası:', h('strong', null, islem ? 'Süresiz Kurumsal Denetim İzi (Veri Değişikliği Kaydı)' : 'Saklama süresi (varsayılan 12 ay) sonunda yönetici temizler (Olay / Hareket Kaydı)')),
         sat('İşlem Ayrıntısı:', k.ayrinti || '-')),
-      h('div', null, h('div', { style: 'font-size:11px;font-weight:800;color:var(--soluk);margin-bottom:5px' }, 'Sunucu Denetim Zarfı (SQL Trigger Korumalı)'), h('pre', { class: 'json-kutu' }, zarf))));
+      h('div', null, h('div', { style: 'font-size:calc(11px * var(--yk,1));font-weight:800;color:var(--soluk);margin-bottom:5px' }, 'Sunucu Denetim Zarfı (SQL Trigger Korumalı)'), h('pre', { class: 'json-kutu' }, zarf))));
   }
 
   async function csvIndir() {
@@ -229,8 +229,8 @@ async function denetimSayfa() {
     kap.replaceChildren(
       h('section', { class: 'kart sayfa-baslik-kart' },
         h('div', { class: 'satir-aralik' },
-          h('div', null, h('h1', { style: 'font-size:19px;font-weight:800;letter-spacing:-.015em' }, 'İşlem Günlüğü & Denetim Merkezi'),
-            h('div', { style: 'font-size:12.5px;color:var(--soluk);margin-top:2px' }, 'Değiştirilemez Çift Katmanlı Denetim Mimarisi: ', h('code', null, 'gorev.islem_log'), ' (Veri Değişiklikleri) + ', h('code', null, 'gorev.olay_log'), ' (Okuma, Oturum, Dışa Aktarım, Hata & Arayüz Hareketleri)')),
+          h('div', null, h('h1', { style: 'font-size:calc(19px * var(--yk,1));font-weight:800;letter-spacing:-.015em' }, 'İşlem Günlüğü & Denetim Merkezi'),
+            h('div', { style: 'font-size:calc(12.5px * var(--yk,1));color:var(--soluk);margin-top:2px' }, 'Değiştirilemez Çift Katmanlı Denetim Mimarisi: ', h('code', null, 'gorev.islem_log'), ' (Veri Değişiklikleri) + ', h('code', null, 'gorev.olay_log'), ' (Okuma, Oturum, Dışa Aktarım, Hata & Arayüz Hareketleri)')),
           h('span', { class: 'rozet kvkk' }, '🛡️ KVKK Saklama: olay_log 12 Ay (varsayılan) • islem_log Süresiz')),
         h('div', { class: 'satir', style: 'padding-top:11px;border-top:1px solid var(--cizgi)' },
           h('button', { type: 'button', class: 'btn kucuk', onclick: async () => { try { await yukle(false); ciz(); toast('Denetim kayıtları yenilendi.', 'iyi'); } catch (x) { hata(x); } } }, '↻ Yenile'),

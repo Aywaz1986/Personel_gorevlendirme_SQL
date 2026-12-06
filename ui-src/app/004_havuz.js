@@ -303,7 +303,7 @@ async function havuzSayfa() {
         h('tbody', null, D.gunluk.length ? D.gunluk.map((r) => h('tr', null, h('td', { class: 'hv-mono soluk' }, String(r.zaman).replace('T', ' ').slice(0, 19)), h('td', null, r.adSoyad || r.kullanici), h('td', { class: 'hv-mono' }, r.islem), h('td', null, (r.nesne || '') + (r.nesneId ? ' #' + r.nesneId : '') + (r.ayrinti ? ' — ' + r.ayrinti : '')))) : h('tr', null, h('td', { colspan: '4', class: 'alt' }, 'Henüz havuz işlemi yok.')))));
     const sol = h('div', { class: 'hv-gl-sol' }, h('div', { class: 'hv-gl-b' }, 'SON İŞLEM İÇİN GÖNDERİLEN KOMUT'),
       h('pre', { class: 'hv-kod' }, D.sonKomut ? D.sonKomut : '// Henüz bir düzenleme yapılmadı.\n// Ağaç-Tablo üzerindeki herhangi bir satırı düzenleyin,\n// alt kayıt ekleyin, aktif/pasif yapın ya da mükerrer kaydı birleştirin;\n// çağrılan komut burada görünür.'),
-      h('div', { class: 'alt', style: 'font-size:12px' }, 'Arayüz ham SQL göndermez: yalnız adlandırılmış komutlar çalışır; kurallar ve kayıt tutma sunucudadır.'));
+      h('div', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1))' }, 'Arayüz ham SQL göndermez: yalnız adlandırılmış komutlar çalışır; kurallar ve kayıt tutma sunucudadır.'));
     return h('section', { class: 'hv-gl' }, h('button', { type: 'button', class: 'hv-gl-bas', onclick: () => { D.gunlukAcik = !D.gunlukAcik; ciz(); } }, h('span', { class: 'hv-nokta' }), h('b', null, 'İşlem Günlüğü (Audit Log) Doğrulama Paneli'), h('span', { class: 'hv-mono soluk' }, 'Şema değişikliği gerektirmez • Atomik toplu güncelleme'), h('span', { style: 'flex:1' }), h('span', null, D.gunlukAcik ? 'Daralt ▾' : 'Aç ▸')),
       D.gunlukAcik ? h('div', { class: 'hv-gl-g' }, sol, sag) : null);
   }
@@ -311,7 +311,7 @@ async function havuzSayfa() {
     const sek = (k, a, on) => h('button', { type: 'button', class: D.gorunum === k ? 'on' : '', onclick: () => { D.gorunum = k; ciz(); } }, a);
     return h('div', { class: 'hv-bas' }, h('span', { class: 'hv-ikon', 'aria-hidden': 'true' }, '🗂'),
       h('div', { style: 'min-width:0' }, h('div', { class: 'hv-t' }, 'Proje / Görev Havuzu Yönetimi ', h('span', { class: 'hv-mono hv-tag' }, 'gorev.proje_havuzu')),
-        h('div', { class: 'soluk', style: 'font-size:12px' }, 'Ana Proje → Alt Proje → Faaliyet → Yerleşke hiyerarşik Ağaç-Tablo yapısı • Mevcut veritabanı şemasıyla %100 uyumlu')),
+        h('div', { class: 'soluk', style: 'font-size:calc(12px * var(--yk,1))' }, 'Ana Proje → Alt Proje → Faaliyet → Yerleşke hiyerarşik Ağaç-Tablo yapısı • Mevcut veritabanı şemasıyla %100 uyumlu')),
       h('span', { style: 'flex:1' }), h('div', { class: 'hv-seg' }, sek('AGAC', '☰ Ağaç-Tablo Görünümü (Önerilen)'), sek('DUZ', '≡ Eski Düz Liste (Karşılaştırma)')));
   }
   function ciz() {

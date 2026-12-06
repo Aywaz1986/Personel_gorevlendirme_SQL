@@ -69,6 +69,12 @@ public static class EpostaService
 
     public static Task GenelKaydetAsync(SqlService sql, bool acik) => sql.ProcAsync("gorev.sp_eposta_genel_kaydet", ("@acik", acik));
 
+    /// <summary>Tüm postaların "Uygulama Bağlantısı" satırında kullanılan tek merkez bağlantı (Dilim 59). Yalnız Yönetici.</summary>
+    public static async Task<string> KisayolOkuAsync(SqlService sql) =>
+        Convert.ToString((await sql.ProcAsync("gorev.sp_eposta_kisayol_oku")).First()["deger"]) ?? "";
+
+    public static Task KisayolKaydetAsync(SqlService sql, string? deger) => sql.ProcAsync("gorev.sp_eposta_kisayol_kaydet", ("@deger", deger ?? ""));
+
     public static async Task<int> UstlenAsync(SqlService sql) =>
         Convert.ToInt32((await sql.ProcAsync("gorev.sp_eposta_ustlen")).First()["adet"]);
 

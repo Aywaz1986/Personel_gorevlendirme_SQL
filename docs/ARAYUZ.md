@@ -10,9 +10,8 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `runtime` | – | uygulama/WebView2 sürümü, Windows kullanıcısı, `calismaYeri`, `kaynakKlasor` | – | |
 | `baglantiDene` | – | `{kayit:false}` ya da bağlantı sonucu (`kaynak`: ortak/ozluk/yerel) | – | `Gorevlendirme.baglanti.json` → `Ozluk.baglanti.json` → kullanıcıya özel (DPAPI) sırasıyla |
 | `baglan` | `server, database, encrypt, trust, kaydet` | `{kayit, bagli, info, sunucu, veritabani}` | – | yalnız Windows kimliği |
-| `baglantiKapat` / `baglantiUnut` | – | `{tamam}` | – | Unut: kayıtlı bağlantıyı siler |
+| `baglantiKapat` | – | `{tamam}` | – | |
 | `baglantiTani` | – | `{metin, calismaYeri}` | – | Dilim 46: son başarısız bağlantının tanı metni (parola yok); bağlantı gerekmez |
-| `baglantiBilgi` | – | `{kayit, kaynak}` | – | bağlantı gerekmez; sunucu adı DÖNMEZ |
 | `varsayilanBaglantiYaz` | `server, database, encrypt, trust` | `{tamam, yol}` | Yönetici | exe klasörüne `Gorevlendirme.baglanti.json`; yazılamazsa `dosya` hatası |
 | `varsayilanBaglantiSil` / `varsayilanBaglantiDurum` | – | `{tamam, silindi}` / `{mevcut, yol, sunucu, veritabani, ozlukDosyasi}` | Yönetici | |
 | `pencereKonumYaz` | `x, y, w, h` ya da `sil:true` | `{tamam}` | Yönetici | yüzen pencerenin kurum varsayılan konumu; `Gorevlendirme.baglanti.json` içindeki `pencere` anahtarı (Dilim 42: ayrı pencere dosyası yok; eskisi okunur ve ilk yazmada taşınır) | konum veritabanında (Dilim 56), tüm kullanıcılar için |
@@ -30,13 +29,13 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `eslestirmeHaricKaydet` | `sicilNolar[], haric, aciklama?` | `{tamam, adet}` | ✔ | yalnız yönetici; bölümden gelen rolden kişiyi hariç tutar/geri alır (031); `kadroListe` satırına `haric` eklendi |
 | `epostaOzet` | – | `{benimBekleyen, toplamBekleyen, toplamHata, toplamAtlanan, toplamGonderilen, genelAcik, adresimVar, yonetici}` | ✔ | herkes (toplamlar yalnız yönetici için dolu); `yonetici` = uygulama yönetici yetkisiyle çalışıyor |
 | `epostaListe` | `durum?` | son 200 posta (`id, durum, deneme, hata, alici, adres, cc, olay, konu, olusturma, gonderim, gonderen`) | ✔ | yalnız yönetici |
-| `epostaTurListe` | – | `[{tur, ad, acik, olay}]` | ✔ | yalnız yönetici |
-| `epostaTurKaydet` | `tur, acik` | `{tamam}` | ✔ | yalnız yönetici; işlem günlüğü `EPOSTA_AYAR` |
 | `epostaOlayListe` | – | `[{olay, baslik, alici, konu, govde, konuVarsayilan, govdeVarsayilan, acik, zorunlu, degistirilmis, turler, cc:[{tip, sicilNo, ad, eposta}]}]` | ✔ | yalnız yönetici; 15 olay + taslak + CC (034) |
 | `epostaOlayKaydet` | `olay, konu, govde` | `{tamam}` | ✔ | yalnız yönetici; yer tutucular `{alici_adi} {talep_no} {proje} {yerleske} {tarih} {saat} {sorumlu} {sorumlu_tel} {mesaj} {islem_yapan}`; günlük `EPOSTA_TASLAK` |
 | `epostaOlaySifirla` | `olay` | `{tamam}` | ✔ | yalnız yönetici; taslağı varsayılana döndürür |
 | `epostaOlayAc` | `olay?, acik` | `{tamam}` | ✔ | yalnız yönetici; `olay` yoksa tümü; zorunlu olay (5) kapatılamaz |
 | `epostaCcKaydet` | `olay, liste:[{tip, sicilNo?}]` | `{tamam}` | ✔ | yalnız yönetici; tip YONETICILER/TALEP_SORUMLUSU/TALEP_ACAN/KISI; listeyi bütünüyle değiştirir; günlük `EPOSTA_CC` |
+| `epostaKisayol` | – | `{deger}` | ✔ | yalnız yönetici; `sistem_ayarlari.UYGULAMA_KISAYOL` (Dilim 59) |
+| `epostaKisayolKaydet` | `deger` | `{tamam}` | ✔ | yalnız yönetici; tüm postalardaki işlem adı bağlantısının adresi |
 | `epostaGenelKaydet` | `acik` | `{tamam}` | ✔ | yalnız yönetici; `sistem_ayarlari.EPOSTA_BILDIRIM` |
 | `epostaDurum` | – | `{seviye: aktif/uyari/hata, metin, uygulamaYonetici, outlookCalisiyor, outlookYonetici}` | ✔ | Dilim 52: posta göndermeden uygulama ve Outlook yetkisini denetler; bağlantı penceresindeki "Posta" satırı ve kutu rengi (30 sn'de bir) |
 | `epostaBenim` | – | `[{id, durum, deneme, hata, alici, adres, cc, olay, konu, olusturma, gonderim, bekleSn}]` | ✔ | Dilim 51: kişinin KENDİ gönderdiği postalar (son 48 sa, atlananlar hariç); `bekleSn` yalnız "Gönderiliyor"da |
@@ -160,7 +159,6 @@ Değişen: `matrisHafta`/`matrisExcel` + `konum?` (yerleşke süzgeci, son iste�
 |---|---|---|---|
 | `rolPersonel` | `rol` (SORUMLU/SAHA), `q?` | `[{sicil, ad, bolum}]` | SORUMLU: Yönetici; SAHA: Yönetici, Sorumlu |
 | `logListe` | `bas?, bit?, islem?, q?, ust?` | `[{id, zaman, kullanici, adSoyad, islem, nesne, nesneId, ayrinti}]` | Yönetici |
-| `logIslemTurleri` | – | `[{islem, adet}]` | Yönetici |
 | `raporDuzelt` | `id, ilkTarih, sonTarih, neden?` | `{id, kod, izinIptal, cakisanAtama}` | Yönetici |
 | `revizeFazlalik` | `id` | `[{atamaId, tarih, zaman, sicil, ad, atanmis, yeni, fazla}]` | Yönetici |
 | `revizeMusaitlik` | `id` | `[{tarih, zaman, sicil, ad, durum (MUSAIT/GOREV/IZIN/RAPOR)}]` | Yönetici, talebin Sorumlusu |
@@ -192,5 +190,5 @@ Merkezi olay kancası (`Bridge`): başarılı `izinListe`, `raporListe`, `analiz
 
 Dilim 47: `eslestirmeHaricKaydet` (031_personel_haric.sql); `kadroListe.haric`; `fn_talep_yetkili` (030).
 
-Dilim 49: `epostaOlayListe/OlayKaydet/OlaySifirla/OlayAc/CcKaydet` (034_eposta_taslak.sql); `epostaListe.cc/olay`, `epostaTurListe.olay`.
+Dilim 49: `epostaOlayListe/OlayKaydet/OlaySifirla/OlayAc/CcKaydet` (034_eposta_taslak.sql); `epostaListe.cc/olay`.
 Dilim 48: `epostaOzet/Liste/TurListe/TurKaydet/GenelKaydet/Ustlen/Gonder` (033_eposta_bildirim.sql); `kadroListe.eposta` (032_eposta_kadro_esitleme.sql).

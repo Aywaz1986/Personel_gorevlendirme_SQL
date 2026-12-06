@@ -59,6 +59,21 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 61 – Atama Hepsi kutusu
+Bkz. docs/test-dilim-61.md.
+
+## Dilim 60 – Yazı kapsamı
+Bkz. docs/test-dilim-60.md.
+
+## Dilim 59 – E-posta şablonları
+Bkz. docs/test-dilim-59.md.
+
+## Dilim 58 – Postada talep no
+Bkz. docs/test-dilim-58.md.
+
+## Dilim 57 – Sol menü
+Bkz. docs/test-dilim-57.md.
+
 ## Dilim 56 – Posta, ikame, ayar
 Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan kişinin ikame listesi, kutu konumu ve logo (boyut) herkeste aynı.
 

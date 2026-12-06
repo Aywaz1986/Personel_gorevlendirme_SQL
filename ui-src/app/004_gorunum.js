@@ -1,16 +1,16 @@
 // Görünüm ayarları (Dilim 14): Özlük'teki Yazı Ayarları (alan bazında yazı tipi/boyutu) ve Tema modülünün (hazır + özel temalar, buzlu cam) uyarlaması.
 // Tercihler bu bilgisayardadır (tarayıcı deposu); yetki ve veri ayarları sunucudadır. Varsayılan yazı tipi (Inter) yapının içine gömülüdür.
 const YAZI_ALANLARI = [
-  { id: 'genel', ad: 'Genel arayüz', ip: 'Üst çubuk, düğmeler, bildirimler, listeler ve özel ayarı olmayan tüm metinler', d: 14 },
-  { id: 'baslik', ad: 'Başlıklar', ip: 'Sayfa ve kart başlıkları', d: 22 },
-  { id: 'tablo', ad: 'Tablolar ve matris', ip: 'Haftalık matris, analiz ve liste tabloları', d: 13 },
-  { id: 'form', ad: 'Form alanları', ip: 'Giriş ve metin kutuları, açılır listeler', d: 14 },
-  { id: 'talep', ad: 'Talep kartları', ip: 'Talep kartları, tavsiye kutusu ve atama paneli', d: 14 },
-  { id: 'ayar', ad: 'Ayarlar sayfası', ip: 'Ayarlar sekmelerinin açıklama ve seçenek metinleri', d: null },
+  { id: 'genel', ad: 'Genel arayüz', ip: 'Başka alana girmeyen her metin: üst çubuk, menü sekmeleri ve sol menü, bağlantı kutusu, KPI kutuları, düğmeler, rozetler, bildirimler, açılır pencereler, alt yazılar, etiketler, grafik yazıları, takvim ve havuz ekranları', d: 14 },
+  { id: 'baslik', ad: 'Başlıklar', ip: 'Sayfa başlığı ve kart / pencere başlıkları (ör. "Yazı tipi ve boyutu", "Talebi reddet")', d: 22 },
+  { id: 'tablo', ad: 'Tablolar ve matris', ip: 'Tüm tablolar: haftalık matris, analiz ve rapor tabloları, talep / izin / rapor listeleri, kadro, yetki, havuz, takvim, işlem günlüğü ve e-posta kuyruğu; tablo içindeki rozet ve düğmeler dahil', d: null },
+  { id: 'form', ad: 'Form alanları', ip: 'Her ekran ve pencerede metin kutuları, tarih ve arama kutuları, açılır listeler, çok satırlı kutular (açıklama, ret gerekçesi)', d: null },
+  { id: 'talep', ad: 'Talep kartları', ip: 'Bekleyen Talepler kartları, tavsiye kutusu, atama paneli, onay / ret / ikame düğmeleri', d: null },
+  { id: 'ayar', ad: 'Ayarlar sayfası', ip: 'Ayarlar sekmelerinin (Görünüm, Kadro, Sistem, E-posta, İşlem Günlüğü) açıklama ve seçenek metinleri; içindeki tablo ve form alanları kendi ayarını kullanır', d: null },
 ];
 const YAZI_SISTEM = '"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif';
 const YAZI_ORTAK = ['Inter', 'Segoe UI', 'Calibri', 'Arial', 'Tahoma', 'Verdana', 'Trebuchet MS', 'Cambria', 'Georgia', 'Consolas'];
-const GORUNUM_VARSAYILAN = { olcek: 100, tema: 'celik', cam: true, yazi: {}, fontlar: [] };
+const GORUNUM_VARSAYILAN = { olcek: 100, tema: 'celik', cam: true, yazi: {}, fontlar: [], menu: 'ust', menuDar: false };
 
 // Tema: v = renk belirteçleri; cam = buzlu cam; rad = köşe; blur = bulanıklık; opak = kart opaklığı (cam); zemin = 3 renkli degrade zemin.
 const TEMA_RENKLER = [['bg', 'Sayfa zemini'], ['kart', 'Kart zemini'], ['yazi', 'Yazı rengi'], ['soluk', 'Soluk yazı'], ['cizgi', 'Çizgi / kenarlık'], ['vurgu', 'Vurgu rengi'], ['vurguBg', 'Açık vurgu zemini'], ['nav', 'Üst çubuk'], ['nav2', 'Üst şerit (koyu)']];
@@ -89,7 +89,11 @@ function gorunumUygula(a) {
   s.zoom = String(Math.max(50, Math.min(200, Number(a.olcek) || 100)) / 100);
   for (const sc of YAZI_ALANLARI) {
     const y = yaziGecerli(a, sc.id);
-    s.setProperty('--fs-' + sc.id, (sc.id === 'ayar' && !y.ozel ? 'var(--fs-genel)' : y.size + 'px'));
+    // Genel ve Başlıklar her zaman kendi punto değerini kullanır; diğer alanlar özel punto seçilmedikçe genel arayüzü izler (inherit).
+    const sabit = sc.id === 'genel' || sc.id === 'baslik';
+    s.setProperty('--fs-' + sc.id, sabit || y.ozel ? y.size + 'px' : 'inherit');
+    // --yk: bu alandaki sabit punto değerlerinin çarpanı (varsayılanda 1): genel 14, başlık 22 ve diğerleri için 14 tabanlı.
+    s.setProperty('--yk-' + sc.id, String(Math.round(((sabit || y.ozel ? y.size : yaziGecerli(a, 'genel').size) / (sc.id === 'baslik' ? 22 : 14)) * 1000) / 1000));
     s.setProperty('--ff-' + sc.id, y.font ? '"' + y.font + '",' + YAZI_SISTEM : (sc.id === 'genel' ? YAZI_SISTEM : 'var(--ff-genel)'));
   }
   Tema.uygula(a.tema === 'sistem' ? null : Tema.bul(a.tema), a.cam);
@@ -125,8 +129,12 @@ function ayarGorunum() {
       try { const l = await window.queryLocalFonts(); a.fontlar = Array.from(new Set(a.fontlar.concat(l.map((x) => x.family)))).slice(0, 400); kaydet(); ciz(); toast('Bilgisayardaki yazı tipleri yüklendi.'); } catch (e) { toast('Yazı tipleri okunamadı: ' + (e.message || e), 'uyari'); }
     } }, 'Bilgisayardaki yazı tiplerini yükle');
     const yazi = h('section', { class: 'kart' }, h('h2', null, 'Yazı tipi ve boyutu'),
-      h('div', { class: 'alt', style: 'margin-bottom:6px' }, 'Varsayılan yazı tipi (Inter) uygulamaya gömülüdür. Dilediğiniz alan için başka bir yazı tipi ve boyut seçebilirsiniz.'),
+      h('div', { class: 'alt', style: 'margin-bottom:6px' }, 'Varsayılan yazı tipi (Inter) uygulamaya gömülüdür. Dilediğiniz alan için başka bir yazı tipi ve boyut seçebilirsiniz; seçilmeyen alanlar Genel arayüzü izler. Kod / numara yazıları (TLP-…) sabit aralıklı yazı tipiyle gösterilir, boyutları bulundukları alanla birlikte değişir.'),
       satirlar, h('div', { class: 'satir', style: 'margin-top:10px;align-items:center' }, yerel, ozelFont));
+    // ---- Menü düzeni (Dilim 57) ----
+    const menuKart = h('section', { class: 'kart' }, h('h2', null, 'Menü düzeni'),
+      h('div', { class: 'satir', style: 'align-items:center' }, sec('Menü düzeni', [['ust', 'Üstte (yatay sekmeler)'], ['sol', 'Solda (dikey menü)']], a.menu, (v) => { a.menu = v === 'sol' ? 'sol' : 'ust'; kaydet(); if (typeof kabukCiz === 'function') kabukCiz(); }),
+        h('span', { class: 'alt' }, 'Solda: Yeni talep düğmesi ve ana menü sol sütunda, bağlantı kutusu menünün altındadır; sütun daraltılabilir. Yalnız bu bilgisayarı etkiler.')));
     // ---- Yakınlaştırma ----
     const zm = a.olcek;
     const zmSec = h('select', { 'aria-label': 'Yakınlaştırma' }, Array.from(new Set(zoomAdimlar.concat([zm]))).sort((x, y2) => x - y2).map((v) => h('option', { value: v, selected: v === zm }, '%' + v)));
@@ -172,7 +180,7 @@ function ayarGorunum() {
     const tema = h('section', { class: 'kart' }, h('h2', null, 'Tema'), temaGovde);
     const sifirla = h('div', { class: 'satir' }, h('button', { type: 'button', onclick: () => { const ozel = a.fontlar; Object.assign(a, JSON.parse(JSON.stringify(GORUNUM_VARSAYILAN)), { fontlar: ozel }); duzen = null; kaydet(); ciz(); toast('Varsayılan görünüm yüklendi.'); } }, 'Yazı ve görünümü varsayılana döndür'),
       h('span', { class: 'alt', style: 'align-self:center' }, 'Bu ayarlar yalnız bu bilgisayardaki sizin görünümünüzü etkiler.'));
-    kap.replaceChildren(tema, yazi, yakin, ayarLogo(), sifirla);
+    kap.replaceChildren(tema, menuKart, yazi, yakin, ayarLogo(), sifirla);
   }
   ciz();
   return kap;
