@@ -121,7 +121,7 @@ async function talepSayfa() {
   }
   function atananBlok(t) {
     const satirlar = t.gunler.filter((g) => g.atananlar && g.atananlar.length).map((g) => h('div', { class: 'alt' }, takvimTarihYaz(g.tarih) + ' ' + takvimGun(g.tarih) + ' · ' + atamaTamAd(g.zaman) + ': ' + g.atananlar.map((a) => a.ad).join(', ')));
-    return h('div', { style: 'margin-top:6px;padding:8px 10px;background:var(--vurgu-bg);border-radius:8px' }, h('b', { style: 'font-size:13px' }, 'Atananlar'), satirlar);
+    return h('div', { style: 'margin-top:6px;padding:8px 10px;background:var(--vurgu-bg);border-radius:8px' }, h('b', { style: 'font-size:calc(13px * var(--yk,1))' }, 'Atananlar'), satirlar);
   }
   function bildirimBandi() {
     if (!durum.bildirim.length) return null;
@@ -156,7 +156,7 @@ async function talepSayfa() {
   function tavsiyeKutusu(x) {
     const t = durum.tav[x.id];
     return h('div', { class: 'sag' }, h('div', { class: 'bl' }, '⚡ Ana Proje Bazlı Geçmiş Görev Tavsiye Bloğu (' + x.ana + ')'),
-      h('div', { class: 'alt', style: 'font-size:11px' }, 'Geçmiş görev kayıtları ve anlık zaman dilimi müsaitliği'),
+      h('div', { class: 'alt', style: 'font-size:calc(11px * var(--yk,1))' }, 'Geçmiş görev kayıtları ve anlık zaman dilimi müsaitliği'),
       h('div', { class: 'tav' }, !t ? h('div', { class: 'alt' }, 'Yükleniyor…') : t.l.length ? t.l.map((a) => {
         const musait = Math.max(0, (a.talepGun || 0) - (a.cakisanGun || 0) - (a.izinRaporGun || 0));
         return h('div', { class: 'k' }, h('div', { class: 'b' }, h('b', null, a.ad), h('div', { class: 'alt' }, (a.toplamGorev || 0) + ' görev (' + analizSayi(a.adamGun || 0) + ' adam-gün)' + (a.yerlesker ? ' • ' + a.yerlesker : '')),
@@ -259,7 +259,7 @@ async function talepSayfa() {
       f.ana = r.ana.value; f.alt = r.alt.value; f.faaliyet = r.faaliyet.value; f.konum = r.konum.value; f.sb = r.sb.value; f.sbt = r.sbt.value;
       f.metin = r.metin.value; f.nitelik = r.nitelik.value;
     }
-    const alan = (ad, el) => h('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 220px;min-width:0' }, ad, el);
+    const alan = (ad, el) => h('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:calc(13px * var(--yk,1));flex:1 1 220px;min-width:0' }, ad, el);
     const tarihKutusu = (ad, deger, genislik) => {
       const e = h('input', { type: 'text', class: 'metin', inputmode: 'numeric', maxlength: '10', placeholder: 'GG.AA.YYYY', value: deger ? takvimTarihYaz(deger) : '', 'aria-label': ad, style: 'width:' + genislik + 'px' });
       e.addEventListener('input', () => { const d = e.value.replace(/\D/g, '').slice(0, 8); e.value = d.length > 4 ? d.slice(0, 2) + '.' + d.slice(2, 4) + '.' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '.' + d.slice(2) : d; });
@@ -372,7 +372,7 @@ async function talepSayfa() {
       const toplam = f.gunler.reduce((a, g) => a + g.kisi * (g.zaman === 'TAM' ? 1 : 0.5), 0);
       const hucre = 'padding:8px;border-bottom:1px solid var(--cizgi)';
       const tablo = h('table', { style: 'width:100%;min-width:640px;border-collapse:collapse' },
-        h('thead', null, h('tr', null, ['Gün', 'Zaman dilimi', 'Kişi sayısı', ''].map((x) => h('th', { style: 'text-align:left;font-size:13px;padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, x)))),
+        h('thead', null, h('tr', null, ['Gün', 'Zaman dilimi', 'Kişi sayısı', ''].map((x) => h('th', { style: 'text-align:left;font-size:calc(13px * var(--yk,1));padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, x)))),
         h('tbody', null, f.gunler.map((g, i) => h('tr', null,
           h('td', { style: hucre + ';white-space:nowrap' }, takvimTarihYaz(g.tarih) + ' ' + takvimGun(g.tarih)),
           h('td', { style: hucre }, h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, [['TAM', 'Tam gün'], ['OO', 'Öğleden önce'], ['OS', 'Öğleden sonra']].map(([z, ad]) =>
@@ -427,7 +427,7 @@ async function talepSayfa() {
     }
 
     const el = h('div', { style: 'display:flex;flex-direction:column;gap:14px' },
-      h('div', { class: 'satir', style: 'align-items:center' }, h('h2', { style: 'margin:0;font-size:18px' }, f.id ? f.kod + ' talebini revize et' : 'Yeni görev talebi'), h('span', { style: 'flex:1' }),
+      h('div', { class: 'satir', style: 'align-items:center' }, h('h2', { style: 'margin:0;font-size:calc(18px * var(--yk,1))' }, f.id ? f.kod + ' talebini revize et' : 'Yeni görev talebi'), h('span', { style: 'flex:1' }),
         h('button', { type: 'button', onclick: () => { durum.gorunum = 'liste'; durum.f = null; ciz(); } }, 'Vazgeç')),
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start' },
         h('div', { style: 'flex:999 1 680px;min-width:0;display:flex;flex-direction:column;gap:14px' },
@@ -436,7 +436,7 @@ async function talepSayfa() {
             h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px' },
               alan('Ana Proje', r.ana), alan('Alt Proje (yoksa boş bırakın)', r.alt), alan('Faaliyet', r.faaliyet), alan('Konum', r.konum)),
             h('div', { style: 'margin-top:10px' }, r.yeni),
-            h('div', { style: 'margin-top:12px' }, h('label', { style: 'font-size:13px;display:flex;flex-direction:column;gap:4px' }, 'Görev metni', r.metin)),
+            h('div', { style: 'margin-top:12px' }, h('label', { style: 'font-size:calc(13px * var(--yk,1));display:flex;flex-direction:column;gap:4px' }, 'Görev metni', r.metin)),
             h('div', { style: 'margin-top:10px' }, alan('Saha / Operasyon Notu (isteğe bağlı: araç, teçhizat, giriş, konaklama…)', r.nitelik))),
           h('section', { class: 'kart' }, h('h2', null, '3. Gün ve zaman dilimi'),
             h('div', { class: 'satir', style: 'align-items:flex-end' }, alan('Başlangıç', r.bas), alan('Bitiş', r.bit), alan('Günlük kişi', r.kisi), alan('Mesai başlangıç', r.sb), alan('Mesai bitiş', r.sbt)),
@@ -452,7 +452,7 @@ async function talepSayfa() {
             h('div', { style: 'margin:10px 0' }, rozet('Gönderilince: Onay bekliyor', 'bilgi')),
             h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
               h('button', { class: 'ana', type: 'button', onclick: () => kaydet(true) }, 'Talebi gönder'), h('button', { type: 'button', onclick: () => kaydet(false) }, 'Taslak olarak kaydet'))),
-          h('section', { class: 'kart', style: 'font-size:13px;line-height:1.5;color:var(--soluk);display:flex;flex-direction:column;gap:6px' }, h('h2', { style: 'color:var(--yazi)' }, 'Kurallar'),
+          h('section', { class: 'kart', style: 'font-size:calc(13px * var(--yk,1));line-height:1.5;color:var(--soluk);display:flex;flex-direction:column;gap:6px' }, h('h2', { style: 'color:var(--yazi)' }, 'Kurallar'),
             h('div', null, 'Talebi yalnız açan Sorumlu (ve Yönetici vekâleten) değiştirir veya geri çeker.'),
             h('div', null, 'Onaydan önce serbestçe revize edilir; onaydan sonra revize yeni onay gerektirir (sonraki dilim).'),
             h('div', null, 'Sorumlu personel atamaz; öneri bağlayıcı değildir, atamayı Merkez Yönetici yapar.')))));

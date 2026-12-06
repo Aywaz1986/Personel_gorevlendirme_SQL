@@ -15,12 +15,12 @@ function bilgiEkrani(durum, mesaj) {
     : durum === 'yetkisiz' ? 'Windows hesabınız bu uygulamada tanımlı değil. Erişim için yöneticinize başvurun.'
     : 'Sunucuya şu an ulaşılamıyor. Biraz sonra yeniden deneyin; sorun sürerse yöneticinize başvurun.';
   goster(h('div', { class: 'tam' }, h('div', { class: 'kutu' },
-    h('h1', { style: 'font-size:20px;margin:0' }, baslik),
+    h('h1', { style: 'font-size:calc(20px * var(--yk,1));margin:0' }, baslik),
     h('p', { style: 'margin:0;color:var(--soluk)' }, aciklama),
     mesaj && durum !== 'yok' ? h('div', { class: 'mesaj kotu', style: 'text-align:left;white-space:pre-wrap;width:100%;box-sizing:border-box' }, mesaj) : null,
     durum === 'yok' ? null : h('button', { class: 'ana', onclick: () => otoBaglan() }, 'Yeniden dene'),
     durum === 'baglanamadi' ? taniKutusu() : null,
-    h('p', { style: 'margin:6px 0 0;font-size:11px' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(durum === 'yok' ? '' : mesaj); } }, 'Yönetici: bağlantı ayarları')))));
+    h('p', { style: 'margin:6px 0 0;font-size:calc(11px * var(--yk,1))' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(durum === 'yok' ? '' : mesaj); } }, 'Yönetici: bağlantı ayarları')))));
 }
 
 // Bağlantı formu: yalnızca yönetici bağlantısı (bilgi ekranındaki bağlantı) ya da pencereden "Bağlantıyı değiştir" ile açılır.
@@ -60,7 +60,7 @@ function baglantiFormu(hataMetni) {
     Kopru.cagir('varsayilanBaglantiDurum', {}).then((d) => { bilgi.textContent = d.mevcut ? 'Bu bilgisayarın varsayılan bağlantısı: ' + d.sunucu + ' / ' + d.veritabani + ' (' + d.yol + ')' : 'Bu bilgisayarda varsayılan bağlantı dosyası yok.'; bilgi.hidden = false; }).catch(() => { /* durum okunamazsa form yine çalışır */ });
   }
   goster(h('div', { class: 'tam' }, h('div', { class: 'kutu', style: 'text-align:left;justify-items:stretch' },
-    h('h1', { style: 'font-size:20px;margin:0' }, 'Personel Görevlendirme'),
+    h('h1', { style: 'font-size:calc(20px * var(--yk,1));margin:0' }, 'Personel Görevlendirme'),
     h('p', { class: 'alt', style: 'margin:0;color:var(--soluk)' }, 'SQL Server bağlantısı (Windows kimliğiyle). Yetkiniz Windows hesabınızdan belirlenir.'),
     h('label', null, 'Sunucu', sunucu), h('label', null, 'Veritabanı', db),
     h('label', { class: 'onay' }, sif, ' Şifreli bağlantı'), h('label', { class: 'onay' }, guv, ' Sertifikaya güven'),
@@ -240,7 +240,7 @@ function taniKutusu() {
     try {
       const t = await Kopru.cagir('baglantiTani');
       const metin = t.metin || 'Tanı bilgisi yok (bağlantı denemesi yapılmadı).';
-      const alan = h('textarea', { id: 'tani-metin', readonly: true, rows: 12, style: 'width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:11px' });
+      const alan = h('textarea', { id: 'tani-metin', readonly: true, rows: 12, style: 'width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:calc(11px * var(--yk,1))' });
       alan.value = metin;
       const kopya = h('button', { type: 'button', id: 'tani-kopya', onclick: async () => {
         try { await navigator.clipboard.writeText(metin); } catch (e) { alan.select(); document.execCommand('copy'); }

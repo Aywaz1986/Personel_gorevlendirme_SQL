@@ -59,6 +59,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - Bağlantı hata ekranında "Tanı bilgisini göster" ve "Tanı bilgisini kopyala" düğmeleri.
 - `Gorevlendirme.baglanti.json`: `yerelCalistir` (false = kapat), `zamanAsimi` (sn).
 
+## Dilim 60 – Yazı kapsamı
+Bkz. docs/test-dilim-60.md.
+
 ## Dilim 59 – E-posta şablonları
 Bkz. docs/test-dilim-59.md.
 

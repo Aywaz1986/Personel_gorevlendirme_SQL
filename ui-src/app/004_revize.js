@@ -70,7 +70,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
 
   function cakismaKutusu() {
     if (!st.cakisma) return null;
-    return h('section', { class: 'mesaj uyari', style: 'border:2px solid var(--uyari)' }, h('h2', { style: 'margin:0 0 8px;font-size:16px' }, 'Çakışma kararı'), h('div', null, st.cakisma.mesaj),
+    return h('section', { class: 'mesaj uyari', style: 'border:2px solid var(--uyari)' }, h('h2', { style: 'margin:0 0 8px;font-size:calc(16px * var(--yk,1))' }, 'Çakışma kararı'), h('div', null, st.cakisma.mesaj),
       h('div', { class: 'alt', style: 'margin:8px 0;color:inherit' }, 'Sistem kendi başına karar vermez. İzin ve rapor çakışmasında bu seçenek yoktur (işlem reddedilir).'),
       h('div', { class: 'satir' }, h('button', { type: 'button', onclick: () => { st.cakisma = null; ciz(); } }, 'Vazgeç'),
         h('button', { class: 'ana', type: 'button', onclick: () => st.cakisma.devam() }, 'Çakışan görevden çıkar ve ikameyi uygula')));
@@ -278,10 +278,10 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const tar = t.gunler.map((g) => g.tarih).sort(), cakisma = (st.cakisma ? 1 : 0), bek = st.revizeler.filter((r) => r.durum === 'BEKLIYOR').length;
     const sayac = { SURE: t.gunler.length + ' Gün', PERSONEL: st.ikame ? '1 İkame' : new Set(t.gunler.flatMap((g) => (g.atananlar || []).map((a) => a.sicil))).size + ' Kişi', GECMIS: bek ? bek + ' Bekleyen' : '' };
     const ustSatir = h('div', { class: 'satir-aralik' },
-      h('div', { class: 'satir' }, h('button', { type: 'button', onclick: () => geri(false) }, '← Geri dön'), h('span', { style: 'font-size:12.5px;color:var(--soluk);font-weight:600' }, 'Görevi Yönet › ', h('strong', { class: 'mono', style: 'color:var(--yazi)' }, t.kod))),
+      h('div', { class: 'satir' }, h('button', { type: 'button', onclick: () => geri(false) }, '← Geri dön'), h('span', { style: 'font-size:calc(12.5px * var(--yk,1));color:var(--soluk);font-weight:600' }, 'Görevi Yönet › ', h('strong', { class: 'mono', style: 'color:var(--yazi)' }, t.kod))),
       h('div', { class: 'satir' }, h('button', { type: 'button', onclick: ozetModal }, '📋 Özeti Kopyala / .eml Taslağı'), h('button', { type: 'button', onclick: devamModal }, '📑 Aynı Ekiple Devam Talebi')));
     const serit = h('section', { class: 'ozet-serit', 'aria-label': 'Görev Özet Şeridi' },
-      h('div', null, h('div', { class: 'satir' }, h('span', { class: 'mono', style: 'font-size:15px;color:var(--vurgu)' }, t.kod), rozet(talepDurumAd(t.durum), talepDurumTur(t.durum)), h('span', { style: 'font-weight:800;font-size:14px' }, t.ana + ' › ' + t.alt + ' › ' + t.faaliyet)),
+      h('div', null, h('div', { class: 'satir' }, h('span', { class: 'mono', style: 'font-size:calc(15px * var(--yk,1));color:var(--vurgu)' }, t.kod), rozet(talepDurumAd(t.durum), talepDurumTur(t.durum)), h('span', { style: 'font-weight:800;font-size:calc(14px * var(--yk,1))' }, t.ana + ' › ' + t.alt + ' › ' + t.faaliyet)),
         h('div', { class: 'ozet-meta-izgara' }, h('span', null, '📍 Yerleşke: ', h('strong', null, t.konum)), h('span', null, '🗓 Tarih: ', h('strong', null, takvimTarihYaz(tar[0]) + ' – ' + takvimTarihYaz(tar[tar.length - 1]) + ' (' + t.gunler.length + ' Gün · ' + analizSayi(efor(t)) + ' Adam-Gün)')),
           h('span', null, '🕣 Saat: ', h('strong', { class: 'mono' }, String(t.saatBaslangic).replace(':', '.') + ' – ' + String(t.saatBitis).replace(':', '.'))), h('span', null, '🧍‍♂️ Proje Sorumlusu: ', h('strong', null, t.sorumluAdi)))),
       h('div', null, yon ? h('span', { class: 'rozet bilgi' }, '⚡ Doğrudan Uygulama Modu (Yönetici)') : h('span', { class: 'rozet uyari' }, '📝 Revize Onay Modu (Onaya Düşer)')));

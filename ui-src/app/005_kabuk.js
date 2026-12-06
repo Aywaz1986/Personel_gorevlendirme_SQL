@@ -27,7 +27,7 @@ function bostaIzleBaslat() {
     if (!k || !k.kayitli || (k.gorunumler || []).includes('YONETICI')) return;
     const gecen = Date.now() - son, sinir = BOSTA_SINIR_DK * 60000;
     if (gecen >= sinir) {
-      document.body.replaceChildren(h('div', { class: 'tam' }, h('div', { class: 'kutu' }, h('h1', { style: 'font-size:20px;margin:0' }, 'Oturum zaman aşımı'), h('p', { style: 'margin:0' }, BOSTA_SINIR_DK + ' dakika işlem yapılmadığı için uygulama kapatılıyor.'))));
+      document.body.replaceChildren(h('div', { class: 'tam' }, h('div', { class: 'kutu' }, h('h1', { style: 'font-size:calc(20px * var(--yk,1));margin:0' }, 'Oturum zaman aşımı'), h('p', { style: 'margin:0' }, BOSTA_SINIR_DK + ' dakika işlem yapılmadığı için uygulama kapatılıyor.'))));
       try { await olayGonder(); await Kopru.cagir('uygulamaKapat', { neden: 'zamanAsimi' }); } catch (e) { /* kapanmazsa pencere açık kalır; veri gösterilmez */ }
     } else if (gecen >= sinir - 60000 && !uyari) {
       uyari = h('div', { class: 'toast uyari', role: 'alert', style: 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999' }, 'Uzun süredir işlem yapılmadı: uygulama 1 dakika içinde kapanacak. Devam etmek için fareyi oynatın ya da bir tuşa basın.');
@@ -138,8 +138,8 @@ async function kabukCiz() {
       } }, '+ Doğrudan Görev / İzin / Rapor Girişi (Vekalet)')) : null);
   } else if (S.gorunum === 'SAHA') {
     baslik = h('div', { class: 'kart', style: 'background:linear-gradient(90deg,var(--nav2),var(--celik));color:#fff;border:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between' },
-      h('div', null, h('div', { style: 'font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.85' }, 'SAHA PERSONELİ İZLEME VE BEYAN GÖRÜNÜMÜ'),
-        h('div', { style: 'font-size:22px;font-weight:700' }, k.adiSoyadi, h('span', { style: 'font-size:13px;font-weight:400;opacity:.9' }, '  (' + [k.sicilNo ? 'Sicil: ' + k.sicilNo : null, 'Windows: ' + k.hesap, k.bolum].filter(Boolean).join(' • ') + ')'))));
+      h('div', null, h('div', { style: 'font-size:calc(11px * var(--yk,1));font-weight:700;letter-spacing:.06em;opacity:.85' }, 'SAHA PERSONELİ İZLEME VE BEYAN GÖRÜNÜMÜ'),
+        h('div', { style: 'font-size:calc(22px * var(--yk,1));font-weight:700' }, k.adiSoyadi, h('span', { style: 'font-size:calc(13px * var(--yk,1));font-weight:400;opacity:.9' }, '  (' + [k.sicilNo ? 'Sicil: ' + k.sicilNo : null, 'Windows: ' + k.hesap, k.bolum].filter(Boolean).join(' • ') + ')'))));
   }
 
   const altbilgi = h('footer', { class: 'altbilgi' },
@@ -177,9 +177,9 @@ async function kabukCiz() {
 function yetkisizSayfa(k) {
   const kopya = h('button', { onclick: async () => { try { await navigator.clipboard.writeText(k.hesap); toast('Hesap adı kopyalandı.'); } catch (e) { toast('Kopyalanamadı; hesap adını elle yazın.', 'uyari'); } } }, 'Hesap adını kopyala');
   goster(h('div', { class: 'tam' }, h('div', { class: 'kutu' },
-    h('h1', { style: 'font-size:20px;margin:0' }, 'Yetkisiz Erişim'),
+    h('h1', { style: 'font-size:calc(20px * var(--yk,1));margin:0' }, 'Yetkisiz Erişim'),
     h('p', { style: 'margin:0;color:var(--soluk)' }, 'Windows hesabınız bu uygulamada tanımlı değil ya da hiçbir rolü yok. Veritabanına bağlanabilmek yetki anlamına gelmez.'),
-    h('div', { class: 'kod' }, k.hesap), h('p', { style: 'margin:0;color:var(--soluk);font-size:13px' }, 'Erişim için bu hesap adını merkez yöneticisine iletin.'),
+    h('div', { class: 'kod' }, k.hesap), h('p', { style: 'margin:0;color:var(--soluk);font-size:calc(13px * var(--yk,1))' }, 'Erişim için bu hesap adını merkez yöneticisine iletin.'),
     kopya, h('button', { onclick: () => otoBaglan() }, 'Yeniden dene'),
-    h('p', { style: 'margin:6px 0 0;font-size:11px' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(); } }, 'Yönetici: bağlantı ayarları')))));
+    h('p', { style: 'margin:6px 0 0;font-size:calc(11px * var(--yk,1))' }, h('a', { href: '#', style: 'color:var(--soluk)', onclick: (ev) => { ev.preventDefault(); baglantiFormu(); } }, 'Yönetici: bağlantı ayarları')))));
 }
