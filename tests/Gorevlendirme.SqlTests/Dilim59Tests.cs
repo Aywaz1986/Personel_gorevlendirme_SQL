@@ -52,14 +52,15 @@ public class Dilim59Tests
         Assert.Contains("(3 gün)", govde);
         Assert.Contains("📡 Faaliyet:", govde);
         Assert.Contains("👷 Proje Sorumlusu: Erdem Efe", govde);
-        Assert.Contains("🔗 Uygulama Bağlantısı: -", govde);
+        Assert.Contains("🔗 [Talebi İncele ve Onayla](-)", govde);
+        Assert.Contains("📋 Talep No: TLP-", govde);
         Assert.DoesNotContain("{", konu + govde);
         Assert.Equal("yetki", await Kod(() => EpostaService.KisayolKaydetAsync(o.Sorumlu, "https://x")));
         Assert.Equal("dogrulama", await Kod(() => EpostaService.KisayolKaydetAsync(o.Yonetici, "https://x\nbaska")));
         await EpostaService.KisayolKaydetAsync(o.Yonetici, "https://ornek.kurum/gorevlendirme");
         Assert.Equal("https://ornek.kurum/gorevlendirme", await EpostaService.KisayolOkuAsync(o.Yonetici));
         var id2 = await TalepAsync(o, G(D(50)));
-        Assert.Contains("🔗 Uygulama Bağlantısı: https://ornek.kurum/gorevlendirme", await S(o, $"SELECT TOP 1 govde FROM gorev.eposta_kuyrugu WHERE talep_id = {id2} AND olay_no = 1"));
+        Assert.Contains("🔗 [Talebi İncele ve Onayla](https://ornek.kurum/gorevlendirme)", await S(o, $"SELECT TOP 1 govde FROM gorev.eposta_kuyrugu WHERE talep_id = {id2} AND olay_no = 1"));
     }
 
     [SqlFact]
