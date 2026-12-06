@@ -53,7 +53,7 @@ public class Dilim59Tests
         Assert.Contains("📡 Faaliyet:", govde);
         Assert.Contains("👷 Proje Sorumlusu: Erdem Efe", govde);
         Assert.Contains("🔗 [Talebi İncele ve Onayla](-)", govde);
-        Assert.Contains("📋 Talep No: TLP-", govde);
+        Assert.Contains("📇 Talep No: TLP-", govde);
         Assert.DoesNotContain("{", konu + govde);
         Assert.Equal("yetki", await Kod(() => EpostaService.KisayolKaydetAsync(o.Sorumlu, "https://x")));
         Assert.Equal("dogrulama", await Kod(() => EpostaService.KisayolKaydetAsync(o.Yonetici, "https://x\nbaska")));
@@ -99,5 +99,15 @@ public class Dilim59Tests
         var o = await KurAsync(); await using var _t = o.T;
         Assert.Equal(18, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE konu_sablon LIKE N'HASC Görevlendirme - %' AND govde_sablon LIKE N'%{uygulama_linki}%'")));
         Assert.Equal(0, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE konu_sablon <> konu_varsayilan OR govde_sablon <> govde_varsayilan")));
+    }
+
+    /// <summary>Dilim 64 (042): izin/rapor dışındaki 14 olayda "📇 Talep No" satırı "📍 Konum" satırının hemen üstündedir; işlem adı bağlantısı vardır.</summary>
+    [SqlFact]
+    public async Task Talep_no_satiri_konumun_ustunde_izin_rapor_haric()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        Assert.Equal(14, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE olay_no NOT IN (12, 13, 17, 18) AND govde_sablon LIKE N'%📇 Talep No: {talep_no}' + NCHAR(10) + N'📍 Konum:%'")));
+        Assert.Equal(0, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE olay_no IN (12, 13, 17, 18) AND govde_sablon LIKE N'%Talep No%'")));
+        Assert.Equal(18, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE CHARINDEX(N'🔗 [', govde_sablon) > 0 AND CHARINDEX(N']({uygulama_linki})', govde_sablon) > 0 AND CHARINDEX(N'Uygulama Bağlantısı', govde_sablon) = 0")));
     }
 }

@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 64 – Talep No satırı Konum'un üstünde (2026-12-06) — dal `dilim-64-talep-no-konum` (main üzerine)
+- Murat: "📍 Konum" satırının üstüne "📇 Talep No: TLP-2026-0100" gelsin; talep no izin/rapor dışındaki her postada görünsün. 14 saha olayında yapıldı; izin/rapor postalarında talep no yoktur.
+- `042_eposta_talep_no.sql`: 18 şablonun son hâli yeniden yazılır (041 sunucuda eski metinle uygulanmış olabileceğinden yeni göç; 041'deki simge de 📇 yapıldı). İşlem adı bağlantısı da (Dilim 59 düzeltmesi) bu göçle sunucuya ulaşır. Ayarlar'da elle yapılmış şablon değişiklikleri sıfırlanır.
+- Test: SqlTests `Dilim59Tests.Talep_no_satiri_konumun_ustunde_izin_rapor_haric`. SQL 042 SINANMADI (CI sql-test sınar). docs/test-dilim-64.md.
+- Oturum devir notu: yapıldı = SQL+test+belge; yapılacak = CI, PR (main), kullanıcı sınaması.
 ### Dilim 63 – Kapsamlı yapı kontrolü ve güvenli temizlik (2026-12-05) — dal `dilim-63-kontrol` (Dilim 62 üzerine)
 - Kontrol raporu: `docs/KONTROL-RAPORU.md` (Dilim 63 bölümü). Tam duman testi 297 tıklama 0 bulgu; yinelenen ad, `dbo` ihlali, `async void`, ölü C#/SQL: 0.
 - Silindi (Murat onayıyla, düşük risk): kullanılmayan CSS sınıfları (`.modal-ust`, `.modal-govde`, `.role-switcher`, `.role-tab-btn`, `.session-pill`); arayüzün çağırmadığı köprü komutları `epostaTurListe`, `epostaTurKaydet`, `logIslemTurleri`, `baglantiBilgi`, `baglantiUnut` (+ kullanılmaz kalan `ConnectionStore.Clear`).

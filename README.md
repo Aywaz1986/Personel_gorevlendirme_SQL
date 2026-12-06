@@ -59,6 +59,7 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 56 | **Rapor postası + göstergesi, her çıkarmada ikame, konum/logo veritabanında (filigran boyutu)** | kodlandı, CI bekliyor |
 | 57 | **Sol menü düzeni** (Ayarlar › Görünüm, isteğe bağlı), daraltma, Yeni talep en üstte, bağlantı kutusu menü altında | kodlandı, CI bekliyor |
 | 58 | **Postada talep numarası düzeltmesi** (TLP-0-0000 → gerçek kod) | kodlandı, CI bekliyor |
+| 64 | **Talep No satırı Konum'un üstünde** (izin/rapor hariç tüm postalar; SQL 042) | kodlandı, CI bekliyor |
 | 63 | **Kapsamlı yapı kontrolü** + güvenli temizlik (ölü CSS, arayüzün çağırmadığı 5 köprü komutu) | kodlandı, CI bekliyor |
 | 62 | **Yazı ölçeği denetimi** (CI) + SQL migrasyon öncesi kontrol listesi | kodlandı, CI bekliyor |
 | 61 | **Atamada "Hepsi" kutusu** (tüm günleri tek tıkla seç) + logo boyutu kaydırıcısı belirginleştirildi | kodlandı, CI bekliyor |
