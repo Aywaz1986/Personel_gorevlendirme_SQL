@@ -42,7 +42,9 @@ public sealed class OutlookGonderici : IPostaGonderici
             m.To = adres;
             if (!string.IsNullOrWhiteSpace(cc)) m.CC = cc;
             m.Subject = konu;
-            m.Body = govde + "\r\n\r\n— Personel Görevlendirme Sistemi (otomatik ileti)";
+            var tam = govde + "\r\n\r\n— Personel Görevlendirme Sistemi (otomatik ileti)";
+            if (PostaBicim.BaglantiVarMi(tam)) m.HTMLBody = PostaBicim.Html(tam);   // [işlem adı](adres) → tıklanabilir işlem adı, açık adres görünmez
+            else m.Body = tam;
             m.Send();
             return PostaSonucu.Tamam;
         }
