@@ -117,6 +117,7 @@ function baglantiPenceresi() {
   const iglendi = () => !y || lsOku('gorev_pencere_pin') === '1' || (lsOku('gorev_pencere_pin') === null && !!orgK());
   const gecerli = () => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
   const konum = () => {
+    if (el.classList.contains('yanda')) { el.style.cssText = ''; el.classList.remove('tasindi', 'olcu'); return; }   // sol menüde sabit, menünün altında (Dilim 57)
     const p = etkin();
     if (!p) { el.style.left = el.style.top = el.style.bottom = el.style.width = el.style.height = ''; el.classList.remove('tasindi', 'olcu'); return; }
     const [x, yy] = klemp(p.x, p.y);
@@ -134,6 +135,12 @@ function baglantiPenceresi() {
   };
   const yerles = () => { durum(); konum(); };
   yerles(); if (!y) pin.style.display = 'none';
+  // Sol menü (Dilim 57): menü düzeni "Solda" ise kutu menünün altına (#yanAlt) taşınır; kabukCiz her çizimde 'menuYer' gönderir.
+  el.addEventListener('menuYer', () => {
+    const yn = document.getElementById('yanAlt');
+    if (yn) { yn.prepend(el); el.classList.add('yanda'); el.classList.remove('tasindi', 'olcu'); el.style.cssText = ''; }
+    else { if (el.parentNode !== document.body) document.body.append(el); el.classList.remove('yanda'); yerles(); }
+  });
 
   pin.onclick = async (e) => {
     e.stopPropagation();
@@ -170,7 +177,7 @@ function baglantiPenceresi() {
   let s = null;
   const hd = el.querySelector('.h');
   hd.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button') || e.button || iglendi()) return;
+    if (e.target.closest('button') || e.button || iglendi() || el.classList.contains('yanda')) return;
     const r = el.getBoundingClientRect();
     s = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
     hd.setPointerCapture && hd.setPointerCapture(e.pointerId);
@@ -195,7 +202,7 @@ function baglantiPenceresi() {
   let rs = null;
   el.querySelectorAll('.rz').forEach((hh) => {
     hh.addEventListener('pointerdown', (e) => {
-      if (e.button || iglendi()) return;
+      if (e.button || iglendi() || el.classList.contains('yanda')) return;
       e.stopPropagation(); e.preventDefault();
       rs = { d: hh.dataset.d, x: e.clientX, y: e.clientY, g: gecerli() };
       hh.setPointerCapture && hh.setPointerCapture(e.pointerId); el.classList.add('suruk');

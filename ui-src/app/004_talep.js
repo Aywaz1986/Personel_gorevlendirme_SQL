@@ -201,7 +201,7 @@ async function talepSayfa() {
       yonetici ? chip('REVIZE', 'Revize & İkame Uyarıları', durum.revizeSayi) : null,
       yonetici ? chip('IZIN', 'İzin Onayları', durum.izinSayi) : null,
       chip('KAPALI', 'Kapalı', sayi((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum))),
-      h('span', { style: 'flex:1' }), h('button', { class: 'ana', onclick: () => formAc(null, false) }, 'Yeni talep'));
+      h('span', { style: 'flex:1' }), gorunumOku().menu === 'sol' ? null : h('button', { class: 'ana', onclick: () => formAc(null, false) }, 'Yeni talep'));
     araEl.value = durum.ara;
     // (sekmeSatiri const olduğundan çağrı tanımdan sonra olmalı; önce çağrılırsa TDZ hatası verip ekran açılmıyordu)
     if (f === 'IZIN' && yonetici && durum.izinKap) return h('div', { style: 'display:flex;flex-direction:column;gap:12px' }, bildirimBandi(), sekmeSatiri(), durum.izinKap);

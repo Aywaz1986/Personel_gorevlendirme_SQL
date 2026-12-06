@@ -5,6 +5,7 @@ const SAYFALAR = {
   SORUMLU: [['talep', 'Yeni Görev Talebi & Aktif Taleplerim', talepSayfa], ['matris', 'Haftalık Özet', matrisSayfa], ['analiz', 'Ana Proje & Personel Analizi', analizSayfa], ['izin', 'İzin / Rapor Bilgisi', izinBilgiSayfa], ['takvim', 'Akademik Takvim', takvimSekmesi], ['ayarlar', 'Ayarlar', ayarlarSayfa]],
   SAHA: [['gorevim', 'Görevlerim, İzin Talebi & Rapor Beyanı', izinRaporSayfa], ['matris', 'Haftalık Özet', matrisSayfa], ['takvim', 'Akademik Takvim', takvimSekmesi], ['ayarlar', 'Ayarlar', ayarlarSayfa]],
 };
+const MENU_SIMGE = { talep: '📥', gorevim: '📋', matris: '🗓️', analiz: '📊', havuz: '🗂️', takvim: '🎓', yetki: '🔐' };
 const ROL_DUGME = { YONETICI: 'Merkez Yönetici Paneli', SORUMLU: 'Proje Sorumlusu Talep Arayüzü', SAHA: 'Saha Personeli İzleme & Beyan' };
 const SAYFA_BASLIK = {
   YONETICI: ['Merkez Yönetici ve Atama Paneli', 'Kesin manuel onay ilkesi • Eşzamanlı ÖÖ/ÖS zaman dilimi kilidi ve vekalet yönetimi'],
@@ -40,6 +41,7 @@ async function kabukCiz() {
   olayIzleBaslat();
   postaIzleBaslat();
   const k = S.kimlik;
+  { const eb = document.getElementById('bglPen'); if (eb && eb.parentNode !== document.body) document.body.append(eb); }   // sol menüden çıkar: goster() eski menüyü siler (Dilim 57)
   if (!document.getElementById('bglPen')) baglantiPenceresi();
   const gl = k.gorunumler;
   const sayfalar = SAYFALAR[S.gorunum];
@@ -53,8 +55,9 @@ async function kabukCiz() {
     if (id === 'ayarlar') continue;   // Ayarlar sekme değil; Yenile düğmesinin yanındaki ⚙ düğmesiyle açılır
     const r = h('span', { class: 'sayac', hidden: true });
     rozetler[id] = r;
-    sekmeler.append(h('button', { class: id === S.sayfa ? 'secili' : '', onclick: () => { S.sayfa = id; kabukCiz(); } }, ad, r));
+    sekmeler.append(h('button', { class: id === S.sayfa ? 'secili' : '', title: ad, onclick: () => { S.sayfa = id; kabukCiz(); } }, h('span', { class: 'mik', 'aria-hidden': 'true' }, MENU_SIMGE[id] || '•'), h('span', { class: 'mad' }, ad), r));
   }
+  const solMenu = gorunumOku().menu === 'sol';
   const kpiKart = (t, ad, n, cip, ek) => h('div', { class: 'kpi ' + t + (ek || '') }, h('div', { class: 'ad' }, ad), h('div', { class: 'alt2' }, h('div', { class: 'n' }, n), h('span', { class: 'cp' }, cip)));
   // Sayaçlar (30 sn): Yönetici → KPI kartları + sekme rozetleri; Sorumlu → Talepler; Saha → Görevlerim (okunmamış bildirim).
   async function sayacYukle() {
@@ -142,7 +145,18 @@ async function kabukCiz() {
   const altbilgi = h('footer', { class: 'altbilgi' },
     h('span', null, h('b', null, 'Merkezi Görevlendirme Sistemi' + (S.surum && S.surum.uygulama ? ' v' + S.surum.uygulama : '')), ' • Özlük kadro kaynağı: ', h('code', null, 'gorev.personel')),
     h('span', null, 'Standart Adam-Gün: ', h('b', null, 'Tam = 1.0'), ' | ', h('b', null, 'ÖÖ = 0.5'), ' | ', h('b', null, 'ÖS = 0.5')));
-  goster(h('div', { class: 'kabuk' }, ust1, ust2, h('main', { class: 'icerik', style: 'flex:1' }, baslik, S.gorunum === 'YONETICI' ? kpiKutu : null, sekmeler, icerik), altbilgi));
+  // Menü düzeni (Dilim 57): Ayarlar › Görünüm'den "Solda" seçilirse aynı sekme düğmeleri dikey menü olur (rozet/sayaç kodu aynı kalır).
+  let govdeKap = null;
+  if (solMenu) {
+    const dar = !!gorunumOku().menuDar;
+    const yeniT = (S.gorunum === 'YONETICI' || S.gorunum === 'SORUMLU') ? h('button', { class: 'yeni', type: 'button', title: 'Yeni talep', onclick: () => { S.sayfa = 'talep'; S.acilis = 'yeniTalep'; kabukCiz(); } }, h('span', { class: 'mik' }, '＋'), h('span', { class: 'mad' }, 'Yeni talep')) : null;
+    const daralt = h('button', { class: 'daralt', type: 'button', title: dar ? 'Menüyü genişlet' : 'Menüyü daralt', 'aria-label': dar ? 'Menüyü genişlet' : 'Menüyü daralt', onclick: (ev) => { const g = gorunumOku(); g.menuDar = !g.menuDar; gorunumYaz(g); const b = ev.currentTarget, d = !!g.menuDar; (b.closest('.govde2') || document).classList.toggle('dar', d); (b.closest('.yanmenu') || document).classList.toggle('dar', d); b.title = d ? 'Menüyü genişlet' : 'Menüyü daralt'; b.setAttribute('aria-label', b.title); b.firstChild.textContent = d ? '▶' : '◀'; } }, dar ? '▶' : '◀', h('span', { class: 'mad' }, ' Menüyü daralt'));
+    const yanKap = h('aside', { class: 'yanmenu' + (dar ? ' dar' : ''), 'aria-label': 'Yan menü' }, yeniT, yeniT ? h('div', { class: 'ayrac' }) : null, sekmeler, h('div', { class: 'yanalt', id: 'yanAlt' }, daralt));
+    sekmeler.classList.add('dikey');
+    govdeKap = h('div', { class: 'govde2' + (dar ? ' dar' : '') }, yanKap, icerik);
+  }
+  goster(h('div', { class: 'kabuk' }, ust1, ust2, h('main', { class: 'icerik', style: 'flex:1' }, baslik, S.gorunum === 'YONETICI' ? kpiKutu : null, solMenu ? govdeKap : sekmeler, solMenu ? null : icerik), altbilgi));
+  { const bp = document.getElementById('bglPen'); if (bp && bp.dispatchEvent) bp.dispatchEvent(new CustomEvent('menuYer')); }
   // icerik, main içinde: sayfa gövdesi ayrı kapta
   icerik.className = 'sayfa-govde'; icerik.style.cssText = 'display:grid;gap:16px;min-width:0';
   const sayfa = sayfalar.find((x) => x[0] === S.sayfa);

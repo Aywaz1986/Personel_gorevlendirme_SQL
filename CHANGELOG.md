@@ -3,6 +3,14 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 57 – Sol menü düzeni (isteğe bağlı tema ayarı) (2026-12-04) — dal `dilim-57-sol-menu` (Dilim 56 üzerine)
+- Murat: ana menüdeki sekmeler sol menü olarak da seçilebilsin; mevcut tasarım (üst sekmeler) varsayılan kalsın.
+- Ayarlar › Görünüm › **Menü düzeni**: Üstte (varsayılan) / Solda. Tercih bu bilgisayarda saklanır (`ayar.gorunum.menu`).
+- Solda: **Yeni talep** düğmesi menünün en üstünde (Yönetici ve Sorumlu); sekme düğmeleri simgeli, dikey; rozetler ve seçili durum aynı; sayfadaki eski "Yeni talep" düğmesi gizlenir.
+- **Bağlantı kutusu** sol menünün altına yerleşir (sabit; sürükleme/iğne kapalı); menü **daraltılabilir** (yalnız simge; kutu da yalnız durum noktasına küçülür). Daraltma tercihi saklanır (`menuDar`).
+- Veritabanı/köprü değişikliği yok. Test: UI senaryosu `sol_menu`. docs/test-dilim-57.md.
+- Oturum devir notu: yapıldı = kod+test+belge; yapılacak = CI, PR (Dilim 56 birleşince), kullanıcı sınaması.
+
 ### Dilim 56 – Rapor postası/göstergesi, her değişiklikte ikame, ayarlar veritabanında (2026-12-04) — dal `dilim-56-eposta-ikame-ayar`
 - Migrasyon `039_dilim56.sql`: e-posta olay 17 (rapor onay bekliyor → Yöneticiler) ve 18 (rapor onaylandı/reddedildi → rapor sahibi); metinler Ayarlar › E-posta'dan düzenlenir.
 - `sp_sayaclar.rapor_onay`: Yönetici'ye bekleyen rapor sayısı; İzin menü rozeti ve ana ekran kutusu "İzin / Rapor Onayları" (izin + rapor).
