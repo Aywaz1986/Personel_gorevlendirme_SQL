@@ -150,7 +150,7 @@ async function kabukCiz() {
   if (solMenu) {
     const dar = !!gorunumOku().menuDar;
     const yeniT = (S.gorunum === 'YONETICI' || S.gorunum === 'SORUMLU') ? h('button', { class: 'yeni', type: 'button', title: 'Yeni talep', onclick: () => { S.sayfa = 'talep'; S.acilis = 'yeniTalep'; kabukCiz(); } }, h('span', { class: 'mik' }, '＋'), h('span', { class: 'mad' }, 'Yeni talep')) : null;
-    const daralt = h('button', { class: 'daralt', type: 'button', title: dar ? 'Menüyü genişlet' : 'Menüyü daralt', 'aria-label': dar ? 'Menüyü genişlet' : 'Menüyü daralt', onclick: () => { const g = gorunumOku(); g.menuDar = !g.menuDar; gorunumYaz(g); kabukCiz(); } }, dar ? '▶' : '◀', h('span', { class: 'mad' }, ' Menüyü daralt'));
+    const daralt = h('button', { class: 'daralt', type: 'button', title: dar ? 'Menüyü genişlet' : 'Menüyü daralt', 'aria-label': dar ? 'Menüyü genişlet' : 'Menüyü daralt', onclick: (ev) => { const g = gorunumOku(); g.menuDar = !g.menuDar; gorunumYaz(g); const b = ev.currentTarget, d = !!g.menuDar; (b.closest('.govde2') || document).classList.toggle('dar', d); (b.closest('.yanmenu') || document).classList.toggle('dar', d); b.title = d ? 'Menüyü genişlet' : 'Menüyü daralt'; b.setAttribute('aria-label', b.title); b.firstChild.textContent = d ? '▶' : '◀'; } }, dar ? '▶' : '◀', h('span', { class: 'mad' }, ' Menüyü daralt'));
     const yanKap = h('aside', { class: 'yanmenu' + (dar ? ' dar' : ''), 'aria-label': 'Yan menü' }, yeniT, yeniT ? h('div', { class: 'ayrac' }) : null, sekmeler, h('div', { class: 'yanalt', id: 'yanAlt' }, daralt));
     sekmeler.classList.add('dikey');
     govdeKap = h('div', { class: 'govde2' + (dar ? ' dar' : '') }, yanKap, icerik);
