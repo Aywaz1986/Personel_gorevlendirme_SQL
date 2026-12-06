@@ -40,10 +40,13 @@ function ayarLogo() {
       fr.onload = () => { a.img = String(fr.result); kaydet(); ciz(); toast('Logo kaydedildi.'); };
       fr.readAsDataURL(d);
     });
-    const opak = h('input', { type: 'range', min: 2, max: 30, value: a.opak, 'aria-label': 'Filigran koyuluğu' });
-    opak.addEventListener('input', () => { a.opak = +opak.value; kaydet(); });
-    const boyut = h('input', { type: 'range', min: 10, max: 200, value: a.boyut, 'aria-label': 'Filigran boyutu' });
-    boyut.addEventListener('input', () => { a.boyut = +boyut.value; kaydet(); });
+    const SG = 'width:260px;min-width:200px;height:24px;accent-color:var(--vurgu,#2563eb);cursor:pointer';
+    const opakDeger = h('b', { style: 'min-width:44px' }, '%' + a.opak);
+    const opak = h('input', { type: 'range', min: 2, max: 30, step: 1, value: a.opak, 'aria-label': 'Filigran koyuluğu', style: SG });
+    opak.addEventListener('input', () => { a.opak = +opak.value; opakDeger.textContent = '%' + a.opak; kaydet(); });
+    const boyutDeger = h('b', { style: 'min-width:44px' }, '%' + a.boyut);
+    const boyut = h('input', { type: 'range', min: 10, max: 200, step: 1, value: a.boyut, 'aria-label': 'Filigran boyutu', style: SG });
+    boyut.addEventListener('input', () => { a.boyut = +boyut.value; boyutDeger.textContent = '%' + a.boyut; kaydet(); });
     kap.replaceChildren(h('h2', null, 'Logo ve filigran'),
       h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Seçtiğiniz logo sol üst köşede görünür; ekranın arkasında silik filigran olarak da durur. PNG, JPG, SVG veya WebP; en çok 300 KB. ' + (yon ? 'Yönetici olarak kaydettiğiniz logo, boyut ve koyuluk veritabanında saklanır ve tüm personelde aynı görünür.' : 'Kurum logosu Yönetici tarafından belirlenir; yoksa yalnız bu bilgisayarda saklanır.')),
       h('div', { class: 'satir', style: 'align-items:center' },
@@ -53,7 +56,9 @@ function ayarLogo() {
       h('div', { class: 'satir', style: 'align-items:center;margin-top:10px' },
         h('label', { class: 'onay' }, h('input', { type: 'checkbox', checked: a.ust, onchange: (e) => { a.ust = e.target.checked; kaydet(); } }), ' Sol üstte göster'),
         h('label', { class: 'onay' }, h('input', { type: 'checkbox', checked: a.filigran, onchange: (e) => { a.filigran = e.target.checked; kaydet(); } }), ' Arka planda filigran'),
-        h('label', { class: 'onay' }, 'Filigran koyuluğu ', opak), h('label', { class: 'onay' }, 'Filigran boyutu ', boyut)),
+        null),
+      h('div', { class: 'satir', style: 'align-items:center;margin-top:10px;gap:10px' }, h('span', { style: 'min-width:130px' }, 'Filigran koyuluğu'), opak, opakDeger),
+      h('div', { class: 'satir', style: 'align-items:center;margin-top:6px;gap:10px' }, h('span', { style: 'min-width:130px' }, 'Filigran boyutu'), boyut, boyutDeger),
       h('div', { class: 'alt', style: 'margin-top:6px' }, 'Değişiklik üst çubuktaki logoda bir sonraki sayfa değişiminde görünür.'));
   }
   ciz();

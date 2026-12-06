@@ -34,8 +34,12 @@ async function atamaPaneli(talepId, retAcik, geri) {
   }
 
   function gunTablo() {
+    const secilebilir = t.gunler.filter((g) => !dolu(g));
+    const tumu = h('input', { type: 'checkbox', 'aria-label': 'Tüm günleri seç', title: 'Tüm günleri seç / bırak', disabled: !secilebilir.length });
+    tumu.checked = secilebilir.length > 0 && secilebilir.every((g) => st.secili.has(anahtar(g)));
+    tumu.addEventListener('change', () => { secilebilir.forEach((g) => { if (tumu.checked) st.secili.add(anahtar(g)); else st.secili.delete(anahtar(g)); }); ciz(); });
     return h('table', { style: 'border-collapse:collapse;width:100%;min-width:520px' },
-      h('thead', null, h('tr', null, ['', 'Gün', 'Dilim', 'İstenen', 'Atananlar'].map((x) => h('th', { style: 'text-align:left;font-size:calc(12px * var(--yk,1));padding:4px 8px' }, x)))),
+      h('thead', null, h('tr', null, h('th', { style: 'text-align:left;padding:4px 8px;white-space:nowrap' }, tumu, h('span', { style: 'font-size:calc(12px * var(--yk,1));margin-left:4px' }, 'Hepsi')), ['Gün', 'Dilim', 'İstenen', 'Atananlar'].map((x) => h('th', { style: 'text-align:left;font-size:calc(12px * var(--yk,1));padding:4px 8px' }, x)))),
       h('tbody', null, t.gunler.map((g) => {
         const n = mevcut(g).length + asamaSayi(g);
         const kutu = h('input', { type: 'checkbox', checked: st.secili.has(anahtar(g)), disabled: dolu(g), 'aria-label': takvimTarihYaz(g.tarih) + ' ' + atamaTamAd(g.zaman) + ' seç' });

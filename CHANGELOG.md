@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 61 – Atamada "Hepsi" kutusu + logo boyutu kaydırıcısı (2026-12-05) — dal `dilim-61-hepsini-sec` (Dilim 60 üzerine)
+- Atama paneli gün tablosunun başlığına **Hepsi** kutusu: tüm (dolu olmayan) gün/dilimleri tek tıkla seçer/bırakır; sonra personelin yanındaki "Seçili günlere ata" ile tek seferde atanır.
+- Ayarlar › Görünüm › Logo ve filigran: Filigran koyuluğu ve **boyutu** kaydırıcıları ayrı satıra alındı, geniş (260 px), renkli ve yüzde değeri yanında yazılı (küçük/silik kalıyordu).
+- Test: `ui_senaryo` `atama_hepsi`; docs/test-dilim-61.md. SQL değişikliği yok.
+- Oturum devir notu: yapıldı = arayüz+test+belge; yapılacak = CI, PR (#72 sonrası), kullanıcı sınaması.
 ### Dilim 60 – Yazı ayarları tüm alanlara (2026-12-05) — dal `dilim-60-yazi-kapsam` (Dilim 59 üzerine)
 - Ayarlar › Görünüm › Yazı tipi ve boyutu artık **kapsam dışı alan bırakmaz**: Genel, Başlıklar, Tablolar, Formlar, Talep kartları/Atama, Ayarlar ekranı. Her alanın açıklaması hangi ekranları kapsadığını ayrıntılı yazar; Tablo/Form/Talep/Ayar "Genel'i izle" ya da özel boyut/yazı tipi alabilir.
 - Mekanizma: sabit px/rem yazı boyutlarının tümü (381 yer) `calc(N * var(--yk,1))` oldu; alan kökleri `--yk` ölçeğini ayarlar (boyut/14, başlık boyut/22). Grafik (SVG) etiketleri, taşınan izin/takvim modülleri (`.izv/.tkv`) dahil. Öntanımlı görünüm değişmedi (7 sayfada karşılaştırıldı).
