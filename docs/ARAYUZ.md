@@ -125,6 +125,7 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 | `talepProjeDegistir` | `talepId, ana, alt?, faaliyet, konum, neden?` | `{id, havuzId}` | Yönetici | yalnız KISMEN/TAMAMEN_ATANDI; adlarla yol çözülür (yoksa oluşturulur; pasif/birleştirilmiş ad reddedilir); atamalar korunur, bildirim + log |
 | `talepIptal` | `id, neden` (≥3) | `{tamam}` | Yönetici; Sorumlu kendi talebi | yalnız KISMEN/TAMAMEN_ATANDI ve geçmiş günü AKTIF atama yoksa; atamalar kalkar, kişilere `GOREV_IPTAL` bildirimi |
 | `talepErkenBitir` | `id, yeniSon, neden` | `{talepId, durum}` | Yönetici; Sorumlu kendi talebi | yeni son gün sonrası gün ve atamalar kalkar (`ERKEN_BITIS` bildirimi) |
+| `atamaGunAtanamadi` | `talepId, tarih, zaman, neden` | `{talepId, durum, eksik}` | Yönetici | Atama yapılamayan günü bildirir (talebi reddetmeden): o gün/dilimin eksik kişi sayısı talepten düşer, sorumluya bildirim gider |
 | `atamaCikar` | `talepId, sicil, tarih?, zaman?, neden` | `{talepId, durum, cikarilan}` | Yönetici | tarih boşsa kişinin tüm aktif atamaları |
 | `atamaIkame` | `talepId, eski, yeni, bastan?, karar?, neden?` | `{talepId, durum, degisen, cikarilan, uyari}` | Yönetici | çakışmada `REDDET` → `cakisma` (50030); `CIKAR`; izin/rapor `izin_rapor` |
 | `sorumluDevret` | `talepId, yeniSicil, neden?` | `{tamam}` | Yönetici | kapanmış talepte yok; her iki sorumluya bildirim |

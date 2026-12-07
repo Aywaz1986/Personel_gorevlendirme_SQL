@@ -34,6 +34,13 @@ public static class RevizeService
         return new { talepId = r["talep_id"], durum = r["durum"], degisen = r["degisen"], cikarilan = r["cikarilan"], uyari = r["uyari"] };
     }
 
+    /// <summary>Atama yapılamayan günü/dilimi bildirir (Dilim 65): talebi reddetmeden o günün eksik kişi sayısı talepten düşer.</summary>
+    public static async Task<object> GunAtanamadiAsync(SqlService sql, int talepId, string tarih, string zaman, string neden)
+    {
+        var r = (await sql.ProcAsync("gorev.sp_gun_atanamadi", ("@talep_id", talepId), ("@tarih", tarih), ("@zaman", zaman), ("@neden", neden))).First();
+        return new { talepId = r["talep_id"], durum = r["durum"], eksik = r["eksik"] };
+    }
+
     public static Task DevretAsync(SqlService sql, int talepId, string yeniSicil, string? neden) =>
         sql.ProcAsync("gorev.sp_sorumlu_devret", ("@talep_id", talepId), ("@yeni_sicil", yeniSicil), ("@neden", Bos(neden)));
 

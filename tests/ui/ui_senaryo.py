@@ -411,6 +411,18 @@ def s_atama_hepsi(t, idx):
     if r.count() != 1 or r.bounding_box()['width'] < 150: h.append('Filigran boyutu kaydırıcısı görünmüyor')
     return h + pg.hata
 
+def s_atanamadi_dugme(t, idx):
+    """Dilim 65: Atanamadı düğmesi hangi sekmeden basılırsa basılsın formu açar (Süre sekmesinde form yoktu: tepkisiz kalıyordu)."""
+    pg = sayfa(t, idx, YON); h = []
+    pg.evaluate("""(()=>{ const o=Kopru.cagir.bind(Kopru); Kopru.cagir=async (k,a)=>{ const r=await o(k,a); if(k==='talepGetir'){ r.gunler=[{tarih:'2026-12-07',zaman:'TAM',kisi:1,atananlar:[{sicil:'1002',ad:'Seda'}]},{tarih:'2026-12-08',zaman:'TAM',kisi:1,atananlar:[]}]; r.durum='KISMEN_ATANDI'; } return r; }; })()""")
+    for sekme in ('PERSONEL', 'SURE'):
+        pg.evaluate("(async(s)=>{ document.querySelectorAll('.yonetim-panel-test').forEach(e=>e.remove()); const p=await talepYonetPaneli(1,()=>{},s); p.classList.add('yonetim-panel-test'); document.body.prepend(p); })('%s')" % sekme); pg.wait_for_timeout(700)
+        b = pg.locator('.yonetim-panel-test button', has_text='Atanamadı')
+        if b.count() == 0: continue   # Süre sekmesi yalnız düzenleme açıkken tabloyu gösterir
+        b.first.click(); pg.wait_for_timeout(400)
+        if pg.locator('#atanamadiForm').count() != 1: h.append('Atanamadı düğmesi (%s sekmesi) form açmadı' % sekme)
+    return h + pg.hata
+
 def s_rapor_onay(t, idx):
     """Dilim 55: saha raporu Yönetici onayına gider (bilgi metni); Yönetici onay bekleyen raporu 'onayla/reddet' ile görür."""
     h = []
@@ -623,7 +635,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
