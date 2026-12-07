@@ -58,14 +58,15 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
   function gunTablo() {
     const t = st.t;
     return h('div', { style: 'overflow:auto' }, h('table', { style: 'border-collapse:collapse;width:100%' },
-      h('thead', null, h('tr', null, ['Tarih', 'Dilim', 'İstenen', 'Atananlar'].map((x) => h('th', { style: 'text-align:left;padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, x)))),
+      h('thead', null, h('tr', null, ['Tarih', 'Dilim', 'İstenen', 'Atananlar', 'Atanamadı'].map((x) => h('th', { style: 'text-align:left;padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, x)))),
       h('tbody', null, t.gunler.map((g) => h('tr', null,
         h('td', { style: 'padding:6px 8px;border-bottom:1px solid var(--cizgi);white-space:nowrap' }, takvimTarihYaz(g.tarih) + ' ' + takvimGun(g.tarih)),
         h('td', { style: 'padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, atamaTamAd(g.zaman)),
         h('td', { style: 'padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, String(g.kisi)),
         h('td', { style: 'padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, (g.atananlar || []).length ? (g.atananlar || []).map((a) => h('span', { class: 'satir', style: 'display:inline-flex;gap:6px;align-items:center;margin-right:10px' }, a.ad,
           yon ? h('button', { type: 'button', title: 'Bu gün için görevden çıkar', onclick: () => { st.acik = 'cikar'; st.cikar = { sicil: a.sicil, ad: a.ad, tarih: g.tarih, zaman: g.zaman }; ciz(); } }, 'Çıkar') : null,
-          yon ? h('button', { type: 'button', title: 'Bu kişinin yerine başkasını ata', onclick: () => { st.acik = 'ikame'; st.ikame = { sicil: a.sicil, ad: a.ad }; st.yeniKisi = null; ciz(); } }, 'İkame…') : null)) : h('span', { style: 'color:var(--soluk)' }, '—')))))));
+          yon ? h('button', { type: 'button', title: 'Bu kişinin yerine başkasını ata', onclick: () => { st.acik = 'ikame'; st.ikame = { sicil: a.sicil, ad: a.ad }; st.yeniKisi = null; ciz(); } }, 'İkame…') : null)) : h('span', { style: 'color:var(--soluk)' }, '—')),
+        h('td', { style: 'padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, yon && (g.atananlar || []).length < g.kisi ? h('button', { type: 'button', title: 'Bu gün/dilim için personel atanamıyor: talebi reddetmeden bildir', onclick: () => { st.acik = 'atanamadi'; st.atanamadi = { tarih: g.tarih, zaman: g.zaman, eksik: g.kisi - (g.atananlar || []).length }; ciz(); } }, 'Atanamadı') : h('span', { style: 'color:var(--soluk)' }, '—')))))));
   }
 
   function cakismaKutusu() {
@@ -102,6 +103,14 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const c = st.cikar, neden = alan('Çıkarma nedeni (zorunlu)');
     return h('section', { class: 'kart' }, h('h2', null, 'Görevden çıkar: ' + c.ad), h('div', { class: 'alt', style: 'margin-bottom:8px' }, takvimTarihYaz(c.tarih) + ' ' + atamaTamAd(c.zaman) + ' atamasını kaldırır (kişiye ve sorumluya bildirim gider).'),
       h('div', { class: 'satir' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => dene(() => Kopru.cagir('atamaCikar', { talepId, sicil: c.sicil, tarih: c.tarih, zaman: c.zaman, neden: neden.value }), 'Görevden çıkarıldı.') }, 'Çıkar'),
+        h('button', { type: 'button', onclick: () => { st.acik = ''; ciz(); } }, 'Vazgeç')));
+  }
+
+  function atanamadiFormu() {
+    if (st.acik !== 'atanamadi' || !st.atanamadi) return null;
+    const c = st.atanamadi, neden = alan('Neden (zorunlu, ör. uygun personel bulunamadı)');
+    return h('section', { class: 'kart' }, h('h2', null, 'Atama yapılamayan gün'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, takvimTarihYaz(c.tarih) + ' ' + atamaTamAd(c.zaman) + ' için ' + c.eksik + ' kişilik personel atanamıyor. Talep reddedilmez; bu gün/dilimdeki eksik kişi sayısı talepten düşer ve proje sorumlusuna bildirilir.'),
+      h('div', { class: 'satir' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => dene(() => Kopru.cagir('atamaGunAtanamadi', { talepId, tarih: c.tarih, zaman: c.zaman, neden: neden.value }), 'Gün atanamadı olarak bildirildi.') }, 'Bildir'),
         h('button', { type: 'button', onclick: () => { st.acik = ''; ciz(); } }, 'Vazgeç')));
   }
 
@@ -290,7 +299,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     let icerik;
     if (st.sekme === 'BILGI') icerik = acik ? [yon ? projeFormu() : null, revizeFormu('bilgi')] : [yok];
     else if (st.sekme === 'SURE') icerik = acik ? [revizeFormu('sure'), h('section', { class: 'kart' }, h('h2', null, 'Günlük dilim planı'), gunTablo())] : [h('section', { class: 'kart' }, gunTablo()), yok];
-    else if (st.sekme === 'PERSONEL') icerik = [cakismaKutusu(), ikameFormu(), cikarFormu(), h('section', { class: 'kart' }, h('h2', null, 'Görevli personel kadrosu & ikame yönetimi'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, yon ? 'Bir kişiyi o gün için görevden çıkarabilir ya da yerine başkasını atayabilirsiniz (ikame).' : 'Personel değişiklikleri Yönetici tarafından yapılır.'), gunTablo())];
+    else if (st.sekme === 'PERSONEL') icerik = [cakismaKutusu(), ikameFormu(), cikarFormu(), atanamadiFormu(), h('section', { class: 'kart' }, h('h2', null, 'Görevli personel kadrosu & ikame yönetimi'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, yon ? 'Bir kişiyi o gün için görevden çıkarabilir ya da yerine başkasını atayabilirsiniz (ikame).' : 'Personel değişiklikleri Yönetici tarafından yapılır.'), gunTablo())];
     else if (st.sekme === 'DEVIR') icerik = acik ? [yon ? devirFormu() : null, erkenFormu(), h('div', { class: 'tehlike-kutu' }, h('div', { style: 'font-weight:800;color:var(--kotu);margin-bottom:6px' }, '⛔ Tehlikeli İşlem — Görevi İptal Et'), iptalFormu())] : [yok];
     else icerik = [revizeListesi(), st.devir.length ? h('section', { class: 'kart' }, h('h2', null, 'Sorumlu devir geçmişi'), st.devir.map((d) => h('div', { class: 'alt' }, String(d.tarih).slice(0, 16).replace('T', ' ') + ' · ' + d.eski + ' → ' + d.yeni + (d.neden ? ' · ' + d.neden : '')))) : null];
     kap.replaceChildren(...[ustSatir, serit, nav, ...icerik].filter(Boolean));

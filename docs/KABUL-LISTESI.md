@@ -29,6 +29,8 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 
 - [ ] (Dilim 43) Giriş, kapanış ve 20 dk zaman aşımı olay_log'a düşer (Ayarlar › İşlem Günlüğü › Kullanıcı Hareketleri: OTURUM).
 
+- [ ] Talep › Revize & İkame › Personel: eksik personeli olan gün/dilimde **Atanamadı** düğmesi; nedenle bildirince talep reddedilmeden gün düşer (Dilim 65, docs/test-dilim-65.md).
+
 ## Proje Sorumlusu
 - [ ] Yeni talep (proje yolu, günler, kişi sayısı), aktif taleplerim, geri çekme, revize isteği, sorumlu devri isteği.
 - [ ] Haftalık Özet ve Akademik Takvim **salt okunur** (ekleme/silme yok; boş günde "tıkla" ipucu yok).

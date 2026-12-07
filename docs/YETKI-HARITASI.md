@@ -49,6 +49,7 @@
 | `gorev.sp_eslestirme_kaydet` | YÖNETİCİ | yazar | 019_yetki_kapsam_disi.sql | KadroService.cs |
 | `gorev.sp_eslestirme_listele` | YÖNETİCİ | okur | 019_yetki_kapsam_disi.sql | KadroService.cs |
 | `gorev.sp_gorevlerim` | ROL/KAPSAM | okur | 009_izin_rapor.sql | IzinRaporService.cs |
+| `gorev.sp_gun_atanamadi` | YÖNETİCİ | yazar | 043_atanamayan_gun.sql | RevizeService.cs |
 | `gorev.sp_haric_kaydet` | YÖNETİCİ | yazar | 031_personel_haric.sql | KadroService.cs |
 | `gorev.sp_havuz_adlandir` | YÖNETİCİ | yazar | 004_havuz_takvim.sql | HavuzService.cs |
 | `gorev.sp_havuz_arsivle` | YÖNETİCİ | yazar | 016_havuz_arsiv.sql | HavuzService.cs |
