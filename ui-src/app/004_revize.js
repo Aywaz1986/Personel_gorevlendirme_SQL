@@ -66,7 +66,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
         h('td', { style: 'padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, (g.atananlar || []).length ? (g.atananlar || []).map((a) => h('span', { class: 'satir', style: 'display:inline-flex;gap:6px;align-items:center;margin-right:10px' }, a.ad,
           yon ? h('button', { type: 'button', title: 'Bu gün için görevden çıkar', onclick: () => { st.acik = 'cikar'; st.cikar = { sicil: a.sicil, ad: a.ad, tarih: g.tarih, zaman: g.zaman }; ciz(); } }, 'Çıkar') : null,
           yon ? h('button', { type: 'button', title: 'Bu kişinin yerine başkasını ata', onclick: () => { st.acik = 'ikame'; st.ikame = { sicil: a.sicil, ad: a.ad }; st.yeniKisi = null; ciz(); } }, 'İkame…') : null)) : h('span', { style: 'color:var(--soluk)' }, '—')),
-        h('td', { style: 'padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, yon && (g.atananlar || []).length < g.kisi ? h('button', { type: 'button', title: 'Bu gün/dilim için personel atanamıyor: talebi reddetmeden bildir', onclick: () => { st.acik = 'atanamadi'; st.atanamadi = { tarih: g.tarih, zaman: g.zaman, eksik: g.kisi - (g.atananlar || []).length }; ciz(); } }, 'Atanamadı') : h('span', { style: 'color:var(--soluk)' }, '—')))))));
+        h('td', { style: 'padding:6px 8px;border-bottom:1px solid var(--cizgi)' }, yon && (g.atananlar || []).length < g.kisi ? h('button', { type: 'button', title: 'Bu gün/dilim için personel atanamıyor: talebi reddetmeden bildir', onclick: () => { st.acik = 'atanamadi'; st.sekme = 'PERSONEL'; st.atanamadi = { tarih: g.tarih, zaman: g.zaman, eksik: g.kisi - (g.atananlar || []).length }; ciz(); setTimeout(() => { const f = document.getElementById('atanamadiForm'); if (f) { f.scrollIntoView({ block: 'center' }); const i = f.querySelector('input'); if (i) i.focus(); } }, 50); } }, 'Atanamadı') : h('span', { style: 'color:var(--soluk)' }, '—')))))));
   }
 
   function cakismaKutusu() {
@@ -109,7 +109,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
   function atanamadiFormu() {
     if (st.acik !== 'atanamadi' || !st.atanamadi) return null;
     const c = st.atanamadi, neden = alan('Neden (zorunlu, ör. uygun personel bulunamadı)');
-    return h('section', { class: 'kart' }, h('h2', null, 'Atama yapılamayan gün'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, takvimTarihYaz(c.tarih) + ' ' + atamaTamAd(c.zaman) + ' için ' + c.eksik + ' kişilik personel atanamıyor. Talep reddedilmez; bu gün/dilimdeki eksik kişi sayısı talepten düşer ve proje sorumlusuna bildirilir.'),
+    return h('section', { class: 'kart', id: 'atanamadiForm' }, h('h2', null, 'Atama yapılamayan gün'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, takvimTarihYaz(c.tarih) + ' ' + atamaTamAd(c.zaman) + ' için ' + c.eksik + ' kişilik personel atanamıyor. Talep reddedilmez; bu gün/dilimdeki eksik kişi sayısı talepten düşer ve proje sorumlusuna bildirilir.'),
       h('div', { class: 'satir' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => dene(() => Kopru.cagir('atamaGunAtanamadi', { talepId, tarih: c.tarih, zaman: c.zaman, neden: neden.value }), 'Gün atanamadı olarak bildirildi.') }, 'Bildir'),
         h('button', { type: 'button', onclick: () => { st.acik = ''; ciz(); } }, 'Vazgeç')));
   }
