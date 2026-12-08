@@ -100,4 +100,36 @@ public class Dilim67Tests
         // Gün sayısı değişen liste kaydırma değildir: atanmış gün kaldırılıyorsa eski kural (reddedilir)
         Assert.Equal("dogrulama", await Kod(() => RevizeService.ReviziteAsync(o.Yonetici, a, null, null, null, null, new[] { new RevizeService.GunGirdisi(D(44), "TAM", 1) }, "x")));
     }
+
+    private static string Json(object o) => System.Text.Json.JsonSerializer.Serialize(o);
+
+    [SqlFact]
+    public async Task Haftalik_ozette_gorevi_yonet_yetkisi_guncel_sorumluya_gecer()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var a = await TalepAsync(o, (D(1), 1));
+        await AtamaService.OnaylaAsync(o.Yonetici, a, new[] { new AtamaService.AtamaGirdisi("1002", D(1), "TAM") }, "REDDET");
+        var hafta = D(1);
+        Assert.Contains("\"yonetilebilir\":true", Json(await MatrisService.HaftaAsync(o.Sorumlu, hafta, null, null, null, true)));
+        Assert.Contains("\"yonetilebilir\":true", Json(await MatrisService.HaftaAsync(o.Yonetici, hafta, null, null, null, true)));
+        Assert.Contains("\"yonetilebilir\":false", Json(await MatrisService.HaftaAsync(o.Saha1, hafta, null, null, null, true)));
+        await RevizeService.DevretAsync(o.Yonetici, a, "1002", "Devir");   // yeni sorumlu 1002
+        Assert.Contains("\"yonetilebilir\":true", Json(await MatrisService.HaftaAsync(o.Saha1, hafta, null, null, null, true)));
+        Assert.DoesNotContain("\"yonetilebilir\":true", Json(await MatrisService.HaftaAsync(o.Sorumlu, hafta, null, null, null, true)));   // eski sorumlu artık yönetemez
+    }
+
+    [SqlFact]
+    public async Task Gorev_ertelendi_bildirimi_merkezi_sablondan_eposta_uretir()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        Assert.Equal(1, N(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE olay_no = 20 AND acik = 1")));
+        Assert.Equal(20, N(await o.T.SkalerAsync("SELECT olay_no FROM gorev.eposta_tur_ayar WHERE tur = 'GOREV_ERTELENDI'")));
+        var a = await TalepAsync(o, (D(40), 1));
+        await AtamaService.OnaylaAsync(o.Yonetici, a, new[] { new AtamaService.AtamaGirdisi("1002", D(40), "TAM") }, "REDDET");
+        await RevizeService.TasiAsync(o.Yonetici, a, D(45), "Saha hazır değil");
+        var govde = Convert.ToString(await o.T.SkalerAsync($"SELECT TOP 1 govde FROM gorev.eposta_kuyrugu WHERE talep_id = {a} AND olay_no = 20 ORDER BY id DESC")) ?? "";
+        Assert.Contains("GÖREV ERTELENDİ", govde);
+        Assert.Contains("Talep No", govde);
+        Assert.True(govde.IndexOf("Talep No", StringComparison.Ordinal) < govde.IndexOf("Konum", StringComparison.Ordinal));
+    }
 }

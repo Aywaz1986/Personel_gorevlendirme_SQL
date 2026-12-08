@@ -30,4 +30,14 @@ public class PostaBicimTests
         Assert.False(PostaBicim.BaglantiVarMi("bağlantı yok"));
         Assert.True(PostaBicim.BaglantiVarMi("[A](https://a)"));
     }
+
+    [Fact]
+    public void Ag_yolu_ve_surucu_yolu_tiklanir_file_baglantisina_donusur_bosluklu_yol_calisir()
+    {
+        Assert.Contains("<a href=\"file:///\\\\sunucu\\paylasim\\Gorevlendirme.exe\">Uygulamayı Aç</a>", PostaBicim.Html("[Uygulamayı Aç](\\\\sunucu\\paylasim\\Gorevlendirme.exe)"));
+        Assert.Contains("href=\"file:///C:\\Program%20Files\\App\\g.exe\"", PostaBicim.Html("[A](C:\\Program Files\\App\\g.exe)"));
+        Assert.Contains("href=\"file://sunucu/x\"", PostaBicim.Html("[A](file://sunucu/x)"));
+        Assert.DoesNotContain("<a ", PostaBicim.Html("[A](-)"));
+        Assert.True(PostaBicim.BaglantiVarMi("[A](\\\\sunucu\\p\\x.exe)"));
+    }
 }

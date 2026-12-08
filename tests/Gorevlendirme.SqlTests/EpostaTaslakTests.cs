@@ -35,9 +35,9 @@ public class EpostaTaslakTests
     public async Task On_bes_olay_tohumlanir_hepsi_acik_yalniz_5_zorunlu()
     {
         var (t, yon, _, _) = await HazirAsync(); await using var _t = t;
-        Assert.Equal(19, await N(t, "SELECT COUNT(*) FROM gorev.eposta_taslak WHERE acik = 1"));
+        Assert.Equal(20, await N(t, "SELECT COUNT(*) FROM gorev.eposta_taslak WHERE acik = 1"));
         Assert.Equal("5", await S(t, "SELECT CAST(olay_no AS NVARCHAR(5)) FROM gorev.eposta_taslak WHERE zorunlu = 1"));
-        Assert.Equal(19, ((System.Collections.IList)await EpostaService.OlayListeAsync(yon)).Count);
+        Assert.Equal(20, ((System.Collections.IList)await EpostaService.OlayListeAsync(yon)).Count);
     }
 
     [SqlFact]
@@ -83,7 +83,7 @@ public class EpostaTaslakTests
         await t.ExecAsync("INSERT INTO gorev.bildirimler (sicil_no, tur, mesaj) VALUES (N'2', 'GOREV_CIKARILDI', N'Çıkarıldınız');");
         Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 5"));
         await EpostaService.OlayAcAsync(yon, null, true);
-        Assert.Equal(19, await N(t, "SELECT COUNT(*) FROM gorev.eposta_taslak WHERE acik = 1"));
+        Assert.Equal(20, await N(t, "SELECT COUNT(*) FROM gorev.eposta_taslak WHERE acik = 1"));
     }
 
     [SqlFact]

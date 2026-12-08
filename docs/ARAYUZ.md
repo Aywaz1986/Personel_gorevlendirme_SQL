@@ -116,6 +116,7 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 | `raporEvrakKaydet` | `id` | `{iptal, yol?}` | sahibi / Yönetici | kayıt penceresi |
 | `gorevlerim` | `bas?, bit?` | `[{tarih, zaman, kod, ana, alt, faaliyet, konum, saat, sorumlu}]` | herkes | kendi AKTIF atamaları (varsayılan −14/+90 gün) |
 
+Dilim 67: `matrisHafta` hücresine `yonetilebilir` (bool: Yönetici ya da görevin güncel Proje Sorumlusu/talebi açan; arayüz "Görevi Yönet" düğmesini buna göre gösterir).
 `matrisHafta` satırına `izinler[{tarih, zaman, tur (IZIN/RAPOR), durum, kod}]` eklendi.
 
 ## Dilim 8 komutları (iptal, erken bitiş, ikame, revize, devir)
