@@ -166,7 +166,7 @@ async function izinRaporSayfa() {
         h('button', { type: 'button', class: 'btn btn-danger', onclick: async () => { kapat(); await devam(); } }, 'Çakışan görevden çıkar ve izni uygula'))));
   }
   async function onayla(x, karar) {
-    try { await Kopru.cagir('izinOnayla', { id: x.id, karar }); toast(x.kod + ' onaylandı.'); await yukle(); }
+    try { await Kopru.cagir('izinOnayla', { id: x.id, karar, __ozet: [['İzin', x.kod], ['Personel', x.ad]] }); toast(x.kod + ' onaylandı.'); await yukle(); }
     catch (e) { if (e.kod === 'cakisma') cakismaPenceresi(x.kod + ' (' + x.ad + '): ' + e.message, () => onayla(x, 'CIKAR')); else hata(e); }
   }
   function retPenceresi(x) {
@@ -176,7 +176,7 @@ async function izinRaporSayfa() {
       h('div', { class: 'modal-footer' }, h('span'), h('div', { style: 'display:flex;gap:8px' }, h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => kapat() }, 'Vazgeç'),
         h('button', { type: 'button', class: 'btn btn-danger', onclick: async () => {
           if (n.value.trim().length < 3) { toast('Reddetmek için açıklama girmelisiniz.', 'kotu'); return; }
-          try { await Kopru.cagir('izinReddet', { id: x.id, neden: n.value.trim() }); kapat(); toast('İzin reddedildi.'); await yukle(); } catch (e) { hata(e); } } }, 'Talebi reddet'))));
+          try { await Kopru.cagir('izinReddet', { id: x.id, neden: n.value.trim(), __ozet: [['İzin', x.kod], ['Personel', x.ad]] }); kapat(); toast('İzin reddedildi.'); await yukle(); } catch (e) { hata(e); } } }, 'Talebi reddet'))));
     setTimeout(() => n.focus(), 40);
   }
   function kisaltPenceresi(x) {
@@ -193,7 +193,7 @@ async function izinRaporSayfa() {
         h('button', { type: 'button', class: 'btn btn-success', onclick: async () => {
           const son = gunler.filter((g, i) => kutu[i].checked).map((g) => g.tarih).pop();
           try {
-            if (!son) { await Kopru.cagir('izinGeriCek', { id: x.id }); toast(x.kod + ' tümüyle iptal edildi.'); } else { await Kopru.cagir('izinKisalt', { id: x.id, yeniSon: son }); toast(x.kod + ' ' + takvimTarihYaz(son) + ' tarihinde bitecek şekilde kısaltıldı.'); }
+            if (!son) { await Kopru.cagir('izinGeriCek', { id: x.id, __ozet: [['İzin', x.kod], ['Personel', x.ad]] }); toast(x.kod + ' tümüyle iptal edildi.'); } else { await Kopru.cagir('izinKisalt', { id: x.id, yeniSon: son, __ozet: [['İzin', x.kod], ['Personel', x.ad]] }); toast(x.kod + ' ' + takvimTarihYaz(son) + ' tarihinde bitecek şekilde kısaltıldı.'); }
             kapat(); await yukle();
           } catch (e) { hata(e); } } }, '✓ Değişiklikleri uygula'))));
   }
@@ -201,7 +201,7 @@ async function izinRaporSayfa() {
     const kapat = izvModal('🚫 Onaylı izni iptal et', null,
       h('p', { style: 'color:var(--text-secondary)' }, h('b', null, x.ad), ' personeline ait ', h('b', null, x.kod), ' (' + izinTarihAralik(x.ilkTarih, x.sonTarih) + ') kaydını tamamen iptal etmek istediğinize emin misiniz?'),
       h('div', { class: 'modal-footer' }, h('span'), h('div', { style: 'display:flex;gap:8px' }, h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => kapat() }, 'Vazgeç'),
-        h('button', { type: 'button', class: 'btn btn-danger', onclick: async () => { try { await Kopru.cagir('izinGeriCek', { id: x.id }); kapat(); toast('İzin iptal edildi; personel ilgili günlerde Müsait.'); await yukle(); } catch (e) { hata(e); } } }, 'Evet, izni iptal et'))));
+        h('button', { type: 'button', class: 'btn btn-danger', onclick: async () => { try { await Kopru.cagir('izinGeriCek', { id: x.id, __ozet: [['İzin', x.kod], ['Personel', x.ad]] }); kapat(); toast('İzin iptal edildi; personel ilgili günlerde Müsait.'); await yukle(); } catch (e) { hata(e); } } }, 'Evet, izni iptal et'))));
   }
   function gunPenceresi(x, g) {
     const sn = izvGunSinif(x, g);
@@ -250,13 +250,13 @@ async function izinRaporSayfa() {
             const i1 = talepTarihOku(b.value), i2 = talepTarihOku(s2.value);
             if (!i1 || !i2) { toast('Tarihi GG.AA.YYYY biçiminde yazın.', 'kotu'); return; }
             if (i2 < i1) { toast('Bitiş tarihi başlangıçtan önce olamaz.', 'kotu'); return; }
-            try { const x = await Kopru.cagir('raporOnayla', { id: r.id, ilkTarih: i1, sonTarih: i2 }); kapat();
+            try { const x = await Kopru.cagir('raporOnayla', { id: r.id, ilkTarih: i1, sonTarih: i2, __ozet: [['Personel', r.ad]] }); kapat();
               toast('Rapor onaylandı' + (x.izinIptal ? '; ' + x.izinIptal + ' izin günü iptal oldu' : '') + (x.cakisanAtama ? '; ' + x.cakisanAtama + ' görev ataması etkileniyor' : '') + '.'); await yukle(); } catch (e) { hata(e); } } }, '✓ Onayla (tarihlerle)') : null,
           aktif && yon ? h('button', { type: 'button', class: 'btn btn-success', onclick: async () => {
             const i1 = talepTarihOku(b.value), i2 = talepTarihOku(s2.value);
             if (!i1 || !i2) { toast('Tarihi GG.AA.YYYY biçiminde yazın.', 'kotu'); return; }
             if (i2 < i1) { toast('Bitiş tarihi başlangıçtan önce olamaz.', 'kotu'); return; }
-            try { const x = await Kopru.cagir('raporDuzelt', { id: r.id, ilkTarih: i1, sonTarih: i2, neden: dn.value }); kapat();
+            try { const x = await Kopru.cagir('raporDuzelt', { id: r.id, ilkTarih: i1, sonTarih: i2, neden: dn.value, __ozet: [['Personel', r.ad]] }); kapat();
               toast('Rapor düzeltildi' + (x.izinIptal ? '; ' + x.izinIptal + ' izin günü iptal oldu' : '') + (x.cakisanAtama ? '; ' + x.cakisanAtama + ' görev ataması etkileniyor' : '') + '.'); await yukle(); } catch (e) { hata(e); } } }, '✓ Tarih düzeltmesini kaydet') : null)));
   }
   function vekaletPenceresi(ilk) {
@@ -440,7 +440,7 @@ async function izinRaporSayfa() {
       kart('🏥 Belgeli sağlık raporu beyanı', 'Hekim istirahat raporunuzu belgeleyerek doğrudan takvime işleyin.', h('span', { class: 'status-pill st-GECERLI' }, 'Anında takvime işlenir'), kendiRapor));
   }
   function kendiKayitlar() {
-    const geriCek = (x) => h('button', { type: 'button', class: 'btn btn-warning btn-sm', onclick: async () => { if (!confirm(x.kod + ' izni geri çekilsin mi?')) return; try { await Kopru.cagir('izinGeriCek', { id: x.id }); toast('İzin geri çekildi.'); await yukle(); } catch (e) { hata(e); } } }, '↩️ Talebi geri çek');
+    const geriCek = (x) => h('button', { type: 'button', class: 'btn btn-warning btn-sm', onclick: async () => { try { await Kopru.cagir('izinGeriCek', { id: x.id, __ozet: [['İzin', x.kod], ['Personel', x.ad]] }); toast('İzin geri çekildi.'); await yukle(); } catch (e) { hata(e); } } }, '↩️ Talebi geri çek');
     const rap = d.rapor.map((r) => { const aktif = r.durum === 'AKTIF', rd = raporDurum(r); return h('tr', null,
       h('td', null, h('div', { style: 'font-family:var(--font-mono);font-weight:800;color:var(--brand-emerald)' }, r.kod), h('span', { class: 'badge badge-type-idari', style: 'margin-top:3px' }, '🏥 Sağlık raporu')),
       h('td', null, h('div', { style: 'font-weight:800' }, izinTarihAralik(r.ilkTarih, r.sonTarih)), r.evrakAdi ? h('div', { class: 'staff-block-meta' }, '📎 ' + r.evrakAdi + ' (' + izinBayt(r.evrakBoyut) + ')') : null),

@@ -149,7 +149,7 @@ async function talepSayfa() {
       if (!atamalar.length) { await atamaAc(x.id); return; }
       const c = await Kopru.cagir('atamaCakismaKontrol', { talepId: x.id, atamalar });
       if (c.length) { toast('Çakışan gün var; karar için atama ekranı açıldı.', 'uyari'); await atamaAc(x.id); return; }
-      await Kopru.cagir('atamaOnayla', { talepId: x.id, atamalar, karar: 'REDDET' });
+      await Kopru.cagir('atamaOnayla', { talepId: x.id, atamalar, karar: 'REDDET', __ozet: [['Personel', a.ad]] });
       toast(a.ad + ' görevin tüm günlerine atandı.', 'iyi'); await yukle();
     } catch (e) { hata(e); }
   }
@@ -240,7 +240,6 @@ async function talepSayfa() {
           h('button', { onclick: async () => { try { await formAc(await Kopru.cagir('talepGetir', { id: x.id }), true); } catch (e) { hata(e); } } }, '📋 Kopyala'),
           talepDegistirilebilir(x.durum) ? h('button', { onclick: async () => { try { await formAc(await Kopru.cagir('talepGetir', { id: x.id }), false); } catch (e) { hata(e); } } }, 'Revize') : null,
           talepDegistirilebilir(x.durum) ? h('button', { onclick: async () => {
-            if (!confirm(x.kod + ' talebi geri çekilsin mi?')) return;
             try { await Kopru.cagir('talepGeriCek', { id: x.id }); toast('Talep geri çekildi.'); await yukle(); } catch (e) { hata(e); }
           } }, 'Geri çek') : null));
     });
@@ -420,6 +419,7 @@ async function talepSayfa() {
         const o = await Kopru.cagir('talepKaydet', {
           id: f.id, sorumluSicil: f.sorumlu ? f.sorumlu.sicil : null, ana: f.ana, alt: f.alt, faaliyet: f.faaliyet, konum: f.konum,
           saatBaslangic: f.sb, saatBitis: f.sbt, gorevMetni: f.metin, nitelik: f.nitelik, gunler: f.gunler, oneri: f.oneri.map((p) => p.sicil), gonder,
+          __ozet: [['Proje sorumlusu', f.sorumlu ? f.sorumlu.ad : null], ['Önerilen personel', f.oneri.length ? f.oneri.map((p) => p.ad).join(', ') : null]],
         });
         toast(o.kod + (gonder ? ' gönderildi (onay bekliyor).' : ' taslak olarak kaydedildi.') + (o.uyari ? ' ' + o.uyari : ''), o.uyari ? 'uyari' : 'iyi');
         durum.gorunum = 'liste'; durum.f = null; durum.havuz = []; await yukle();
