@@ -56,7 +56,7 @@ public class Dilim66Tests
         var o = await KurAsync(); await using var _t = o.T;
         var a = await TalepAsync(o, (D(2), 1), (D(3), 1));
         Assert.Equal("yetki", await Kod(() => SenaryoService.AciktaGunlerAsync(o.Sorumlu, 14)));
-        Assert.Equal(2, Liste(await SenaryoService.AciktaGunlerAsync(o.Yonetici, 14)).Count);
+        Assert.Empty(Liste(await SenaryoService.AciktaGunlerAsync(o.Yonetici, 14)));   // henüz hiç atanmamış (onay bekliyor): "açıkta" sayılmaz
         await AtamaService.OnaylaAsync(o.Yonetici, a, new[] { new AtamaService.AtamaGirdisi("1002", D(2), "TAM") }, "REDDET");
         Assert.Single(Liste(await SenaryoService.AciktaGunlerAsync(o.Yonetici, 14)));
         await RevizeService.GunAtanamadiAsync(o.Yonetici, a, D(3), "TAM", "Personel yok");

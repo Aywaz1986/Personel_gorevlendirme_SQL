@@ -22,7 +22,7 @@ BEGIN
     SET @neden = NULLIF(LTRIM(RTRIM(ISNULL(@neden, N''))), N'');
     IF @neden IS NULL THROW 50024, N'Nedeni yazın (ör. uygun personel bulunamadı).', 1;
     IF @gunler IS NULL OR ISJSON(@gunler) = 0 THROW 50024, N'Gün listesi geçersiz.', 1;
-    CREATE TABLE #g (tarih DATE NULL, zaman VARCHAR(3) NULL);
+    CREATE TABLE #g (tarih DATE NULL, zaman VARCHAR(3) COLLATE DATABASE_DEFAULT NULL);
     INSERT INTO #g (tarih, zaman)
     SELECT DISTINCT TRY_CONVERT(DATE, j.tarih, 23), UPPER(LTRIM(RTRIM(j.zaman)))
     FROM OPENJSON(@gunler) WITH (tarih NVARCHAR(30) '$.tarih', zaman NVARCHAR(10) '$.zaman') j;
