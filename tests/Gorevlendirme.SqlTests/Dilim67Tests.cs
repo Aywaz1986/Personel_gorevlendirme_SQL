@@ -115,7 +115,7 @@ public class Dilim67Tests
         Assert.Contains("\"yonetilebilir\":false", Json(await MatrisService.HaftaAsync(o.Saha1, hafta, null, null, null, true)));
         await RevizeService.DevretAsync(o.Yonetici, a, "1002", "Devir");   // yeni sorumlu 1002
         Assert.Contains("\"yonetilebilir\":true", Json(await MatrisService.HaftaAsync(o.Saha1, hafta, null, null, null, true)));
-        Assert.DoesNotContain("\"yonetilebilir\":true", Json(await MatrisService.HaftaAsync(o.Sorumlu, hafta, null, null, null, true)));   // eski sorumlu artık yönetemez
+        Assert.Contains("\"yonetilebilir\":true", Json(await MatrisService.HaftaAsync(o.Sorumlu, hafta, null, null, null, true)));   // talebi açan kişi (mevcut kural, fn_talep_yetkili) yönetmeye devam eder
     }
 
     [SqlFact]
