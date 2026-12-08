@@ -444,18 +444,18 @@ def s_atanamadi_coklu(t, idx):
     return h + pg.hata
 
 def s_gorev_tasi(t, idx):
-    """Dilim 67: Süre sekmesinde 'Görevi başka tarihe taşı' formu; yeni ilk gün yazılınca özet çıkar, Taşı talepTasi çağırır."""
+    """Dilim 67: revize formunda (Süre sekmesi) 'yeni ilk gün (taşı)' alanı günleri kaydırır; revizeIste kaydırılmış günlerle çağrılır."""
     pg = sayfa(t, idx, YON); h = []
     pg.evaluate("""(()=>{ const o=Kopru.cagir.bind(Kopru); Kopru.cagir=async (k,a)=>{ const r=await o(k,a); if(k==='talepGetir'){ r.gunler=[{tarih:'2026-12-08',zaman:'TAM',kisi:1,atananlar:[{sicil:'1002',ad:'Seda'}]}]; r.durum='TAMAMEN_ATANDI'; } return r; }; })()""")
     pg.evaluate("(async()=>{ const p=await talepYonetPaneli(1,()=>{},'SURE'); p.classList.add('yonetim-panel-test'); document.body.prepend(p); })()"); pg.wait_for_timeout(700)
-    k = pg.locator('input[aria-label="Yeni ilk gün"]')
-    if k.count() != 1: return h + ['Taşı formu görünmüyor'] + pg.hata
-    k.fill('10122026'); pg.locator('.yonetim-panel-test input[type=text]').nth(0).evaluate('e=>e.blur()')
-    pg.locator('.yonetim-panel-test input[placeholder^="Neden"]').last.fill('Saha hazır değil')
-    pg.once('dialog', lambda d: d.accept())
-    pg.locator('.yonetim-panel-test button', has_text='Taşı').first.click(); pg.wait_for_timeout(400)
-    c = cagrilar(pg, 'talepTasi')
-    if len(c) != 1 or c[0]['args'].get('yeniIlk') != '2026-12-10': h.append('talepTasi beklenen tarihle çağrılmadı: %s' % c)
+    k = pg.locator('input[aria-label="Yeni ilk gün (taşı)"]')
+    if k.count() != 1: return h + ['Taşı alanı (revize formu, Süre sekmesi) görünmüyor'] + pg.hata
+    k.fill('10122026'); k.press('Enter'); k.evaluate("e=>e.dispatchEvent(new Event('change'))"); pg.wait_for_timeout(300)
+    if 'taşınacak' not in pg.locator('.yonetim-panel-test').inner_text(): h.append('Taşıma özeti görünmüyor')
+    pg.locator('.yonetim-panel-test button', has_text='Revizeyi uygula').first.click(); pg.wait_for_timeout(400)
+    c = cagrilar(pg, 'revizeIste')
+    g = c[0]['args'].get('gunler', []) if c else []
+    if len(c) != 1 or len(g) != 1 or g[0].get('tarih') != '2026-12-10': h.append('revizeIste kaydırılmış günle çağrılmadı: %s' % c)
     return h + pg.hata
 
 def s_rapor_onay(t, idx):

@@ -4,4 +4,6 @@
 3. Atanan kişinin 10.12'de başka görevi/izni varsa: o kişinin ataması çıkar, gün açıkta kalır; sorumlunun bildiriminde "N atama çıkarıldı" yazar; "Personeli eksik günler" kartında görünür.
 4. Atanan kişiler ve sorumlu "GOREV_ERTELENDI" bildirimi alır.
 5. Geçmiş tarih, aynı tarih ya da nedensiz taşıma hata verir.
-6. Proje Sorumlusu: taşı kutusu görünmez.
+6. Proje Sorumlusu: Süre sekmesinde aynı "yeni ilk gün" alanıyla revize ister (onaya düşer); Yönetici onaylayınca günler ve atamalar kayar, "kişi sayısı azalıyor" sorusu çıkmaz, revize bekleyenler listesinden kalkar.
+7. Bekleyen revize satırında "görev taşıma → GG.AA.YYYY" yazar.
+(Not: 1–5. maddeler artık revize formundaki alandan yapılır; Yönetici için anında uygulanır.)

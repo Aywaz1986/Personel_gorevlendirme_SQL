@@ -68,4 +68,36 @@ public class Dilim67Tests
         Assert.Equal(0, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {a} AND durum = 'AKTIF'")));
         Assert.Equal("ONAY_BEKLIYOR", Convert.ToString(await o.T.SkalerAsync($"SELECT durum FROM gorev.talepler WHERE id = {a}")));
     }
+
+    [SqlFact]
+    public async Task Sorumlu_erteleme_revizesi_ister_yonetici_onaylayinca_atamalar_kayar_fazlalik_cikmaz()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var a = await TalepAsync(o, (D(40), 1), (D(41), 1));
+        await AtamaService.OnaylaAsync(o.Yonetici, a, new[] { new AtamaService.AtamaGirdisi("1002", D(40), "TAM"), new AtamaService.AtamaGirdisi("1002", D(41), "TAM") }, "REDDET");
+        var kayik = new[] { new RevizeService.GunGirdisi(D(42), "TAM", 1), new RevizeService.GunGirdisi(D(43), "TAM", 1) };
+        var r = await RevizeService.ReviziteAsync(o.Sorumlu, a, null, null, null, null, kayik, "Saha hazır değil");
+        var id = N(r.GetType().GetProperty("id")!.GetValue(r));
+        Assert.Equal("BEKLIYOR", P(r, "durum"));
+        Assert.Empty(Liste(await RevizeService.FazlalikAsync(o.Yonetici, id)));   // saf kaydırma: kişi çıkarma sorusu yok
+        await RevizeService.RevizeOnaylaAsync(o.Yonetici, id);
+        Assert.Equal(2, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {a} AND durum = 'AKTIF' AND tarih IN ('{D(42)}','{D(43)}')")));
+        Assert.Equal(0, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gunleri WHERE talep_id = {a} AND tarih IN ('{D(40)}','{D(41)}')")));
+        Assert.Equal("ONAYLANDI", Convert.ToString(await o.T.SkalerAsync($"SELECT durum FROM gorev.revize_talepleri WHERE id = {id}")));
+        Assert.Empty(Liste(await RevizeService.RevizeListeAsync(o.Yonetici, null, "BEKLIYOR")));   // bekleyen listede kalmaz
+    }
+
+    [SqlFact]
+    public async Task Gun_sayisi_degisen_liste_kaydirma_sayilmaz_ve_yonetici_dogrudan_ertelerse_uygulanir()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var a = await TalepAsync(o, (D(40), 1), (D(41), 1));
+        await AtamaService.OnaylaAsync(o.Yonetici, a, new[] { new AtamaService.AtamaGirdisi("1002", D(40), "TAM") }, "REDDET");
+        // Yönetici doğrudan 3 gün ileri alır (revize yöneticide anında uygulanır)
+        await RevizeService.ReviziteAsync(o.Yonetici, a, null, null, null, null, new[] { new RevizeService.GunGirdisi(D(43), "TAM", 1), new RevizeService.GunGirdisi(D(44), "TAM", 1) }, "Erteleme");
+        Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {a} AND durum = 'AKTIF' AND tarih = '{D(43)}'")));
+        Assert.Equal(D(44), Convert.ToDateTime(await o.T.SkalerAsync($"SELECT son_tarih FROM gorev.talepler WHERE id = {a}")).ToString("yyyy-MM-dd"));
+        // Gün sayısı değişen liste kaydırma değildir: atanmış gün kaldırılıyorsa eski kural (reddedilir)
+        Assert.Equal("dogrulama", await Kod(() => RevizeService.ReviziteAsync(o.Yonetici, a, null, null, null, null, new[] { new RevizeService.GunGirdisi(D(44), "TAM", 1) }, "x")));
+    }
 }

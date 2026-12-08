@@ -29,7 +29,7 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 
 - [ ] (Dilim 43) Giriş, kapanış ve 20 dk zaman aşımı olay_log'a düşer (Ayarlar › İşlem Günlüğü › Kullanıcı Hareketleri: OTURUM).
 
-- [ ] Dilim 67: Görevi Yönet › Süre sekmesi › "Görevi başka tarihe taşı": yeni ilk günle görev ve atamalar kayar; çakışan kişinin ataması çıkar (docs/test-dilim-67.md)
+- [ ] Dilim 67: Görevi Yönet › Süre sekmesi › revize formunda "Görevi başka tarihe taşı — yeni ilk gün" (Sorumlu isteyebilir, Yönetici onaylar/uygular): görev ve atamalar kayar, revize bekleyenden kalkar; çakışan kişinin ataması çıkar (docs/test-dilim-67.md)
 - [ ] Dilim 66: Atanamadı formunda eksik günler onay kutusuyla çoklu seçilir; Revize & İkame'de "Personeli eksik günler" kartı; Analiz › Atanamayan günler sekmesi; bildirilen talebin sorumlusuna e-posta (olay 19) (docs/test-dilim-66.md)
 - [ ] Talep › Revize & İkame › Personel: eksik personeli olan gün/dilimde **Atanamadı** düğmesi; nedenle bildirince talep reddedilmeden gün düşer (Dilim 65, docs/test-dilim-65.md).
 
