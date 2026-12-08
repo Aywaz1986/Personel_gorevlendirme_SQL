@@ -34,11 +34,26 @@ public static class RevizeService
         return new { talepId = r["talep_id"], durum = r["durum"], degisen = r["degisen"], cikarilan = r["cikarilan"], uyari = r["uyari"] };
     }
 
+    /// <summary>Görevi başka tarihe taşır (Dilim 67): tüm günler ve atamalar aynı gün sayısı kadar kayar; çakışan atamalar çıkarılır.</summary>
+    public static async Task<object> TasiAsync(SqlService sql, int talepId, string yeniIlk, string neden)
+    {
+        var r = (await sql.ProcAsync("gorev.sp_talep_tasi", ("@id", talepId), ("@yeni_ilk", yeniIlk), ("@neden", neden))).First();
+        return new { talepId = r["talep_id"], durum = r["durum"], fark = r["fark"], cakisan = r["cakisan"] };
+    }
+
     /// <summary>Atama yapılamayan günü/dilimi bildirir (Dilim 65): talebi reddetmeden o günün eksik kişi sayısı talepten düşer.</summary>
     public static async Task<object> GunAtanamadiAsync(SqlService sql, int talepId, string tarih, string zaman, string neden)
     {
         var r = (await sql.ProcAsync("gorev.sp_gun_atanamadi", ("@talep_id", talepId), ("@tarih", tarih), ("@zaman", zaman), ("@neden", neden))).First();
         return new { talepId = r["talep_id"], durum = r["durum"], eksik = r["eksik"] };
+    }
+
+    /// <summary>Birden çok gün/dilimi tek işlemde atanamadı bildirir (Dilim 66; atomik, tek bildirim/posta).</summary>
+    public static async Task<object> GunAtanamadiCokluAsync(SqlService sql, int talepId, IEnumerable<(string Tarih, string Zaman)> gunler, string neden)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(gunler.Select(g => new { tarih = g.Tarih, zaman = g.Zaman }));
+        var r = (await sql.ProcAsync("gorev.sp_gun_atanamadi_coklu", ("@talep_id", talepId), ("@gunler", json), ("@neden", neden))).First();
+        return new { talepId = r["talep_id"], durum = r["durum"], eksik = r["eksik"], gun = r["gun"] };
     }
 
     public static Task DevretAsync(SqlService sql, int talepId, string yeniSicil, string? neden) =>

@@ -5,15 +5,15 @@ async function revizeIkameSayfa() {
   let panel = null;
   async function yukle() {
     try {
-      const [rv, ik] = await Promise.all([Kopru.cagir('revizeListe', { durum: 'BEKLIYOR' }), Kopru.cagir('ikameBekleyenler', {})]);
-      ciz(rv, ik);
+      const [rv, ik, ac14] = await Promise.all([Kopru.cagir('revizeListe', { durum: 'BEKLIYOR' }), Kopru.cagir('ikameBekleyenler', {}), Kopru.cagir('aciktaGunler', { gun: 14 })]);
+      ciz(rv, ik, ac14);
     } catch (e) { hata(e); }
   }
   S.yenile = async () => { if (!panel) await yukle(); };
-  async function ac(talepId) {
-    try { panel = await talepYonetPaneli(talepId, async (yenile) => { panel = null; await yukle(); if (S.sayacYukle) S.sayacYukle(); }); kap.replaceChildren(panel); } catch (e) { hata(e); }
+  async function ac(talepId, sekme) {
+    try { panel = await talepYonetPaneli(talepId, async (yenile) => { panel = null; await yukle(); if (S.sayacYukle) S.sayacYukle(); }, sekme); kap.replaceChildren(panel); } catch (e) { hata(e); }
   }
-  function ciz(rv, ik) {
+  function ciz(rv, ik, acik) {
     const ozet = (x) => [x.gorevMetni ? 'görev metni' : null, x.nitelik ? 'saha notu' : null, x.saatBaslangic ? 'saat ' + x.saatBaslangic + '–' + x.saatBitis : null, (x.gunler || []).length ? 'gün / kişi sayısı' : null].filter(Boolean).join(', ');
     kap.replaceChildren(
       h('section', { class: 'kart' }, h('h2', { style: 'font-size:calc(16px * var(--yk,1));color:var(--nav)' }, 'Revize talepleri (' + rv.length + ')'),
@@ -23,7 +23,12 @@ async function revizeIkameSayfa() {
       h('section', { class: 'kart', style: ik.length ? 'border-color:#f59e0b' : '' }, h('h2', { style: 'font-size:calc(16px * var(--yk,1));color:var(--nav)' }, 'Rapor / ayrılış kaynaklı ikame uyarıları (' + ik.length + ')'),
         ik.length ? ik.map((x) => h('div', { class: 'satir', style: 'align-items:center;padding:8px 0;border-top:1px solid var(--cizgi)' },
           rozet(IKAME_NEDEN[x.neden] || x.neden, 'uyari'), h('span', { style: 'flex:1;min-width:220px' }, x.kod + ' · ' + x.ad + ' · ' + takvimTarihYaz(x.ilk) + (x.ilk !== x.son ? ' – ' + takvimTarihYaz(x.son) : '') + ' (' + x.gun + ' gün) · Sorumlu: ' + x.sorumlu),
-          h('button', { onclick: () => ac(x.talepId) }, 'İkame / Yönet…'))) : h('div', { class: 'alt' }, 'İkame personel bekleyen görev yok.')));
+          h('button', { onclick: () => ac(x.talepId) }, 'İkame / Yönet…'))) : h('div', { class: 'alt' }, 'İkame personel bekleyen görev yok.')),
+      h('section', { class: 'kart', id: 'aciktaGunler', style: (acik || []).length ? 'border-color:#f59e0b' : '' }, h('h2', { style: 'font-size:calc(16px * var(--yk,1));color:var(--nav)' }, 'Personeli eksik günler — önümüzdeki 14 gün (' + (acik || []).length + ')'),
+        h('div', { class: 'alt', style: 'margin-bottom:6px' }, 'Ataması başlamış görevlerde istenen kişiden az personel atanan gün/dilimler. Personel bulunamıyorsa Yönet… › Personel sekmesinde "Atanamadı" ile talebi reddetmeden bildirin.'),
+        (acik || []).length ? acik.map((x) => h('div', { class: 'satir', style: 'align-items:center;padding:8px 0;border-top:1px solid var(--cizgi)' },
+          rozet('Eksik ' + x.eksik, 'uyari'), h('span', { style: 'flex:1;min-width:220px' }, x.kod + ' · ' + takvimTarihYaz(x.tarih) + ' ' + atamaTamAd(x.zaman) + ' · ' + x.atanan + '/' + x.istenen + ' kişi · ' + x.ana + ' › ' + x.yerleske + ' · sorumlu: ' + x.sorumlu),
+          h('button', { onclick: () => ac(x.talepId, 'PERSONEL') }, 'Yönet…'))) : h('div', { class: 'alt' }, 'Eksik personeli olan gün yok.')));
   }
   await yukle();
   return kap;

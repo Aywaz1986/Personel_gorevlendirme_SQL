@@ -73,6 +73,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     if (!st.cakisma) return null;
     return h('section', { class: 'mesaj uyari', style: 'border:2px solid var(--uyari)' }, h('h2', { style: 'margin:0 0 8px;font-size:calc(16px * var(--yk,1))' }, 'Çakışma kararı'), h('div', null, st.cakisma.mesaj),
       h('div', { class: 'alt', style: 'margin:8px 0;color:inherit' }, 'Sistem kendi başına karar vermez. İzin ve rapor çakışmasında bu seçenek yoktur (işlem reddedilir).'),
+      h('div', { class: 'alt', style: 'margin:0 0 8px;color:inherit' }, 'Dikkat: çakışan görevden çıkarılan kişinin o gündeki görevi açıkta kalır. Yerine başkasını atayamazsanız o talepte "Atanamadı" ile bildirebilirsiniz ("Personeli eksik günler" kartından görebilirsiniz).'),
       h('div', { class: 'satir' }, h('button', { type: 'button', onclick: () => { st.cakisma = null; ciz(); } }, 'Vazgeç'),
         h('button', { class: 'ana', type: 'button', onclick: () => st.cakisma.devam() }, 'Çakışan görevden çıkar ve ikameyi uygula')));
   }
@@ -109,8 +110,19 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
   function atanamadiFormu() {
     if (st.acik !== 'atanamadi' || !st.atanamadi) return null;
     const c = st.atanamadi, neden = alan('Neden (zorunlu, ör. uygun personel bulunamadı)');
-    return h('section', { class: 'kart', id: 'atanamadiForm' }, h('h2', null, 'Atama yapılamayan gün'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, takvimTarihYaz(c.tarih) + ' ' + atamaTamAd(c.zaman) + ' için ' + c.eksik + ' kişilik personel atanamıyor. Talep reddedilmez; bu gün/dilimdeki eksik kişi sayısı talepten düşer ve proje sorumlusuna bildirilir.'),
-      h('div', { class: 'satir' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => dene(() => Kopru.cagir('atamaGunAtanamadi', { talepId, tarih: c.tarih, zaman: c.zaman, neden: neden.value }), 'Gün atanamadı olarak bildirildi.') }, 'Bildir'),
+    const eksikler = ((st.t && st.t.gunler) || []).filter((g) => (g.atananlar || []).length < g.kisi);
+    const anahtar = (g) => g.tarih + '|' + g.zaman;
+    if (!c.secili) c.secili = new Set([c.tarih + '|' + c.zaman]);
+    const kutular = eksikler.map((g) => h('label', { style: 'display:flex;gap:8px;align-items:center;padding:3px 0' },
+      h('input', { type: 'checkbox', checked: c.secili.has(anahtar(g)), onchange: (e) => { if (e.target.checked) c.secili.add(anahtar(g)); else c.secili.delete(anahtar(g)); } }),
+      takvimTarihYaz(g.tarih) + ' ' + atamaTamAd(g.zaman) + ' — eksik ' + (g.kisi - (g.atananlar || []).length)));
+    return h('section', { class: 'kart', id: 'atanamadiForm' }, h('h2', null, 'Atama yapılamayan gün(ler)'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Personel atanamayan günleri işaretleyin. Talep reddedilmez; işaretli gün/dilimlerdeki eksik kişiler talepten düşer ve proje sorumlusuna tek bildirimle iletilir.'),
+      h('div', { style: 'margin-bottom:8px' }, ...kutular),
+      h('div', { class: 'satir' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => {
+        const gunler = eksikler.filter((g) => c.secili.has(anahtar(g))).map((g) => ({ tarih: g.tarih, zaman: g.zaman }));
+        if (!gunler.length) { hata(new Error('En az bir gün işaretleyin.')); return; }
+        dene(() => Kopru.cagir('atamaGunAtanamadi', { talepId, gunler, neden: neden.value }), 'Atanamadı olarak bildirildi.');
+      } }, 'Bildir'),
         h('button', { type: 'button', onclick: () => { st.acik = ''; ciz(); } }, 'Vazgeç')));
   }
 
@@ -195,13 +207,27 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
         // Hafta sonu ve tatillerde de görev olabildiğinden uzatmada takvimdeki TÜM günler eklenir (hafta sonu/tatil günleri bilgi satırında belirtilir).
         for (let dd = new Date(bas + 'T00:00:00'); takvimIso(dd) <= iso; dd.setDate(dd.getDate() + 1)) eklenen.push({ tarih: takvimIso(dd), zaman: 'TAM', kisi: son ? son.kisi : 1, atanan: 0, yeni: true });
       }
-      r.son = iso; r.gunler = tutulan.concat(eklenen); ciz();
+      r.son = iso; r.tasi = null; r.gunler = tutulan.concat(eklenen); ciz();
     });
+    // Dilim 67: görevi başka tarihe taşı (ertele / öne al): tüm günler aynı gün sayısı kadar kayar; "Yeni son tarih" ise yalnız gün ekler/çıkarır.
+    const tasiKutu = h('input', { type: 'text', class: 'metin', inputmode: 'numeric', maxlength: '10', placeholder: 'GG.AA.YYYY', value: r.tasi ? takvimTarihYaz(r.tasi) : '', style: 'width:120px', 'aria-label': 'Yeni ilk gün (taşı)' });
+    tasiKutu.addEventListener('input', () => { const x = tasiKutu.value.replace(/\D/g, '').slice(0, 8); tasiKutu.value = x.length > 4 ? x.slice(0, 2) + '.' + x.slice(2, 4) + '.' + x.slice(4) : x.length > 2 ? x.slice(0, 2) + '.' + x.slice(2) : x; });
+    tasiKutu.addEventListener('change', () => {
+      if (!tasiKutu.value.trim()) { r.tasi = null; r.son = null; r.gunler = t.gunler.map((g) => ({ tarih: g.tarih, zaman: g.zaman, kisi: g.kisi, atanan: (g.atananlar || []).length })); ciz(); return; }
+      const iso = talepTarihOku(tasiKutu.value);
+      if (!iso) { toast('Tarihi GG.AA.YYYY biçiminde yazın.', 'kotu'); return; }
+      const fark = Math.round((new Date(iso + 'T00:00:00') - new Date(ilkGun + 'T00:00:00')) / 86400000);
+      r.tasi = fark === 0 ? null : iso; r.son = null;
+      r.gunler = t.gunler.map((g) => ({ tarih: takvimIso(new Date(new Date(g.tarih + 'T00:00:00').getTime() + fark * 86400000)), zaman: g.zaman, kisi: g.kisi, atanan: fark === 0 ? (g.atananlar || []).length : 0 }));
+      ciz();
+    });
+    const tasiBilgi = r.tasi ? 'Görev ' + takvimTarihYaz(r.tasi) + ' – ' + takvimTarihYaz(takvimIso(new Date(new Date(orijSon + 'T00:00:00').getTime() + Math.round((new Date(r.tasi + 'T00:00:00') - new Date(ilkGun + 'T00:00:00')) / 86400000) * 86400000))) + ' tarihlerine taşınacak; atanan kişiler birlikte kayar (yeni tarihte çakışan kişinin ataması çıkar).' : 'Görevin gününü değiştirmek için yeni ilk günü yazıp Enter\'a basın.';
+    const tasiSatiri = h('div', { class: 'satir', style: 'align-items:center;flex-wrap:wrap' }, h('label', null, 'Görevi başka tarihe taşı — yeni ilk gün ', tasiKutu), h('span', { class: 'alt' }, 'Şimdiki: ' + takvimTarihYaz(ilkGun) + (orijSon !== ilkGun ? ' – ' + takvimTarihYaz(orijSon) : '')), h('div', { class: 'alt', style: 'flex-basis:100%' }, tasiBilgi));
     const cikan = t.gunler.filter((g) => r.son && g.tarih > r.son), cikanAtanan = cikan.reduce((n, g) => n + (g.atananlar || []).length, 0);
     const sureBilgi = !r.son || r.son === orijSon ? 'Süreyi değiştirmek için yeni son tarihi yazıp Enter\'a basın.' : r.son > orijSon ? (() => { const y = r.gunler.filter((g) => g.yeni), hs = y.filter((g) => [0, 6].includes(new Date(g.tarih + 'T00:00:00').getDay())).length, tt = y.filter((g) => (st.tatil || []).some((x) => x.zaman === 'TAM' && x.baslangic <= g.tarih && (x.bitis || x.baslangic) >= g.tarih)).length; return '＋ ' + y.length + ' gün eklenecek' + (hs || tt ? ' (' + [hs ? hs + ' hafta sonu' : null, tt ? tt + ' tatil' : null].filter(Boolean).join(', ') + ' günü de göreve dahil edilir)' : '') + '; yeni günlere kişi ataması revize sonrası yapılır.'; })() : '− ' + cikan.length + ' gün çıkarılacak' + (cikanAtanan ? ' · bu günlerde ' + cikanAtanan + ' atama var: ' + (yon ? 'uygulandığında atanmış kişiler görevden çıkarılır (erken bitir).' : 'önce kişilerin görevden çıkarılması gerekir.') : '.');
     const sureSatiri = h('div', { class: 'satir', style: 'align-items:center;flex-wrap:wrap' }, h('label', null, 'Yeni son tarih ', sonKutu), h('span', { class: 'alt' }, 'Şimdiki: ' + takvimTarihYaz(orijSon)), h('div', { class: 'alt', style: 'flex-basis:100%' }, sureBilgi));
     const bilgiAlan = [h('label', null, 'Görev metni'), metin, h('label', null, 'Saha / Operasyon Notu'), nitelik, h('div', { class: 'satir' }, h('label', null, 'Saat ', sb), h('label', null, '– ', sbit)), h('label', null, 'Proje sorumlusu devri (şu anki: ' + (t.sorumluAdi || '—') + ')'), sorKutu];
-    const sureAlan = [h('label', null, 'Süre (uzat / kısalt)'), sureSatiri, h('label', null, 'Gün başına kişi sayısı'), ...kisiler];
+    const sureAlan = [tasiSatiri, h('label', null, 'Süre (uzat / kısalt)'), sureSatiri, h('label', null, 'Gün başına kişi sayısı'), ...kisiler];
     const baslik = bolum === 'bilgi' ? 'Görev metni, saat ve saha notu' : bolum === 'sure' ? 'Süre uzatma, kısaltma ve günlük kişi planı' : (yon ? 'Revize (doğrudan uygulanır)' : 'Revize iste');
     return h('section', { class: 'kart' }, h('h2', null, baslik),
       h('div', { class: 'alt', style: 'margin-bottom:8px' }, (yon ? 'Değişiklik hemen uygulanır.' : 'Değişiklik Yönetici onayından sonra uygulanır.') + ' Atanmış kişiden az kişi sayısı yazılamaz; önce kişiyi çıkarın. Süre uzatma/kısaltma da buradan yapılır.'),
@@ -227,9 +253,17 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
         } }, yon ? 'Revizeyi uygula' : 'Revize iste'), h('button', { type: 'button', onclick: () => vazgec() }, 'Vazgeç'))));
   }
 
+  // Bekleyen revizenin gün listesi mevcut günlerin saf kaydırması ise yeni ilk günü döndürür (Dilim 67).
+  function tasimaTarihi(x) {
+    if (x.durum !== 'BEKLIYOR' || !st.t) return null;
+    const a = (x.gunler || []).map((g) => g.tarih).sort(), b = st.t.gunler.map((g) => g.tarih).sort();
+    if (!a.length || a.length !== b.length) return null;
+    const d = Math.round((new Date(a[0] + 'T00:00:00') - new Date(b[0] + 'T00:00:00')) / 86400000);
+    return d && a.every((v, i) => Math.round((new Date(v + 'T00:00:00') - new Date(b[i] + 'T00:00:00')) / 86400000) === d) ? a[0] : null;
+  }
   function revizeListesi() {
     if (!st.revizeler.length) return null;
-    const ozet = (x) => [x.gorevMetni ? 'metin' : null, x.nitelik ? 'saha notu' : null, x.saatBaslangic ? 'saat ' + x.saatBaslangic + '–' + x.saatBitis : null, x.yeniSorumlu ? 'sorumlu devri → ' + x.yeniSorumlu : null, (x.gunler || []).length ? 'gün/kişi sayısı' : null].filter(Boolean).join(', ');
+    const ozet = (x) => [x.gorevMetni ? 'metin' : null, x.nitelik ? 'saha notu' : null, x.saatBaslangic ? 'saat ' + x.saatBaslangic + '–' + x.saatBitis : null, x.yeniSorumlu ? 'sorumlu devri → ' + x.yeniSorumlu : null, (x.gunler || []).length ? (tasimaTarihi(x) ? 'görev taşıma → ' + takvimTarihYaz(tasimaTarihi(x)) : 'gün/kişi sayısı') : null].filter(Boolean).join(', ');
     return h('section', { style: 'display:flex;flex-direction:column;gap:8px' }, h('h2', { style: 'margin:0' }, 'Revizeler'),
       st.revizeler.map((x) => {
         const ret = st.retId === x.id ? (() => { const n = alan('Ret nedeni (zorunlu)'); return h('div', { class: 'satir', style: 'margin-top:6px' }, n, h('button', { type: 'button', onclick: () => dene(() => Kopru.cagir('revizeReddet', { id: x.id, neden: n.value }), 'Revize reddedildi.') }, 'Reddi kaydet')); })() : null;

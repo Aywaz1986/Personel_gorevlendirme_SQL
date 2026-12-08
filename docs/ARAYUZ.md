@@ -116,6 +116,7 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 | `raporEvrakKaydet` | `id` | `{iptal, yol?}` | sahibi / Yönetici | kayıt penceresi |
 | `gorevlerim` | `bas?, bit?` | `[{tarih, zaman, kod, ana, alt, faaliyet, konum, saat, sorumlu}]` | herkes | kendi AKTIF atamaları (varsayılan −14/+90 gün) |
 
+Dilim 67: `matrisHafta` hücresine `yonetilebilir` (bool: Yönetici ya da görevin güncel Proje Sorumlusu/talebi açan; arayüz "Görevi Yönet" düğmesini buna göre gösterir).
 `matrisHafta` satırına `izinler[{tarih, zaman, tur (IZIN/RAPOR), durum, kod}]` eklendi.
 
 ## Dilim 8 komutları (iptal, erken bitiş, ikame, revize, devir)
@@ -124,8 +125,9 @@ Girdi sütunları (başlık yoksa sıra): Tarih; Ad; Zaman dilimi; Tür (son iki
 | `dosyaKaydet` | `ad (.csv/.txt), metin, sayfa?` | `{iptal, yol?}` | herkes (kapı yok) | C# kayıt penceresi açar; UTF-8 BOM ile yazar. Kaydedilirse (Dilim 43) `sayfa` koduna göre `DISA_AKTARIM` olayı yazılır (`ayarlar:log` → `LOG_CSV_AKTAR`). |
 | `talepProjeDegistir` | `talepId, ana, alt?, faaliyet, konum, neden?` | `{id, havuzId}` | Yönetici | yalnız KISMEN/TAMAMEN_ATANDI; adlarla yol çözülür (yoksa oluşturulur; pasif/birleştirilmiş ad reddedilir); atamalar korunur, bildirim + log |
 | `talepIptal` | `id, neden` (≥3) | `{tamam}` | Yönetici; Sorumlu kendi talebi | yalnız KISMEN/TAMAMEN_ATANDI ve geçmiş günü AKTIF atama yoksa; atamalar kalkar, kişilere `GOREV_IPTAL` bildirimi |
+| `talepTasi` | `id, yeniIlk, neden` | `{talepId, durum, fark, cakisan}` | Yönetici | görevi başka tarihe taşır (ertele/öne al; arayüz bunun yerine `revizeIste` + kaydırılmış gün listesi kullanır, sunucu kaydırmayı tanır): günler ve atamalar aynı gün sayısı kadar kayar, çakışan atamalar çıkarılır (`GOREV_ERTELENDI` bildirimi) |
 | `talepErkenBitir` | `id, yeniSon, neden` | `{talepId, durum}` | Yönetici; Sorumlu kendi talebi | yeni son gün sonrası gün ve atamalar kalkar (`ERKEN_BITIS` bildirimi) |
-| `atamaGunAtanamadi` | `talepId, tarih, zaman, neden` | `{talepId, durum, eksik}` | Yönetici | Atama yapılamayan günü bildirir (talebi reddetmeden): o gün/dilimin eksik kişi sayısı talepten düşer, sorumluya bildirim gider |
+| `atamaGunAtanamadi` | `talepId, neden, (tarih, zaman) ya da gunler:[{tarih,zaman}]` | `{talepId, durum, eksik, gun}` | Yönetici | Atama yapılamayan günü bildirir (talebi reddetmeden): o gün/dilimin eksik kişi sayısı talepten düşer, sorumluya bildirim gider |
 | `atamaCikar` | `talepId, sicil, tarih?, zaman?, neden` | `{talepId, durum, cikarilan}` | Yönetici | tarih boşsa kişinin tüm aktif atamaları |
 | `atamaIkame` | `talepId, eski, yeni, bastan?, karar?, neden?` | `{talepId, durum, degisen, cikarilan, uyari}` | Yönetici | çakışmada `REDDET` → `cakisma` (50030); `CIKAR`; izin/rapor `izin_rapor` |
 | `sorumluDevret` | `talepId, yeniSicil, neden?` | `{tamam}` | Yönetici | kapanmış talepte yok; her iki sorumluya bildirim |
@@ -163,6 +165,8 @@ Değişen: `matrisHafta`/`matrisExcel` + `konum?` (yerleşke süzgeci, son iste�
 | `raporDuzelt` | `id, ilkTarih, sonTarih, neden?` | `{id, kod, izinIptal, cakisanAtama}` | Yönetici |
 | `revizeFazlalik` | `id` | `[{atamaId, tarih, zaman, sicil, ad, atanmis, yeni, fazla}]` | Yönetici |
 | `revizeMusaitlik` | `id` | `[{tarih, zaman, sicil, ad, durum (MUSAIT/GOREV/IZIN/RAPOR)}]` | Yönetici, talebin Sorumlusu |
+| `analizAtanamayan` | `bas, bit, ana?` | `[{id, talepId, kod, tarih, zaman, ana, faaliyet, yerleske, eksik, neden, kaydeden, zamani}]` | Yönetici, Sorumlu (kendi) |
+| `aciktaGunler` | `gun?` (varsayılan 14) | `[{talepId, kod, tarih, zaman, istenen, atanan, eksik, sorumlu, ana, yerleske}]` | Yönetici |
 | `analizKirilim` | `bas, bit, ana?` | `[{ana, alt, yerleske, sicil, ad, adamGun, gun}]`; Excel: `analizExcel tur=kirilim` | Yönetici, Sorumlu (kendi) |
 
 Değişen: `revizeOnayla` + `cikar?: [atamaId]` (çıkarılacaklar önce çıkarılır); `matrisHafta/matrisExcel` + `sadeceMusait?`. Arayüz: menüde Kadro/Eşleştirme/İstisna/Eski veri/Sistem yerine **Ayarlar** (sekmeli).

@@ -59,6 +59,8 @@ Ayrıntı: [`docs/PLAN.md`](docs/PLAN.md), dilim içerikleri: [`docs/DILIMLER.md
 | 56 | **Rapor postası + göstergesi, her çıkarmada ikame, konum/logo veritabanında (filigran boyutu)** | kodlandı, CI bekliyor |
 | 57 | **Sol menü düzeni** (Ayarlar › Görünüm, isteğe bağlı), daraltma, Yeni talep en üstte, bağlantı kutusu menü altında | kodlandı, CI bekliyor |
 | 58 | **Postada talep numarası düzeltmesi** (TLP-0-0000 → gerçek kod) | kodlandı, CI bekliyor |
+| 67 | **Görevi başka tarihe taşı / ertele** (SQL 045) | kodlandı, CI bekliyor |
+| 66 | **Atanamadı e-postası, açıkta günler, çoklu bildirim, Analiz raporu** (SQL 044) | kodlandı, CI bekliyor |
 | 65 | **Atama yapılamayan günü bildirme** (Atanamadı düğmesi: talebi reddetmeden gün düşer; SQL 043) | kodlandı, CI bekliyor |
 | 64 | **Talep No satırı Konum'un üstünde** (izin/rapor hariç tüm postalar; SQL 042) | kodlandı, CI bekliyor |
 | 63 | **Kapsamlı yapı kontrolü** + güvenli temizlik (ölü CSS, arayüzün çağırmadığı 5 köprü komutu) | kodlandı, CI bekliyor |

@@ -10,7 +10,7 @@ namespace Gorevlendirme;
 /// </summary>
 public static class PostaBicim
 {
-    private static readonly Regex Baglanti = new(@"\[([^\]\r\n]+)\]\(([^)\s]*)\)", RegexOptions.Compiled);
+    private static readonly Regex Baglanti = new(@"\[([^\]\r\n]+)\]\(([^)\r\n]*)\)", RegexOptions.Compiled);
 
     public static bool BaglantiVarMi(string? govde) => !string.IsNullOrEmpty(govde) && Baglanti.IsMatch(govde);
 
@@ -25,13 +25,28 @@ public static class PostaBicim
         {
             sb.Append(Metin(govde!.Substring(son, m.Index - son)));
             var ad = m.Groups[1].Value; var adres = m.Groups[2].Value;
-            if (adres.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || adres.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                sb.Append("<a href=\"").Append(WebUtility.HtmlEncode(adres)).Append("\">").Append(WebUtility.HtmlEncode(ad)).Append("</a>");
+            var href = Href(adres);
+            if (href != null)
+                sb.Append("<a href=\"").Append(WebUtility.HtmlEncode(href)).Append("\">").Append(WebUtility.HtmlEncode(ad)).Append("</a>");
             else sb.Append(WebUtility.HtmlEncode(ad));
             son = m.Index + m.Length;
         }
         sb.Append(Metin((govde ?? "").Substring(son))).Append("</div>");
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// Bağlantı adresini Outlook'ta tıklanır href'e çevirir: http(s) ve file:// olduğu gibi; ağ yolu (\\\\sunucu\\paylasim\\x.exe) ve sürücü yolu (C:\\...) file:/// biçimine
+    /// (boşluklar %20). Başka şema (javascript: vb.) ve boş adres için null: yalnız işlem adı yazılır.
+    /// </summary>
+    public static string? Href(string? adres)
+    {
+        var a = (adres ?? "").Trim();
+        if (a.Length == 0 || a == "-") return null;
+        if (a.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || a.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return a.Replace(" ", "%20");
+        if (a.StartsWith("file://", StringComparison.OrdinalIgnoreCase)) return a.Replace(" ", "%20");
+        if (a.StartsWith(@"\\", StringComparison.Ordinal) || Regex.IsMatch(a, @"^[A-Za-z]:[\\/]")) return "file:///" + a.Replace(" ", "%20");
+        return null;
     }
 
     private static string Metin(string s) => WebUtility.HtmlEncode(s).Replace("\r\n", "\n").Replace("\n", "<br>");

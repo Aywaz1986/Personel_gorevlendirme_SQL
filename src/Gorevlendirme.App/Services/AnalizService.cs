@@ -18,6 +18,14 @@ public static class AnalizService
     public static async Task<List<Dictionary<string, object?>>> ProjeHamAsync(SqlService sql, string bas, string bit, string? ana) =>
         await sql.ProcAsync("gorev.sp_analiz_proje", ("@bas", bas), ("@bit", bit), ("@ana", Bos(ana)));
 
+    /// <summary>Atanamayan günler raporu (Dilim 66): Yönetici tümü, Proje Sorumlusu kendi talepleri.</summary>
+    public static async Task<object> AtanamayanAsync(SqlService sql, string bas, string bit, string? ana) =>
+        (await sql.ProcAsync("gorev.sp_analiz_atanamadi", ("@bas", bas), ("@bit", bit), ("@ana", Bos(ana)))).Select(r => new
+        {
+            id = r["id"], talepId = r["talep_id"], kod = r["kod"], tarih = Convert.ToDateTime(r["tarih"]).ToString("yyyy-MM-dd"), zaman = r["zaman"], ana = r["ana"], faaliyet = r["faaliyet"],
+            yerleske = r["yerleske"], eksik = r["eksik_kisi"], neden = r["neden"], kaydeden = r["kaydeden"], zamani = Convert.ToDateTime(r["kayit_zamani"]).ToString("yyyy-MM-dd HH:mm"),
+        }).ToList();
+
     public static async Task<object> ProjeAsync(SqlService sql, string bas, string bit, string? ana) =>
         (await ProjeHamAsync(sql, bas, bit, ana)).Select(r => new
         {

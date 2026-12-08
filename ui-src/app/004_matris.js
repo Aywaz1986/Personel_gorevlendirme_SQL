@@ -280,7 +280,7 @@ async function matrisSayfa() {
           [...kisiler.values()].map((a) => h('div', { class: 'satir-aralik', style: 'padding:4px 0' }, h('span', null, h('strong', null, a.ad), a.bolum ? ' (' + a.bolum + ')' : ''),
             s.cakisma && a.sicil === k.sicil ? h('span', { class: 'rozet kotu' }, (s.cakisma.tur === 'RAPOR' ? 'Rapor' : 'İzin') + ' çakışması (' + s.cakisma.kod + ')') : h('span', { class: 'rozet iyi' }, '✓ Uygun'))));
         const alt = h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:14px' }, kapatBtn(),
-          yonetici && c.talepId ? h('button', { type: 'button', class: 'ana', onclick: () => { kapat(); gorevYonet(c.talepId, c.kod); } }, '⚙️ Görevi Yönet') : null);
+          (yonetici || c.yonetilebilir) && c.talepId ? h('button', { type: 'button', class: 'ana', onclick: () => { kapat(); gorevYonet(c.talepId, c.kod); } }, '⚙️ Görevi Yönet') : null);   // Sorumlu devrinden sonra güncel sorumluya da görünür (Dilim 67)
         const icerik = h('div', null,
           h('div', { style: 'font-size:calc(11px * var(--yk,1));font-weight:700;color:var(--soluk);margin-bottom:6px' }, 'Haftalık Özet › Günlük Görev Kartı · ' + k.ad + ' · ' + takvimGun(g.iso) + ' ' + takvimTarihYaz(g.iso) + ' · ' + atamaTamAd(c.zaman) + (k.gsm ? ' · 📞 ' + k.gsm : '')),
           h('div', { class: 'satir-aralik', style: 'margin-bottom:8px' }, h('span', null, h('span', { class: 'rozet bilgi mono' }, c.kod), ' ', h('span', { class: 'rozet ' + durumSinif }, durumAd))),
