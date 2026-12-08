@@ -423,6 +423,26 @@ def s_atanamadi_dugme(t, idx):
         if pg.locator('#atanamadiForm').count() != 1: h.append('Atanamadı düğmesi (%s sekmesi) form açmadı' % sekme)
     return h + pg.hata
 
+def s_atanamadi_coklu(t, idx):
+    """Dilim 66: eksik günler çoklu işaretlenir, tek çağrıda gider; Analiz'de 'Atanamayan günler' sekmesi açılır."""
+    pg = sayfa(t, idx, YON); h = []
+    pg.evaluate("""(()=>{ const o=Kopru.cagir.bind(Kopru); Kopru.cagir=async (k,a)=>{ const r=await o(k,a); if(k==='talepGetir'){ r.gunler=[{tarih:'2026-12-07',zaman:'TAM',kisi:1,atananlar:[]},{tarih:'2026-12-08',zaman:'TAM',kisi:1,atananlar:[]},{tarih:'2026-12-09',zaman:'TAM',kisi:1,atananlar:[{sicil:'1002',ad:'Seda'}]}]; r.durum='KISMEN_ATANDI'; } return r; }; })()""")
+    pg.evaluate("(async()=>{ const p=await talepYonetPaneli(1,()=>{},'PERSONEL'); p.classList.add('yonetim-panel-test'); document.body.prepend(p); })()"); pg.wait_for_timeout(700)
+    pg.locator('.yonetim-panel-test button', has_text='Atanamadı').first.click(); pg.wait_for_timeout(400)
+    kutu = pg.locator('#atanamadiForm input[type=checkbox]')
+    if kutu.count() != 2: h.append('Formda 2 eksik gün kutusu bekleniyordu: %d' % kutu.count())
+    else:
+        kutu.nth(1).check()
+        pg.locator('#atanamadiForm input[type=text]').fill('Uygun personel bulunamadı')
+        pg.locator('#atanamadiForm button', has_text='Bildir').click(); pg.wait_for_timeout(400)
+        c = cagrilar(pg, 'atamaGunAtanamadi')
+        if len(c) != 1 or len(c[0]['args'].get('gunler', [])) != 2: h.append('atamaGunAtanamadi tek çağrıda 2 gün göndermedi: %s' % c)
+    pg = sayfa(t, idx, YON, {'analizPersonel': [], 'analizKirilim': []}); sekme(pg, 'Ana Proje')
+    pg.locator('button', has_text='Atanamayan günler').first.click(); pg.wait_for_timeout(500)
+    if not cagrilar(pg, 'analizAtanamayan'): h.append('analizAtanamayan çağrılmadı')
+    if 'Uygun personel bulunamadı' not in metin(pg): h.append('Atanamayan günler tablosu neden göstermedi')
+    return h + pg.hata
+
 def s_rapor_onay(t, idx):
     """Dilim 55: saha raporu Yönetici onayına gider (bilgi metni); Yönetici onay bekleyen raporu 'onayla/reddet' ile görür."""
     h = []
@@ -635,7 +655,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

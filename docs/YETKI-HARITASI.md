@@ -4,7 +4,9 @@
 
 | Yordam | Denetim | Tür | Tanımlandığı göç | C# kullanımı |
 |---|---|---|---|---|
+| `gorev.sp_acikta_gunler` | YÖNETİCİ | okur | 044_dilim66.sql | SenaryoService.cs |
 | `gorev.sp_analiz_ana_projeler` | ROL/KAPSAM | okur | 011_analiz.sql | AnalizService.cs |
+| `gorev.sp_analiz_atanamadi` | ROL/KAPSAM | okur | 044_dilim66.sql | AnalizService.cs |
 | `gorev.sp_analiz_kirilim` | ROL/KAPSAM | okur | 030_talep_yetki.sql | AnalizService.cs |
 | `gorev.sp_analiz_personel` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | AnalizService.cs |
 | `gorev.sp_analiz_personel_detay` | ROL/KAPSAM | okur | 030_talep_yetki.sql | AnalizService.cs |
@@ -50,6 +52,7 @@
 | `gorev.sp_eslestirme_listele` | YÖNETİCİ | okur | 019_yetki_kapsam_disi.sql | KadroService.cs |
 | `gorev.sp_gorevlerim` | ROL/KAPSAM | okur | 009_izin_rapor.sql | IzinRaporService.cs |
 | `gorev.sp_gun_atanamadi` | YÖNETİCİ | yazar | 043_atanamayan_gun.sql | RevizeService.cs |
+| `gorev.sp_gun_atanamadi_coklu` | YÖNETİCİ | yazar | 044_dilim66.sql | RevizeService.cs |
 | `gorev.sp_haric_kaydet` | YÖNETİCİ | yazar | 031_personel_haric.sql | KadroService.cs |
 | `gorev.sp_havuz_adlandir` | YÖNETİCİ | yazar | 004_havuz_takvim.sql | HavuzService.cs |
 | `gorev.sp_havuz_arsivle` | YÖNETİCİ | yazar | 016_havuz_arsiv.sql | HavuzService.cs |

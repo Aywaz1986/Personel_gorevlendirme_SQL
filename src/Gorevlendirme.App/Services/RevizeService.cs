@@ -41,6 +41,14 @@ public static class RevizeService
         return new { talepId = r["talep_id"], durum = r["durum"], eksik = r["eksik"] };
     }
 
+    /// <summary>Birden çok gün/dilimi tek işlemde atanamadı bildirir (Dilim 66; atomik, tek bildirim/posta).</summary>
+    public static async Task<object> GunAtanamadiCokluAsync(SqlService sql, int talepId, IEnumerable<(string Tarih, string Zaman)> gunler, string neden)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(gunler.Select(g => new { tarih = g.Tarih, zaman = g.Zaman }));
+        var r = (await sql.ProcAsync("gorev.sp_gun_atanamadi_coklu", ("@talep_id", talepId), ("@gunler", json), ("@neden", neden))).First();
+        return new { talepId = r["talep_id"], durum = r["durum"], eksik = r["eksik"], gun = r["gun"] };
+    }
+
     public static Task DevretAsync(SqlService sql, int talepId, string yeniSicil, string? neden) =>
         sql.ProcAsync("gorev.sp_sorumlu_devret", ("@talep_id", talepId), ("@yeni_sicil", yeniSicil), ("@neden", Bos(neden)));
 

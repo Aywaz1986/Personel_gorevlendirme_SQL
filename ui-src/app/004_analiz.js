@@ -33,6 +33,7 @@ async function analizSayfa() {
         Kopru.cagir('analizPersonel', { bas: d.bas, bit: d.bit, bolum: '', q: '' })]);
       d.proje = p; d.kirilim = k; d.kisiler = kisi; d.detay = null;
       if (d.sekme === 'arsiv') d.arsiv = await Kopru.cagir('arsivGecmis', { q: d.aq, ana: d.ana });
+      if (d.sekme === 'atanamadi') d.atanamayan = await Kopru.cagir('analizAtanamayan', { bas: d.bas, bit: d.bit, ana: d.ana });
     } catch (e) { hata(e); }
     d.yuk = false; ciz();
   }
@@ -325,15 +326,24 @@ async function analizSayfa() {
       d.arsiv.length ? E('div', 'tablo-sar', h('table', { class: 'veri-tablo' }, h('thead', null, h('tr', null, ['Personel', 'Bölüm', 'Proje', 'Görev', 'Sorumlu'].map((x) => h('th', null, x)))), h('tbody', null, govde))) : bosKart('Kayıt yok.'));
   }
 
+  function atanamadiSekmesi() {
+    const l = d.atanamayan || [], ozet = new Map();
+    l.forEach((r) => ozet.set(r.neden || '(belirtilmemiş)', (ozet.get(r.neden || '(belirtilmemiş)') || 0) + (Number(r.eksik) || 0)));
+    return E('div', null, E('div', 'alt', 'Personel bulunamadığı için talepten düşülen gün/dilimler (seçili tarih aralığı). Toplam eksik: ' + l.reduce((a, r) => a + (Number(r.eksik) || 0), 0) + ' kişi-dilim.'),
+      ozet.size ? E('div', 'satir', ...[...ozet].map(([n, k]) => E('span', 'rozet mor', n + ': ' + k))) : null,
+      l.length ? E('div', 'tablo-sar', h('table', { class: 'veri-tablo' }, h('thead', null, h('tr', null, ['Talep', 'Tarih', 'Dilim', 'Proje', 'Faaliyet', 'Yer', 'Eksik', 'Neden', 'Bildiren', 'Zaman'].map((x) => h('th', null, x)))),
+        h('tbody', null, l.map((r) => h('tr', null, h('td', null, r.kod), h('td', null, r.tarih), h('td', null, r.zaman), h('td', null, r.ana || ''), h('td', null, r.faaliyet || ''), h('td', null, r.yerleske || ''), h('td', null, String(r.eksik)), h('td', null, r.neden || ''), h('td', null, r.kaydeden || ''), h('td', null, r.zamani || '')))))) : E('div', 'alt', 'Bu aralıkta atanamayan gün kaydı yok.'));
+  }
+
   function ciz() {
     popKapat();
-    const sek = (id, ad) => h('button', { type: 'button', class: 'alt-sekme-btn' + (d.sekme === id ? ' aktif' : ''), role: 'tab', onclick: () => { d.sekme = id; d.detay = null; if (id === 'arsiv') yukle(); else ciz(); } }, ad);
+    const sek = (id, ad) => h('button', { type: 'button', class: 'alt-sekme-btn' + (d.sekme === id ? ' aktif' : ''), role: 'tab', onclick: () => { d.sekme = id; d.detay = null; if (id === 'arsiv' || id === 'atanamadi') yukle(); else ciz(); } }, ad);
     const exc = d.sekme === 'proje' ? () => excel({ tur: 'proje', ana: d.ana }) : d.sekme === 'kirilim' ? () => excel({ tur: 'kirilim', ana: d.ana }) : d.sekme === 'personel' ? () => excel({ tur: 'personel', bolum: d.bolum, q: d.kisiAra }) : () => excel({ tur: 'arsiv', ana: d.ana, q: d.aq });
-    const govde = d.yuk ? h('div', { class: 'alt' }, 'Yükleniyor…') : d.sekme === 'proje' ? projeSekmesi() : d.sekme === 'kirilim' ? kirilimSekmesi() : d.sekme === 'personel' ? personelSekmesi() : arsivSekmesi();
+    const govde = d.yuk ? h('div', { class: 'alt' }, 'Yükleniyor…') : d.sekme === 'proje' ? projeSekmesi() : d.sekme === 'kirilim' ? kirilimSekmesi() : d.sekme === 'personel' ? personelSekmesi() : d.sekme === 'atanamadi' ? atanamadiSekmesi() : arsivSekmesi();
     kap.replaceChildren(h('h1', { style: 'margin:0' }, 'Analiz'),
-      E('section', 'kart analiz-ust-kontrol', E('div', 'analiz-alt-sekme-satir', E('div', 'alt-sekme-grup', sek('proje', '📊 Proje adam-gün'), sek('kirilim', '🌳 Proje kırılımı'), sek('personel', '👥 Personel kapasite ve efor'), sek('arsiv', '🗂️ Arşiv')),
-        E('div', 'satir', E('span', 'formul-bilgi', 'Tam = 1,0 • ÖÖ = 0,5 • ÖS = 0,5 • Yalnız aktif atamalar' + (yon ? '' : ' • Yalnız kendi talepleriniz')), h('button', { type: 'button', class: 'btn excel', onclick: exc }, '📥 Excel\'e aktar'))), filtre()),
-      d.sekme === 'arsiv' ? null : kpiSerit(), d.sekme === 'arsiv' ? null : gorselPanel(), E('section', 'kart', govde), ipucu);
+      E('section', 'kart analiz-ust-kontrol', E('div', 'analiz-alt-sekme-satir', E('div', 'alt-sekme-grup', sek('proje', '📊 Proje adam-gün'), sek('kirilim', '🌳 Proje kırılımı'), sek('personel', '👥 Personel kapasite ve efor'), sek('arsiv', '🗂️ Arşiv'), sek('atanamadi', '🚫 Atanamayan günler')),
+        E('div', 'satir', E('span', 'formul-bilgi', 'Tam = 1,0 • ÖÖ = 0,5 • ÖS = 0,5 • Yalnız aktif atamalar' + (yon ? '' : ' • Yalnız kendi talepleriniz')), d.sekme === 'atanamadi' ? null : h('button', { type: 'button', class: 'btn excel', onclick: exc }, '📥 Excel\'e aktar'))), filtre()),
+      d.sekme === 'arsiv' || d.sekme === 'atanamadi' ? null : kpiSerit(), d.sekme === 'arsiv' || d.sekme === 'atanamadi' ? null : gorselPanel(), E('section', 'kart', govde), ipucu);
   }
 
   document.addEventListener('click', popKapat);

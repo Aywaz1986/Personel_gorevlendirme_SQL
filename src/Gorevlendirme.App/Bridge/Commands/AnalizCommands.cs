@@ -28,6 +28,7 @@ public static class AnalizCommands
     {
         r.Register("analizAnaProjeler", async (st, a) => await AnalizService.AnaProjelerAsync(st.RequireSql), kapiGerekli: true);
         r.Register("analizProje", async (st, a) => await AnalizService.ProjeAsync(st.RequireSql, Args.S(a, "bas"), Args.S(a, "bit"), OptS(a, "ana")), kapiGerekli: true);
+        r.Register("analizAtanamayan", async (st, a) => await AnalizService.AtanamayanAsync(st.RequireSql, Args.S(a, "bas"), Args.S(a, "bit"), OptS(a, "ana")), kapiGerekli: true);
         r.Register("analizKirilim", async (st, a) => await AnalizService.KirilimAsync(st.RequireSql, Args.S(a, "bas"), Args.S(a, "bit"), OptS(a, "ana")), kapiGerekli: true);
         r.Register("analizPersonel", async (st, a) => await AnalizService.PersonelAsync(st.RequireSql, Args.S(a, "bas"), Args.S(a, "bit"), OptS(a, "bolum"), OptS(a, "q")), kapiGerekli: true);
         r.Register("analizPersonelDetay", async (st, a) => await AnalizService.DetayAsync(st.RequireSql, Args.S(a, "sicil"), Args.S(a, "bas"), Args.S(a, "bit")), kapiGerekli: true);

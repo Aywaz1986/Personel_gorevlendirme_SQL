@@ -30,7 +30,13 @@ public static class RevizeCommands
         r.Register("talepIptal", async (st, a) => { await RevizeService.IptalAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "neden")); return (object?)new { tamam = true }; }, kapiGerekli: true);
         r.Register("talepErkenBitir", async (st, a) => await RevizeService.ErkenBitirAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "yeniSon"), Args.S(a, "neden")), kapiGerekli: true);
         r.Register("atamaCikar", async (st, a) => await RevizeService.CikarAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "sicil"), OptS(a, "tarih"), OptS(a, "zaman"), Args.S(a, "neden")), kapiGerekli: true);
-        r.Register("atamaGunAtanamadi", async (st, a) => await RevizeService.GunAtanamadiAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "tarih"), Args.S(a, "zaman"), Args.S(a, "neden")), kapiGerekli: true);
+        r.Register("atamaGunAtanamadi", async (st, a) =>
+        {
+            // gunler: [{tarih, zaman}] verilirse toplu (Dilim 66); yoksa tek gün (tarih, zaman)
+            if (a.ValueKind == JsonValueKind.Object && a.TryGetProperty("gunler", out var arr) && arr.ValueKind == JsonValueKind.Array)
+                return await RevizeService.GunAtanamadiCokluAsync(st.RequireSql, Args.I(a, "talepId"), arr.EnumerateArray().Select(e => (Args.S(e, "tarih"), Args.S(e, "zaman"))).ToList(), Args.S(a, "neden"));
+            return await RevizeService.GunAtanamadiAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "tarih"), Args.S(a, "zaman"), Args.S(a, "neden"));
+        }, kapiGerekli: true);
         r.Register("atamaIkame", async (st, a) => await RevizeService.IkameAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "eski"), Args.S(a, "yeni"), OptS(a, "bastan"), OptS(a, "karar") ?? "REDDET", OptS(a, "neden")), kapiGerekli: true);
         r.Register("sorumluDevret", async (st, a) => { await RevizeService.DevretAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "yeniSicil"), OptS(a, "neden")); return (object?)new { tamam = true }; }, kapiGerekli: true);
         r.Register("sorumluDevirListe", async (st, a) => await RevizeService.DevirListeAsync(st.RequireSql, Args.I(a, "talepId")), kapiGerekli: true);

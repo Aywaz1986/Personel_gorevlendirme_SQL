@@ -31,6 +31,14 @@ public static class SenaryoService
             talepId = r["talep_id"], kod = r["kod"], sicil = r["sicil_no"], ad = r["adi_soyadi"], neden = r["neden"], ilk = r["ilk_tarih"], son = r["son_tarih"], gun = r["gun"], sorumlu = r["sorumlu"],
         }).ToList();
 
+    /// <summary>Personeli eksik günler (Dilim 66): ataması başlamış taleplerde bugünden itibaren @gun içinde eksik kalan gün/dilimler (yalnız Yönetici).</summary>
+    public static async Task<object> AciktaGunlerAsync(SqlService sql, int gun) =>
+        (await sql.ProcAsync("gorev.sp_acikta_gunler", ("@gun", gun))).Select(r => new
+        {
+            talepId = r["talep_id"], kod = r["kod"], tarih = Convert.ToDateTime(r["tarih"]).ToString("yyyy-MM-dd"), zaman = r["zaman"], istenen = r["istenen"], atanan = r["atanan"], eksik = r["eksik"],
+            sorumlu = r["sorumlu"], ana = r["ana"], yerleske = r["yerleske"],
+        }).ToList();
+
     /// <summary>Rol bazlı kişi listesi: SORUMLU (Sorumlu Havuzu; Yönetici) ya da SAHA (önerilebilecek personel; Yönetici, Sorumlu).</summary>
     public static async Task<object> RolPersonelAsync(SqlService sql, string rol, string? q) =>
         (await sql.ProcAsync("gorev.sp_rol_personel", ("@rol", rol), ("@q", string.IsNullOrWhiteSpace(q) ? null : q))).Select(r => new

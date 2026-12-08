@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 66 – Atanamadı e-postası, açıkta günler, çoklu bildirim, rapor (2026-12-08) — dal `dilim-66-gelistirmeler` (main üzerine)
+- `044_dilim66.sql`: olay 19 e-posta şablonu (GUN_ATANAMADI → proje sorumlusuna posta; Talep No Konum'un üstünde), `sp_gun_atanamadi_coklu` (birden çok gün/dilim tek işlemde, hata olursa hiçbiri yazılmaz, tek bildirim), `sp_acikta_gunler` (Yönetici; önümüzdeki N gün personeli eksik talepler), `sp_analiz_atanamayan` (rapor).
+- Arayüz: Atanamadı formu artık eksik günleri onay kutularıyla listeler (çoklu seçim, tek çağrı `atamaGunAtanamadi gunler`); Revize & İkame sayfasında **Personeli eksik günler (14 gün)** kartı; Analiz › **🚫 Atanamayan günler** sekmesi (neden özeti + tablo); çakışma kararı kutusunda "görev açıkta kalır, Atanamadı ile bildirebilirsiniz" uyarısı.
+- Yapılmadı: ikame/uzatma/erken bitiş postalarında yapılandırılmış "önceki→yeni" alanları (sp_eposta_uret'in tamamını yeniden yazmayı gerektirir; riskli, ayrı dilim).
+- Test: SqlTests `Dilim66Tests` (+ olay sayısı 18→19 güncellemeleri), UI senaryosu `atanamadi_coklu`. SQL 044 SINANMADI (CI sql-test sınar); ilk çalıştırmadan önce SST_Ozluk tam yedeği alın. docs/test-dilim-66.md.
+- Oturum devir notu: yapıldı = SQL+C#+arayüz+test+belge; yapılacak = CI, PR (main), kullanıcı sınaması.
 ### Dilim 65 – Atama yapılamayan günü bildirme (2026-12-07) — dal `dilim-65-atanamayan-gun` (main üzerine)
 - Hata (Murat): TLP-2026-0100'de (07–11 Ara, 5 gün) atanan Seda Aksu 8 Aralık için TLP-2026-0101'e geçince 0100'ün o günü boş kaldı; başka personel bulunamadığından tek seçenek talebi reddetmekti ve ret **tüm görevi** iptal ediyordu.
 - Çözüm: Yönetici › talep › Revize & İkame › **Personel** sekmesinde gün tablosuna **Atanamadı** düğmesi (eksik personeli olan gün/dilimde). Neden zorunlu; talep reddedilmez: o gün/dilimin istenen kişi sayısı aktif atama sayısına iner (aktif yoksa gün talepten çıkar), talep durumu yeniden hesaplanır (kalan günler doluysa TAMAMEN_ATANDI), "Revize & İkame uyarıları"ndan düşer, proje sorumlusuna bildirim (`GUN_ATANAMADI`) ve işlem günlüğü kaydı gider. Kayıt `gorev.talep_gun_atanamadi` tablosunda tutulur. Talebin tek günüyse bildirilemez (talep reddedilmeli/iptal edilmeli).

@@ -73,6 +73,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     if (!st.cakisma) return null;
     return h('section', { class: 'mesaj uyari', style: 'border:2px solid var(--uyari)' }, h('h2', { style: 'margin:0 0 8px;font-size:calc(16px * var(--yk,1))' }, 'Çakışma kararı'), h('div', null, st.cakisma.mesaj),
       h('div', { class: 'alt', style: 'margin:8px 0;color:inherit' }, 'Sistem kendi başına karar vermez. İzin ve rapor çakışmasında bu seçenek yoktur (işlem reddedilir).'),
+      h('div', { class: 'alt', style: 'margin:0 0 8px;color:inherit' }, 'Dikkat: çakışan görevden çıkarılan kişinin o gündeki görevi açıkta kalır. Yerine başkasını atayamazsanız o talepte "Atanamadı" ile bildirebilirsiniz ("Personeli eksik günler" kartından görebilirsiniz).'),
       h('div', { class: 'satir' }, h('button', { type: 'button', onclick: () => { st.cakisma = null; ciz(); } }, 'Vazgeç'),
         h('button', { class: 'ana', type: 'button', onclick: () => st.cakisma.devam() }, 'Çakışan görevden çıkar ve ikameyi uygula')));
   }
@@ -109,8 +110,19 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
   function atanamadiFormu() {
     if (st.acik !== 'atanamadi' || !st.atanamadi) return null;
     const c = st.atanamadi, neden = alan('Neden (zorunlu, ör. uygun personel bulunamadı)');
-    return h('section', { class: 'kart', id: 'atanamadiForm' }, h('h2', null, 'Atama yapılamayan gün'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, takvimTarihYaz(c.tarih) + ' ' + atamaTamAd(c.zaman) + ' için ' + c.eksik + ' kişilik personel atanamıyor. Talep reddedilmez; bu gün/dilimdeki eksik kişi sayısı talepten düşer ve proje sorumlusuna bildirilir.'),
-      h('div', { class: 'satir' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => dene(() => Kopru.cagir('atamaGunAtanamadi', { talepId, tarih: c.tarih, zaman: c.zaman, neden: neden.value }), 'Gün atanamadı olarak bildirildi.') }, 'Bildir'),
+    const eksikler = ((st.t && st.t.gunler) || []).filter((g) => (g.atananlar || []).length < g.kisi);
+    const anahtar = (g) => g.tarih + '|' + g.zaman;
+    if (!c.secili) c.secili = new Set([c.tarih + '|' + c.zaman]);
+    const kutular = eksikler.map((g) => h('label', { style: 'display:flex;gap:8px;align-items:center;padding:3px 0' },
+      h('input', { type: 'checkbox', checked: c.secili.has(anahtar(g)), onchange: (e) => { if (e.target.checked) c.secili.add(anahtar(g)); else c.secili.delete(anahtar(g)); } }),
+      takvimTarihYaz(g.tarih) + ' ' + atamaTamAd(g.zaman) + ' — eksik ' + (g.kisi - (g.atananlar || []).length)));
+    return h('section', { class: 'kart', id: 'atanamadiForm' }, h('h2', null, 'Atama yapılamayan gün(ler)'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Personel atanamayan günleri işaretleyin. Talep reddedilmez; işaretli gün/dilimlerdeki eksik kişiler talepten düşer ve proje sorumlusuna tek bildirimle iletilir.'),
+      h('div', { style: 'margin-bottom:8px' }, ...kutular),
+      h('div', { class: 'satir' }, neden, h('button', { class: 'ana', type: 'button', onclick: () => {
+        const gunler = eksikler.filter((g) => c.secili.has(anahtar(g))).map((g) => ({ tarih: g.tarih, zaman: g.zaman }));
+        if (!gunler.length) { hata(new Error('En az bir gün işaretleyin.')); return; }
+        dene(() => Kopru.cagir('atamaGunAtanamadi', { talepId, gunler, neden: neden.value }), 'Atanamadı olarak bildirildi.');
+      } }, 'Bildir'),
         h('button', { type: 'button', onclick: () => { st.acik = ''; ciz(); } }, 'Vazgeç')));
   }
 

@@ -97,7 +97,7 @@ public class Dilim59Tests
     public async Task On_sekiz_olayin_hepsi_HASC_onekiyle_baslar()
     {
         var o = await KurAsync(); await using var _t = o.T;
-        Assert.Equal(18, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE konu_sablon LIKE N'HASC Görevlendirme - %' AND govde_sablon LIKE N'%{uygulama_linki}%'")));
+        Assert.Equal(19, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE konu_sablon LIKE N'HASC Görevlendirme - %' AND govde_sablon LIKE N'%{uygulama_linki}%'")));
         Assert.Equal(0, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE konu_sablon <> konu_varsayilan OR govde_sablon <> govde_varsayilan")));
     }
 
@@ -106,8 +106,8 @@ public class Dilim59Tests
     public async Task Talep_no_satiri_konumun_ustunde_izin_rapor_haric()
     {
         var o = await KurAsync(); await using var _t = o.T;
-        Assert.Equal(14, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE olay_no NOT IN (12, 13, 17, 18) AND govde_sablon LIKE N'%📇 Talep No: {talep_no}' + NCHAR(10) + N'📍 Konum:%'")));
+        Assert.Equal(15, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE olay_no NOT IN (12, 13, 17, 18) AND govde_sablon LIKE N'%📇 Talep No: {talep_no}' + NCHAR(10) + N'📍 Konum:%'")));
         Assert.Equal(0, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE olay_no IN (12, 13, 17, 18) AND govde_sablon LIKE N'%Talep No%'")));
-        Assert.Equal(18, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE CHARINDEX(N'🔗 [', govde_sablon) > 0 AND CHARINDEX(N']({uygulama_linki})', govde_sablon) > 0 AND CHARINDEX(N'Uygulama Bağlantısı', govde_sablon) = 0")));
+        Assert.Equal(19, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_taslak WHERE CHARINDEX(N'🔗 [', govde_sablon) > 0 AND CHARINDEX(N']({uygulama_linki})', govde_sablon) > 0 AND CHARINDEX(N'Uygulama Bağlantısı', govde_sablon) = 0")));
     }
 }
