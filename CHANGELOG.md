@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 67 – Görevi başka tarihe taşı / ertele (2026-12-08) — aynı dal `dilim-66-gelistirmeler` (PR #78, main'e tek PR)
+- Hata (Murat): 08.12.2026'daki görev 10.12.2026'ya ertelenmek istenince "Yeni son tarih" gün **uzatıyordu**; görev günü değiştirilemiyordu.
+- Çözüm: Görevi Yönet › Süre & Gün Planı'nda **Görevi başka tarihe taşı (ertele / öne al)**: yeni ilk gün yazılır, tüm günler aynı gün sayısı kadar kayar, atanan kişiler yeni tarihe taşınır. Yeni tarihte izin/rapor/başka görevi olan kişinin ataması çıkarılır (gün açıkta kalır, bildirimde sayısı yazar). Yalnız Yönetici; neden zorunlu; geçmişe taşınamaz.
+- `045_talep_tasi.sql` (`sp_talep_tasi`), köprü komutu `talepTasi`, `RevizeService.TasiAsync`; bildirim `GOREV_ERTELENDI` (e-posta üretmez). İşlem günlüğü `TALEP_TASI`.
+- Test: SqlTests `Dilim67Tests`, UI senaryosu `gorev_tasi`. SQL 045 SINANMADI (CI sql-test sınar). docs/test-dilim-67.md.
+- Oturum devir notu: yapıldı = SQL+C#+arayüz+test+belge; yapılacak = CI, PR #78, kullanıcı sınaması.
 ### Dilim 66 – Atanamadı e-postası, açıkta günler, çoklu bildirim, rapor (2026-12-08) — dal `dilim-66-gelistirmeler` (main üzerine)
 - `044_dilim66.sql`: olay 19 e-posta şablonu (GUN_ATANAMADI → proje sorumlusuna posta; Talep No Konum'un üstünde), `sp_gun_atanamadi_coklu` (birden çok gün/dilim tek işlemde, hata olursa hiçbiri yazılmaz, tek bildirim), `sp_acikta_gunler` (Yönetici; önümüzdeki N gün personeli eksik talepler), `sp_analiz_atanamayan` (rapor).
 - Arayüz: Atanamadı formu artık eksik günleri onay kutularıyla listeler (çoklu seçim, tek çağrı `atamaGunAtanamadi gunler`); Revize & İkame sayfasında **Personeli eksik günler (14 gün)** kartı; Analiz › **🚫 Atanamayan günler** sekmesi (neden özeti + tablo); çakışma kararı kutusunda "görev açıkta kalır, Atanamadı ile bildirebilirsiniz" uyarısı.

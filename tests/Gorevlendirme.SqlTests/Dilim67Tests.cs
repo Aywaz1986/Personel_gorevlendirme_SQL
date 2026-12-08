@@ -1,0 +1,71 @@
+using Gorevlendirme;
+using Xunit;
+
+namespace Gorevlendirme.SqlTests;
+
+/// <summary>Dilim 66 (044): çoklu Atanamadı, açıkta günler özeti, atanamayan günler raporu, GUN_ATANAMADI e-postası.</summary>
+public class Dilim67Tests
+{
+    private static string D(int n) => DateTime.Today.AddDays(n).ToString("yyyy-MM-dd");
+    private static async Task<string> Kod(Func<Task> f) => (await Assert.ThrowsAsync<GorevException>(f)).Code;
+    private sealed record Ortam(TestDb T, SqlService Sorumlu, SqlService Yonetici, SqlService Saha1);
+    private static List<object> Liste(object o) => ((System.Collections.IEnumerable)o).Cast<object>().ToList();
+    private static string P(object o, string ad) => Convert.ToString(o.GetType().GetProperty(ad)!.GetValue(o)) ?? "";
+    private static int N(object? o) => Convert.ToInt32(o);
+
+    private static async Task<Ortam> KurAsync()
+    {
+        var t = await TestDb.OlusturAsync();
+        await t.MigrateAsync();
+        await t.ExecAsync(@"INSERT INTO gorev.personel (sicil_no, adi_soyadi, bolum) VALUES
+            (N'1001', N'Erdem Efe', N'Proje'), (N'1002', N'Seda Aksu', N'Teknik'), (N'1005', N'Yönetici Kişi', N'Merkez');");
+        var (hs, sorumlu) = await t.KisiAsync();
+        var (hy, yon) = await t.KisiAsync();
+        var (h1, saha1) = await t.KisiAsync();
+        await t.ExecAsync($@"INSERT INTO gorev.kullanici_yetki_istisna (hesap, sicil_no, sorumlu_mu) VALUES (N'{hs}', N'1001', 1);
+            INSERT INTO gorev.kullanici_yetki_istisna (hesap, sicil_no, yonetici_mi) VALUES (N'{hy}', N'1005', 1);
+            INSERT INTO gorev.kullanici_yetki_istisna (hesap, sicil_no, saha_mi) VALUES (N'{h1}', N'1002', 1);");
+        return new Ortam(t, sorumlu, yon, saha1);
+    }
+
+    private static async Task<int> TalepAsync(Ortam o, params (string t, int k)[] gunler)
+    {
+        var a = await TalepService.KaydetAsync(o.Sorumlu, null, null, "Toroman", null, "AY Kabul", "Ankara İvedik", "07:30", "16:35", "İş", null,
+            gunler.Select(g => new TalepService.GunGirdisi(g.t, "TAM", g.k)).ToArray(), Array.Empty<string>(), true);
+        return N(a.GetType().GetProperty("id")!.GetValue(a));
+    }
+
+    [SqlFact]
+    public async Task Gorev_tasinir_gunler_ve_atamalar_birlikte_kayar_hatalar_reddedilir()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var a = await TalepAsync(o, (D(40), 1), (D(41), 1));
+        await AtamaService.OnaylaAsync(o.Yonetici, a, new[] { new AtamaService.AtamaGirdisi("1002", D(40), "TAM"), new AtamaService.AtamaGirdisi("1002", D(41), "TAM") }, "REDDET");
+        Assert.Equal("yetki", await Kod(() => RevizeService.TasiAsync(o.Sorumlu, a, D(42), "x neden")));
+        Assert.Equal("dogrulama", await Kod(() => RevizeService.TasiAsync(o.Yonetici, a, D(42), " ")));
+        Assert.Equal("dogrulama", await Kod(() => RevizeService.TasiAsync(o.Yonetici, a, D(40), "aynı tarih")));
+        Assert.Equal("dogrulama", await Kod(() => RevizeService.TasiAsync(o.Yonetici, a, D(-5), "geçmiş")));
+        var r = await RevizeService.TasiAsync(o.Yonetici, a, D(41), "Saha hazır değil");   // 1 gün ileri: örtüşen kaydırma
+        Assert.Equal(1, N(r.GetType().GetProperty("fark")!.GetValue(r)));
+        Assert.Equal(2, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gunleri WHERE talep_id = {a} AND tarih IN ('{D(41)}','{D(42)}')")));
+        Assert.Equal(0, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gunleri WHERE talep_id = {a} AND tarih = '{D(40)}'")));
+        Assert.Equal(2, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {a} AND durum = 'AKTIF' AND tarih IN ('{D(41)}','{D(42)}')")));
+        Assert.Equal(D(42), Convert.ToDateTime(await o.T.SkalerAsync($"SELECT son_tarih FROM gorev.talepler WHERE id = {a}")).ToString("yyyy-MM-dd"));
+        Assert.Equal("TAMAMEN_ATANDI", Convert.ToString(await o.T.SkalerAsync($"SELECT durum FROM gorev.talepler WHERE id = {a}")));
+        Assert.Equal(1, N(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.bildirimler WHERE sicil_no = N'1001' AND tur = 'GOREV_ERTELENDI'")));
+    }
+
+    [SqlFact]
+    public async Task Yeni_tarihte_baska_gorevi_olan_kisinin_atamasi_cikarilir_gun_acikta_kalir()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var a = await TalepAsync(o, (D(40), 1));
+        await AtamaService.OnaylaAsync(o.Yonetici, a, new[] { new AtamaService.AtamaGirdisi("1002", D(40), "TAM") }, "REDDET");
+        var b = await TalepAsync(o, (D(45), 1));
+        await AtamaService.OnaylaAsync(o.Yonetici, b, new[] { new AtamaService.AtamaGirdisi("1002", D(45), "TAM") }, "REDDET");
+        var r = await RevizeService.TasiAsync(o.Yonetici, a, D(45), "Ertelendi");
+        Assert.Equal(1, N(r.GetType().GetProperty("cakisan")!.GetValue(r)));
+        Assert.Equal(0, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {a} AND durum = 'AKTIF'")));
+        Assert.Equal("ONAY_BEKLIYOR", Convert.ToString(await o.T.SkalerAsync($"SELECT durum FROM gorev.talepler WHERE id = {a}")));
+    }
+}

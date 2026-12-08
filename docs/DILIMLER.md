@@ -189,6 +189,9 @@ Bkz. CHANGELOG Dilim 46. Ağ klasöründen açılan exe, TLS el sıkışması za
 ## Dilim 47 – Vekâlet yetkisi, kişi bazlı hariç tutma, bağlantı kutusu (Murat 2.12.2026)
 Bkz. CHANGELOG Dilim 47. SQL 030/031 gerçek sunucuda sınanmadı.
 
+## Dilim 67 – Görevi başka tarihe taşı / ertele (Murat 8.12.2026)
+Bkz. CHANGELOG Dilim 67.
+
 ## Dilim 66 – Atanamadı e-postası, açıkta günler, çoklu bildirim, rapor (Murat 8.12.2026)
 Bkz. CHANGELOG Dilim 66.
 

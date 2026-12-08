@@ -123,3 +123,4 @@
 | `gorev.sp_talep_listele` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
 | `gorev.sp_talep_proje_degistir` | YÖNETİCİ | yazar | 023_talep_proje_degistir.sql | TalepService.cs |
 | `gorev.sp_talep_reddet` | YÖNETİCİ | yazar | 007_atama.sql | AtamaService.cs |
+| `gorev.sp_talep_tasi` | YÖNETİCİ | yazar | 045_talep_tasi.sql | RevizeService.cs |
