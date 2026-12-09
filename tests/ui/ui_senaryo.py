@@ -428,6 +428,32 @@ def s_baglanti_tasma(t, idx):
     if r: h.append(f'{r} kutu bağlantı kartının dışına taştı')
     return h + pg.hata
 
+def s_onay_hata_iletilir(t, idx):
+    """Dilim 70: onay kutusundan sonra komut hata verirse (ör. çakışma) hata çağırana iletilir, kutu kapanır; null dönüp "Cannot read properties of null" olmaz."""
+    pg = sayfa(t, idx, YON, {'atamaOnayla': {'__hata': 'Çakışma var.', '__kod': 'cakisma'}}); h = []
+    pg.evaluate("window.__sonuc = null; void Kopru.cagir('atamaOnayla', { talepId: 1, atamalar: [], karar: null, __ozet: [['Personel', 'Deneme']] }).then((r) => { window.__sonuc = { ok: r }; }, (e) => { window.__sonuc = { hata: e.message, kod: e.kod }; }); 0")
+    pg.wait_for_timeout(500)
+    if pg.locator('#onay-kutusu').count() != 1: h.append('Özet Onay Kutusu açılmadı'); return h + pg.hata
+    pg.locator('#onay-tamam').click(); pg.wait_for_timeout(1200)
+    sn = pg.evaluate("window.__sonuc")
+    if not sn or 'hata' not in sn: h.append(f'Komut hatası çağırana iletilmedi (sonuç: {sn})')
+    elif sn.get('kod') != 'cakisma': h.append(f'Hata kodu korunmadı: {sn}')
+    if pg.locator('#onay-kutusu').count(): h.append('Hata sonrası onay kutusu kapanmadı')
+    if pg.evaluate("S.onayAcik"): h.append('S.onayAcik temizlenmedi')
+    return h
+
+def s_yenile_tam(t, idx):
+    """Dilim 70: ⟳ Yenile Bekleyen Talepler sayfasını baştan kurar (liste dışı görünümlerde de çalışır) ve seçili sekmeyi korur."""
+    pg = sayfa(t, idx, YON); h = []
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Kapalı').first.click(); pg.wait_for_timeout(300)
+    n0 = len(cagrilar(pg, 'talepListe'))
+    pg.locator('button.yen', has_text='Yenile').click(); pg.wait_for_timeout(1200)
+    if len(cagrilar(pg, 'talepListe')) <= n0: h.append('Yenile talep listesini yeniden okumadı')
+    if len(cagrilar(pg, 'bildirimListe')) < 2: h.append('Yenile bildirimleri yeniden okumadı')
+    if 'secili' not in (pg.locator('button', has_text='Kapalı').first.get_attribute('class') or ''): h.append('Yenile sonrası Kapalı sekmesi korunmadı')
+    return h + pg.hata
+
 def s_sol_menu(t, idx):
     """Dilim 57: Ayarlar › Görünüm'de menü düzeni 'Solda' → dikey menü, Yeni talep en üstte, bağlantı kutusu menü altında; daralt/genişlet; 'Üstte'ye dönüş."""
     pg = sayfa(t, idx, YON); h = []
@@ -743,7 +769,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_talep_sil, s_baglanti_tasma, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

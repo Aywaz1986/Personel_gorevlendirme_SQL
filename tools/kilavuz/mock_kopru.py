@@ -175,6 +175,6 @@ def mock(benv):
     v = dict(VERI); v["ben"] = benv
     return """
 window.__V=%s; window.__L=[];
-window.chrome={webview:{addEventListener(t,f){window.__f=f},postMessage(m){setTimeout(()=>{const v=window.__V[m.cmd];if(v&&v.__hata){window.__f({data:{id:m.id,ok:false,code:'baglanti',error:v.__hata}});return}window.__f({data:{id:m.id,ok:true,data:(v!==undefined?v:{tamam:true})}})},0)}}};
+window.chrome={webview:{addEventListener(t,f){window.__f=f},postMessage(m){setTimeout(()=>{const v=window.__V[m.cmd];if(v&&v.__hata){window.__f({data:{id:m.id,ok:false,code:v.__kod||'baglanti',error:v.__hata}});return}window.__f({data:{id:m.id,ok:true,data:(v!==undefined?v:{tamam:true})}})},0)}}};
 """ % json.dumps(v)
 

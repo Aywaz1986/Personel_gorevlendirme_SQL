@@ -99,12 +99,17 @@ async function kabukCiz() {
       return true;
     } catch (e) { return false; }   // okunamazsa mevcut yetkiyle devam; sunucu zaten her komutta yetkiyi yeniden denetler
   }
-  async function elleYenile() {   // tüm uygulama: önbellekler, sayaçlar/KPI, etkin sayfanın tüm verisi (talep, atama, matris, izin/rapor, havuz, takvim)
+  async function elleYenile() {   // Yenile = tüm program: önbellekler, kimlik/yetki, sayaçlar/KPI, bildirimler ve etkin sayfa baştan kurulur (kısmi yenileme işlem kontrolünü eksik bırakıyordu)
+    if (S.onayAcik) return;
     for (const a of Object.keys(talepRolOnbellek)) delete talepRolOnbellek[a];
-    if (await kimlikYenile()) { toast('Yetki ve rol değişiklikleri uygulandı.'); return; }
-    await sayacYukle();
-    if (S.yenile) { try { await S.yenile(); } catch (e) { hata(e); return; } } else { kabukCiz(); return; }
-    toast('Tüm veriler yenilendi.');
+    S.filtreGeri = S.sayfa === 'talep' ? S.talepFiltre : null;   // Bekleyen Talepler'de seçili sekme (Revize, İzin, Kapalı…) yenilemeyle kaybolmasın
+    try { if (await kimlikYenile()) { toast('Yetki ve rol değişiklikleri uygulandı.'); return; } } catch (e) { /* kimlik okunamazsa tam yenilemeye devam */ }
+    if (S.sayfa !== 'talep' && S.yenile) {   // diğer sayfalar (matris, analiz, izin…): kendi tam yenilemeleri; hafta/filtre konumu korunur
+      try { await sayacYukle(); await S.yenile(); } catch (e) { hata(e); return; }
+    } else {
+      try { await kabukCiz(); } catch (e) { hata(e); return; }
+    }
+    toast('Tüm program yenilendi.');
   }
   const sayacEl = h('b', null, '30 sn');
   S.sonYenileme = Date.now();

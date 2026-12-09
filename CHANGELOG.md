@@ -3,6 +3,10 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 70 düzeltme – Onay kutusu hata yutuyordu; Yenile tam yenileme (2026-12-09)
+- Hata (Murat, ekran görüntüsü): görev bitiminde 15'inden itibaren 13 günlük atama onaylanırken "Cannot read properties of null (reading 'atanan')". Neden (Dilim 68 hatası): Özet Onay Kutusunda komut sunucudan hata dönerse (ör. çakışma, doğrulama) kutu `null` ile kapanıyor, gerçek hata çağırana iletilmiyordu; atama ekranı `null.atanan` okuyup bozuk bir hata gösteriyor, **çakışma çözüm akışı da hiç açılmıyordu**. Düzeltme: hata artık kodu ve iletisiyle çağırana iletilir (`002c_onay.js`). Senaryo `onay_hata_iletilir` (düzeltme kaldırılınca kırılır). Sunucunun asıl reddi (ör. çakışma) şimdi gerçek mesajla/çakışma kutusuyla görünür.
+- İstek (Murat): ⟳ Yenile tüm programı yenilesin, kısmi yenileme işlem kontrolünü engelliyor. Bekleyen Talepler'de Yenile sayfayı baştan kurar (önbellek, kimlik/yetki, sayaçlar, bildirimler, liste, revize/izin sekmeleri); açık alt görünüm/atama paneli de yenilenir; seçili sekme (Kapalı, Revize…) korunur. Diğer sayfalar (matris, analiz…) kendi tam yenilemesini çalıştırır, hafta/filtre konumu korunur. Açık onay kutusu varken Yenile çalışmaz. Senaryo `yenile_tam`.
+
 ### Dilim 69 düzeltme – Bağlantı formu taşması (2026-12-09)
 - Hata (Murat, ekran görüntüsü): Bağlantıyı değiştir ekranında kutular kartın sağına taşıyor, kart parça parça görünüyor. Gerçek neden: "Bu bilgisayarın varsayılan bağlantısı" satırındaki uzun UNC yolu (`\\sstds\gruplar\…\Gorevlendirme.baglanti.json`) bölünemediği için grid sütunu kart genişliğinden (480 px) büyüyordu; tüm kutular birlikte taştı. Önceki "onay kutusu hizası" düzeltmesi asıl neden değildi.
 - Düzeltme (`head.txt`): `.tam .kutu` tek sütun `minmax(0,1fr)`, çocuklar `min-width:0;max-width:100%`, `overflow-wrap:anywhere`. Senaryo `baglanti_tasma` (UNC yolla taşma denetimi; düzeltme kaldırılınca kırılır).
