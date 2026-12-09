@@ -19,7 +19,7 @@ async function revizeIkameSayfa() {
       h('section', { class: 'kart' }, h('h2', { style: 'font-size:calc(16px * var(--yk,1));color:var(--nav)' }, 'Revize talepleri (' + rv.length + ')'),
         rv.length ? rv.map((x) => h('div', { class: 'satir', style: 'align-items:center;padding:8px 0;border-top:1px solid var(--cizgi)' },
           h('span', { class: 'cipi' }, x.kod), h('b', null, x.talepKod), h('span', { class: 'alt', style: 'flex:1;min-width:220px' }, x.isteyen + ' · değişen: ' + (ozet(x) || '—') + (x.neden ? ' · ' + x.neden : '')),
-          h('button', { class: 'ana', onclick: () => ac(x.talepId) }, 'İncele / Karar ver…'))) : h('div', { class: 'alt' }, 'Onay bekleyen revize yok.')),
+          h('button', { class: 'ana', onclick: () => ac(x.talepId, 'GECMIS') }, 'İncele / Karar ver…'))) : h('div', { class: 'alt' }, 'Onay bekleyen revize yok.')),
       h('section', { class: 'kart', style: ik.length ? 'border-color:#f59e0b' : '' }, h('h2', { style: 'font-size:calc(16px * var(--yk,1));color:var(--nav)' }, 'Rapor / ayrılış kaynaklı ikame uyarıları (' + ik.length + ')'),
         ik.length ? ik.map((x) => h('div', { class: 'satir', style: 'align-items:center;padding:8px 0;border-top:1px solid var(--cizgi)' },
           rozet(IKAME_NEDEN[x.neden] || x.neden, 'uyari'), h('span', { style: 'flex:1;min-width:220px' }, x.kod + ' · ' + x.ad + ' · ' + takvimTarihYaz(x.ilk) + (x.ilk !== x.son ? ' – ' + takvimTarihYaz(x.son) : '') + ' (' + x.gun + ' gün) · Sorumlu: ' + x.sorumlu),

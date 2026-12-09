@@ -110,6 +110,31 @@ def yazi_olcegi_hatalari():
                 sonuc.append(f"{os.path.relpath(f, KOK)}:{n}: sabit yazı boyutu '{m.group(0)}' — calc(Npx * var(--yk,1)) kullanın (Ayarlar › Yazı kapsamı dışında kalır)")
     return sonuc
 
+def onay_kapsami_hatalari():
+    """Dilim 68: bildirim (dolayısıyla e-posta) yazan yordamlara giden her komut, arayüzde çağrılıyorsa 002c_onay.js TANIM tablosunda olmalı."""
+    sql = {}
+    for f in sorted(glob.glob('src/Gorevlendirme.App/Sql/*.sql')):
+        for m in re.finditer(r'CREATE (?:OR ALTER )?PROCEDURE (gorev\.\w+)(.*?)(?=\nGO\b)', oku(f), re.S): sql[m.group(1)] = m.group(2)
+    bil = {p for p, b in sql.items() if re.search(r'INSERT\s+INTO\s+gorev\.bildirimler', b, re.I)}
+    degisti = True
+    while degisti:   # bildirim yazan yordamı EXEC eden yordamlar da bildirim yazar
+        degisti = False
+        for p, b in sql.items():
+            if p not in bil and any(re.search(r'EXEC(?:UTE)?\s+' + re.escape(q) + r'\b', b, re.I) for q in bil): bil.add(p); degisti = True
+    metot = {}
+    for f in glob.glob('src/Gorevlendirme.App/Services/*.cs'):
+        for m in re.finditer(r'(?:Task<[^>]*>|Task)\s+(\w+Async)\s*\(.*?(?=\n    (?:public|private|internal)|\n\}\s*$)', oku(f), re.S):
+            metot[os.path.basename(f)[:-3] + '.' + m.group(1)] = set(re.findall(r'"(gorev\.sp_\w+)"', m.group(0)))
+    tanim = set(re.findall(r"^\s+(\w+): (?:\{|\()", oku('ui-src/app/002c_onay.js'), re.M)) | set(re.findall(r"\b(\w+): \{ (?:kosul|b):", oku('ui-src/app/002c_onay.js')))
+    hatalar = []
+    for f in glob.glob('src/Gorevlendirme.App/Bridge/Commands/*.cs'):
+        for m in re.finditer(r'Register\("(\w+)",(.*?)(?=\n\s*r\.Register|\n\s*\}\s*\n)', oku(f), re.S):
+            cmd, g = m.group(1), m.group(2)
+            if cmd in tanim: continue
+            if any(metot.get(a, set()) & bil for a in (x + '.' + y for x, y in re.findall(r'(\w+)\.(\w+Async)\(', g))): hatalar.append(f"'{cmd}' komutu bildirim/e-posta tetikliyor ama 002c_onay.js TANIM tablosunda yok (Özet Onay Kutusu şart)")
+    return hatalar
+
+
 def main():
     izin = json.load(open(os.path.join(KOK, 'tools', 'arayuz_denetim_izinler.json'), encoding='utf-8'))
     cs = cs_komutlar(); belge = oku(os.path.join(KOK, 'docs', 'ARAYUZ.md'))
@@ -146,6 +171,7 @@ def main():
     kullanilmayan = [k for k in sorted(cs) if k not in kullanilan and f"'{k}'" not in metin and k not in izin['arayuzsuz_komutlar']]
 
     hatalar += yazi_olcegi_hatalari()
+    hatalar += onay_kapsami_hatalari()
     print(f"arayüz denetimi: {len(cagrilar)} çağrı, {len(cs)} komut, {len(hatalar)} hata, {len(uyarilar)} uyarı, {len(kullanilmayan)} arayüzde kullanılmayan komut")
     for u in uyarilar: print("  uyarı:", u)
     for k in kullanilmayan: print("  bilgi: arayüzde kullanılmıyor:", k)

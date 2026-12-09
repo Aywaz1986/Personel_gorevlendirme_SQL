@@ -19,7 +19,7 @@ async function atamaPaneli(talepId, retAcik, geri) {
 
   async function onayla(karar) {
     try {
-      const r = await Kopru.cagir('atamaOnayla', { talepId, atamalar: st.asama.map((x) => ({ sicil: x.sicil, tarih: x.tarih, zaman: x.zaman })), karar });
+      const r = await Kopru.cagir('atamaOnayla', { talepId, atamalar: st.asama.map((x) => ({ sicil: x.sicil, tarih: x.tarih, zaman: x.zaman })), karar, __ozet: [['Personel', [...new Set(st.asama.map((x) => x.ad || x.sicil))].join(', ')]] });
       toast(t.kod + ': ' + r.atanan + ' kişi-gün atandı' + (r.cikarilan ? ', ' + r.cikarilan + ' çakışan atama çıkarıldı' : '') + ' (' + talepDurumAd(r.durum) + ').' + (r.uyari ? ' ' + r.uyari : ''), r.uyari ? 'uyari' : 'iyi');
       geri(true);
     } catch (e) {

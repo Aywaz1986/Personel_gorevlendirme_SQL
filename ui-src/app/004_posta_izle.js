@@ -19,14 +19,14 @@ function postaIzleBaslat() {
 
   function ciz() {
     const b = bekleyen(), hh = hatali(), ob = onayBekleyen();
-    rozetEl.hidden = !(b.length || hh.length);
+    rozetEl.hidden = !!S.onayAcik || !(b.length || hh.length);   // Özet onay kutusu açıkken gönderim durumu kutunun içinde gösterilir
     const parca = [];
     if (b.length) parca.push('Gönderiliyor: ' + b.length);
     if (hh.length) parca.push('Gönderilemedi: ' + hh.length);
     rozetEl.textContent = '✉ ' + parca.join(' · ');
     rozetEl.className = hh.length ? 'rozet kotu' : 'rozet uyari';
     rozetEl.setAttribute('aria-label', 'Posta gönderim durumu: ' + parca.join(', '));
-    bandEl.hidden = !ob.length;
+    bandEl.hidden = !!S.onayAcik || !ob.length;
     if (ob.length) {
       bandEl.replaceChildren(h('strong', null, '✉ Outlook onayı bekleniyor. '),
         "Postanız gönderilmek üzere ama Outlook'ta açık bir SINIFLANDIRMA / GÜVENLİK SINIFI penceresi onayınızı bekliyor olabilir. Pencereyi bulup seçimi yapın ve onaylayın. ",

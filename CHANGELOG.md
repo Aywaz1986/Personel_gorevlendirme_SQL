@@ -3,6 +3,20 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 69 – Revize karar bandı (2026-12-09) — dal `dilim-68-onay-kutusu`
+- Hata (Murat): "Revize talebini incele var ama reddedemiyorum". Neden: Onayla/Reddet yalnız "Geçmiş & Onaylar" sekmesindeydi; "İncele / Karar ver…" Görev Bilgileri sekmesini açıyordu.
+- Düzeltme: onay bekleyen revizesi olan görevde her sekmenin üstünde "Karar ver (Onayla / Reddet)" bandı; "İncele / Karar ver…" doğrudan Geçmiş & Onaylar sekmesini açar. Senaryo `revize_karar`.
+
+### Dilim 68 – Özet Onay Kutusu (2026-12-08) — dal `dilim-68-onay-kutusu` (main üzerine)
+- İstek (Murat): e-posta gönderen ya da durum değiştiren tüm aksiyonlar doğrudan çalışmasın; önce özet + onay sorusu çıksın; "Gönderiliyor…" ve Outlook sınıflandırma uyarısı kutunun içinde gösterilsin; gönderim bitince kutu otomatik kapansın.
+- `ui-src/app/002c_onay.js` (`Onay`): `Kopru.cagir` bu komutlar için araya girer (çağıran kod değişmedi): talepKaydet (gönder), atamaOnayla, talepReddet, atamaCikar, atamaIkame, atamaGunAtanamadi, sorumluDevret, talepIptal, talepErkenBitir, talepProjeDegistir, talepGeriCek, revizeIste/Onayla/Reddet/GeriCek (erteleme ayrı başlık/soru), izin ve rapor komutları. Kutu: talep özeti (Talep No, proje, yerleşke, tarih, saat, sorumlu, atanan personel) + işleme özel satırlar + soru ("Talep yapılsın mı?" vb.) + Vazgeç/Onayla.
+- Onayla'dan sonra düğmeler kilitlenir; kutuda "⏳ İşlem yapılıyor…", sonra "✉ E-posta gönderiliyor…" ve Outlook sınıflandırma (gizlilik derecesi) uyarısı + "Outlook'u öne getir" düğmesi görünür; gönderim bitince (kuyrukta bekleyen kalmayınca) kutu kendiliğinden kapanır. Gönderim hatasında kutu açık kalır, "Kapat" ile kapanır (işlem yapılmıştır). Kutu açıkken sağ alttaki gönderim rozeti ve üst bant gizlenir.
+- Vazgeç/Esc: hata gösterilmez (`hata()` `iptal` işaretli hatayı yok sayar). Eski `confirm()` kutuları (iptal, geri çek, erken bitiş kısaltma) kaldırıldı; zincirli ikinci çağrı `__onaysiz`, özet satırı eklemek için `__ozet`.
+- Kapsam denetimi (Murat: "onay kutusu olmadan maile bağlı işlem kaldı mı?"): taramada raporReddet, raporIptal ve epostaTekrar (hatalı postaları yeniden gönder) açıkta çıktı, eklendi; kullanılmayan talepTasi de tabloya alındı. `tools/arayuz_denetim.py` artık bildirim (e-posta) yazan yordama giden her komutun `002c_onay.js` TANIM tablosunda olmasını denetler; yeni mail tetikleyen komut onay kutusuz eklenirse CI kırılır.
+- Taslak kaydı ve "devam talebi (taslak)" onay istemez (e-posta/durum tetiklemez).
+- Test: UI senaryoları (`revize_korunur`, `atanamadi_coklu`, `gorev_tasi` onay kutusunu doğrular: onaydan önce çalışmaz, sonra çalışır, kutu kapanır). SQL/C# değişmedi.
+- Oturum devir notu: yapıldı = arayüz+test+belge; yapılacak = CI, PR, kullanıcı sınaması (özellikle gerçek Outlook sınıflandırma penceresi).
+
 ### Dilim 67 (devam) – E-posta kısayolu, Sorumlu devri sonrası Görevi Yönet, Görev Ertelendi şablonu (2026-12-08)
 - E-posta uygulama kısayolu: bağlantı yalnız `http(s)://` ise tıklanır yapılıyordu; Ayarlar'daki kısayol ağ yolu (`\\sunucu\paylaşım\Gorevlendirme.exe`) olduğundan hem eski hem yeni postalarda bağlantı hiç görünmüyordu (yalnız işlem adı düz metin). `PostaBicim.Href`: ağ yolu ve sürücü yolu `file:///…` bağlantısına çevrilir (boşluklu yol dahil), `file://` ve `http(s)` olduğu gibi; boş/`-`/başka şema (javascript:) yalnız işlem adı. Gönderim anında çevrildiği için kuyruktaki postalar da düzelir. Not: Outlook `.exe` bağlantısını açarken güvenlik uyarısı gösterebilir.
 - Haftalık Özet: Görevi Yönet düğmesi yalnız Yönetici'ye çiziliyordu; `sp_matris_hafta` hücresine `yonetilebilir` (Yönetici ya da güncel sorumlu/talebi açan) eklendi, düğme buna bağlandı; sorumlu devredilince yeni sorumlu görür (talebi açan kişi mevcut kuralla görmeye devam eder).

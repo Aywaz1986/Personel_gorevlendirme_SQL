@@ -22,7 +22,7 @@ function toast(t, tur) {
   document.body.append(e);
   clearTimeout(toastZaman); toastZaman = setTimeout(() => e.remove(), 5000);
 }
-const hata = (e) => toast(e && e.message ? e.message : String(e), 'kotu');
+const hata = (e) => { if (e && e.iptal) return; toast(e && e.message ? e.message : String(e), 'kotu'); };   // onay kutusunda Vazgeç: hata değil
 const tarih = (s) => { if (!s) return '-'; const d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleString('tr-TR'); };
 const ROLAD = { YONETICI: 'Merkez Yönetici', SORUMLU: 'Proje Sorumlusu', SAHA: 'Saha Personeli', ISTISNA: 'İstisna' };
 function tercihOku() { try { return localStorage.getItem('gorunum') || ''; } catch (e) { return ''; } }

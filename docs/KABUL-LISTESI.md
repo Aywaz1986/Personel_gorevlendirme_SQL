@@ -30,7 +30,9 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - [ ] (Dilim 43) Giriş, kapanış ve 20 dk zaman aşımı olay_log'a düşer (Ayarlar › İşlem Günlüğü › Kullanıcı Hareketleri: OTURUM).
 
 - [ ] Dilim 67 (ek): e-posta kısayolu ağ yoluyken postada tıklanır; sorumlu devrinden sonra Haftalık Özet'te yeni sorumluya Görevi Yönet; Ayarlar › E-posta'da Görev ertelendi taslağı (docs/test-dilim-67.md A–D)
+- [ ] Dilim 68: eylem düğmeleri (talep gönder, atama, revize, devir, erteleme, izin/rapor...) önce Özet Onay Kutusu açar; Onayla sonrası kutuda "Gönderiliyor" + Outlook uyarısı, bitince kapanır (docs/test-dilim-68.md)
 - [ ] Dilim 67: Görevi Yönet › Süre sekmesi › revize formunda "Görevi başka tarihe taşı — yeni ilk gün" (Sorumlu isteyebilir, Yönetici onaylar/uygular): görev ve atamalar kayar, revize bekleyenden kalkar; çakışan kişinin ataması çıkar (docs/test-dilim-67.md)
+- [ ] Dilim 69: Revize & İkame › "İncele / Karar ver…" Geçmiş & Onaylar sekmesini açar; bekleyen revizesi olan görevde her sekmede karar bandı; Reddet… › ret nedeni › Reddi kaydet onay kutusuyla çalışır.
 - [ ] Dilim 66: Atanamadı formunda eksik günler onay kutusuyla çoklu seçilir; Revize & İkame'de "Personeli eksik günler" kartı; Analiz › Atanamayan günler sekmesi; bildirilen talebin sorumlusuna e-posta (olay 19) (docs/test-dilim-66.md)
 - [ ] Talep › Revize & İkame › Personel: eksik personeli olan gün/dilimde **Atanamadı** düğmesi; nedenle bildirince talep reddedilmeden gün düşer (Dilim 65, docs/test-dilim-65.md).
 

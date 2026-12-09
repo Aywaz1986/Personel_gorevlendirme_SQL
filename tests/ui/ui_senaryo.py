@@ -346,6 +346,15 @@ def s_atanan_sirala_vazgec(t, idx):
         if pg.locator('.y-sekme-btn').count(): h.append(f'Vazgeç #{i + 1} Görevi Yönet ekranını kapatmadı')
     return h + pg.hata
 
+def onay_tamam(pg, h, cmd, soru=None):
+    """Dilim 68: eylem düğmesi önce Özet Onay Kutusu açar (komut henüz çalışmaz); Onayla'dan sonra çalışır ve kutu kapanır."""
+    pg.wait_for_timeout(500)
+    if pg.locator('#onay-kutusu').count() != 1: h.append('%s: Özet Onay Kutusu açılmadı' % cmd); return
+    if cagrilar(pg, cmd): h.append('%s: onaydan önce çalıştı' % cmd)
+    if soru and soru not in pg.locator('#onay-kutusu').inner_text(): h.append('%s: onay sorusu "%s" yok' % (cmd, soru))
+    pg.locator('#onay-tamam').click(); pg.wait_for_timeout(1500)
+    if pg.locator('#onay-kutusu').count(): h.append('%s: gönderim bitince kutu kapanmadı' % cmd)
+
 def s_revize_korunur(t, idx):
     """Dilim 54: revize formuna yazılan metin revizeIste çağrısına girer; sorumlu devri seçici görünür."""
     pg = sayfa(t, idx, YON); h = []
@@ -355,9 +364,25 @@ def s_revize_korunur(t, idx):
     pg.locator('.y-sekme-btn', has_text='Görev Bilgileri').first.click(); pg.wait_for_timeout(300)
     if 'Proje sorumlusu devri' not in metin(pg): h.append('Revize formunda Proje sorumlusu devri alanı yok')
     pg.locator('textarea').first.fill('Yeni görev metni 54'); pg.wait_for_timeout(100)
-    pg.locator('button', has_text='Revizeyi uygula').first.click(); pg.wait_for_timeout(500)
+    pg.locator('button', has_text='Revizeyi uygula').first.click(); onay_tamam(pg, h, 'revizeIste', 'Revize uygulansın mı?')
     c = cagrilar(pg, 'revizeIste')
     if len(c) != 1 or 'Yeni görev metni 54' not in str(c[0]): h.append(f'revizeIste yazılan metinle çağrılmadı: {c}')
+    return h + pg.hata
+
+def s_revize_karar(t, idx):
+    """Dilim 69: bekleyen revizesi olan görevde her sekmede karar bandı görünür; "Karar ver" Onayla/Reddet düğmelerini açar; Reddet nedenle revizeReddet çağırır."""
+    pg = sayfa(t, idx, YON); h = []
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    if pg.locator('#revizeKararBandi').count() != 1: h.append('Bekleyen revizesi olan görevde karar bandı yok')
+    pg.locator('#revizeKararBandi button').first.click(); pg.wait_for_timeout(300)
+    if pg.locator('button', has_text='Reddet…').count() < 1 or pg.locator('button', has_text='Onayla').count() < 1: h.append('Karar sekmesinde Onayla/Reddet düğmeleri yok')
+    pg.locator('button', has_text='Reddet…').first.click(); pg.wait_for_timeout(200)
+    pg.locator('input[placeholder*="Ret nedeni"], textarea[placeholder*="Ret nedeni"]').first.fill('Gerekçe yok') if pg.locator('input[placeholder*="Ret nedeni"], textarea[placeholder*="Ret nedeni"]').count() else h.append('Ret nedeni alanı açılmadı')
+    pg.locator('button', has_text='Reddi kaydet').first.click(); onay_tamam(pg, h, 'revizeReddet', None)
+    c = cagrilar(pg, 'revizeReddet')
+    if len(c) != 1 or 'Gerekçe yok' not in str(c[0]): h.append(f'revizeReddet nedenle çağrılmadı: {c}')
     return h + pg.hata
 
 def s_sol_menu(t, idx):
@@ -434,7 +459,7 @@ def s_atanamadi_coklu(t, idx):
     else:
         kutu.nth(1).check()
         pg.locator('#atanamadiForm input[type=text]').fill('Uygun personel bulunamadı')
-        pg.locator('#atanamadiForm button', has_text='Bildir').click(); pg.wait_for_timeout(400)
+        pg.locator('#atanamadiForm button', has_text='Bildir').click(); onay_tamam(pg, h, 'atamaGunAtanamadi', 'atanamadı olarak bildirilsin mi?')
         c = cagrilar(pg, 'atamaGunAtanamadi')
         if len(c) != 1 or len(c[0]['args'].get('gunler', [])) != 2: h.append('atamaGunAtanamadi tek çağrıda 2 gün göndermedi: %s' % c)
     pg = sayfa(t, idx, YON, {'analizPersonel': [], 'analizKirilim': []}); sekme(pg, 'Ana Proje')
@@ -452,7 +477,7 @@ def s_gorev_tasi(t, idx):
     if k.count() != 1: return h + ['Taşı alanı (revize formu, Süre sekmesi) görünmüyor'] + pg.hata
     k.fill('10122026'); k.press('Enter'); k.evaluate("e=>e.dispatchEvent(new Event('change'))"); pg.wait_for_timeout(300)
     if 'taşınacak' not in pg.locator('.yonetim-panel-test').inner_text(): h.append('Taşıma özeti görünmüyor')
-    pg.locator('.yonetim-panel-test button', has_text='Revizeyi uygula').first.click(); pg.wait_for_timeout(400)
+    pg.locator('.yonetim-panel-test button', has_text='Revizeyi uygula').first.click(); onay_tamam(pg, h, 'revizeIste', 'Görev ertelensin mi?')
     c = cagrilar(pg, 'revizeIste')
     g = c[0]['args'].get('gunler', []) if c else []
     if len(c) != 1 or len(g) != 1 or g[0].get('tarih') != '2026-12-10': h.append('revizeIste kaydırılmış günle çağrılmadı: %s' % c)
@@ -646,10 +671,15 @@ def s_posta_izle(t, idx):
     m = pg.locator('#posta-panel').inner_text()
     for x in ['Ayşe Yılmaz', 'Gönderildi', 'Gönderilemedi', 'Outlook onayı bekleniyor (25 sn)', 'Outlook yanıt vermedi']:
         if x not in m: h.append(f'Posta panelinde "{x}" yok')
-    pg.locator('#posta-panel button[aria-label="Bu postayı tekrar dene"]').first.click(); pg.wait_for_timeout(300)
+    def tekrar_onay():   # Dilim 68: tekrar gönderme de onay kutusundan geçer; bu senaryoda kuyruk hep 'bekliyor' kaldığı için kutu elle kapatılır
+        pg.wait_for_timeout(400)
+        if pg.locator('#onay-kutusu').count() != 1: h.append('epostaTekrar: onay kutusu açılmadı'); return
+        pg.locator('#onay-tamam').click(); pg.wait_for_timeout(600)
+        pg.evaluate("document.getElementById('onay-perde') && document.getElementById('onay-perde').remove(); S.onayAcik = false")
+    pg.locator('#posta-panel button[aria-label="Bu postayı tekrar dene"]').first.click(); tekrar_onay()
     c = cagrilar(pg, 'epostaTekrar')
     if len(c) != 1 or c[0]['args'].get('id') != 3: h.append(f'epostaTekrar beklenen gibi çağrılmadı: {c}')
-    pg.locator('#posta-hepsini-dene').click(); pg.wait_for_timeout(300)
+    pg.locator('#posta-hepsini-dene').click(); tekrar_onay()
     if len(cagrilar(pg, 'epostaTekrar')) != 2: h.append('Hatalıları tekrar dene çağrılmadı')
     pg.locator('#posta-gizle').click(); pg.wait_for_timeout(300)
     if 'Gönderilemedi' in pg.locator('#posta-rozet').inner_text(): h.append('Hata uyarısı gizlenmedi')
@@ -670,7 +700,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
