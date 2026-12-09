@@ -232,7 +232,7 @@ async function talepSayfa() {
             durum.atananAcik[x.id] ? atananBlok(durum.atananAcik[x.id]) : null,
             durum.iletisimAcik[x.id] ? iletisimBlok(durum.iletisimAcik[x.id]) : null),
           atamaVar ? tavsiyeKutusu(x) : null),
-        atamaVar ? h('div', { class: 'ana2' }, h('button', { class: 'ana', onclick: () => atamaAc(x.id) }, '✔ Atama Yap / Gün Bazlı Böl'), h('button', { class: 'ret', onclick: () => atamaAc(x.id, true) }, '✖ Zorunlu Açıklamayla Reddet')) : null,
+        atamaVar ? h('div', { class: 'ana2' }, h('button', { class: 'ana', onclick: () => atamaAc(x.id) }, '✔ Atama Yap / Gün Bazlı Böl'), h('button', { class: 'ret', onclick: () => atamaAc(x.id, true) }, '✖ Zorunlu Açıklamayla Reddet'), h('button', { onclick: () => atamaAc(x.id, 'atanamadi') }, '⚠ Atanamadı')) : null,
         h('div', { class: 'ikinci' },
           x.atanan > 0 ? h('button', { onclick: async () => { try { if (durum.atananAcik[x.id]) delete durum.atananAcik[x.id]; else durum.atananAcik[x.id] = await Kopru.cagir('talepGetir', { id: x.id }); ciz(); } catch (e) { hata(e); } } }, 'Atananlar') : null,
           h('button', { title: 'İletişim bilgileri varsayılan olarak açıktır; gizlemek için tıklayın', class: durum.iletisimAcik[x.id] ? 'secili' : '', onclick: async () => { try { if (durum.iletisimAcik[x.id]) { delete durum.iletisimAcik[x.id]; durum.iletisimKapali[x.id] = true; } else { delete durum.iletisimKapali[x.id]; durum.iletisimAcik[x.id] = await Kopru.cagir('talepIletisim', { talepId: x.id }); } ciz(); } catch (e) { hata(e); } } }, 'İletişim'),

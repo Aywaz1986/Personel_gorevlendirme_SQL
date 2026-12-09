@@ -6,6 +6,7 @@ Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yüks
 ### Dilim 69 – Revize karar bandı (2026-12-09) — dal `dilim-68-onay-kutusu`
 - Hata (Murat): "Revize talebini incele var ama reddedemiyorum". Neden: Onayla/Reddet yalnız "Geçmiş & Onaylar" sekmesindeydi; "İncele / Karar ver…" Görev Bilgileri sekmesini açıyordu.
 - Varsayılan menü düzeni artık **Solda (dikey menü)** (`GORUNUM_VARSAYILAN.menu='sol'`); Ayarlar › Görünüm'den "Üstte" seçilebilir, kayıtlı tercih korunur.
+- İstek (Murat): gelen (onay bekleyen) görev talebinde Reddet'in yanına **Atanamadı**: Bekleyen Talepler kartında "⚠ Atanamadı" ve atama panelinde "Atanamadı…" → eksik gün/dilimler işaretlenir, neden yazılır, onay kutusundan sonra `atamaGunAtanamadi` (SQL değişmedi; 043/044 ONAY_BEKLIYOR'u zaten kabul ediyordu). İşaretli günler talepten düşer, talep reddedilmez, kalan günlere atama yapılır; tüm günler işaretlenemez (talebi reddedin). Senaryo `atanamadi_yeni`, SQL testi Dilim65Tests.
 - Düzeltme: onay bekleyen revizesi olan görevde her sekmenin üstünde "Karar ver (Onayla / Reddet)" bandı; "İncele / Karar ver…" doğrudan Geçmiş & Onaylar sekmesini açar. Senaryo `revize_karar`.
 
 ### Dilim 68 – Özet Onay Kutusu (2026-12-08) — dal `dilim-68-onay-kutusu` (main üzerine)
