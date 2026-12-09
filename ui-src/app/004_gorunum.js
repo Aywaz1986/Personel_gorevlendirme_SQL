@@ -10,7 +10,7 @@ const YAZI_ALANLARI = [
 ];
 const YAZI_SISTEM = '"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif';
 const YAZI_ORTAK = ['Inter', 'Segoe UI', 'Calibri', 'Arial', 'Tahoma', 'Verdana', 'Trebuchet MS', 'Cambria', 'Georgia', 'Consolas'];
-const GORUNUM_VARSAYILAN = { olcek: 100, tema: 'celik', cam: true, yazi: {}, fontlar: [], menu: 'ust', menuDar: false };
+const GORUNUM_VARSAYILAN = { olcek: 100, tema: 'celik', cam: true, yazi: {}, fontlar: [], menu: 'sol', menuDar: false };
 
 // Tema: v = renk belirteçleri; cam = buzlu cam; rad = köşe; blur = bulanıklık; opak = kart opaklığı (cam); zemin = 3 renkli degrade zemin.
 const TEMA_RENKLER = [['bg', 'Sayfa zemini'], ['kart', 'Kart zemini'], ['yazi', 'Yazı rengi'], ['soluk', 'Soluk yazı'], ['cizgi', 'Çizgi / kenarlık'], ['vurgu', 'Vurgu rengi'], ['vurguBg', 'Açık vurgu zemini'], ['nav', 'Üst çubuk'], ['nav2', 'Üst şerit (koyu)']];

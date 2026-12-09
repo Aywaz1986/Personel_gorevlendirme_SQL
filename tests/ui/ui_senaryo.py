@@ -38,7 +38,7 @@ def metin(pg): return pg.locator('body').inner_text()
 # ---------------- senaryolar: her biri (pg-bağımsız) hata listesi döndürür ----------------
 def s_bekleyen_talepler(t, idx):
     pg = sayfa(t, idx, YON); h = []
-    nav = [x.strip().split('\n')[0] for x in pg.locator('nav.sekmeler button').all_inner_texts()]
+    nav = [x.strip() for x in pg.locator('nav.sekmeler button .mad').all_inner_texts()]
     if nav[0] != 'Bekleyen Talepler': h.append(f'ilk sekme Bekleyen Talepler değil: {nav}')
     if 'Ayarlar' in nav: h.append('Ayarlar hâlâ sekmelerde')
     if any(x.startswith('İzin') for x in nav): h.append('İzin sekmesi hâlâ ayrı sekme')

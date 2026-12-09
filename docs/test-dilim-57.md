@@ -1,5 +1,5 @@
 # Dilim 57 sınama listesi (arayüz; SQL değişikliği yok)
-1. Varsayılan: Ayarlar › Görünüm'de "Menü düzeni: Üstte"; ekran eskisi gibi (üstte yatay sekmeler).
+1. Varsayılan (Dilim 69): Ayarlar › Görünüm'de "Menü düzeni: Solda"; ekran dikey menüyle açılır, "Üstte" seçilince eski yatay sekmeler gelir.
 2. "Solda"yı seç: sayfa yeniden çizilir; solda dikey menü, en üstte **Yeni talep**, altında 6 menü öğesi (simgeli), seçili sayfa vurgulu, rozetler (Bekleyen Talepler vb.) yerinde.
 3. Yeni talep (Yönetici ve Sorumlu): tıklayınca talep formu açılır. Talep listesindeki eski "Yeni talep" düğmesi görünmez.
 4. Bağlantı kutusu menünün altında sabit durur; sürüklenmez, iğnesi yoktur; "+/–" ile açılıp kapanır. Posta/ortam uyarı renkleri çalışır.

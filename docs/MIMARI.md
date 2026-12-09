@@ -170,7 +170,7 @@ Akış: bildirim (`gorev.bildirimler`) → tetik `tr_bildirim_eposta` → `gorev
 - `gorev.talepler` kodu (`kod` = yıl + yıl_sira) INSERT sonrası `trg_talepler_kod` ile atanır; AFTER INSERT tetikleyici sırası belirsiz olduğundan `tr_talep_eposta` INSERT satırında posta üretmez, kod atanınca (yil_sira 0→n UPDATE'i, iç içe tetikleyici) ya da durum ONAY_BEKLIYOR'a geçince üretir. Sunucuda iç içe tetikleyici (NESTED_TRIGGERS) kapatılmamalı.
 
 ## Dilim 57 notu
-- Menü düzeni yalnız arayüz tercihidir (`ayar.gorunum.menu` 'ust'|'sol', `menuDar`; yerel). `kabukCiz` aynı `nav.sekmeler` düğmelerini sol modda `aside.yanmenu` içine koyar (sayaç/rozet kodu değişmez); bağlantı kutusu `menuYer` olayıyla `#yanAlt` içine taşınır, `kabukCiz` başında gövdeye geri alınır (goster() eski menüyü sildiği için).
+- Menü düzeni yalnız arayüz tercihidir (`ayar.gorunum.menu` 'ust'|'sol'; varsayılan 'sol', `menuDar`; yerel). `kabukCiz` aynı `nav.sekmeler` düğmelerini sol modda `aside.yanmenu` içine koyar (sayaç/rozet kodu değişmez); bağlantı kutusu `menuYer` olayıyla `#yanAlt` içine taşınır, `kabukCiz` başında gövdeye geri alınır (goster() eski menüyü sildiği için).
 
 ## Dilim 56 notu
 - Arayüz ayarları (bağlantı kutusu konumu `pencere`, kurum logosu `logo`) `gorev.arayuz_ayar` tablosunda (JSON, anahtar başına tek satır); okuma `sp_arayuz_ayar_oku` (kayıtlı herkes), yazma `sp_arayuz_ayar_yaz` (Yönetici). Dosya (`baglanti.json`) yalnız bağlantı bilgisini taşır.
