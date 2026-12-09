@@ -3,6 +3,10 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 69 – Revize karar bandı (2026-12-09) — dal `dilim-68-onay-kutusu`
+- Hata (Murat): "Revize talebini incele var ama reddedemiyorum". Neden: Onayla/Reddet yalnız "Geçmiş & Onaylar" sekmesindeydi; "İncele / Karar ver…" Görev Bilgileri sekmesini açıyordu.
+- Düzeltme: onay bekleyen revizesi olan görevde her sekmenin üstünde "Karar ver (Onayla / Reddet)" bandı; "İncele / Karar ver…" doğrudan Geçmiş & Onaylar sekmesini açar. Senaryo `revize_karar`.
+
 ### Dilim 68 – Özet Onay Kutusu (2026-12-08) — dal `dilim-68-onay-kutusu` (main üzerine)
 - İstek (Murat): e-posta gönderen ya da durum değiştiren tüm aksiyonlar doğrudan çalışmasın; önce özet + onay sorusu çıksın; "Gönderiliyor…" ve Outlook sınıflandırma uyarısı kutunun içinde gösterilsin; gönderim bitince kutu otomatik kapansın.
 - `ui-src/app/002c_onay.js` (`Onay`): `Kopru.cagir` bu komutlar için araya girer (çağıran kod değişmedi): talepKaydet (gönder), atamaOnayla, talepReddet, atamaCikar, atamaIkame, atamaGunAtanamadi, sorumluDevret, talepIptal, talepErkenBitir, talepProjeDegistir, talepGeriCek, revizeIste/Onayla/Reddet/GeriCek (erteleme ayrı başlık/soru), izin ve rapor komutları. Kutu: talep özeti (Talep No, proje, yerleşke, tarih, saat, sorumlu, atanan personel) + işleme özel satırlar + soru ("Talep yapılsın mı?" vb.) + Vazgeç/Onayla.

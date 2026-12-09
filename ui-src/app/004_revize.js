@@ -335,7 +335,8 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     else if (st.sekme === 'PERSONEL') icerik = [cakismaKutusu(), ikameFormu(), cikarFormu(), atanamadiFormu(), h('section', { class: 'kart' }, h('h2', null, 'Görevli personel kadrosu & ikame yönetimi'), h('div', { class: 'alt', style: 'margin-bottom:8px' }, yon ? 'Bir kişiyi o gün için görevden çıkarabilir ya da yerine başkasını atayabilirsiniz (ikame).' : 'Personel değişiklikleri Yönetici tarafından yapılır.'), gunTablo())];
     else if (st.sekme === 'DEVIR') icerik = acik ? [yon ? devirFormu() : null, erkenFormu(), h('div', { class: 'tehlike-kutu' }, h('div', { style: 'font-weight:800;color:var(--kotu);margin-bottom:6px' }, '⛔ Tehlikeli İşlem — Görevi İptal Et'), iptalFormu())] : [yok];
     else icerik = [revizeListesi(), st.devir.length ? h('section', { class: 'kart' }, h('h2', null, 'Sorumlu devir geçmişi'), st.devir.map((d) => h('div', { class: 'alt' }, String(d.tarih).slice(0, 16).replace('T', ' ') + ' · ' + d.eski + ' → ' + d.yeni + (d.neden ? ' · ' + d.neden : '')))) : null];
-    kap.replaceChildren(...[ustSatir, serit, nav, ...icerik].filter(Boolean));
+    const karar = bek && st.sekme !== 'GECMIS' ? h('section', { class: 'kart', id: 'revizeKararBandi', style: 'border-color:#f59e0b;display:flex;gap:10px;align-items:center;flex-wrap:wrap' }, h('b', null, '⏳ Bu görevde onay bekleyen ' + bek + ' revize talebi var.'), yon ? h('span', { class: 'alt', style: 'flex:1' }, 'Onaylamak ya da reddetmek için "Geçmiş & Onaylar" sekmesini açın.') : h('span', { class: 'alt', style: 'flex:1' }, 'Yönetici kararı bekleniyor.'), h('button', { type: 'button', class: 'ana', onclick: () => { st.sekme = 'GECMIS'; st.rv = null; ciz(); } }, yon ? 'Karar ver (Onayla / Reddet)' : 'Revizeleri gör')) : null;
+    kap.replaceChildren(...[ustSatir, serit, karar, nav, ...icerik].filter(Boolean));
   }
 
   await yukle();

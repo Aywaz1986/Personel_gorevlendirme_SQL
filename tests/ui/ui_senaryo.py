@@ -369,6 +369,22 @@ def s_revize_korunur(t, idx):
     if len(c) != 1 or 'Yeni görev metni 54' not in str(c[0]): h.append(f'revizeIste yazılan metinle çağrılmadı: {c}')
     return h + pg.hata
 
+def s_revize_karar(t, idx):
+    """Dilim 69: bekleyen revizesi olan görevde her sekmede karar bandı görünür; "Karar ver" Onayla/Reddet düğmelerini açar; Reddet nedenle revizeReddet çağırır."""
+    pg = sayfa(t, idx, YON); h = []
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    if pg.locator('#revizeKararBandi').count() != 1: h.append('Bekleyen revizesi olan görevde karar bandı yok')
+    pg.locator('#revizeKararBandi button').first.click(); pg.wait_for_timeout(300)
+    if pg.locator('button', has_text='Reddet…').count() < 1 or pg.locator('button', has_text='Onayla').count() < 1: h.append('Karar sekmesinde Onayla/Reddet düğmeleri yok')
+    pg.locator('button', has_text='Reddet…').first.click(); pg.wait_for_timeout(200)
+    pg.locator('input[placeholder*="Ret nedeni"], textarea[placeholder*="Ret nedeni"]').first.fill('Gerekçe yok') if pg.locator('input[placeholder*="Ret nedeni"], textarea[placeholder*="Ret nedeni"]').count() else h.append('Ret nedeni alanı açılmadı')
+    pg.locator('button', has_text='Reddi kaydet').first.click(); onay_tamam(pg, h, 'revizeReddet', None)
+    c = cagrilar(pg, 'revizeReddet')
+    if len(c) != 1 or 'Gerekçe yok' not in str(c[0]): h.append(f'revizeReddet nedenle çağrılmadı: {c}')
+    return h + pg.hata
+
 def s_sol_menu(t, idx):
     """Dilim 57: Ayarlar › Görünüm'de menü düzeni 'Solda' → dikey menü, Yeni talep en üstte, bağlantı kutusu menü altında; daralt/genişlet; 'Üstte'ye dönüş."""
     pg = sayfa(t, idx, YON); h = []
@@ -684,7 +700,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
