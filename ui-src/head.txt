@@ -46,6 +46,7 @@ th{font-size:calc(12px * var(--yk,1));color:var(--soluk);font-weight:600}
 select,input[type=search],input.metin{padding:8px 10px;border:1px solid var(--cizgi);border-radius:6px;background:var(--bg);color:var(--yazi);font:inherit;min-height:40px}
 .tam{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
 .tam .kutu{max-width:480px;width:100%;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:32px;display:grid;gap:14px;text-align:center;justify-items:center}
+.tam .kutu label.onay{align-items:flex-start;gap:8px;line-height:1.35}.tam .kutu label.onay input[type=checkbox]{flex:none;width:16px;height:16px;margin:1px 0 0}
 .kod{width:100%;padding:10px 12px;border-radius:8px;background:var(--bg);font-family:Consolas,monospace;font-size:calc(13px * var(--yk,1))}
 .gorunum{position:relative}.gorunum .acilir{position:absolute;right:0;top:48px;min-width:240px;background:var(--kart);border:1px solid var(--cizgi);border-radius:8px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:5}
 .gorunum .acilir button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;min-height:44px;border-radius:6px}
