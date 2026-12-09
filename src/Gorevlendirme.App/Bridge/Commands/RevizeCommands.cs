@@ -30,6 +30,12 @@ public static class RevizeCommands
         r.Register("talepIptal", async (st, a) => { await RevizeService.IptalAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "neden")); return (object?)new { tamam = true }; }, kapiGerekli: true);
         r.Register("talepErkenBitir", async (st, a) => await RevizeService.ErkenBitirAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "yeniSon"), Args.S(a, "neden")), kapiGerekli: true);
         r.Register("talepTasi", async (st, a) => await RevizeService.TasiAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "yeniIlk"), Args.S(a, "neden")), kapiGerekli: true);
+        r.Register("talepSil", async (st, a) =>
+        {
+            var hepsi = a.TryGetProperty("hepsi", out var hp) && hp.ValueKind == System.Text.Json.JsonValueKind.True;
+            if (!hepsi && !a.TryGetProperty("id", out _)) throw new GorevException("dogrulama", "Silinecek görev seçilmedi.");
+            return await RevizeService.SilAsync(st.RequireSql, hepsi ? null : Args.I(a, "id"));
+        }, kapiGerekli: true);
         r.Register("atamaCikar", async (st, a) => await RevizeService.CikarAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "sicil"), OptS(a, "tarih"), OptS(a, "zaman"), Args.S(a, "neden")), kapiGerekli: true);
         r.Register("atamaGunAtanamadi", async (st, a) =>
         {

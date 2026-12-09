@@ -239,6 +239,7 @@ async function talepSayfa() {
           ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) ? h('button', { onclick: () => yonetAc(x.id) }, 'Yönet…') : null,
           h('button', { onclick: async () => { try { await formAc(await Kopru.cagir('talepGetir', { id: x.id }), true); } catch (e) { hata(e); } } }, '📋 Kopyala'),
           talepDegistirilebilir(x.durum) ? h('button', { onclick: async () => { try { await formAc(await Kopru.cagir('talepGetir', { id: x.id }), false); } catch (e) { hata(e); } } }, 'Revize') : null,
+          yonetici && ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum) ? h('button', { class: 'ret', title: 'Kapalı görevi kalıcı siler (deneme/sahte veriyi analizden çıkarmak için)', onclick: async () => { try { await Kopru.cagir('talepSil', { id: x.id }); toast(x.kod + ' silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kalıcı sil') : null,
           talepDegistirilebilir(x.durum) ? h('button', { onclick: async () => {
             try { await Kopru.cagir('talepGeriCek', { id: x.id }); toast('Talep geri çekildi.'); await yukle(); } catch (e) { hata(e); }
           } }, 'Geri çek') : null));
@@ -247,6 +248,7 @@ async function talepSayfa() {
       bildirimBandi(),
       sekmeSatiri(),
       h('div', { class: 'satir', style: 'align-items:center' }, araEl, q ? h('span', { class: 'alt' }, goster.length + ' / ' + goster0.length + ' kayıt') : null),
+      yonetici && f === 'KAPALI' && durum.liste.some((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum)) ? h('div', { class: 'satir', style: 'align-items:center;justify-content:flex-end' }, h('span', { class: 'alt', style: 'flex:1' }, 'Kapalı görevler analizi etkiler; deneme verisini temizlemek için silebilirsiniz.'), h('button', { class: 'ret', id: 'kapaliHepsiSil', type: 'button', onclick: async () => { try { const r = await Kopru.cagir('talepSil', { hepsi: true }); toast(r.silinen + ' kapalı görev silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kapalıların tümünü sil')) : null,
       kartlar.length ? kartlar : h('div', { class: 'kart', style: 'text-align:center;border-style:dashed;color:var(--soluk)' }, q ? 'Aramaya uyan talep yok.' : 'Henüz talep yok. "Yeni talep" ile başlayın.'));
   }
 

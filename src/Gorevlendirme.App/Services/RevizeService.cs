@@ -41,6 +41,13 @@ public static class RevizeService
         return new { talepId = r["talep_id"], durum = r["durum"], fark = r["fark"], cakisan = r["cakisan"] };
     }
 
+    /// <summary>Kapalı görevi (reddedilen / geri çekilen / iptal) kalıcı siler (Dilim 70, Yönetici). talepId null ise kapalı olanların tümü silinir.</summary>
+    public static async Task<object> SilAsync(SqlService sql, int? talepId)
+    {
+        var r = (await sql.ProcAsync("gorev.sp_talep_sil", ("@id", talepId))).First();
+        return new { silinen = r["silinen"] };
+    }
+
     /// <summary>Atama yapılamayan günü/dilimi bildirir (Dilim 65): talebi reddetmeden o günün eksik kişi sayısı talepten düşer.</summary>
     public static async Task<object> GunAtanamadiAsync(SqlService sql, int talepId, string tarih, string zaman, string neden)
     {

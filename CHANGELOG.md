@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 70 – Kapalı görevi kalıcı sil (2026-12-09) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): deneme aşamasında sahte verilerle açılan görevler analizi etkiliyor; Yönetici kapalı görevleri silebilsin.
+- `048_talep_sil.sql`: `gorev.sp_talep_sil(@id = NULL)` Yönetici-only, `WITH EXECUTE AS OWNER`. Yalnız REDDEDILDI / GERI_CEKILDI / IPTAL silinir (açık görev silinmez); NULL → tüm kapalılar. Talebe bağlı gün, öneri, atama, bildirim, e-posta kuyruğu, revize, devir ve atanamadı kayıtları da gider; `islem_log`'a her görev için `TALEP_SIL` yazılır (denetim izi kalır). Yalnız `gorev.*`; `dbo`'ya dokunulmaz.
+- Köprü: `talepSil` (`id` ya da `hepsi: true`), `RevizeService.SilAsync`. Arayüz: Bekleyen Talepler › Kapalı sekmesinde kartta "🗑 Kalıcı sil" ve üstte "🗑 Kapalıların tümünü sil"; her ikisi Özet Onay Kutusundan geçer ("geri alınamaz" uyarısı). Senaryo `talep_sil`, SQL testi `Dilim70Tests`.
+- Not: tamamlanmış (tarihi geçmiş) atanmış görevler "kapalı" sayılmaz, silinmez; yalnız Kapalı sekmesindekiler.
+- SQL sunucuda SINANMADI (CI sql-test sınar). Silme geri alınamaz: gerçek verili sunucuda kullanmadan önce yedek alın.
+
 ### Dilim 69 – Revize karar bandı (2026-12-09) — dal `dilim-68-onay-kutusu`
 - Hata (Murat): "Revize talebini incele var ama reddedemiyorum". Neden: Onayla/Reddet yalnız "Geçmiş & Onaylar" sekmesindeydi; "İncele / Karar ver…" Görev Bilgileri sekmesini açıyordu.
 - Varsayılan menü düzeni artık **Solda (dikey menü)** (`GORUNUM_VARSAYILAN.menu='sol'`); Ayarlar › Görünüm'den "Üstte" seçilebilir, kayıtlı tercih korunur.
