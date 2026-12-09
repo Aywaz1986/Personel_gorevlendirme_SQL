@@ -38,7 +38,7 @@ def metin(pg): return pg.locator('body').inner_text()
 # ---------------- senaryolar: her biri (pg-bağımsız) hata listesi döndürür ----------------
 def s_bekleyen_talepler(t, idx):
     pg = sayfa(t, idx, YON); h = []
-    nav = [x.strip().split('\n')[0] for x in pg.locator('nav.sekmeler button').all_inner_texts()]
+    nav = [x.strip() for x in pg.locator('nav.sekmeler button .mad').all_inner_texts()]
     if nav[0] != 'Bekleyen Talepler': h.append(f'ilk sekme Bekleyen Talepler değil: {nav}')
     if 'Ayarlar' in nav: h.append('Ayarlar hâlâ sekmelerde')
     if any(x.startswith('İzin') for x in nav): h.append('İzin sekmesi hâlâ ayrı sekme')
@@ -385,6 +385,49 @@ def s_revize_karar(t, idx):
     if len(c) != 1 or 'Gerekçe yok' not in str(c[0]): h.append(f'revizeReddet nedenle çağrılmadı: {c}')
     return h + pg.hata
 
+def s_atanamadi_yeni(t, idx):
+    """Dilim 69: gelen (onay bekleyen) talepte Reddet'in yanında Atanamadı; günler işaretlenir, neden yazılır, onay kutusundan sonra atamaGunAtanamadi çağrılır."""
+    pg = sayfa(t, idx, YON); h = []
+    pg.evaluate("(async()=>{ const el=await atamaPaneli(1,false,()=>{}); document.body.prepend(el); })()"); pg.wait_for_timeout(800)
+    if pg.locator('#atanamadiDugme').count() != 1: h.append('Atama panelinde Reddet… yanında Atanamadı… düğmesi yok'); return h + pg.hata
+    pg.locator('#atanamadiDugme').click(); pg.wait_for_timeout(600)
+    if pg.locator('#atanamadiForm').count() != 1: h.append('Atanamadı formu açılmadı'); return h + pg.hata
+    if pg.locator('button', has_text='Reddet…').count() < 1: h.append('Panelde Reddet… düğmesi yok')
+    pg.locator('#atanamadiForm textarea').first.fill('Uygun personel yok')
+    pg.locator('#atanamadiForm button', has_text='Bildir').first.click(); onay_tamam(pg, h, 'atamaGunAtanamadi', None)
+    c = cagrilar(pg, 'atamaGunAtanamadi')
+    if len(c) != 1 or 'Uygun personel yok' not in str(c[0]): h.append(f'atamaGunAtanamadi nedenle çağrılmadı: {c}')
+    return h + pg.hata
+
+def s_talep_sil(t, idx):
+    """Dilim 70: Yönetici Kapalı sekmesinde kapalı görevi kalıcı siler (kart düğmesi + "tümünü sil"); önce onay kutusu; açık görevde düğme yok."""
+    pg = sayfa(t, idx, YON); h = []
+    sekme(pg, 'Bekleyen Talepler')
+    if pg.locator('button', has_text='Kalıcı sil').count(): h.append('Kapalı olmayan görevlerde Kalıcı sil düğmesi göründü')
+    pg.locator('button', has_text='Kapalı').first.click(); pg.wait_for_timeout(500)
+    if pg.locator('button', has_text='Kalıcı sil').count() != 1: h.append('Kapalı görev kartında Kalıcı sil düğmesi yok'); return h + pg.hata
+    if pg.locator('#kapaliHepsiSil').count() != 1: h.append('Kapalıların tümünü sil düğmesi yok')
+    pg.locator('button', has_text='Kalıcı sil').first.click(); onay_tamam(pg, h, 'talepSil', 'kalıcı silinsin mi')
+    c = cagrilar(pg, 'talepSil')
+    if len(c) != 1 or c[0].get('args', c[0]).get('id') != 1: h.append(f'talepSil görev numarasıyla çağrılmadı: {c}')
+    pg.locator('#kapaliHepsiSil').click(); pg.wait_for_timeout(500)
+    if pg.locator('#onay-kutusu').count() != 1 or 'TÜM' not in pg.locator('#onay-kutusu').inner_text(): h.append('Toplu silme onay kutusu açılmadı / TÜM uyarısı yok')
+    elif len(cagrilar(pg, 'talepSil')) != 1: h.append('Toplu silme onaydan önce çalıştı')
+    else:
+        pg.locator('#onay-tamam').click(); pg.wait_for_timeout(1500)
+        if not any('hepsi' in str(x) for x in cagrilar(pg, 'talepSil')): h.append('Toplu silme hepsi=true ile çağrılmadı')
+    return h + pg.hata
+
+def s_baglanti_tasma(t, idx):
+    """Dilim 70: bağlantı formunda uzun (UNC) varsayılan bağlantı yolu kartı taşırmaz; tüm kutular kartın içinde kalır."""
+    pg = sayfa(t, idx, YON); h = []
+    pg.evaluate("baglantiFormu()"); pg.wait_for_timeout(400)
+    pg.evaluate("(()=>{const m=document.querySelector('.tam .kutu .mesaj.bilgi'); m.hidden=false; m.textContent='Bu bilgisayarın varsayılan bağlantısı: toka03,50959 / SST_Ozluk (\\\\\\\\sstds\\\\gruplar\\\\KYD\\\\16_PGTS\\\\Ozluk_APP\\\\DEBUG\\\\Gorevlendirme.baglanti.json)'})()")
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("(()=>{const k=document.querySelector('.tam .kutu').getBoundingClientRect(); return [...document.querySelectorAll('.tam .kutu > *')].filter(e=>e.getBoundingClientRect().right > k.right + 0.5).length})()")
+    if r: h.append(f'{r} kutu bağlantı kartının dışına taştı')
+    return h + pg.hata
+
 def s_sol_menu(t, idx):
     """Dilim 57: Ayarlar › Görünüm'de menü düzeni 'Solda' → dikey menü, Yeni talep en üstte, bağlantı kutusu menü altında; daralt/genişlet; 'Üstte'ye dönüş."""
     pg = sayfa(t, idx, YON); h = []
@@ -700,7 +743,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_talep_sil, s_baglanti_tasma, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

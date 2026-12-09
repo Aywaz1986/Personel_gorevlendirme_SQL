@@ -42,6 +42,21 @@ public class Dilim65Tests
     private static async Task<string> Durum(Ortam o, int id) => Convert.ToString(await o.T.SkalerAsync($"SELECT durum FROM gorev.talepler WHERE id = {id}")) ?? "";
 
     [SqlFact]
+    public async Task Yeni_gelen_talepte_personel_bulunamayan_gun_reddetmeden_dusurulur_tum_gunler_dusurulemez()
+    {
+        // Dilim 69: onay bekleyen (hiç atanmamış) talepte Atanamadı
+        var o = await KurAsync(); await using var _t = o.T;
+        var a = await TalepAsync(o, G(D(50)), G(D(51)), G(D(52)));
+        Assert.Equal("ONAY_BEKLIYOR", await Durum(o, a));
+        var r = await RevizeService.GunAtanamadiCokluAsync(o.Yonetici, a, new[] { (D(51), "TAM"), (D(52), "TAM") }, "Uygun personel bulunamadı");
+        Assert.Equal("ONAY_BEKLIYOR", P(r, "durum"));
+        Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gunleri WHERE talep_id = {a}")));
+        Assert.Equal(2, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gun_atanamadi WHERE talep_id = {a}")));
+        Assert.Equal("dogrulama", await Kod(() => RevizeService.GunAtanamadiAsync(o.Yonetici, a, D(50), "TAM", "Son gün")));   // tek gün kaldı: talebi reddedin
+        Assert.Equal("ONAY_BEKLIYOR", await Durum(o, a));
+    }
+
+    [SqlFact]
     public async Task Baska_goreve_giden_kisinin_bos_gunu_talep_reddedilmeden_atanamadi_bildirilir()
     {
         var o = await KurAsync(); await using var _t = o.T;

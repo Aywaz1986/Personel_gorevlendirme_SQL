@@ -3,8 +3,22 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 69 düzeltme – Bağlantı formu taşması (2026-12-09)
+- Hata (Murat, ekran görüntüsü): Bağlantıyı değiştir ekranında kutular kartın sağına taşıyor, kart parça parça görünüyor. Gerçek neden: "Bu bilgisayarın varsayılan bağlantısı" satırındaki uzun UNC yolu (`\\sstds\gruplar\…\Gorevlendirme.baglanti.json`) bölünemediği için grid sütunu kart genişliğinden (480 px) büyüyordu; tüm kutular birlikte taştı. Önceki "onay kutusu hizası" düzeltmesi asıl neden değildi.
+- Düzeltme (`head.txt`): `.tam .kutu` tek sütun `minmax(0,1fr)`, çocuklar `min-width:0;max-width:100%`, `overflow-wrap:anywhere`. Senaryo `baglanti_tasma` (UNC yolla taşma denetimi; düzeltme kaldırılınca kırılır).
+
+### Dilim 70 – Kapalı görevi kalıcı sil (2026-12-09) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): deneme aşamasında sahte verilerle açılan görevler analizi etkiliyor; Yönetici kapalı görevleri silebilsin.
+- `048_talep_sil.sql`: `gorev.sp_talep_sil(@id = NULL)` Yönetici-only, `WITH EXECUTE AS OWNER`. Yalnız REDDEDILDI / GERI_CEKILDI / IPTAL silinir (açık görev silinmez); NULL → tüm kapalılar. Talebe bağlı gün, öneri, atama, bildirim, e-posta kuyruğu, revize, devir ve atanamadı kayıtları da gider; `islem_log`'a her görev için `TALEP_SIL` yazılır (denetim izi kalır). Yalnız `gorev.*`; `dbo`'ya dokunulmaz.
+- Köprü: `talepSil` (`id` ya da `hepsi: true`), `RevizeService.SilAsync`. Arayüz: Bekleyen Talepler › Kapalı sekmesinde kartta "🗑 Kalıcı sil" ve üstte "🗑 Kapalıların tümünü sil"; her ikisi Özet Onay Kutusundan geçer ("geri alınamaz" uyarısı). Senaryo `talep_sil`, SQL testi `Dilim70Tests`.
+- Not: tamamlanmış (tarihi geçmiş) atanmış görevler "kapalı" sayılmaz, silinmez; yalnız Kapalı sekmesindekiler.
+- SQL sunucuda SINANMADI (CI sql-test sınar). Silme geri alınamaz: gerçek verili sunucuda kullanmadan önce yedek alın.
+
 ### Dilim 69 – Revize karar bandı (2026-12-09) — dal `dilim-68-onay-kutusu`
 - Hata (Murat): "Revize talebini incele var ama reddedemiyorum". Neden: Onayla/Reddet yalnız "Geçmiş & Onaylar" sekmesindeydi; "İncele / Karar ver…" Görev Bilgileri sekmesini açıyordu.
+- Varsayılan menü düzeni artık **Solda (dikey menü)** (`GORUNUM_VARSAYILAN.menu='sol'`); Ayarlar › Görünüm'den "Üstte" seçilebilir, kayıtlı tercih korunur.
+- İstek (Murat): gelen (onay bekleyen) görev talebinde Reddet'in yanına **Atanamadı**: Bekleyen Talepler kartında "⚠ Atanamadı" ve atama panelinde "Atanamadı…" → eksik gün/dilimler işaretlenir, neden yazılır, onay kutusundan sonra `atamaGunAtanamadi` (SQL değişmedi; 043/044 ONAY_BEKLIYOR'u zaten kabul ediyordu). İşaretli günler talepten düşer, talep reddedilmez, kalan günlere atama yapılır; tüm günler işaretlenemez (talebi reddedin). Senaryo `atanamadi_yeni`, SQL testi Dilim65Tests.
+- Hata (Murat): Bağlantıyı değiştir ekranında kutular kayık. Çok satırlı onay satırında ("Yönetici: … varsayılan olarak kaydet") onay kutusu metnin ortasına düşüyordu; büyük yazı/ölçekte daha belirgindi. Düzeltme: `.tam .kutu label.onay` üstten hizalı, sabit 16 px kutu (`head.txt`).
 - Düzeltme: onay bekleyen revizesi olan görevde her sekmenin üstünde "Karar ver (Onayla / Reddet)" bandı; "İncele / Karar ver…" doğrudan Geçmiş & Onaylar sekmesini açar. Senaryo `revize_karar`.
 
 ### Dilim 68 – Özet Onay Kutusu (2026-12-08) — dal `dilim-68-onay-kutusu` (main üzerine)

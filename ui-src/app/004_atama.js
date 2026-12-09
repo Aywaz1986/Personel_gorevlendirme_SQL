@@ -6,7 +6,7 @@ async function atamaPaneli(talepId, retAcik, geri) {
   let adaylar = await Kopru.cagir('atamaAdaylar', { talepId });
   let iletisim = null;
   try { iletisim = await Kopru.cagir('talepIletisim', { talepId }); } catch (e) { /* telefon bilgisi yoksa panel yine açılır */ }
-  const st = { secili: new Set(), asama: [], cakisma: null, retAcik: !!retAcik };
+  const st = { secili: new Set(), asama: [], cakisma: null, retAcik: retAcik === true, atanamadiAcik: retAcik === 'atanamadi', atSecili: null };
   const kap = h('div', { class: 'atama-kok', style: 'display:flex;flex-direction:column;gap:14px' });
   const anahtar = (g) => g.tarih + '|' + g.zaman;
   const mevcut = (g) => g.atananlar || [];
@@ -93,6 +93,24 @@ async function atamaPaneli(talepId, retAcik, geri) {
           h('button', { class: 'ana', type: 'button', onclick: async () => { try { await Kopru.cagir('talepReddet', { id: talepId, neden: neden.value }); toast(t.kod + ' reddedildi.'); geri(true); } catch (e) { hata(e); } } }, 'Reddet'),
           h('button', { type: 'button', onclick: () => { st.retAcik = false; ciz(); } }, 'Vazgeç')));
     })() : null;
+    // Atanamadı (yeni talep): personel bulunamayan gün/dilimler talepten düşer; talep reddedilmez, kalan günler atanabilir.
+    const atKutu = st.atanamadiAcik ? (() => {
+      const anahtar = (g) => g.tarih + '|' + g.zaman, eksikler = t.gunler.filter((g) => (g.atananlar || []).length < g.kisi);
+      if (!st.atSecili) st.atSecili = new Set(eksikler.map(anahtar));
+      const neden = h('textarea', { class: 'metin', rows: '2', maxlength: '300', style: 'width:100%', placeholder: 'Neden (zorunlu, ör. uygun personel bulunamadı)' });
+      return h('section', { class: 'kart', id: 'atanamadiForm' }, h('h2', null, 'Atanamadı — personel bulunamayan gün(ler)'),
+        h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Personel atanamayan gün/dilimleri işaretleyin. Talep reddedilmez; işaretli günler talepten düşer, kalan günler için atama yapabilirsiniz. Proje sorumlusuna tek bildirim gider. Tüm günler işaretlenirse talebi reddedin.'),
+        h('div', { style: 'margin-bottom:8px' }, ...eksikler.map((g) => h('label', { style: 'display:flex;gap:8px;align-items:center;padding:3px 0' },
+          h('input', { type: 'checkbox', checked: st.atSecili.has(anahtar(g)), onchange: (e) => { if (e.target.checked) st.atSecili.add(anahtar(g)); else st.atSecili.delete(anahtar(g)); } }),
+          takvimTarihYaz(g.tarih) + ' ' + atamaTamAd(g.zaman) + ' — eksik ' + (g.kisi - (g.atananlar || []).length)))), neden,
+        h('div', { class: 'satir', style: 'margin-top:8px' },
+          h('button', { class: 'ana', type: 'button', onclick: async () => {
+            const gunler = eksikler.filter((g) => st.atSecili.has(anahtar(g))).map((g) => ({ tarih: g.tarih, zaman: g.zaman }));
+            if (!gunler.length) { hata(new Error('En az bir gün işaretleyin.')); return; }
+            try { await Kopru.cagir('atamaGunAtanamadi', { talepId, gunler, neden: neden.value }); toast('Atanamadı olarak bildirildi.'); geri(true); } catch (e) { hata(e); }
+          } }, 'Bildir'),
+          h('button', { type: 'button', onclick: () => { st.atanamadiAcik = false; ciz(); } }, 'Vazgeç')));
+    })() : null;
     const cakKutu = st.cakisma ? h('section', { class: 'mesaj uyari', style: 'border:2px solid var(--uyari)' },
       h('h2', { style: 'margin:0 0 8px;font-size:calc(16px * var(--yk,1))' }, 'Çakışma kararı'),
       h('div', null, 'Aşağıdaki kişiler seçilen gün/dilimde başka görevde. Sistem kendi başına karar vermez:'),
@@ -103,10 +121,10 @@ async function atamaPaneli(talepId, retAcik, geri) {
       h('div', { class: 'alt', style: 'margin-top:8px;color:inherit' }, 'Çıkarılan görevin sorumlusuna bildirim gider ve işlem denetim kaydına yazılır. İzin ve rapor çakışmasında bu seçenek yoktur (atama reddedilir).')) : null;
     kap.replaceChildren(
       h('div', { class: 'satir', style: 'align-items:center' }, h('h2', { style: 'margin:0;font-size:calc(18px * var(--yk,1))' }, t.kod + ' · atama'), h('span', { style: 'flex:1' }), rozet(talepDurumAd(t.durum), talepDurumTur(t.durum)),
-        t.durum === 'ONAY_BEKLIYOR' ? h('button', { type: 'button', onclick: () => { st.retAcik = true; ciz(); } }, 'Reddet…') : null, h('button', { type: 'button', onclick: () => geri(false) }, 'Listeye dön')),
+        t.durum === 'ONAY_BEKLIYOR' ? h('button', { type: 'button', onclick: () => { st.retAcik = true; st.atanamadiAcik = false; ciz(); } }, 'Reddet…') : null, t.durum === 'ONAY_BEKLIYOR' ? h('button', { type: 'button', id: 'atanamadiDugme', title: 'Personel bulunamayan gün/dilimleri talebi reddetmeden bildir', onclick: () => { st.atanamadiAcik = true; st.retAcik = false; ciz(); } }, 'Atanamadı…') : null, h('button', { type: 'button', onclick: () => geri(false) }, 'Listeye dön')),
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start' },
         h('div', { style: 'flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px' },
-          retKutu,
+          retKutu, atKutu,
           h('section', { class: 'kart' }, h('h2', null, '1. Gün ve zaman dilimi'), h('div', { class: 'alt', style: 'margin-bottom:6px' }, 'Satırları işaretleyin, sonra adayın yanındaki düğmeyle atayın. Kısmi atama serbesttir.'), h('div', { style: 'overflow-x:auto' }, gunTablo())),
           h('section', { class: 'kart' }, h('h2', null, '2. Adaylar'), adayListesi()),
           cakKutu),
