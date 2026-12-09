@@ -655,10 +655,15 @@ def s_posta_izle(t, idx):
     m = pg.locator('#posta-panel').inner_text()
     for x in ['Ayşe Yılmaz', 'Gönderildi', 'Gönderilemedi', 'Outlook onayı bekleniyor (25 sn)', 'Outlook yanıt vermedi']:
         if x not in m: h.append(f'Posta panelinde "{x}" yok')
-    pg.locator('#posta-panel button[aria-label="Bu postayı tekrar dene"]').first.click(); pg.wait_for_timeout(300)
+    def tekrar_onay():   # Dilim 68: tekrar gönderme de onay kutusundan geçer; bu senaryoda kuyruk hep 'bekliyor' kaldığı için kutu elle kapatılır
+        pg.wait_for_timeout(400)
+        if pg.locator('#onay-kutusu').count() != 1: h.append('epostaTekrar: onay kutusu açılmadı'); return
+        pg.locator('#onay-tamam').click(); pg.wait_for_timeout(600)
+        pg.evaluate("document.getElementById('onay-perde') && document.getElementById('onay-perde').remove(); S.onayAcik = false")
+    pg.locator('#posta-panel button[aria-label="Bu postayı tekrar dene"]').first.click(); tekrar_onay()
     c = cagrilar(pg, 'epostaTekrar')
     if len(c) != 1 or c[0]['args'].get('id') != 3: h.append(f'epostaTekrar beklenen gibi çağrılmadı: {c}')
-    pg.locator('#posta-hepsini-dene').click(); pg.wait_for_timeout(300)
+    pg.locator('#posta-hepsini-dene').click(); tekrar_onay()
     if len(cagrilar(pg, 'epostaTekrar')) != 2: h.append('Hatalıları tekrar dene çağrılmadı')
     pg.locator('#posta-gizle').click(); pg.wait_for_timeout(300)
     if 'Gönderilemedi' in pg.locator('#posta-rozet').inner_text(): h.append('Hata uyarısı gizlenmedi')

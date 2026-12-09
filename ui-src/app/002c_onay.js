@@ -22,6 +22,7 @@ const Onay = (() => {
     talepIptal: { b: 'Görevi iptal et', s: 'Görev iptal edilsin mi?', ad: 'İptal et', talep: (a) => a.id, satir: nedenSatir },
     talepErkenBitir: { b: 'Erken bitiş', s: 'Görev erken bitirilsin mi?', ad: 'Bitir', talep: (a) => a.id, satir: (a) => [['Yeni son gün', takvimTarihYaz(a.yeniSon)], ...nedenSatir(a)] },
     talepProjeDegistir: { b: 'Proje bağlamı', s: 'Proje bağlamı değiştirilsin mi?', ad: 'Değiştir', talep: (a) => a.talepId, satir: (a) => [['Yeni proje', [a.ana, a.alt || 'Genel', a.faaliyet].filter(Boolean).join(' › ')], ['Yeni yerleşke', a.konum], ...nedenSatir(a)] },
+    talepTasi: { b: 'Görev erteleme', s: 'Görev ertelensin mi?', ad: 'Ertele', talep: (a) => a.id, satir: (a) => [['Yeni ilk gün', takvimTarihYaz(a.yeniIlk)], ...nedenSatir(a)] },
     talepGeriCek: { b: 'Talebi geri çek', s: 'Talep geri çekilsin mi?', ad: 'Geri çek', talep: (a) => a.id },
     revizeIste: {
       b: (a) => (a.gunler && a.__tasi ? 'Görev erteleme' : 'Revize'), s: (a) => (a.__tasi ? (yon() ? 'Görev ertelensin mi?' : 'Erteleme revize talebi iletilsin mi?') : (yon() ? 'Revize uygulansın mı?' : 'Revize talebi iletilsin mi?')), ad: (a) => (yon() ? 'Uygula' : 'İlet'), talep: (a) => a.talepId,
@@ -33,6 +34,9 @@ const Onay = (() => {
     izinOnayla: { b: 'İzin onayı', s: 'İzin onaylansın mı?', ad: 'Onayla' }, izinReddet: { b: 'İzni reddet', s: 'İzin reddedilsin mi?', ad: 'Reddet', satir: nedenSatir },
     izinGeriCek: { b: 'İzni geri çek', s: 'İzin geri çekilsin mi?', ad: 'Geri çek' }, izinKisalt: { b: 'İzni kısalt', s: 'İzin kısaltılsın mı?', ad: 'Kısalt', satir: (a) => [['Yeni son gün', takvimTarihYaz(a.yeniSon)]] },
     raporKaydet: { b: 'Sağlık raporu', s: 'Rapor kaydedilsin mi?', ad: 'Kaydet', satir: (a) => [['Tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)], ...(a.aciklama ? [['Açıklama', kisa(a.aciklama)]] : [])] },
+    raporReddet: { b: 'Raporu reddet', s: 'Rapor reddedilsin mi?', ad: 'Reddet', satir: nedenSatir },
+    raporIptal: { b: 'Raporu iptal et', s: 'Rapor iptal edilsin mi?', ad: 'İptal et', satir: nedenSatir },
+    epostaTekrar: { b: 'Postaları tekrar gönder', s: (a) => (a.id ? 'Bu posta yeniden gönderilsin mi?' : 'Hatalı postaların hepsi yeniden gönderilsin mi?'), ad: 'Tekrar gönder' },
     raporOnayla: { b: 'Rapor onayı', s: 'Rapor onaylansın mı?', ad: 'Onayla', satir: (a) => [['Tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)]] },
     raporDuzelt: { b: 'Rapor düzeltme', s: 'Rapor tarihleri düzeltilsin mi?', ad: 'Düzelt', satir: (a) => [['Yeni tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)], ...nedenSatir(a)] },
   };

@@ -242,7 +242,7 @@ async function izinRaporSayfa() {
       h('div', { class: 'modal-footer' },
         iptalEdilir ? h('button', { type: 'button', class: 'btn btn-danger btn-sm', onclick: async () => {
           if (ipt.value.trim().length < 3) { toast(bek && yon ? 'Raporu reddetmek için gerekçe girmelisiniz.' : 'Raporu iptal etmek için gerekçe girmelisiniz.', 'kotu'); return; }
-          try { await Kopru.cagir(bek && yon ? 'raporReddet' : 'raporIptal', { id: r.id, neden: ipt.value.trim() }); kapat(); toast(bek && yon ? 'Rapor reddedildi.' : 'Rapor iptal edildi.'); await yukle(); } catch (e) { hata(e); } } }, bek && yon ? '✖ Raporu reddet' : bek ? '↩ Yüklemeyi geri çek' : '🚫 Geçersiz raporu iptal et') : h('span'),
+          try { await Kopru.cagir(bek && yon ? 'raporReddet' : 'raporIptal', { id: r.id, neden: ipt.value.trim(), __ozet: [['Personel', r.ad]] }); kapat(); toast(bek && yon ? 'Rapor reddedildi.' : 'Rapor iptal edildi.'); await yukle(); } catch (e) { hata(e); } } }, bek && yon ? '✖ Raporu reddet' : bek ? '↩ Yüklemeyi geri çek' : '🚫 Geçersiz raporu iptal et') : h('span'),
         h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
           !r.eskiKayit ? h('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => { try { const x = await Kopru.cagir('raporEvrakKaydet', { id: r.id }); if (!x.iptal) toast('Evrak kaydedildi.'); } catch (e) { hata(e); } } }, '💾 Evrakı kaydet') : null,
           h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => kapat() }, 'Kapat'),
