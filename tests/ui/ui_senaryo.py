@@ -418,6 +418,16 @@ def s_talep_sil(t, idx):
         if not any('hepsi' in str(x) for x in cagrilar(pg, 'talepSil')): h.append('Toplu silme hepsi=true ile çağrılmadı')
     return h + pg.hata
 
+def s_baglanti_tasma(t, idx):
+    """Dilim 70: bağlantı formunda uzun (UNC) varsayılan bağlantı yolu kartı taşırmaz; tüm kutular kartın içinde kalır."""
+    pg = sayfa(t, idx, YON); h = []
+    pg.evaluate("baglantiFormu()"); pg.wait_for_timeout(400)
+    pg.evaluate("(()=>{const m=document.querySelector('.tam .kutu .mesaj.bilgi'); m.hidden=false; m.textContent='Bu bilgisayarın varsayılan bağlantısı: toka03,50959 / SST_Ozluk (\\\\\\\\sstds\\\\gruplar\\\\KYD\\\\16_PGTS\\\\Ozluk_APP\\\\DEBUG\\\\Gorevlendirme.baglanti.json)'})()")
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("(()=>{const k=document.querySelector('.tam .kutu').getBoundingClientRect(); return [...document.querySelectorAll('.tam .kutu > *')].filter(e=>e.getBoundingClientRect().right > k.right + 0.5).length})()")
+    if r: h.append(f'{r} kutu bağlantı kartının dışına taştı')
+    return h + pg.hata
+
 def s_sol_menu(t, idx):
     """Dilim 57: Ayarlar › Görünüm'de menü düzeni 'Solda' → dikey menü, Yeni talep en üstte, bağlantı kutusu menü altında; daralt/genişlet; 'Üstte'ye dönüş."""
     pg = sayfa(t, idx, YON); h = []
@@ -733,7 +743,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_talep_sil, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_talep_sil, s_baglanti_tasma, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

@@ -3,6 +3,10 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 69 düzeltme – Bağlantı formu taşması (2026-12-09)
+- Hata (Murat, ekran görüntüsü): Bağlantıyı değiştir ekranında kutular kartın sağına taşıyor, kart parça parça görünüyor. Gerçek neden: "Bu bilgisayarın varsayılan bağlantısı" satırındaki uzun UNC yolu (`\\sstds\gruplar\…\Gorevlendirme.baglanti.json`) bölünemediği için grid sütunu kart genişliğinden (480 px) büyüyordu; tüm kutular birlikte taştı. Önceki "onay kutusu hizası" düzeltmesi asıl neden değildi.
+- Düzeltme (`head.txt`): `.tam .kutu` tek sütun `minmax(0,1fr)`, çocuklar `min-width:0;max-width:100%`, `overflow-wrap:anywhere`. Senaryo `baglanti_tasma` (UNC yolla taşma denetimi; düzeltme kaldırılınca kırılır).
+
 ### Dilim 70 – Kapalı görevi kalıcı sil (2026-12-09) — dal `dilim-68-onay-kutusu`
 - İstek (Murat): deneme aşamasında sahte verilerle açılan görevler analizi etkiliyor; Yönetici kapalı görevleri silebilsin.
 - `048_talep_sil.sql`: `gorev.sp_talep_sil(@id = NULL)` Yönetici-only, `WITH EXECUTE AS OWNER`. Yalnız REDDEDILDI / GERI_CEKILDI / IPTAL silinir (açık görev silinmez); NULL → tüm kapalılar. Talebe bağlı gün, öneri, atama, bildirim, e-posta kuyruğu, revize, devir ve atanamadı kayıtları da gider; `islem_log`'a her görev için `TALEP_SIL` yazılır (denetim izi kalır). Yalnız `gorev.*`; `dbo`'ya dokunulmaz.
