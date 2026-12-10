@@ -33,6 +33,7 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - [ ] Dilim 68: eylem düğmeleri (talep gönder, atama, revize, devir, erteleme, izin/rapor...) önce Özet Onay Kutusu açar; Onayla sonrası kutuda "Gönderiliyor" + Outlook uyarısı, bitince kapanır (docs/test-dilim-68.md)
 - [ ] Dilim 67: Görevi Yönet › Süre sekmesi › revize formunda "Görevi başka tarihe taşı — yeni ilk gün" (Sorumlu isteyebilir, Yönetici onaylar/uygular): görev ve atamalar kayar, revize bekleyenden kalkar; çakışan kişinin ataması çıkar (docs/test-dilim-67.md)
 - [ ] Dilim 69: Gelen talepte Reddet'in yanında **Atanamadı** (kartta ve atama panelinde); işaretli günler talepten düşer, talep reddedilmez.
+- [ ] Dilim 75: Görevi Yönet yeni arayüz: 5 sekme prototipteki gibi (KPI + çekmeceler + gün matrisi; kişi kartları + gün bazlı kadro; fark kartları + zaman tüneli); her sekmedeki işlemler eskisi gibi çalışır.
 - [ ] Dilim 74: Görevi Yönet › Süre & Gün Planı: günlerin yanında "Günü çıkar" ve "Gün ekle" var; Pzt-Sal-Cum gibi gün atlayan revize istenir/uygulanır.
 - [ ] Dilim 73: Kısmen atanmış görevde (2 kişi istendi, 1 atandı) Yönet… ekranında "Henüz atanmamış N kişi-gün" bandı ve "Personel ata…" görünür; tıklayınca atama paneli açılır, atama sonrası Görevi Yönet'e dönülür.
 - [ ] Dilim 72: Ayarlar › E-posta: olay satırında "Alıcıyı değiştir" ve "CC’yi değiştir" düğmeleri ilgili bölümü açar; ek alıcı eklenip kaydedilir; standart alıcı kapatılabilir (zorunlu olayda kapalı değil).

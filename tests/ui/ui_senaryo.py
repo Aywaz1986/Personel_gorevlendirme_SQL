@@ -335,13 +335,13 @@ def s_atanan_sirala_vazgec(t, idx):
     m = metin(pg)
     sira = [m.find(k) for k in ('TLP-2026-0100', 'TLP-2026-0042', 'TLP-2026-0007')]
     if min(sira) < 0 or sira != sorted(sira): h.append(f'Atanan görevler TLP numarasına göre azalan değil: {sira}')
-    for i in range(3):
+    for i in range(2):
         sekme(pg, 'Bekleyen Talepler')
         if pg.locator('.y-sekme-btn').count(): pg.locator('button', has_text='← Geri dön').first.click(); pg.wait_for_timeout(300)
         pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
         pg.locator('.y-sekme-btn', has_text='Devir').first.click(); pg.wait_for_timeout(300)
         vz = pg.locator('button', has_text='Vazgeç')
-        if vz.count() < 3: h.append(f'Devir sekmesinde {vz.count()} Vazgeç düğmesi (beklenen 3)'); break
+        if vz.count() < 2: h.append(f'Devir sekmesinde {vz.count()} Vazgeç düğmesi (beklenen 2)'); break
         pg.locator('textarea, input.metin').first.fill('deneme'); vz.nth(i).click(); pg.wait_for_timeout(400)
         if pg.locator('.y-sekme-btn').count(): h.append(f'Vazgeç #{i + 1} Görevi Yönet ekranını kapatmadı')
     return h + pg.hata
@@ -362,9 +362,10 @@ def s_revize_korunur(t, idx):
     sekme(pg, 'Bekleyen Talepler')
     pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
     pg.locator('.y-sekme-btn', has_text='Görev Bilgileri').first.click(); pg.wait_for_timeout(300)
-    if 'Proje sorumlusu devri' not in metin(pg): h.append('Revize formunda Proje sorumlusu devri alanı yok')
     pg.locator('textarea').first.fill('Yeni görev metni 54'); pg.wait_for_timeout(100)
-    pg.locator('button', has_text='Revizeyi uygula').first.click(); onay_tamam(pg, h, 'revizeIste', 'Revize uygulansın mı?')
+    pg.locator('#yn-bilgi-kaydet').click(); onay_tamam(pg, h, 'revizeIste', 'Revize uygulansın mı?')
+    pg.locator('.y-sekme-btn', has_text='Devir').first.click(); pg.wait_for_timeout(300)
+    if 'Proje sorumlusu devri' not in metin(pg): h.append('Devir & İptal sekmesinde Proje sorumlusu devri yok')
     c = cagrilar(pg, 'revizeIste')
     if len(c) != 1 or 'Yeni görev metni 54' not in str(c[0]): h.append(f'revizeIste yazılan metinle çağrılmadı: {c}')
     return h + pg.hata
@@ -411,12 +412,33 @@ def s_revize_gun_atla(t, idx):
         b = pg.locator(f'button[aria-label*="{ad}"][aria-label*="gününü çıkar"]')
         if not b.count(): h.append(f'{ad} için "Günü çıkar" düğmesi yok'); return h + pg.hata
         b.first.click(); pg.wait_for_timeout(200)
-    pg.locator('input[aria-label="Eklenecek gün"]').fill('18122026'); pg.locator('#revizeGunEkle').click(); pg.wait_for_timeout(300)
-    pg.locator('button', has_text='Revizeyi uygula').first.click(); pg.wait_for_timeout(500)
+    pg.locator('#yn-cek-GUN_EKLE').click(); pg.wait_for_timeout(200)
+    pg.locator('#yn-ara-gun').fill('18.12.2026'); pg.locator('#revizeGunEkle').click(); pg.wait_for_timeout(300)
+    pg.locator('#yn-sure-kaydet').click(); pg.wait_for_timeout(500)
     onay_tamam(pg, h, 'revizeIste', None)
     c = cagrilar(pg, 'revizeIste')
     g = [x['tarih'] for x in c[0]['args'].get('gunler', [])] if c else None
     if g != ['2026-12-14', '2026-12-15', '2026-12-18']: h.append(f'revizeIste gün listesi beklenen gibi değil: {g}')
+    return h + pg.hata
+
+def s_yonet_personel_kartlari(t, idx):
+    """Dilim 75: Personel sekmesinde kişi kartı ve gün bazlı tablo; kişiyi tümden çıkarma atamaCikar'ı tarih göndermeden çağırır; gün satırından İkame ikame formunu o günle açar."""
+    pg = sayfa(t, idx, YON); h = []
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    pg.evaluate("""() => { const g = window.__V.talepGetir; g.durum = 'KISMEN_ATANDI';
+      g.gunler = g.gunler.map((x) => Object.assign({}, x, { kisi: 2, atananlar: [{ sicil: '1001', ad: 'Örnek Personel 1' }] })); return 1; }""")
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    pg.locator('.y-sekme-btn', has_text='Personel').first.click(); pg.wait_for_timeout(300)
+    if pg.locator('.yn-kisi').count() != 1: h.append('Kişi bazlı özet kartı yok'); return h + pg.hata
+    if pg.locator('#yn-kalan-atanamadi').count() != 1: h.append('"Kalan eksikleri atanamadı bildir" düğmesi yok')
+    pg.locator('button[aria-label*="ikame"]').nth(1).click(); pg.wait_for_timeout(300)
+    if 'İkame:' not in metin(pg): h.append('Gün satırındaki İkame… formu açmadı')
+    pg.locator('button', has_text='Vazgeç').first.click(); pg.wait_for_timeout(200)
+    pg.locator('.yn-kisi button', has_text='Görevden çıkar').first.click(); pg.wait_for_timeout(300)
+    pg.locator('input[placeholder*="Çıkarma nedeni"]').first.fill('Deneme'); pg.locator('section:has(input[placeholder*="Çıkarma nedeni"]) button.ana').first.click(); onay_tamam(pg, h, 'atamaCikar', None)
+    c = cagrilar(pg, 'atamaCikar')
+    if len(c) != 1 or 'tarih' in c[0]['args']: h.append(f'atamaCikar tüm günler için (tarihsiz) çağrılmadı: {c}')
     return h + pg.hata
 
 def s_atanamadi_yeni(t, idx):
@@ -588,11 +610,12 @@ def s_gorev_tasi(t, idx):
     pg = sayfa(t, idx, YON); h = []
     pg.evaluate("""(()=>{ const o=Kopru.cagir.bind(Kopru); Kopru.cagir=async (k,a)=>{ const r=await o(k,a); if(k==='talepGetir'){ r.gunler=[{tarih:'2026-12-08',zaman:'TAM',kisi:1,atananlar:[{sicil:'1002',ad:'Seda'}]}]; r.durum='TAMAMEN_ATANDI'; } return r; }; })()""")
     pg.evaluate("(async()=>{ const p=await talepYonetPaneli(1,()=>{},'SURE'); p.classList.add('yonetim-panel-test'); document.body.prepend(p); })()"); pg.wait_for_timeout(700)
-    k = pg.locator('input[aria-label="Yeni ilk gün (taşı)"]')
-    if k.count() != 1: return h + ['Taşı alanı (revize formu, Süre sekmesi) görünmüyor'] + pg.hata
-    k.fill('10122026'); k.press('Enter'); k.evaluate("e=>e.dispatchEvent(new Event('change'))"); pg.wait_for_timeout(300)
-    if 'taşınacak' not in pg.locator('.yonetim-panel-test').inner_text(): h.append('Taşıma özeti görünmüyor')
-    pg.locator('.yonetim-panel-test button', has_text='Revizeyi uygula').first.click(); onay_tamam(pg, h, 'revizeIste', 'Görev ertelensin mi?')
+    pg.locator('#yn-cek-TASI').click(); pg.wait_for_timeout(200)
+    k = pg.locator('#yn-tasi-bas')
+    if k.count() != 1: return h + ['Taşı çekmecesi (Süre sekmesi) görünmüyor'] + pg.hata
+    k.fill('10.12.2026'); pg.locator('#yn-tasi').click(); pg.wait_for_timeout(300)
+    if '10.12.2026' not in pg.locator('.yonetim-panel-test').inner_text(): h.append('Taşınan gün plana yansımadı')
+    pg.locator('#yn-sure-kaydet').click(); onay_tamam(pg, h, 'revizeIste', 'Görev ertelensin mi?')
     c = cagrilar(pg, 'revizeIste')
     g = c[0]['args'].get('gunler', []) if c else []
     if len(c) != 1 or len(g) != 1 or g[0].get('tarih') != '2026-12-10': h.append('revizeIste kaydırılmış günle çağrılmadı: %s' % c)
@@ -820,7 +843,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
