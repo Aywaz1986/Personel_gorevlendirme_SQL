@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 71 devam – Uygulama kısayolu postada tıklanmıyor (2026-12-10)
+- Hata (Murat, ekran görüntüsü): postadaki "🔗 Görevlendirmeyi Görüntüle" düz yazı (tıklanmıyor, altı çizili/mavi değil). Bağlantı yalnız adres tanınırsa oluşur; tanınmayan/boş adreste sessizce yalnız işlem adı yazılıyordu.
+- Düzeltme: `PostaBicim.Temizle/Href` yapıştırma biçimlerini tolere eder: Explorer "Yol olarak kopyala" tırnakları (" ' < >), `file:\\sunucu\…`, `//sunucu/…`; kayıtta da arındırılır (`EpostaService.KisayolKaydetAsync`). Ayarlar › E-posta › Uygulama kısayolu altında **önizleme**: geçerliyse "✔ Postada tıklanır bağlantı olarak gider: file:///…", tanınmıyor/boşsa "⚠ postada TIKLANIR BAĞLANTI ÇIKMAZ". `epostaKisayol(Kaydet)` artık `baglanti` döndürür. Senaryo `eposta_kisayol_onizleme`, PostaBicimTests.
+- Not: postayı o bilgisayarın exe'si üretir; bağlantı için gönderen bilgisayarda güncel sürüm çalışmalıdır. Outlook, `.exe`'ye giden `file:///` bağlantılarında güvenlik uyarısı gösterebilir ya da engelleyebilir (kurum ilkesi); bu durumda `.lnk` kısayolu ya da klasör/`https://` adresi kullanın.
+
 ### Dilim 71 – Atama ufkuna kesintisiz görev istisnası (2026-12-10) — dal `dilim-68-onay-kutusu`
 - İstek (Murat): 14 günlük ileri tarihli atama sınırı korunur; ancak başlangıcı pencerede olan ve ara vermeden devam eden görev bölünmesin (örn. 15–27 Aralık görevi 9 Aralık'ta atanırken 24–27 de atanabilsin). Boşluklu (parçalı) görevde pencere sonrası parçalar engellenmeye devam eder.
 - `049_ufuk_istisna.sql`: `gorev.sp_atama_onayla` (017 gövdesi + istisna). Pencere sonu = bugün + `ATAMA_UFKU_GUN` (14). Sınırı aşan gün varsa talebin günleri denetlenir: günler takvimde bitişik değilse reddedilir ("görev kesintisiz değil"); kesintisiz ama ilk günü sınırın ötesindeyse reddedilir ("görevin başlangıcı sınırın dışında"); kesintisiz ve ilk günü pencere içindeyse sınırsız izin verilir. Ayar değeri (14) değişmedi.

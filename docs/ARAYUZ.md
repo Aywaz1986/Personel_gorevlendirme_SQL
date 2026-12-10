@@ -34,8 +34,8 @@ Arayüz ham SQL göndermez; `window.chrome.webview.postMessage({id, cmd, args})`
 | `epostaOlaySifirla` | `olay` | `{tamam}` | ✔ | yalnız yönetici; taslağı varsayılana döndürür |
 | `epostaOlayAc` | `olay?, acik` | `{tamam}` | ✔ | yalnız yönetici; `olay` yoksa tümü; zorunlu olay (5) kapatılamaz |
 | `epostaCcKaydet` | `olay, liste:[{tip, sicilNo?}]` | `{tamam}` | ✔ | yalnız yönetici; tip YONETICILER/TALEP_SORUMLUSU/TALEP_ACAN/KISI; listeyi bütünüyle değiştirir; günlük `EPOSTA_CC` |
-| `epostaKisayol` | – | `{deger}` | ✔ | yalnız yönetici; `sistem_ayarlari.UYGULAMA_KISAYOL` (Dilim 59) |
-| `epostaKisayolKaydet` | `deger` | `{tamam}` | ✔ | yalnız yönetici; tüm postalardaki işlem adı bağlantısının adresi |
+| `epostaKisayol` | – | `{deger, baglanti}` | ✔ | yalnız yönetici; `sistem_ayarlari.UYGULAMA_KISAYOL` (Dilim 59); `baglanti` = postada çıkacak tıklanır adres, null ise bağlantı çıkmaz (Dilim 71) |
+| `epostaKisayolKaydet` | `deger` | `{tamam, deger, baglanti}` | ✔ | yalnız yönetici; tüm postalardaki işlem adı bağlantısının adresi; tırnak/boşluk temizlenir (Dilim 71) |
 | `epostaGenelKaydet` | `acik` | `{tamam}` | ✔ | yalnız yönetici; `sistem_ayarlari.EPOSTA_BILDIRIM` |
 | `epostaDurum` | – | `{seviye: aktif/uyari/hata, metin, uygulamaYonetici, outlookCalisiyor, outlookYonetici}` | ✔ | Dilim 52: posta göndermeden uygulama ve Outlook yetkisini denetler; bağlantı penceresindeki "Posta" satırı ve kutu rengi (30 sn'de bir) |
 | `epostaBenim` | – | `[{id, durum, deneme, hata, alici, adres, cc, olay, konu, olusturma, gonderim, bekleSn}]` | ✔ | Dilim 51: kişinin KENDİ gönderdiği postalar (son 48 sa, atlananlar hariç); `bekleSn` yalnız "Gönderiliyor"da |

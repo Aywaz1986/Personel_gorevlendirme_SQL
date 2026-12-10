@@ -3,6 +3,9 @@ namespace Gorevlendirme;
 /// <summary>Otomatik e-posta komutları (Dilim 48). Ayar/liste yalnız Merkez Yönetici (sunucu denetler); gönderim herkesin kendi işlemleri içindir.</summary>
 public static class EpostaCommands
 {
+    /// <summary>Kısayolun postada nasıl bir bağlantıya dönüşeceğini gösterir (Dilim 71): baglanti null ise postada tıklanır bağlantı ÇIKMAZ.</summary>
+    private static object KisayolOnizle(string? deger, bool tamam = false) => new { deger = deger ?? "", baglanti = PostaBicim.Href(deger), tamam };
+
     public static void Register(CommandRegistry r)
     {
         r.Register("epostaOzet", async (st, a) => await EpostaService.OzetAsync(st.RequireSql, OutlookGonderici.YoneticiMi()), kapiGerekli: true);
@@ -12,11 +15,11 @@ public static class EpostaCommands
             await EpostaService.GenelKaydetAsync(st.RequireSql, Args.B(a, "acik"));
             return (object?)new { tamam = true };
         }, kapiGerekli: true);
-        r.Register("epostaKisayol", async (st, a) => (object?)new { deger = await EpostaService.KisayolOkuAsync(st.RequireSql) }, kapiGerekli: true);
+        r.Register("epostaKisayol", async (st, a) => (object?)KisayolOnizle(await EpostaService.KisayolOkuAsync(st.RequireSql)), kapiGerekli: true);
         r.Register("epostaKisayolKaydet", async (st, a) =>
         {
             await EpostaService.KisayolKaydetAsync(st.RequireSql, Args.S(a, "deger"));
-            return (object?)new { tamam = true };
+            return (object?)KisayolOnizle(await EpostaService.KisayolOkuAsync(st.RequireSql), true);
         }, kapiGerekli: true);
         r.Register("epostaOlayListe", async (st, a) => await EpostaService.OlayListeAsync(st.RequireSql), kapiGerekli: true);
         r.Register("epostaOlayKaydet", async (st, a) =>

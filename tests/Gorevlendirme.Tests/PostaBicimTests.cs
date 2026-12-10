@@ -40,4 +40,17 @@ public class PostaBicimTests
         Assert.DoesNotContain("<a ", PostaBicim.Html("[A](-)"));
         Assert.True(PostaBicim.BaglantiVarMi("[A](\\\\sunucu\\p\\x.exe)"));
     }
+
+    [Theory]
+    [InlineData("\"\\\\sunucu\\grup\\Özlük APP\\Gorevlendirme.exe\"", "file:///\\\\sunucu\\grup\\Özlük%20APP\\Gorevlendirme.exe")]   // Explorer "Yol olarak kopyala" tırnakları
+    [InlineData("  'C:\\Uygulama\\Gorevlendirme.exe'  ", "file:///C:\\Uygulama\\Gorevlendirme.exe")]
+    [InlineData("file:\\\\sunucu\\grup\\g.exe", "file:///\\\\sunucu\\grup\\g.exe")]
+    [InlineData("//sunucu/grup/g.exe", "file:///\\\\sunucu\\grup\\g.exe")]
+    public void Href_yapistirma_bicimlerini_tolere_eder(string girdi, string beklenen) => Assert.Equal(beklenen, PostaBicim.Href(girdi));
+
+    [Theory]
+    [InlineData("Gorevlendirme")]
+    [InlineData("\"\"")]
+    [InlineData("javascript:alert(1)")]
+    public void Href_taninmayan_adres_null(string girdi) => Assert.Null(PostaBicim.Href(girdi));
 }
