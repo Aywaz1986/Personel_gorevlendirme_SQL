@@ -22,8 +22,8 @@ VERI = {
     {"olay": 3, "baslik": "Talep reddedildi", "alici": "Talep sahibi", "konu": "[Görevlendirme] [{talep_no}] Talep reddedildi", "govde": "Sayın {alici_adi},\n\nTalep reddedildi.\n\n• Talep No: {talep_no}\n• Proje: {proje}\n\n{mesaj}", "konuVarsayilan": "[Görevlendirme] [{talep_no}] Talep reddedildi", "govdeVarsayilan": "Sayın {alici_adi},\n\nTalep reddedildi.\n\n• Talep No: {talep_no}\n• Proje: {proje}\n\n{mesaj}", "acik": True, "zorunlu": False, "degistirilmis": False, "turler": "ATANDI, ATAMA_KISI", "cc": []},
     {"olay": 5, "baslik": "Çakışmada görevden çıkarma", "alici": "Çıkarılan personel ve çakışan görevin sorumlusu", "konu": "[Görevlendirme] [{talep_no}] Çakışmada görevden çıkarma", "govde": "Sayın {alici_adi},\n\nÇakışmada görevden çıkarma.\n\n• Talep No: {talep_no}\n• Proje: {proje}\n\n{mesaj}", "konuVarsayilan": "[Görevlendirme] [{talep_no}] Çakışmada görevden çıkarma", "govdeVarsayilan": "Sayın {alici_adi},\n\nÇakışmada görevden çıkarma.\n\n• Talep No: {talep_no}\n• Proje: {proje}\n\n{mesaj}", "acik": True, "zorunlu": True, "degistirilmis": False, "turler": "ATANDI, ATAMA_KISI", "cc": [{"tip": "YONETICILER", "sicilNo": None, "ad": None, "eposta": None}]},
   ],
-  "epostaOlayKaydet": {"tamam": True}, "epostaOlaySifirla": {"tamam": True}, "epostaOlayAc": {"tamam": True}, "epostaCcKaydet": {"tamam": True},
-  "epostaGenelKaydet": {"tamam": True}, "epostaKisayol": {"deger": "https://ornek/uygulama"}, "epostaKisayolKaydet": {"tamam": True}, "epostaUstlen": {"adet": 2},
+  "epostaOlayKaydet": {"tamam": True}, "epostaOlaySifirla": {"tamam": True}, "epostaOlayAc": {"tamam": True}, "epostaCcKaydet": {"tamam": True}, "epostaAliciKaydet": {"tamam": True},
+  "epostaGenelKaydet": {"tamam": True}, "epostaKisayol": {"deger": "https://ornek/uygulama", "baglanti": "https://ornek/uygulama"}, "epostaKisayolKaydet": {"tamam": True, "deger": "https://ornek/uygulama", "baglanti": "https://ornek/uygulama"}, "epostaUstlen": {"adet": 2},
   "epostaDurum": {"seviye": "aktif", "metin": "Posta gönderimi aktif.", "uygulamaYonetici": False, "outlookCalisiyor": True, "outlookYonetici": False},
   "epostaBenim": [], "epostaTekrar": {"tamam": True}, "epostaOutlookOneGetir": {"bulundu": True},
   "epostaTani": {"uygulamaYonetici": False, "outlookCalisiyor": True, "outlookYonetici": False, "hesap": "ornek.yonetici@ornek.kurum", "gonderildi": True, "sureMs": 1840, "hata": None, "zamanasimi": False, "yorum": "Gönderim çalışıyor: sınama postası ornek.yonetici@ornek.kurum adresine gönderildi (1840 ms). Gelen kutunuzda görmelisiniz."},
@@ -175,6 +175,6 @@ def mock(benv):
     v = dict(VERI); v["ben"] = benv
     return """
 window.__V=%s; window.__L=[];
-window.chrome={webview:{addEventListener(t,f){window.__f=f},postMessage(m){setTimeout(()=>{const v=window.__V[m.cmd];if(v&&v.__hata){window.__f({data:{id:m.id,ok:false,code:'baglanti',error:v.__hata}});return}window.__f({data:{id:m.id,ok:true,data:(v!==undefined?v:{tamam:true})}})},0)}}};
+window.chrome={webview:{addEventListener(t,f){window.__f=f},postMessage(m){setTimeout(()=>{const v=window.__V[m.cmd];if(v&&v.__hata){window.__f({data:{id:m.id,ok:false,code:v.__kod||'baglanti',error:v.__hata}});return}window.__f({data:{id:m.id,ok:true,data:(v!==undefined?v:{tamam:true})}})},0)}}};
 """ % json.dumps(v)
 

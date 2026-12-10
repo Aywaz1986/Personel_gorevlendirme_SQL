@@ -249,6 +249,12 @@ Bkz. CHANGELOG Dilim 51: kişinin kendi postalarını izlediği rozet + pencere,
 ## Dilim 50 – Yetki düşürme (Murat 3.12.2026)
 Bkz. CHANGELOG Dilim 50. Yönetici olarak açılan exe kendini normal yetkiyle yeniden başlatır (Outlook yetki uyumu).
 
+## Dilim 73 – Görevi Yönet'ten personel atama (Murat 10.12.2026)
+Bkz. CHANGELOG Dilim 73. Yalnız arayüz.
+
+## Dilim 72 – E-posta alıcı/CC düzenleme (Murat 10.12.2026)
+Bkz. CHANGELOG Dilim 72. SQL 050 sunucuda sınanmadı.
+
 ## Dilim 49 – E-posta taslakları ve CC (Murat 3.12.2026)
 Bkz. CHANGELOG Dilim 49. Kararlar: taslaklar yer tutucuyla sunucuda doldurulur; CC olay bazında (rol ve kişi); #5 zorunlu (kapatılamaz); yoğun gün özet postası yok. SQL 034 gerçek sunucuda sınanmadı.
 

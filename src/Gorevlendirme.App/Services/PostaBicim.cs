@@ -41,12 +41,27 @@ public static class PostaBicim
     /// </summary>
     public static string? Href(string? adres)
     {
-        var a = (adres ?? "").Trim();
+        var a = Temizle(adres);
         if (a.Length == 0 || a == "-") return null;
         if (a.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || a.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return a.Replace(" ", "%20");
         if (a.StartsWith("file://", StringComparison.OrdinalIgnoreCase)) return a.Replace(" ", "%20");
+        if (a.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+        {   // file:\\ ve file:\ (ters eğik çizgili) yazımları: yol kısmını al, ağ/sürücü yolu olarak yeniden kur
+            var yol = Regex.Replace(a.Substring(5), @"^[\\/]+", "");
+            if (Regex.IsMatch(yol, @"^[A-Za-z]:[\\/]")) return "file:///" + yol.Replace(" ", "%20");
+            return yol.Length == 0 ? null : "file:///\\\\" + yol.Replace("/", "\\").Replace(" ", "%20");
+        }
         if (a.StartsWith(@"\\", StringComparison.Ordinal) || Regex.IsMatch(a, @"^[A-Za-z]:[\\/]")) return "file:///" + a.Replace(" ", "%20");
+        if (a.StartsWith("//", StringComparison.Ordinal)) return "file:///\\\\" + a.TrimStart('/').Replace("/", "\\").Replace(" ", "%20");
         return null;
+    }
+
+    /// <summary>Kullanıcının yapıştırdığı adresi arındırır: Windows "Yol olarak kopyala" tırnakları (" ' &lt; &gt;), baştaki/sondaki boşluklar.</summary>
+    public static string Temizle(string? adres)
+    {
+        var a = (adres ?? "").Trim();
+        while (a.Length >= 2 && ((a[0] == '"' && a[^1] == '"') || (a[0] == '\'' && a[^1] == '\'') || (a[0] == '<' && a[^1] == '>'))) a = a.Substring(1, a.Length - 2).Trim();
+        return a.Trim('"', '\'');
     }
 
     private static string Metin(string s) => WebUtility.HtmlEncode(s).Replace("\r\n", "\n").Replace("\n", "<br>");

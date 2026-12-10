@@ -385,6 +385,19 @@ def s_revize_karar(t, idx):
     if len(c) != 1 or 'Gerekçe yok' not in str(c[0]): h.append(f'revizeReddet nedenle çağrılmadı: {c}')
     return h + pg.hata
 
+def s_yonet_personel_ata(t, idx):
+    """Dilim 73: kısmen atanmış görevde (2 kişi istendi, 1 atandı) Görevi Yönet'te "Personel ata…" bandı ve satır düğmesi atama panelini açar."""
+    pg = sayfa(t, idx, YON); h = []
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    pg.evaluate("""() => { const g = window.__V.talepGetir; g.durum = 'KISMEN_ATANDI';
+      g.gunler = g.gunler.map((x) => Object.assign({}, x, { kisi: 2, atananlar: [{ sicil: '1001', ad: 'Örnek Personel 1' }] })); return 1; }""")
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    if pg.locator('#revizeEksikBandi').count() != 1: h.append('Eksik kontenjanlı görevde "Personel ata" bandı yok'); return h + pg.hata
+    pg.locator('#revizePersonelAta').click(); pg.wait_for_timeout(800)
+    if 'atama' not in metin(pg) or pg.locator('#revizeEksikBandi').count(): h.append('Atama paneli açılmadı')
+    return h + pg.hata
+
 def s_atanamadi_yeni(t, idx):
     """Dilim 69: gelen (onay bekleyen) talepte Reddet'in yanında Atanamadı; günler işaretlenir, neden yazılır, onay kutusundan sonra atamaGunAtanamadi çağrılır."""
     pg = sayfa(t, idx, YON); h = []
@@ -427,6 +440,44 @@ def s_baglanti_tasma(t, idx):
     r = pg.evaluate("(()=>{const k=document.querySelector('.tam .kutu').getBoundingClientRect(); return [...document.querySelectorAll('.tam .kutu > *')].filter(e=>e.getBoundingClientRect().right > k.right + 0.5).length})()")
     if r: h.append(f'{r} kutu bağlantı kartının dışına taştı')
     return h + pg.hata
+
+def s_onay_hata_iletilir(t, idx):
+    """Dilim 70: onay kutusundan sonra komut hata verirse (ör. çakışma) hata çağırana iletilir, kutu kapanır; null dönüp "Cannot read properties of null" olmaz."""
+    pg = sayfa(t, idx, YON, {'atamaOnayla': {'__hata': 'Çakışma var.', '__kod': 'cakisma'}}); h = []
+    pg.evaluate("window.__sonuc = null; void Kopru.cagir('atamaOnayla', { talepId: 1, atamalar: [], karar: null, __ozet: [['Personel', 'Deneme']] }).then((r) => { window.__sonuc = { ok: r }; }, (e) => { window.__sonuc = { hata: e.message, kod: e.kod }; }); 0")
+    pg.wait_for_timeout(500)
+    if pg.locator('#onay-kutusu').count() != 1: h.append('Özet Onay Kutusu açılmadı'); return h + pg.hata
+    pg.locator('#onay-tamam').click(); pg.wait_for_timeout(1200)
+    sn = pg.evaluate("window.__sonuc")
+    if not sn or 'hata' not in sn: h.append(f'Komut hatası çağırana iletilmedi (sonuç: {sn})')
+    elif sn.get('kod') != 'cakisma': h.append(f'Hata kodu korunmadı: {sn}')
+    if pg.locator('#onay-kutusu').count(): h.append('Hata sonrası onay kutusu kapanmadı')
+    if pg.evaluate("S.onayAcik"): h.append('S.onayAcik temizlenmedi')
+    return h
+
+def s_yenile_tam(t, idx):
+    """Dilim 70: ⟳ Yenile Bekleyen Talepler sayfasını baştan kurar (liste dışı görünümlerde de çalışır) ve seçili sekmeyi korur."""
+    pg = sayfa(t, idx, YON); h = []
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Kapalı').first.click(); pg.wait_for_timeout(300)
+    n0 = len(cagrilar(pg, 'talepListe'))
+    pg.locator('button.yen', has_text='Yenile').click(); pg.wait_for_timeout(1200)
+    if len(cagrilar(pg, 'talepListe')) <= n0: h.append('Yenile talep listesini yeniden okumadı')
+    if len(cagrilar(pg, 'bildirimListe')) < 2: h.append('Yenile bildirimleri yeniden okumadı')
+    if 'secili' not in (pg.locator('button', has_text='Kapalı').first.get_attribute('class') or ''): h.append('Yenile sonrası Kapalı sekmesi korunmadı')
+    return h + pg.hata
+
+def s_eposta_kisayol_onizleme(t, idx):
+    """Dilim 71: Ayarlar > E-posta: kısayol önizlemesi; geçerli adreste ✔ + bağlantı, tanınmayan/boş adreste ⚠ uyarı (postada bağlantı çıkmaz)."""
+    h = []
+    for kosul, beklenen in ((None, '✔'), ({'deger': 'Gorevlendirme', 'baglanti': None}, '⚠'), ({'deger': '', 'baglanti': None}, 'ayar boş')):
+        pg = sayfa(t, idx, YON, {'epostaKisayol': kosul} if kosul else None)
+        pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
+        pg.locator('button', has_text='E-posta').first.click(); pg.wait_for_timeout(600)
+        m = pg.locator('#eposta-kisayol-onizleme').inner_text() if pg.locator('#eposta-kisayol-onizleme').count() else ''
+        if beklenen not in m: h.append(f'Önizleme beklenen "{beklenen}" içermiyor: {m!r}')
+        h += pg.hata
+    return h
 
 def s_sol_menu(t, idx):
     """Dilim 57: Ayarlar › Görünüm'de menü düzeni 'Solda' → dikey menü, Yeni talep en üstte, bağlantı kutusu menü altında; daralt/genişlet; 'Üstte'ye dönüş."""
@@ -676,6 +727,11 @@ def s_eposta(t, idx):
     pg.locator('input[aria-label="CC: Talebi açan"]').check(); pg.locator('#eposta-cc-kaydet').click(); pg.wait_for_timeout(300)
     c = cagrilar(pg, 'epostaCcKaydet')
     if len(c) != 1 or {'tip': 'TALEP_ACAN'} not in c[0]['args'].get('liste', []): h.append(f'epostaCcKaydet beklenen gibi çağrılmadı: {c}')
+    pg.locator('#eposta-alici-degistir-3').click(); pg.wait_for_timeout(300)
+    if not pg.locator('#eposta-alici-bolum').count(): h.append('Alıcılar (Kime) bölümü yok')
+    pg.locator('input[aria-label="Alıcı: Talebi açan"]').check(); pg.locator('#eposta-alici-standart').uncheck(); pg.locator('#eposta-alici-kaydet').click(); pg.wait_for_timeout(300)
+    c = cagrilar(pg, 'epostaAliciKaydet')
+    if len(c) != 1 or c[0]['args'].get('olay') != 3 or {'tip': 'TALEP_ACAN'} not in c[0]['args'].get('liste', []) or c[0]['args'].get('standart') is not False: h.append(f'epostaAliciKaydet beklenen gibi çağrılmadı: {c}')
     pg.locator('#eposta-tumunu-ac').click(); pg.wait_for_timeout(300)
     c = cagrilar(pg, 'epostaOlayAc')
     if len(c) != 2 or 'olay' in c[1]['args'] or c[1]['args'].get('acik') is not True: h.append(f'Tümünü aç çağrılmadı: {c}')
@@ -743,7 +799,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_talep_sil, s_baglanti_tasma, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

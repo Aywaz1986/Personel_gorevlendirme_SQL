@@ -190,7 +190,7 @@ async function talepSayfa() {
     const sayi = (fn) => durum.liste.filter(fn).length;
     const chip = (kod, ad, n) => h('button', { class: durum.filtre === kod ? 'secili ana' : '', onclick: async () => {
       try {
-        durum.filtre = kod;
+        durum.filtre = kod; S.talepFiltre = kod;
         if (kod === 'REVIZE') durum.revizeKap = await revizeIkameSayfa(); else if (kod === 'IZIN') durum.izinKap = await izinRaporSayfa(); else S.yenile = talepYenile;
         ciz();
       } catch (e) { hata(e); }
@@ -472,7 +472,11 @@ async function talepSayfa() {
 
   function ciz() { kap.replaceChildren(durum.gorunum === 'form' ? form() : durum.gorunum === 'atama' ? durum.atama : liste()); }
 
+  const geriFiltre = S.filtreGeri; S.filtreGeri = null; S.talepFiltre = null;
   await yukle();
+  if (geriFiltre && geriFiltre !== durum.filtre && S.talepSekme !== 'IZIN') {   // elle Yenile: önceki sekmeyi geri kur
+    try { durum.filtre = geriFiltre; S.talepFiltre = geriFiltre; if (geriFiltre === 'REVIZE') durum.revizeKap = await revizeIkameSayfa(); else if (geriFiltre === 'IZIN' && yonetici) durum.izinKap = await izinRaporSayfa(); } catch (e) { hata(e); }
+  }
   if (!kap.childNodes.length) ciz();
   if (S.acilis === 'yeniTalep') { S.acilis = null; await formAc(null, false); }
   if (yonetici && S.talepSekme === 'IZIN') { S.talepSekme = null; try { durum.filtre = 'IZIN'; durum.izinKap = await izinRaporSayfa(); ciz(); } catch (e) { hata(e); } }

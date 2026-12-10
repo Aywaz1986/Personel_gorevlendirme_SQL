@@ -74,7 +74,7 @@ const Onay = (() => {
         if (kilit) return; kilit = true; onay.disabled = true; vazgec.disabled = true;
         goster('⏳ İşlem yapılıyor…');
         let sonuc;
-        try { sonuc = await ham(cmd, sade(a)); } catch (e) { kapat(null); bitir({ hata: e }); return; }
+        try { sonuc = await ham(cmd, sade(a)); } catch (e) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; bitir({ hata: e }); return; }   // hata çağırana iletilir (null döndürülürse arayüz gerçek hatayı göremez)
         goster('✉ E-posta gönderiliyor…'); uyari.hidden = false;
         let sorun = '';
         try {

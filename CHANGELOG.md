@@ -3,6 +3,33 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 73 – Görevi Yönet'ten boş kontenjana doğrudan personel atama (2026-12-10) — dal `dilim-68-onay-kutusu`
+- Eksik (Murat): 2 personel istenen görevde biri atanıp diğeri revizeye düşünce, revize kaydından ikinci personel atanamıyordu; görev "Atanan görevler"de aranıp oradan atama yapılıyordu.
+- Çözüm (yalnız arayüz; sunucu kuralı değişmedi, atama KISMEN_ATANDI/ONAY_BEKLIYOR'da zaten serbest): Görevi Yönet'in her sekmesinde, istenen > atanan ise "👥 Henüz atanmamış N kişi-gün kontenjan var" bandı + **Personel ata…**; Süre & Gün Planı tablosunda boş satırda **Personel ata…**. Atama paneli aynı ekranda açılır, bitince Görevi Yönet'e dönülür.
+- Test: UI senaryosu `yonet_personel_ata`. Kabul: docs/KABUL-LISTESI.md.
+- Oturum devir notu: yapıldı — UI/test/belge. Yapılacak — CI, Murat sınaması.
+
+### Dilim 72 – E-posta ayarlarında Alıcı (Kime) ve CC doğrudan değiştirilebilir (2026-12-10) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): Ayarlar › E-posta tablosundaki Alıcı ve CC sütunlarını gerektiğinde ben değiştirebilmeliyim.
+- SQL 050: `eposta_taslak.standart_alici`, `eposta_alici_kural` (CC tablosu gibi: YONETICILER/TALEP_SORUMLUSU/TALEP_ACAN/KISI), `sp_eposta_alici_listele/kaydet` (Yönetici; zorunlu olayda standart alıcı kapatılamaz; kapatınca en az bir ek alıcı), `sp_eposta_olay_listele` + `sp_eposta_uret` güncellendi. Köprü `epostaAliciKaydet`.
+- Arayüz: tabloda her olay için "Alıcıyı değiştir" / "CC’yi değiştir" düğmeleri; detayda "Alıcılar (Kime)" ve "CC" bölümleri (tür kutuları + kişi arama), "Standart alıcıya da gönder" kutusu.
+- Test: `Dilim72_ek_alici_…` (SQL, CI'da), UI senaryosu `eposta`. SQL sunucuda sınanmadı.
+- Oturum devir notu: yapıldı — SQL/C#/UI/test/belge. Yapılacak — CI sonucu, Murat sınaması.
+
+### Dilim 71 devam – Uygulama kısayolu postada tıklanmıyor (2026-12-10)
+- Hata (Murat, ekran görüntüsü): postadaki "🔗 Görevlendirmeyi Görüntüle" düz yazı (tıklanmıyor, altı çizili/mavi değil). Bağlantı yalnız adres tanınırsa oluşur; tanınmayan/boş adreste sessizce yalnız işlem adı yazılıyordu.
+- Düzeltme: `PostaBicim.Temizle/Href` yapıştırma biçimlerini tolere eder: Explorer "Yol olarak kopyala" tırnakları (" ' < >), `file:\\sunucu\…`, `//sunucu/…`; kayıtta da arındırılır (`EpostaService.KisayolKaydetAsync`). Ayarlar › E-posta › Uygulama kısayolu altında **önizleme**: geçerliyse "✔ Postada tıklanır bağlantı olarak gider: file:///…", tanınmıyor/boşsa "⚠ postada TIKLANIR BAĞLANTI ÇIKMAZ". `epostaKisayol(Kaydet)` artık `baglanti` döndürür. Senaryo `eposta_kisayol_onizleme`, PostaBicimTests.
+- Not: postayı o bilgisayarın exe'si üretir; bağlantı için gönderen bilgisayarda güncel sürüm çalışmalıdır. Outlook, `.exe`'ye giden `file:///` bağlantılarında güvenlik uyarısı gösterebilir ya da engelleyebilir (kurum ilkesi); bu durumda `.lnk` kısayolu ya da klasör/`https://` adresi kullanın.
+
+### Dilim 71 – Atama ufkuna kesintisiz görev istisnası (2026-12-10) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): 14 günlük ileri tarihli atama sınırı korunur; ancak başlangıcı pencerede olan ve ara vermeden devam eden görev bölünmesin (örn. 15–27 Aralık görevi 9 Aralık'ta atanırken 24–27 de atanabilsin). Boşluklu (parçalı) görevde pencere sonrası parçalar engellenmeye devam eder.
+- `049_ufuk_istisna.sql`: `gorev.sp_atama_onayla` (017 gövdesi + istisna). Pencere sonu = bugün + `ATAMA_UFKU_GUN` (14). Sınırı aşan gün varsa talebin günleri denetlenir: günler takvimde bitişik değilse reddedilir ("görev kesintisiz değil"); kesintisiz ama ilk günü sınırın ötesindeyse reddedilir ("görevin başlangıcı sınırın dışında"); kesintisiz ve ilk günü pencere içindeyse sınırsız izin verilir. Ayar değeri (14) değişmedi.
+- Not: kesintisizlik takvim günüyle ölçülür; hafta sonu boşluğu olan görev (Pzt–Cum, bir hafta atlayıp devam) "parçalı" sayılır. Test: `Dilim16Tests` (kesintisiz / parçalı / başlangıcı dışarıda), mevcut ufuk testi değişmedi. SQL sunucuda SINANMADI (CI sql-test sınar).
+
+### Dilim 70 düzeltme – Onay kutusu hata yutuyordu; Yenile tam yenileme (2026-12-09)
+- Hata (Murat, ekran görüntüsü): görev bitiminde 15'inden itibaren 13 günlük atama onaylanırken "Cannot read properties of null (reading 'atanan')". Neden (Dilim 68 hatası): Özet Onay Kutusunda komut sunucudan hata dönerse (ör. çakışma, doğrulama) kutu `null` ile kapanıyor, gerçek hata çağırana iletilmiyordu; atama ekranı `null.atanan` okuyup bozuk bir hata gösteriyor, **çakışma çözüm akışı da hiç açılmıyordu**. Düzeltme: hata artık kodu ve iletisiyle çağırana iletilir (`002c_onay.js`). Senaryo `onay_hata_iletilir` (düzeltme kaldırılınca kırılır). Sunucunun asıl reddi (ör. çakışma) şimdi gerçek mesajla/çakışma kutusuyla görünür.
+- İstek (Murat): ⟳ Yenile tüm programı yenilesin, kısmi yenileme işlem kontrolünü engelliyor. Bekleyen Talepler'de Yenile sayfayı baştan kurar (önbellek, kimlik/yetki, sayaçlar, bildirimler, liste, revize/izin sekmeleri); açık alt görünüm/atama paneli de yenilenir; seçili sekme (Kapalı, Revize…) korunur. Diğer sayfalar (matris, analiz…) kendi tam yenilemesini çalıştırır, hafta/filtre konumu korunur. Açık onay kutusu varken Yenile çalışmaz. Senaryo `yenile_tam`.
+
 ### Dilim 69 düzeltme – Bağlantı formu taşması (2026-12-09)
 - Hata (Murat, ekran görüntüsü): Bağlantıyı değiştir ekranında kutular kartın sağına taşıyor, kart parça parça görünüyor. Gerçek neden: "Bu bilgisayarın varsayılan bağlantısı" satırındaki uzun UNC yolu (`\\sstds\gruplar\…\Gorevlendirme.baglanti.json`) bölünemediği için grid sütunu kart genişliğinden (480 px) büyüyordu; tüm kutular birlikte taştı. Önceki "onay kutusu hizası" düzeltmesi asıl neden değildi.
 - Düzeltme (`head.txt`): `.tam .kutu` tek sütun `minmax(0,1fr)`, çocuklar `min-width:0;max-width:100%`, `overflow-wrap:anywhere`. Senaryo `baglanti_tasma` (UNC yolla taşma denetimi; düzeltme kaldırılınca kırılır).

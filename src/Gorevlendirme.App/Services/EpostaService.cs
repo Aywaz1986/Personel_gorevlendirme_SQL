@@ -46,11 +46,14 @@ public static class EpostaService
     public static async Task<object> OlayListeAsync(SqlService sql)
     {
         var cc = (await sql.ProcAsync("gorev.sp_eposta_cc_listele")).ToList();
+        var ek = (await sql.ProcAsync("gorev.sp_eposta_alici_listele")).ToList();
         return (await sql.ProcAsync("gorev.sp_eposta_olay_listele")).Select(r => new
         {
             olay = r["olay_no"], baslik = r["baslik"], alici = r["alici_kurali"], konu = r["konu_sablon"], govde = r["govde_sablon"],
             konuVarsayilan = r["konu_varsayilan"], govdeVarsayilan = r["govde_varsayilan"], acik = r["acik"], zorunlu = r["zorunlu"],
-            degistirilmis = r["degistirilmis"], turler = r["turler"],
+            degistirilmis = r["degistirilmis"], turler = r["turler"], standartAlici = Convert.ToBoolean(r["standart_alici"]),
+            ekAlici = ek.Where(c => Convert.ToInt32(c["olay_no"]) == Convert.ToInt32(r["olay_no"]))
+                   .Select(c => new { tip = c["tip"], sicilNo = c["sicil_no"], ad = c["adi_soyadi"], eposta = c["eposta"] }).ToList(),
             cc = cc.Where(c => Convert.ToInt32(c["olay_no"]) == Convert.ToInt32(r["olay_no"]))
                    .Select(c => new { tip = c["tip"], sicilNo = c["sicil_no"], ad = c["adi_soyadi"], eposta = c["eposta"] }).ToList(),
         }).ToList();
@@ -67,13 +70,17 @@ public static class EpostaService
     public static Task CcKaydetAsync(SqlService sql, int olay, string listeJson) =>
         sql.ProcAsync("gorev.sp_eposta_cc_kaydet", ("@olay_no", olay), ("@liste", listeJson));
 
+    /// <summary>Ek alıcı (Kime) listesi: [{tip, sicilNo}] JSON metni; standart=false ise standart alıcı kapatılır (Dilim 72).</summary>
+    public static Task AliciKaydetAsync(SqlService sql, int olay, string listeJson, bool standart) =>
+        sql.ProcAsync("gorev.sp_eposta_alici_kaydet", ("@olay_no", olay), ("@liste", listeJson), ("@standart", standart));
+
     public static Task GenelKaydetAsync(SqlService sql, bool acik) => sql.ProcAsync("gorev.sp_eposta_genel_kaydet", ("@acik", acik));
 
     /// <summary>Tüm postaların "Uygulama Bağlantısı" satırında kullanılan tek merkez bağlantı (Dilim 59). Yalnız Yönetici.</summary>
     public static async Task<string> KisayolOkuAsync(SqlService sql) =>
         Convert.ToString((await sql.ProcAsync("gorev.sp_eposta_kisayol_oku")).First()["deger"]) ?? "";
 
-    public static Task KisayolKaydetAsync(SqlService sql, string? deger) => sql.ProcAsync("gorev.sp_eposta_kisayol_kaydet", ("@deger", deger ?? ""));
+    public static Task KisayolKaydetAsync(SqlService sql, string? deger) => sql.ProcAsync("gorev.sp_eposta_kisayol_kaydet", ("@deger", PostaBicim.Temizle(deger)));
 
     public static async Task<int> UstlenAsync(SqlService sql) =>
         Convert.ToInt32((await sql.ProcAsync("gorev.sp_eposta_ustlen")).First()["adet"]);

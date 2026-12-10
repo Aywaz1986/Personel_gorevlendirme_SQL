@@ -57,6 +57,23 @@ public class EpostaTaslakTests
     }
 
     [SqlFact]
+    public async Task Dilim72_ek_alici_eklenir_standart_kapatilabilir_zorunlu_olayda_kapatilamaz()
+    {
+        var (t, yon, saha, id) = await HazirAsync(); await using var _t = t;
+        await EpostaService.AliciKaydetAsync(yon, 1, "[{\"tip\":\"KISI\",\"sicilNo\":\"3\"}]", true);
+        await t.ExecAsync($"UPDATE gorev.talepler SET durum = 'ONAY_BEKLIYOR' WHERE id = {id};");
+        Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 1 AND alici_sicil = N'9'"));
+        Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 1 AND alici_sicil = N'3'"));
+        await EpostaService.AliciKaydetAsync(yon, 1, "[{\"tip\":\"KISI\",\"sicilNo\":\"3\"}]", false);
+        await t.ExecAsync($"UPDATE gorev.talepler SET durum = 'TASLAK' WHERE id = {id}; DELETE FROM gorev.eposta_kuyrugu; UPDATE gorev.talepler SET durum = 'ONAY_BEKLIYOR' WHERE id = {id};");
+        Assert.Equal(0, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 1 AND alici_sicil = N'9'"));
+        Assert.Equal(1, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE olay_no = 1 AND alici_sicil = N'3'"));
+        Assert.Equal("dogrulama", await Kod(() => EpostaService.AliciKaydetAsync(yon, 1, "[]", false)));
+        Assert.Equal("dogrulama", await Kod(() => EpostaService.AliciKaydetAsync(yon, 5, "[{\"tip\":\"KISI\",\"sicilNo\":\"3\"}]", false)));
+        Assert.Equal("yetki", await Kod(() => EpostaService.AliciKaydetAsync(saha, 1, "[]", true)));
+    }
+
+    [SqlFact]
     public async Task Kisiye_atama_ve_atandi_bildirimi_olay_2_taslagiyla_gider_cc_kurali_uygulanir()
     {
         var (t, yon, _, id) = await HazirAsync(); await using var _t = t;

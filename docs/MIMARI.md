@@ -152,6 +152,8 @@ Arayüz 5 sn'de bir `epostaBenim` ile kişinin KENDİ gönderdiği (`gonderen = 
 `Program.Main` ilk iş `YetkiDusurucu.Dene`yi çağırır: süreç yöneticiyse normal yetkili örnek başlatılır (sıra: `explorer.exe` argümansız, kabuk belirteci, Görev Zamanlayıcı `/RL LIMITED`; yönetici dönerse sıradaki yöntem; yöntem no ve exe yolu işaret dosyasında), bu süreç kapanır; deneme `%LocalAppData%\Gorevlendirme\yetki_dusur.log` dosyasına yazılır. İşaret dosyası 30 sn içinde ikinci denemeyi engeller.
 
 ## E-posta taslakları ve CC (Dilim 49)
+Dilim 72: `eposta_alici_kural` (olay bazında ek alıcı) + `eposta_taslak.standart_alici`; `sp_eposta_uret` ek alıcıları kuyruğa ekler.
+
 Bildirim türleri 16 olaya eşlenir (16 = vekâleten talep: `tr_talep_eposta` `acan_hesap`≠sorumlu ise sorumluya ve açana) (`eposta_tur_ayar.olay_no`). Kuyruk satırını `sp_eposta_uret` üretir: olayın taslağı (`eposta_taslak`) yer tutucularla doldurulur (talep, proje zinciri, konum, tarih/saat, sorumlu), CC alıcıları `eposta_cc_kural`dan çözülür (asıl alıcı, işlemi yapan, adresi olmayan ve pasifler atılır). Kaynaklar: `tr_bildirim_eposta` (bildirimler), `tr_talep_eposta` (talep onaya gitti), `tr_atama_eposta` (kişiye atama). Zorunlu olay genel anahtardan ve olay kapatmadan bağımsız gider. `dbo` ile ilgisi yoktur.
 
 ## Otomatik e-posta (Dilim 48)

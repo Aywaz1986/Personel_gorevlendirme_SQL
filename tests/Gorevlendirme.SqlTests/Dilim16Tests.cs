@@ -57,6 +57,21 @@ public class Dilim16Tests
     }
 
     [SqlFact]
+    public async Task Atama_ufku_kesintisiz_gorev_istisnasi_parcali_gorev_engellenir()
+    {
+        // Dilim 71 (049): ufuk 14 gün. Başlangıcı pencerede olan ve ara vermeyen görev pencereyi aşan günlerine de atanır; boşluklu görevde engel sürer.
+        var o = await KurAsync(); await using var _t = o.T;
+        AtamaService.AtamaGirdisi A(string sicil, int n) => new(sicil, D(n), "TAM");
+        var kesintisiz = await TalepAsync(o, 1, Enumerable.Range(10, 9).Select(D).ToArray());          // D+10 .. D+18, boşluksuz
+        await AtamaService.OnaylaAsync(o.Yonetici, kesintisiz, new[] { A("1002", 14), A("1002", 18) }, "REDDET");   // pencere sonu ve ötesi izinli
+        var parcali = await TalepAsync(o, 1, D(1), D(2), D(20));                                       // D+2 ile D+20 arası boşluk
+        await AtamaService.OnaylaAsync(o.Yonetici, parcali, new[] { A("1002", 2) }, "REDDET");           // pencere içi parça serbest
+        Assert.Equal("dogrulama", await Kod(() => AtamaService.OnaylaAsync(o.Yonetici, parcali, new[] { A("1002", 20) }, "REDDET")));
+        var disarida = await TalepAsync(o, 1, D(16), D(17));                                           // kesintisiz ama başlangıcı pencere dışında
+        Assert.Equal("dogrulama", await Kod(() => AtamaService.OnaylaAsync(o.Yonetici, disarida, new[] { A("1002", 16) }, "REDDET")));
+    }
+
+    [SqlFact]
     public async Task Adaylar_yalniz_saha_rolundekilerdir()
     {
         var o = await KurAsync(); await using var _t = o.T;

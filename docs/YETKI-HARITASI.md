@@ -18,7 +18,7 @@
 | `gorev.sp_atama_cakisma_kontrol` | YÖNETİCİ | okur | 007_atama.sql | AtamaService.cs |
 | `gorev.sp_atama_cikar` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
 | `gorev.sp_atama_ikame` | YÖNETİCİ | yazar | 039_dilim56.sql | RevizeService.cs |
-| `gorev.sp_atama_onayla` | YÖNETİCİ | yazar | 017_dilim16.sql | AtamaService.cs |
+| `gorev.sp_atama_onayla` | YÖNETİCİ | yazar | 049_ufuk_istisna.sql | AtamaService.cs |
 | `gorev.sp_ben` | KİMLİK | okur | 031_personel_haric.sql | KimlikService.cs |
 | `gorev.sp_bildirim_listele` | KİMLİK | okur | 007_atama.sql | AtamaService.cs |
 | `gorev.sp_bildirim_okundu` | KİMLİK | yazar | 028_denetim_merkezi.sql | AtamaService.cs |
@@ -27,6 +27,8 @@
 | `gorev.sp_denetim_liste` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_denetim_ozet` | YÖNETİCİ | okur | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_eposta_al` | KİMLİK | yazar | 034_eposta_taslak.sql | EpostaService.cs |
+| `gorev.sp_eposta_alici_kaydet` | YÖNETİCİ | yazar | 050_eposta_alici.sql | EpostaService.cs |
+| `gorev.sp_eposta_alici_listele` | YÖNETİCİ | okur | 050_eposta_alici.sql | EpostaService.cs |
 | `gorev.sp_eposta_benim` | KİMLİK | okur | 035_eposta_takip.sql | EpostaService.cs |
 | `gorev.sp_eposta_cc_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_cc_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
@@ -36,14 +38,14 @@
 | `gorev.sp_eposta_liste` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_olay_ac` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_olay_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
-| `gorev.sp_eposta_olay_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
+| `gorev.sp_eposta_olay_listele` | YÖNETİCİ | okur | 050_eposta_alici.sql | EpostaService.cs |
 | `gorev.sp_eposta_olay_sifirla` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_ozet` | ROL/KAPSAM | okur | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eposta_sonuc` | KİMLİK | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eposta_tekrar` | KİMLİK | yazar | 035_eposta_takip.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
-| `gorev.sp_eposta_uret` | KİMLİK | yazar | 041_eposta_sablon.sql | — |
+| `gorev.sp_eposta_uret` | KİMLİK | yazar | 050_eposta_alici.sql | — |
 | `gorev.sp_eposta_ustlen` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eski_aktar` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_durum` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
