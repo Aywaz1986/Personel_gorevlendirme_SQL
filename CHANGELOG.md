@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 73 – Görevi Yönet'ten boş kontenjana doğrudan personel atama (2026-12-10) — dal `dilim-68-onay-kutusu`
+- Eksik (Murat): 2 personel istenen görevde biri atanıp diğeri revizeye düşünce, revize kaydından ikinci personel atanamıyordu; görev "Atanan görevler"de aranıp oradan atama yapılıyordu.
+- Çözüm (yalnız arayüz; sunucu kuralı değişmedi, atama KISMEN_ATANDI/ONAY_BEKLIYOR'da zaten serbest): Görevi Yönet'in her sekmesinde, istenen > atanan ise "👥 Henüz atanmamış N kişi-gün kontenjan var" bandı + **Personel ata…**; Süre & Gün Planı tablosunda boş satırda **Personel ata…**. Atama paneli aynı ekranda açılır, bitince Görevi Yönet'e dönülür.
+- Test: UI senaryosu `yonet_personel_ata`. Kabul: docs/KABUL-LISTESI.md.
+- Oturum devir notu: yapıldı — UI/test/belge. Yapılacak — CI, Murat sınaması.
+
 ### Dilim 72 – E-posta ayarlarında Alıcı (Kime) ve CC doğrudan değiştirilebilir (2026-12-10) — dal `dilim-68-onay-kutusu`
 - İstek (Murat): Ayarlar › E-posta tablosundaki Alıcı ve CC sütunlarını gerektiğinde ben değiştirebilmeliyim.
 - SQL 050: `eposta_taslak.standart_alici`, `eposta_alici_kural` (CC tablosu gibi: YONETICILER/TALEP_SORUMLUSU/TALEP_ACAN/KISI), `sp_eposta_alici_listele/kaydet` (Yönetici; zorunlu olayda standart alıcı kapatılamaz; kapatınca en az bir ek alıcı), `sp_eposta_olay_listele` + `sp_eposta_uret` güncellendi. Köprü `epostaAliciKaydet`.
