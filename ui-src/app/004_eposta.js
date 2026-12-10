@@ -123,14 +123,14 @@ async function epostaSayfa() {
   const tumKapat = h('button', { type: 'button', id: 'eposta-tumunu-kapat', onclick: async () => { if (!confirm('Zorunlu olmayan tüm olaylar kapatılsın mı?')) return; try { await Kopru.cagir('epostaOlayAc', { acik: false }); toast('Zorunlu olmayan olaylar kapatıldı', 'uyari'); await olayYukle(); } catch (e) { hata(e); } } }, 'Tümünü kapat');
   // Uygulama kısayolu (Dilim 59): tüm postaların "Uygulama Bağlantısı" satırı buradan gelir.
   const kisayol = h('input', { type: 'text', id: 'eposta-kisayol', maxlength: 500, placeholder: 'Uygulama kısayolu / bağlantısı (örn. \\\\sunucu\\paylasim\\Gorevlendirme.exe veya https://…)', 'aria-label': 'Uygulama kısayolu', style: 'flex:1;min-width:320px' });
-  const kisayolKaydet = h('button', { type: 'button', class: 'ana', id: 'eposta-kisayol-kaydet', onclick: async () => {
-    try { const r = await Kopru.cagir('epostaKisayolKaydet', { deger: kisayol.value.trim() }); kisayol.value = r.deger || ''; onizle(r); toast('Uygulama kısayolu kaydedildi', 'iyi'); } catch (e) { hata(e); } } }, 'Kaydet');
   // Önizleme: postada ne olacağı (baglanti boşsa tıklanır bağlantı ÇIKMAZ — gönderen yalnız işlem adını görür)
   const kisayolOnizleme = h('p', { class: 'alt', id: 'eposta-kisayol-onizleme', style: 'margin:6px 0 0' });
   const onizle = (r) => {
     if (r && r.baglanti) kisayolOnizleme.replaceChildren(h('span', null, '✔ Postada tıklanır bağlantı olarak gider: '), h('code', null, r.baglanti));
     else kisayolOnizleme.replaceChildren(h('b', { style: 'color:#b45309' }, '⚠ Bu adresle postada TIKLANIR BAĞLANTI ÇIKMAZ ('), h('span', null, r && r.deger ? 'adres tanınmadı; ağ yolu \\\\sunucu\\paylaşım\\Gorevlendirme.exe, sürücü yolu C:\\… veya https://… yazın' : 'ayar boş'), h('b', { style: 'color:#b45309' }, ').'));
   };
+  const kisayolKaydet = h('button', { type: 'button', class: 'ana', id: 'eposta-kisayol-kaydet', onclick: async () => {
+    try { const r = await Kopru.cagir('epostaKisayolKaydet', { deger: kisayol.value.trim() }); kisayol.value = r.deger || ''; onizle(r); toast('Uygulama kısayolu kaydedildi', 'iyi'); } catch (e) { hata(e); } } }, 'Kaydet');
   try { const r = await Kopru.cagir('epostaKisayol'); kisayol.value = r.deger || ''; onizle(r); } catch (e) { hata(e); }
   const kisayolKart = h('section', { class: 'kart' }, h('strong', null, 'Uygulama kısayolu'),
     h('p', { class: 'alt' }, 'Bağlantıyı buraya yapıştırın; tüm e-postalardaki "🔗 [işlem adı]" bağlantısı buradan alınır; alıcı açık adresi değil işlem adını (ör. "Talebi İncele ve Onayla") görür. Boş bırakılırsa işlem adı bağlantısız yazılır. Şablonlarda [işlem adı]({uygulama_linki}) biçimi kullanılır.'),
