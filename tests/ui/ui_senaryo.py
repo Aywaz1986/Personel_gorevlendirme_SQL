@@ -398,6 +398,27 @@ def s_yonet_personel_ata(t, idx):
     if 'atama' not in metin(pg) or pg.locator('#revizeEksikBandi').count(): h.append('Atama paneli açılmadı')
     return h + pg.hata
 
+def s_revize_gun_atla(t, idx):
+    """Dilim 74: revize formunda günler tek tek çıkarılır/eklenir (Pzt-Sal-Cum gibi gün atlayan plan); revizeIste gunler listesi atlanan günleri içermez."""
+    pg = sayfa(t, idx, YON); h = []
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    pg.evaluate("""() => { const g = window.__V.talepGetir; g.durum = 'TAMAMEN_ATANDI';
+      g.gunler = ['2026-12-14','2026-12-15','2026-12-16','2026-12-17'].map((d) => ({ tarih: d, zaman: 'TAM', kisi: 1, atananlar: [] })); return 1; }""")
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    pg.locator('.y-sekme-btn', has_text='Süre').first.click(); pg.wait_for_timeout(300)
+    for ad in ('16', '17'):
+        b = pg.locator(f'button[aria-label*="{ad}"][aria-label*="gününü çıkar"]')
+        if not b.count(): h.append(f'{ad} için "Günü çıkar" düğmesi yok'); return h + pg.hata
+        b.first.click(); pg.wait_for_timeout(200)
+    pg.locator('input[aria-label="Eklenecek gün"]').fill('18122026'); pg.locator('#revizeGunEkle').click(); pg.wait_for_timeout(300)
+    pg.locator('button', has_text='Revizeyi uygula').first.click(); pg.wait_for_timeout(500)
+    onay_tamam(pg, h, 'revizeIste', None)
+    c = cagrilar(pg, 'revizeIste')
+    g = [x['tarih'] for x in c[0]['args'].get('gunler', [])] if c else None
+    if g != ['2026-12-14', '2026-12-15', '2026-12-18']: h.append(f'revizeIste gün listesi beklenen gibi değil: {g}')
+    return h + pg.hata
+
 def s_atanamadi_yeni(t, idx):
     """Dilim 69: gelen (onay bekleyen) talepte Reddet'in yanında Atanamadı; günler işaretlenir, neden yazılır, onay kutusundan sonra atamaGunAtanamadi çağrılır."""
     pg = sayfa(t, idx, YON); h = []
@@ -799,7 +820,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 74 – Revizede gün atlayarak plan (Pzt-Sal-Cum) (2026-12-10) — dal `dilim-68-onay-kutusu`
+- Hata (Murat): Ahmet Çar-Per A projesinde, Pzt B projesinde; B için Pzt-Sal-Cum revize istenemiyordu.
+- Neden: revize formu yalnız "Yeni son tarih" (kesintisiz uzat/kısalt) ve "taşı" sunuyordu; tek tek gün ekleyip çıkarma yoktu. Sunucu (`sp_revize_iste/uygula`) gün listesini zaten kesintisiz olmak zorunda tutmuyordu.
+- Çözüm (arayüz): Süre & Gün Planı'nda her günün yanında **Günü çıkar** (atanmış kişi varsa kapalı, en az 1 gün kalır) ve **Gün ekle** (tarih + dilim). Eklenen günlere görevdeki kişiler uygunsa otomatik atanır; izin/rapor/başka görev çakışması olan atlanır (mevcut davranış).
+- Test: UI `revize_gun_atla`; SQL `Dilim74_gun_atlayan_revize_…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — UI/test/belge. Yapılacak — CI, Murat sınaması.
+
 ### Dilim 73 – Görevi Yönet'ten boş kontenjana doğrudan personel atama (2026-12-10) — dal `dilim-68-onay-kutusu`
 - Eksik (Murat): 2 personel istenen görevde biri atanıp diğeri revizeye düşünce, revize kaydından ikinci personel atanamıyordu; görev "Atanan görevler"de aranıp oradan atama yapılıyordu.
 - Çözüm (yalnız arayüz; sunucu kuralı değişmedi, atama KISMEN_ATANDI/ONAY_BEKLIYOR'da zaten serbest): Görevi Yönet'in her sekmesinde, istenen > atanan ise "👥 Henüz atanmamış N kişi-gün kontenjan var" bandı + **Personel ata…**; Süre & Gün Planı tablosunda boş satırda **Personel ata…**. Atama paneli aynı ekranda açılır, bitince Görevi Yönet'e dönülür.
