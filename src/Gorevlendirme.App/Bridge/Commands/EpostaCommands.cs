@@ -42,6 +42,11 @@ public static class EpostaCommands
             await EpostaService.CcKaydetAsync(st.RequireSql, Args.I(a, "olay"), a.TryGetProperty("liste", out var l) ? l.GetRawText() : "[]");
             return (object?)new { tamam = true };
         }, kapiGerekli: true);
+        r.Register("epostaAliciKaydet", async (st, a) =>
+        {
+            await EpostaService.AliciKaydetAsync(st.RequireSql, Args.I(a, "olay"), a.TryGetProperty("liste", out var l) ? l.GetRawText() : "[]", !a.TryGetProperty("standart", out var sd) || sd.ValueKind != System.Text.Json.JsonValueKind.False);
+            return (object?)new { tamam = true };
+        }, kapiGerekli: true);
         r.Register("epostaUstlen", async (st, a) =>
             (object?)new { adet = await EpostaService.UstlenAsync(st.RequireSql) }, kapiGerekli: true);
         r.Register("epostaBenim", async (st, a) => await EpostaService.BenimAsync(st.RequireSql), kapiGerekli: true);

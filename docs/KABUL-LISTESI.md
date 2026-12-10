@@ -33,6 +33,7 @@ Her satır: ✔ çalışıyor · ✘ hata (not) · — uygulanamaz.
 - [ ] Dilim 68: eylem düğmeleri (talep gönder, atama, revize, devir, erteleme, izin/rapor...) önce Özet Onay Kutusu açar; Onayla sonrası kutuda "Gönderiliyor" + Outlook uyarısı, bitince kapanır (docs/test-dilim-68.md)
 - [ ] Dilim 67: Görevi Yönet › Süre sekmesi › revize formunda "Görevi başka tarihe taşı — yeni ilk gün" (Sorumlu isteyebilir, Yönetici onaylar/uygular): görev ve atamalar kayar, revize bekleyenden kalkar; çakışan kişinin ataması çıkar (docs/test-dilim-67.md)
 - [ ] Dilim 69: Gelen talepte Reddet'in yanında **Atanamadı** (kartta ve atama panelinde); işaretli günler talepten düşer, talep reddedilmez.
+- [ ] Dilim 72: Ayarlar › E-posta: olay satırında "Alıcıyı değiştir" ve "CC’yi değiştir" düğmeleri ilgili bölümü açar; ek alıcı eklenip kaydedilir; standart alıcı kapatılabilir (zorunlu olayda kapalı değil).
 - [ ] Dilim 71: Ayarlar › E-posta › Uygulama kısayolu: kaydedince önizleme (✔ bağlantı / ⚠ çıkmaz); tırnaklı yapıştırılan yol çalışır; postada işlem adı mavi, tıklanır.
 - [ ] Dilim 71: 14 gün ufku — başlangıcı pencerede, ara vermeyen görev pencereyi aşan günlerine atanır; boşluklu görevde sınır sonrası engellenir (docs/test-dilim-71.md).
 - [ ] Dilim 70: Onay kutusundan sonra sunucu hatası (çakışma vb.) gerçek mesajla gösterilir; ⟳ Yenile Bekleyen Talepler'i baştan kurar ve sekmeyi korur.

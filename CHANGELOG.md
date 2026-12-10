@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 72 – E-posta ayarlarında Alıcı (Kime) ve CC doğrudan değiştirilebilir (2026-12-10) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): Ayarlar › E-posta tablosundaki Alıcı ve CC sütunlarını gerektiğinde ben değiştirebilmeliyim.
+- SQL 050: `eposta_taslak.standart_alici`, `eposta_alici_kural` (CC tablosu gibi: YONETICILER/TALEP_SORUMLUSU/TALEP_ACAN/KISI), `sp_eposta_alici_listele/kaydet` (Yönetici; zorunlu olayda standart alıcı kapatılamaz; kapatınca en az bir ek alıcı), `sp_eposta_olay_listele` + `sp_eposta_uret` güncellendi. Köprü `epostaAliciKaydet`.
+- Arayüz: tabloda her olay için "Alıcıyı değiştir" / "CC’yi değiştir" düğmeleri; detayda "Alıcılar (Kime)" ve "CC" bölümleri (tür kutuları + kişi arama), "Standart alıcıya da gönder" kutusu.
+- Test: `Dilim72_ek_alici_…` (SQL, CI'da), UI senaryosu `eposta`. SQL sunucuda sınanmadı.
+- Oturum devir notu: yapıldı — SQL/C#/UI/test/belge. Yapılacak — CI sonucu, Murat sınaması.
+
 ### Dilim 71 devam – Uygulama kısayolu postada tıklanmıyor (2026-12-10)
 - Hata (Murat, ekran görüntüsü): postadaki "🔗 Görevlendirmeyi Görüntüle" düz yazı (tıklanmıyor, altı çizili/mavi değil). Bağlantı yalnız adres tanınırsa oluşur; tanınmayan/boş adreste sessizce yalnız işlem adı yazılıyordu.
 - Düzeltme: `PostaBicim.Temizle/Href` yapıştırma biçimlerini tolere eder: Explorer "Yol olarak kopyala" tırnakları (" ' < >), `file:\\sunucu\…`, `//sunucu/…`; kayıtta da arındırılır (`EpostaService.KisayolKaydetAsync`). Ayarlar › E-posta › Uygulama kısayolu altında **önizleme**: geçerliyse "✔ Postada tıklanır bağlantı olarak gider: file:///…", tanınmıyor/boşsa "⚠ postada TIKLANIR BAĞLANTI ÇIKMAZ". `epostaKisayol(Kaydet)` artık `baglanti` döndürür. Senaryo `eposta_kisayol_onizleme`, PostaBicimTests.
