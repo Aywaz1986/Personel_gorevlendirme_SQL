@@ -200,6 +200,20 @@ public class RevizeTests
     }
 
     [SqlFact]
+    public async Task Dilim77_tek_gunluk_ikame_yalniz_o_gunu_degistirir_ve_talep_denetim_gunlugu_dolar()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var id = await TalepAsync(o, G(D(40)), G(D(41)), G(D(42)));
+        await Ata(o, id, "1002", D(40)); await Ata(o, id, "1002", D(41)); await Ata(o, id, "1002", D(42));
+        await RevizeService.IkameAsync(o.Yonetici, id, "1002", "1006", null, "REDDET", null, D(41));
+        Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {id} AND sicil_no = N'1006' AND durum = 'AKTIF' AND tarih = '{D(41)}'")));
+        Assert.Equal(2, await Aktif(o, id, "1002"));                                                            // diğer günler eski kişide kalır
+        var l = (System.Collections.IList)await RevizeService.TalepDenetimAsync(o.Yonetici, id);
+        Assert.True(l.Count >= 3);                                                                              // atamalar + ikame + çıkarma
+        Assert.Equal("yetki", await Kod(() => RevizeService.TalepDenetimAsync(o.Sorumlu, id)));
+    }
+
+    [SqlFact]
     public async Task Sorumlu_baska_sorumlu_adina_vekaleten_talep_acar()
     {
         var o = await KurAsync(); await using var _t = o.T;

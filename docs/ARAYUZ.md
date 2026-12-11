@@ -131,9 +131,10 @@ Dilim 67: `matrisHafta` hücresine `yonetilebilir` (bool: Yönetici ya da görev
 | `talepErkenBitir` | `id, yeniSon, neden` | `{talepId, durum}` | Yönetici; Sorumlu kendi talebi | yeni son gün sonrası gün ve atamalar kalkar (`ERKEN_BITIS` bildirimi) |
 | `atamaGunAtanamadi` | `talepId, neden, (tarih, zaman) ya da gunler:[{tarih,zaman}]` | `{talepId, durum, eksik, gun}` | Yönetici | Atama yapılamayan günü bildirir (talebi reddetmeden): o gün/dilimin eksik kişi sayısı talepten düşer, sorumluya bildirim gider |
 | `atamaCikar` | `talepId, sicil, tarih?, zaman?, neden` | `{talepId, durum, cikarilan}` | Yönetici | tarih boşsa kişinin tüm aktif atamaları |
-| `atamaIkame` | `talepId, eski, yeni, bastan?, karar?, neden?` | `{talepId, durum, degisen, cikarilan, uyari}` | Yönetici | çakışmada `REDDET` → `cakisma` (50030); `CIKAR`; izin/rapor `izin_rapor` |
+| `atamaIkame` | `talepId, eski, yeni, bastan?, gun?, karar?, neden?` | `{talepId, durum, degisen, cikarilan, uyari}` | Yönetici | çakışmada `REDDET` → `cakisma` (50030); `CIKAR`; izin/rapor `izin_rapor` |
 | `sorumluDevret` | `talepId, yeniSicil, neden?` | `{tamam}` | Yönetici | kapanmış talepte yok; her iki sorumluya bildirim |
 | `sorumluDevirListe` | `talepId` | `[{id, eski, yeni, neden, hesap, tarih}]` | Yönetici; Sorumlu kendi talebi | |
+| `talepDenetim` | `talepId` | `[{zaman, kullanici, olay, ayrinti}]` | Yönetici | görev bazlı tam günlük: talep, revize, devir, atama, çıkarma, ikame (en yeni üstte, en çok 500) |
 | `revizeIste` | `talepId, gorevMetni?, nitelik?, saatBaslangic?, saatBitis?, gunler?[{tarih, zaman, kisi}], neden?, yeniSorumlu?` | `{id, kod, durum}` | Yönetici (anında uygular); Sorumlu kendi talebi (BEKLIYOR) | bir talepte tek bekleyen revize; boş alan değişmez |
 | `revizeOnayla` | `id` | `{id, durum}` | Yönetici | atanmış kişiden az kişi sayısı / atanmış gün kaldırma → `dogrulama`, revize bekler |
 | `revizeReddet` | `id, neden` (≥3) | `{tamam}` | Yönetici | |

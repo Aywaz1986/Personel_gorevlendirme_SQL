@@ -20,6 +20,8 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     st.t = await Kopru.cagir('talepGetir', { id: talepId });
     st.revizeler = await Kopru.cagir('revizeListe', { talepId });
     st.devir = await Kopru.cagir('sorumluDevirListe', { talepId });
+    st.denetim = null;
+    if (yon) { try { st.denetim = await Kopru.cagir('talepDenetim', { talepId }); } catch (e) { /* günlük bilgi amaçlıdır; ekranı engellemez */ } }
     st.musait = {};
     for (const x of st.revizeler.filter((r) => r.durum === 'BEKLIYOR' && (r.gunler || []).length)) {
       try { st.musait[x.id] = await Kopru.cagir('revizeMusaitlik', { id: x.id }); } catch (e) { /* bilgi amaçlı; onayı engellemez */ }
@@ -75,12 +77,16 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const bas = h('input', { type: 'text', class: 'metin', placeholder: 'GG.AA.YYYY (boş = bugünden)', style: 'width:200px', 'aria-label': 'İkame başlangıç tarihi' });
     if (st.ikame.bastan) bas.value = takvimTarihYaz(st.ikame.bastan);
     const neden = alan('Neden (isteğe bağlı)');
+    if (st.ikame.gun && st.ikame.tek === undefined) st.ikame.tek = true;   // seçim kişi seçilince yeniden çizimde korunur
+    const tekGun = st.ikame.gun ? h('input', { type: 'checkbox', id: 'ikame-tek-gun', checked: !!st.ikame.tek, onchange: () => { st.ikame.tek = tekGun.checked; bas.disabled = tekGun.checked; } }) : null;
+    if (tekGun) bas.disabled = tekGun.checked;
     async function uygula(karar) {
       if (!st.yeniKisi) { toast('Yeni kişiyi seçin.', 'kotu'); return; }
       let b = '';
-      if (bas.value.trim()) { b = talepTarihOku(bas.value); if (!b) { toast('Tarihi GG.AA.YYYY biçiminde yazın.', 'kotu'); return; } }
+      const gun = tekGun && tekGun.checked ? st.ikame.gun : '';
+      if (!gun && bas.value.trim()) { b = talepTarihOku(bas.value); if (!b) { toast('Tarihi GG.AA.YYYY biçiminde yazın.', 'kotu'); return; } }
       try {
-        const r = await Kopru.cagir('atamaIkame', { talepId, eski: st.ikame.sicil, yeni: st.yeniKisi.sicil, bastan: b, karar, neden: neden.value, __ozet: [['Eski kişi', st.ikame.ad || st.ikame.sicil], ['Yeni kişi', st.yeniKisi.ad]] });
+        const r = await Kopru.cagir('atamaIkame', { talepId, eski: st.ikame.sicil, yeni: st.yeniKisi.sicil, bastan: b, gun, karar, neden: neden.value, __ozet: [['Eski kişi', st.ikame.ad || st.ikame.sicil], ['Yeni kişi', st.yeniKisi.ad]] });
         toast('İkame yapıldı (' + r.degisen + ' kişi-gün).' + (r.uyari ? ' ' + r.uyari : '')); st.acik = ''; st.ikame = null; st.cakisma = null; st.yeniKisi = null; await yukle();
       } catch (e) { if (e.kod === 'cakisma') { st.cakisma = { mesaj: e.message, devam: () => uygula('CIKAR') }; ciz(); } else hata(e); }
     }
@@ -88,6 +94,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
       h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Bu kişinin bu talepteki, seçilen tarihten itibaren tüm aktif günleri yeni kişiye geçer; eski kişi ve yeni kişi bilgilendirilir.'),
       st.yeniKisi ? h('div', { class: 'satir', style: 'align-items:center' }, rozet(st.yeniKisi.ad + ' (' + st.yeniKisi.sicil + ')', 'bilgi'), h('button', { type: 'button', onclick: () => { st.yeniKisi = null; ciz(); } }, 'Değiştir'))
         : talepPersonelAra('Yeni kişinin adını yazın…', (p) => { st.yeniKisi = { sicil: p.sicil, ad: p.ad }; ciz(); }),
+      tekGun ? h('label', { style: 'display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer' }, tekGun, 'Yalnız ' + takvimTarihYaz(st.ikame.gun) + ' günü için (işaret kalkarsa bu günden itibaren tüm günler)') : null,
       h('div', { class: 'satir', style: 'margin-top:8px' }, bas, neden),
       h('div', { class: 'satir', style: 'margin-top:8px' }, h('button', { class: 'ana', type: 'button', onclick: () => uygula('REDDET') }, 'İkameyi uygula'), h('button', { type: 'button', onclick: () => { st.acik = ''; st.ikame = null; ciz(); } }, 'Vazgeç')));
   }
@@ -325,7 +332,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const eksikGunler = t.gunler.filter((g) => (g.atananlar || []).length < g.kisi);
     const atanamadiAc = () => { st.acik = 'atanamadi'; st.atanamadi = { tarih: eksikGunler[0].tarih, zaman: eksikGunler[0].zaman, eksik: 1, secili: new Set(eksikGunler.map(gunAnahtar)) }; ciz(); setTimeout(() => { const f = document.getElementById('atanamadiForm'); if (f) f.scrollIntoView({ block: 'center' }); }, 50); };
     const atanamadiGun = (g) => { st.acik = 'atanamadi'; st.atanamadi = { tarih: g.tarih, zaman: g.zaman, secili: new Set([gunAnahtar(g)]) }; ciz(); setTimeout(() => { const f = document.getElementById('atanamadiForm'); if (f) f.scrollIntoView({ block: 'center' }); }, 50); };
-    const ikameAc = (sicil, ad, bastan) => { st.acik = 'ikame'; st.ikame = { sicil, ad, bastan }; st.yeniKisi = null; ciz(); };
+    const ikameAc = (sicil, ad, bastan, gun) => { st.acik = 'ikame'; st.ikame = { sicil, ad, bastan, gun: gun || '' }; st.yeniKisi = null; ciz(); };
     return [cakismaKutusu(), ikameFormu(), cikarFormu(), atanamadiFormu(),
       eksik > 0 && yon && atanabilir ? h('section', { class: 'kart yn-uyari-bant', id: 'yn-eksik-bandi' }, h('div', null, h('strong', null, '👥 Görevde henüz atanmamış ' + eksik + ' kişi-gün kontenjan bulunuyor.'), h('div', { class: 'alt' }, 'Boş günlere müsait personel atayabilir veya uygun personel yoksa talebi reddetmeden "Atanamadı" bildirebilirsiniz.')),
         h('div', { class: 'yn-satir' }, h('button', { type: 'button', class: 'ana', id: 'yn-eksik-ata', onclick: atamaAc }, '👥 Eksik günlere personel ata…'), h('button', { type: 'button', class: 'uyari-btn', id: 'yn-kalan-atanamadi', onclick: atanamadiAc }, '⚠️ Kalan eksikleri atanamadı bildir'))) : null,
@@ -339,7 +346,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
           h('tbody', null, t.gunler.map((g) => { const ek = Math.max(0, g.kisi - (g.atananlar || []).length);
             return h('tr', null, h('td', { style: 'white-space:nowrap' }, h('strong', null, takvimTarihYaz(g.tarih)), ' ', h('span', { class: 'alt' }, takvimGun(g.tarih))), h('td', null, rozet(atamaTamAd(g.zaman), g.zaman === 'TAM' ? 'bilgi' : 'mor')), h('td', null, h('strong', null, (g.atananlar || []).length + ' / ' + g.kisi)),
               h('td', null, h('div', { class: 'yn-chipler' }, (g.atananlar || []).length ? g.atananlar.map((a) => h('span', { class: 'yn-chip' }, '👤 ' + a.ad,
-                yon ? h('button', { type: 'button', class: 'kucuk', title: 'Bu günden itibaren yerine başkasını ata', 'aria-label': a.ad + ' ' + takvimTarihYaz(g.tarih) + ' ikame', onclick: () => ikameAc(a.sicil, a.ad, g.tarih) }, 'İkame…') : null,
+                yon ? h('button', { type: 'button', class: 'kucuk', title: 'Yalnız bu gün için (ya da bu günden itibaren) yerine başkasını ata', 'aria-label': a.ad + ' ' + takvimTarihYaz(g.tarih) + ' ikame', onclick: () => ikameAc(a.sicil, a.ad, g.tarih, g.tarih) }, 'İkame…') : null,
                 yon ? h('button', { type: 'button', class: 'kucuk kotu-btn', title: 'Yalnız bu günden çıkar', 'aria-label': a.ad + ' ' + takvimTarihYaz(g.tarih) + ' çıkar', onclick: () => { st.acik = 'cikar'; st.cikar = { sicil: a.sicil, ad: a.ad, tarih: g.tarih, zaman: g.zaman }; ciz(); } }, 'Çıkar') : null)) : [h('span', { class: 'alt' }, '—')])),
               h('td', { style: 'text-align:right;white-space:nowrap' }, ek > 0 ? (yon && atanabilir ? h('span', { class: 'yn-satir', style: 'justify-content:flex-end' }, h('button', { type: 'button', class: 'kucuk ana', onclick: atamaAc }, '+ Personel ata (' + ek + ')'), h('button', { type: 'button', class: 'kucuk uyari-btn', 'aria-label': takvimTarihYaz(g.tarih) + ' ' + atamaTamAd(g.zaman) + ' atanamadı', onclick: () => atanamadiGun(g) }, '⚠ Atanamadı')) : rozet('Eksik ' + ek, 'uyari')) : rozet('✓ Tam', 'iyi'))); }))))),
     ];
@@ -371,6 +378,14 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     if (x.yeniSorumlu) d.push(['Proje sorumlusu', t.sorumluAdi, x.yeniSorumlu]);
     return d;
   }
+  const DENETIM_AD = { ATAMA: 'Atama', ATAMA_CIKARMA: 'Görevden çıkarma', ATAMA_IKAME: 'İkame', REVIZE_ISTE: 'Revize istendi', REVIZE_UYGULA: 'Revize uygulandı', SORUMLU_DEVIR: 'Sorumlu devri', TALEP_IPTAL: 'Görev iptali', TALEP_GERI_CEK: 'Talep geri çekildi', TALEP_ERKEN_BITIS: 'Erken bitiş' };
+  function denetimKutusu() {
+    const d = st.denetim;
+    if (!d) return null;
+    return kutu(baslik('🗂 Tam denetim günlüğü (Yönetici)', rozet(d.length + ' kayıt', 'bilgi'), 'Bu göreve ait atama, çıkarma, ikame, revize, devir ve iptal işlemlerinin tümü; en yeni üstte.'),
+      d.length ? h('table', { class: 'detay-tablo', id: 'yn-denetim-tablo', style: 'width:100%' }, h('thead', null, h('tr', null, ['Zaman', 'İşlemi yapan', 'İşlem', 'Ayrıntı'].map((x) => h('th', { style: 'text-align:left' }, x)))),
+        h('tbody', null, d.map((x) => h('tr', null, h('td', { style: 'white-space:nowrap' }, String(x.zaman).slice(0, 16).replace('T', ' ')), h('td', null, x.kullanici || ''), h('td', null, DENETIM_AD[x.olay] || x.olay), h('td', null, x.ayrinti || ''))))) : h('div', { class: 'alt' }, 'Kayıt yok.'));
+  }
   function gecmisSekmesi() {
     const bek = st.revizeler.filter((x) => x.durum === 'BEKLIYOR');
     const kartlar = bek.map((x) => {
@@ -387,6 +402,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
       .concat(st.devir.map((d) => ({ tarih: String(d.tarih).slice(0, 16).replace('T', ' '), tur: 'DEVİR', rozet: 'bilgi', baslik: 'Proje sorumlusu devredildi', detay: d.eski + ' → ' + d.yeni + (d.neden ? ' · ' + d.neden : ''), yapan: d.hesap || '' })))
       .sort((a, b) => (a.tarih < b.tarih ? 1 : -1));
     return [kutu(baslik('⏳ Onay bekleyen revize talepleri', rozet(bek.length + ' bekleyen', bek.length ? 'uyari' : 'iyi')), bek.length ? h('div', { style: 'display:flex;flex-direction:column;gap:12px' }, ...kartlar) : h('div', { class: 'alt' }, 'Şu an onay bekleyen revize talebi bulunmuyor.')),
+      yon ? denetimKutusu() : null,
       kutu(baslik('🕒 Görev işlem zaman tüneli', rozet(olaylar.length + ' kayıt', 'bilgi'), 'Revize ve sorumlu devri kayıtları. Tüm sistem işlemleri için Denetim Merkezi\'ne bakın.'),
         olaylar.length ? h('div', { class: 'yn-zaman' }, olaylar.map((o) => h('div', { class: 'yn-tl ' + o.rozet }, h('div', { class: 'yn-satir', style: 'justify-content:space-between;margin-bottom:3px' }, h('div', null, rozet(o.tur, o.rozet), ' ', h('strong', null, o.baslik)), h('span', { class: 'alt' }, o.tarih + (o.yapan ? ' · ' + o.yapan : ''))), h('div', { class: 'alt' }, o.detay)))) : h('div', { class: 'alt' }, 'Bu görev için kayıt yok.'))];
   }

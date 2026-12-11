@@ -269,3 +269,6 @@ Bkz. CHANGELOG Dilim 48. Karar: adres Özlük'ten (e_mail_int, yoksa e_mail); g�
 
 ## Dilim 76 – Onay kutusunda e-posta tiki (Murat 11.12.2026)
 Bkz. CHANGELOG Dilim 76. SQL 051 sunucuda sınanmadı.
+
+## Dilim 77 – Tek günlük ikame, görev denetim günlüğü (Murat 11.12.2026)
+Bkz. CHANGELOG Dilim 77. SQL 052 sunucuda sınanmadı.

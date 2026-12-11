@@ -17,7 +17,7 @@
 | `gorev.sp_atama_adaylar` | YÖNETİCİ | okur | 017_dilim16.sql | AtamaService.cs |
 | `gorev.sp_atama_cakisma_kontrol` | YÖNETİCİ | okur | 007_atama.sql | AtamaService.cs |
 | `gorev.sp_atama_cikar` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
-| `gorev.sp_atama_ikame` | YÖNETİCİ | yazar | 039_dilim56.sql | RevizeService.cs |
+| `gorev.sp_atama_ikame` | YÖNETİCİ | yazar | 052_ikame_gun_denetim.sql | RevizeService.cs |
 | `gorev.sp_atama_onayla` | YÖNETİCİ | yazar | 049_ufuk_istisna.sql | AtamaService.cs |
 | `gorev.sp_ben` | KİMLİK | okur | 031_personel_haric.sql | KimlikService.cs |
 | `gorev.sp_bildirim_listele` | KİMLİK | okur | 007_atama.sql | AtamaService.cs |
@@ -116,6 +116,7 @@
 | `gorev.sp_takvim_toplu_onizle` | YÖNETİCİ | yazar | 021_takvim_akademik.sql | TakvimService.cs |
 | `gorev.sp_takvim_toplu_uygula` | YÖNETİCİ | yazar | 005_takvim_standart.sql | TakvimService.cs |
 | `gorev.sp_talep_atanan_adlar` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
+| `gorev.sp_talep_denetim` | YÖNETİCİ | okur | 052_ikame_gun_denetim.sql | RevizeService.cs |
 | `gorev.sp_talep_erken_bitir` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |
 | `gorev.sp_talep_geri_cek` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | TalepService.cs |
 | `gorev.sp_talep_getir` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |

@@ -3,6 +3,14 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 77 – Tek günlük ikame + görev bazlı tam denetim günlüğü (2026-12-11) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): prototipte olup eklenmeyen iki özelliğin tamamlanması.
+- **Tek günlük ikame**: Personel sekmesinde gün satırındaki "İkame…" artık varsayılan olarak "yalnız bu gün" işaretli açılır; işaret kalkarsa eskisi gibi bu günden itibaren. `sp_atama_ikame` (SQL 052) `@sadece_gun` alır; köprü `atamaIkame` `gun?`. Onay kutusu "Kapsam: Yalnız GG.AA.YYYY" gösterir. "Tüm günlerde ikame" aynen.
+- **Tam denetim günlüğü**: Geçmiş & Onaylar'da (yalnız Yönetici) "🗂 Tam denetim günlüğü" tablosu: atama, çıkarma, ikame, revize, devir, iptal, erken bitiş kayıtları. Yeni yordam `sp_talep_denetim` (yalnız Yönetici), köprü `talepDenetim`.
+- Hata yakalandı/düzeltildi: tek gün tiki kişi seçilince yeniden çizimde sıfırlanıyordu (durum st.ikame.tek'te tutuluyor).
+- Test: UI `ikame_tek_gun`; SQL `Dilim77_tek_gunluk_ikame_…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — SQL/C#/UI/test/belge. Yapılacak — CI, Murat sınaması.
+
 ### Dilim 76 – Onay kutusunda "Bilgilendirme e-postası gönder" tiki (2026-12-11) — dal `dilim-68-onay-kutusu`
 - İstek (Murat): karmaşık süreç değişikliklerinde çok sayıda bilgilendirme e-postası karışıklık yaratıyor; Yönetici işlemi e-posta atmadan yapabilsin.
 - Özet Onay Kutusu'nda (yalnız Yönetici görünümü) **varsayılan işaretli** "Bilgilendirme e-postası gönder" tiki. Kaldırılırsa işlem yapılır, e-posta üretilmez/gönderilmez; uygulama içi bildirimler ve işlem günlüğü aynen sürer.

@@ -399,6 +399,40 @@ def s_yonet_personel_ata(t, idx):
     if 'atama' not in metin(pg) or pg.locator('#revizeEksikBandi').count(): h.append('Atama paneli açılmadı')
     return h + pg.hata
 
+def s_ikame_tek_gun(t, idx):
+    """Dilim 77: gün satırındaki İkame… "yalnız bu gün" işaretli açılır ve atamaIkame'ye gun gönderir; işaret kalkınca gun boş; Geçmiş sekmesinde Yönetici tam denetim günlüğünü görür."""
+    h = []
+    for tek in (True, False):
+        pg = sayfa(t, idx, YON)
+        _atanmis_liste(pg, ['TLP-2026-0100'])
+        pg.evaluate("""() => { const g = window.__V.talepGetir; g.durum = 'KISMEN_ATANDI';
+          g.gunler = g.gunler.map((x) => Object.assign({}, x, { kisi: 2, atananlar: [{ sicil: '1001', ad: 'Örnek Personel 1' }] }));
+          window.__V.talepDenetim = [{ zaman: '2026-12-11T10:00:00', kullanici: 'ALAN\\\\murat', olay: 'ATAMA_IKAME', ayrinti: 'TLP x 1001 -> 1002' }]; return 1; }""")
+        sekme(pg, 'Bekleyen Talepler')
+        pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+        pg.locator('.y-sekme-btn', has_text='Personel').first.click(); pg.wait_for_timeout(300)
+        pg.locator('button[aria-label*="ikame"]').nth(1).click(); pg.wait_for_timeout(300)
+        k = pg.locator('#ikame-tek-gun')
+        if k.count() != 1 or not k.is_checked(): h.append('Gün satırı ikamesinde "yalnız bu gün" tiki yok/işaretsiz'); continue
+        if not tek: k.uncheck()
+        pg.locator('input[placeholder*="adını yazın"]').first.fill('Örnek'); pg.wait_for_timeout(600)
+        sonuc = pg.locator('section:has(#ikame-tek-gun) button', has_text='Örnek').first
+        if sonuc.count(): sonuc.click(); pg.wait_for_timeout(300)
+        else: h.append('Yeni kişi arama sonucu bulunamadı'); continue
+        pg.locator('button.ana', has_text='İkameyi uygula').click(); onay_tamam(pg, h, 'atamaIkame', None)
+        c = cagrilar(pg, 'atamaIkame')
+        if len(c) != 1: h.append(f'atamaIkame çağrılmadı: {c}'); continue
+        g = (c[0]['args'] or {}).get('gun')
+        if bool(g) != tek: h.append(f'gun beklenen {tek}, gelen {g!r}')
+    pg = sayfa(t, idx, YON)
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    pg.evaluate("() => { window.__V.talepDenetim = [{ zaman: '2026-12-11T10:00:00', kullanici: 'x', olay: 'ATAMA_IKAME', ayrinti: 'a' }]; return 1; }")
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    pg.locator('.y-sekme-btn', has_text='Geçmiş').first.click(); pg.wait_for_timeout(300)
+    if pg.locator('#yn-denetim-tablo').count() != 1: h.append('Tam denetim günlüğü tablosu yok')
+    return h + pg.hata
+
 def s_revize_gun_atla(t, idx):
     """Dilim 74: revize formunda günler tek tek çıkarılır/eklenir (Pzt-Sal-Cum gibi gün atlayan plan); revizeIste gunler listesi atlanan günleri içermez."""
     pg = sayfa(t, idx, YON); h = []
@@ -871,7 +905,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

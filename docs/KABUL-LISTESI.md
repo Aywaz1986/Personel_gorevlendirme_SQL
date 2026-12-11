@@ -119,3 +119,4 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - Kullanıcı Yetki › Bölüm Personelleri kartlarında ve Ayarlar › Kadro tablosunda e-posta adresi (Özlük'ten).
 - Bildirim oluşunca ilgili kişiye (kendi işlemi hariç) posta kuyruğa düşer; işlemi yapanın uygulaması 15 sn içinde Outlook ile gönderir.
 - [ ] Dilim 76: Yönetici, herhangi bir onay kutusunda "Bilgilendirme e-postası gönder" tikini varsayılan işaretli görür; tik kaldırılıp onaylanınca işlem yapılır, e-posta kuyruğuna satır düşmez; Yönetici olmayan kullanıcıda tik görünmez.
+- [ ] Dilim 77: Görevi Yönet › Personel: gün satırı "İkame…" yalnız o günü değiştirir (tik kalkınca bu günden itibaren); Geçmiş & Onaylar'da Yönetici "Tam denetim günlüğü" tablosunu görür, Sorumlu görmez.
