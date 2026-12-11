@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 76 – Onay kutusunda "Bilgilendirme e-postası gönder" tiki (2026-12-11) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): karmaşık süreç değişikliklerinde çok sayıda bilgilendirme e-postası karışıklık yaratıyor; Yönetici işlemi e-posta atmadan yapabilsin.
+- Özet Onay Kutusu'nda (yalnız Yönetici görünümü) **varsayılan işaretli** "Bilgilendirme e-postası gönder" tiki. Kaldırılırsa işlem yapılır, e-posta üretilmez/gönderilmez; uygulama içi bildirimler ve işlem günlüğü aynen sürer.
+- Teknik: arayüz komuta `epostaYok:true` ekler; köprü bunu o isteğin yordam çağrılarında oturum bağlamı bayrağına (`eposta_sus`) çevirir (`SqlService.EpostaSus`); `sp_eposta_uret` (SQL 051 = 050 gövdesi + bayrak) bayrak açık ve çağıran Yönetici ise çıkar. Yönetici olmayanda bayrak yok sayılır (zorunlu olaylar dahil susturulabilir; bilinçli karar).
+- Test: UI `onay_eposta_tik`; SQL `Dilim76_yonetici_epostayi_susturunca_…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — SQL/C#/UI/test/belge. Yapılacak — CI, Murat sınaması.
+
 ### Dilim 75 – Görevi Yönet yeni arayüz (Murat'ın tasarım prototipi) (2026-12-11) — dal `dilim-68-onay-kutusu`
 - İstek: "Görevi Yönet" prototipinin (gorevi_yonet_tam_prototip.html) uygulamaya aktarılması.
 - **Görev Bilgileri**: proje yolu + yerleşke + görev açıklaması + saha notu tek kartta; "N alan değiştirildi" rozeti; tek kayıt (proje değişimi `talepProjeDegistir`, metin/nitelik `revizeIste`).

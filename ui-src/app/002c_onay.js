@@ -63,8 +63,10 @@ const Onay = (() => {
         h('button', { type: 'button', id: 'onay-outlook-one', onclick: async () => { try { const r = await ham('epostaOutlookOneGetir'); toast(r && r.bulundu ? "Outlook öne getirildi" : "Outlook penceresi bulunamadı", r && r.bulundu ? 'iyi' : 'uyari'); } catch (e) { /* önemli değil */ } } }, "Outlook'u öne getir"));
       const vazgec = h('button', { type: 'button', id: 'onay-vazgec', onclick: () => kapat(null, true) }, 'Vazgeç');
       const onay = h('button', { type: 'button', class: 'ana', id: 'onay-tamam', onclick: () => calis() }, f(t.ad, a) || 'Onayla');
+      const epostaKutu = h('input', { type: 'checkbox', id: 'onay-eposta-gonder', checked: true });
+      const epostaSatir = yon() ? h('label', { id: 'onay-eposta-satir', style: 'display:flex;gap:8px;align-items:center;margin:10px 0 0;cursor:pointer' }, epostaKutu, 'Bilgilendirme e-postası gönder') : null;
       const tablo = h('table', { class: 'detay-tablo', style: 'width:100%' }, h('tbody', null, satirlar.filter((x) => x && x[1]).map(([k, v]) => h('tr', null, h('td', { style: 'color:var(--soluk);white-space:nowrap;vertical-align:top;padding:3px 12px 3px 0' }, k + ':'), h('td', { style: 'padding:3px 0' }, h('strong', null, String(v)))))));
-      const govde = h('div', { id: 'onay-kutusu' }, tablo, h('div', { style: 'margin:14px 0 8px;font-weight:700;font-size:calc(15px * var(--yk,1))' }, f(t.s, a)), durum, uyari, h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, vazgec, onay));
+      const govde = h('div', { id: 'onay-kutusu' }, tablo, h('div', { style: 'margin:14px 0 8px;font-weight:700;font-size:calc(15px * var(--yk,1))' }, f(t.s, a)), durum, uyari, epostaSatir, h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, vazgec, onay));
       const perde = h('div', { class: 'perde', id: 'onay-perde' }, h('div', { class: 'pencere', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': f(t.b, a) }, h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, f(t.b, a))), h('div', { class: 'pgovde' }, govde)));
       let kilit = false;
       const esc = (e) => { if (e.key === 'Escape' && !kilit) kapat(null, true); };
@@ -73,8 +75,11 @@ const Onay = (() => {
       async function calis() {
         if (kilit) return; kilit = true; onay.disabled = true; vazgec.disabled = true;
         goster('⏳ İşlem yapılıyor…');
+        const sus = !!epostaSatir && !epostaKutu.checked;   // Yönetici işareti kaldırdıysa e-posta üretilmez ve gönderim beklenmez
+        if (epostaSatir) epostaKutu.disabled = true;
         let sonuc;
-        try { sonuc = await ham(cmd, sade(a)); } catch (e) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; bitir({ hata: e }); return; }   // hata çağırana iletilir (null döndürülürse arayüz gerçek hatayı göremez)
+        try { sonuc = await ham(cmd, sus ? Object.assign({}, sade(a), { epostaYok: true }) : sade(a)); } catch (e) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; bitir({ hata: e }); return; }   // hata çağırana iletilir (null döndürülürse arayüz gerçek hatayı göremez)
+        if (sus) { kapat(sonuc); return; }
         goster('✉ E-posta gönderiliyor…'); uyari.hidden = false;
         let sorun = '';
         try {

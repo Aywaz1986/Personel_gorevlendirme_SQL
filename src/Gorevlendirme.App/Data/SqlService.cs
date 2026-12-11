@@ -7,6 +7,9 @@ public class SqlService
 {
     private readonly string _cs;
 
+    /// <summary>Dilim 76: Yönetici onay kutusunda e-postayı kapattıysa, o isteğin yordam çağrılarında oturum bağlamı bayrağı kurulur (sunucu yalnız Yönetici için dikkate alır).</summary>
+    public static readonly AsyncLocal<bool> EpostaSus = new();
+
     public SqlService(ConnInfo c)
     {
         var b = new SqlConnectionStringBuilder
@@ -59,6 +62,11 @@ SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(50)),
         try
         {
             await using var cn = await OpenAsync();
+            if (EpostaSus.Value)
+            {
+                await using var b = new SqlCommand("EXEC sys.sp_set_session_context @key = N'eposta_sus', @value = 1;", cn);
+                await b.ExecuteNonQueryAsync();
+            }
             await using var cmd = new SqlCommand(ad, cn) { CommandType = System.Data.CommandType.StoredProcedure };
             foreach (var (k, v) in p) cmd.Parameters.AddWithValue(k, v ?? DBNull.Value);
             await using var r = await cmd.ExecuteReaderAsync();

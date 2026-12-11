@@ -266,3 +266,6 @@ Bkz. CHANGELOG Dilim 49. Kararlar: taslaklar yer tutucuyla sunucuda doldurulur; 
 
 ## Dilim 48 – Otomatik e-posta (Murat 2.12.2026)
 Bkz. CHANGELOG Dilim 48. Karar: adres Özlük'ten (e_mail_int, yoksa e_mail); gönderen işlemi yapanın Outlook'u; tüm türler başta açık. SQL 032/033 ve Outlook gönderimi gerçek sunucuda sınanmadı.
+
+## Dilim 76 – Onay kutusunda e-posta tiki (Murat 11.12.2026)
+Bkz. CHANGELOG Dilim 76. SQL 051 sunucuda sınanmadı.

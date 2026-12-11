@@ -118,3 +118,4 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - Ayarlar › E-posta (yalnız Yönetici): genel anahtar, tür bazında açma/kapama, sayılar, "Bekleyenleri şimdi gönder", "Takılanları bu bilgisayara al", son postalar.
 - Kullanıcı Yetki › Bölüm Personelleri kartlarında ve Ayarlar › Kadro tablosunda e-posta adresi (Özlük'ten).
 - Bildirim oluşunca ilgili kişiye (kendi işlemi hariç) posta kuyruğa düşer; işlemi yapanın uygulaması 15 sn içinde Outlook ile gönderir.
+- [ ] Dilim 76: Yönetici, herhangi bir onay kutusunda "Bilgilendirme e-postası gönder" tikini varsayılan işaretli görür; tik kaldırılıp onaylanınca işlem yapılır, e-posta kuyruğuna satır düşmez; Yönetici olmayan kullanıcıda tik görünmez.
