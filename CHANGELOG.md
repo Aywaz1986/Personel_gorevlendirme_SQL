@@ -3,6 +3,25 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 75 – Görevi Yönet yeni arayüz (Murat'ın tasarım prototipi) (2026-12-11) — dal `dilim-68-onay-kutusu`
+- İstek: "Görevi Yönet" prototipinin (gorevi_yonet_tam_prototip.html) uygulamaya aktarılması.
+- **Görev Bilgileri**: proje yolu + yerleşke + görev açıklaması + saha notu tek kartta; "N alan değiştirildi" rozeti; tek kayıt (proje değişimi `talepProjeDegistir`, metin/nitelik `revizeIste`).
+- **Süre & Gün Planı**: 4 KPI kartı; araç çubuğu (Süre uzat / Erken bitir / Ara gün ekle / Tarihe taşı / Mesai saati) ve çekmeceler; gün matrisi (TAM·ÖÖ·ÖS segmenti, kişi +/−, doluluk çubuğu, ekip rozetleri, günü çıkar, çoklu seçim + toplu dilim); tek kayıt çubuğu ("Süre planını doğrudan uygula" / "onaya gönder").
+- **Personel**: kişi bazlı kartlar (gün, adam-gün, tüm günlerde ikame, görevden çıkar = `atamaCikar` tarihsiz), gün bazlı kadro tablosu (İkame… / Çıkar / + Personel ata), eksik kontenjan bandı (Personel ata / Kalan eksikleri atanamadı bildir).
+- **Devir & İptal**: iki kolon (sorumlu devri — Yönetici doğrudan, Sorumlu onaya düşer; kırmızı tehlike kartı). Erken bitirme Süre sekmesine taşındı.
+- **Geçmiş & Onaylar**: Eski → Yeni fark kartları (Onayla / Reddet / Geri çek) + zaman tüneli (revize ve sorumlu devri kayıtları).
+- Sunucu tarafı değişmedi; prototipteki "tek günlük ikame" ve görev bazlı tam denetim günlüğü sunucuda karşılığı olmadığından eklenmedi (ikame: seçilen günden itibaren; zaman tüneli: revize + devir).
+- Test: UI `yonet_personel_kartlari` + güncellenen `revize_korunur`, `revize_gun_atla`, `gorev_tasi`, `atanan_sirala_vazgec`.
+- Dilim 75 eki: Personel sekmesinde gün satırında "+ Personel ata" yanına **⚠ Atanamadı** düğmesi (o gün seçili atanamadı formunu açar).
+- Oturum devir notu: yapıldı — UI/test/belge. Yapılacak — CI, Murat sınaması; kılavuz ekran görüntüleri yenilenmedi (metin güncellendi).
+
+### Dilim 74 – Revizede gün atlayarak plan (Pzt-Sal-Cum) (2026-12-10) — dal `dilim-68-onay-kutusu`
+- Hata (Murat): Ahmet Çar-Per A projesinde, Pzt B projesinde; B için Pzt-Sal-Cum revize istenemiyordu.
+- Neden: revize formu yalnız "Yeni son tarih" (kesintisiz uzat/kısalt) ve "taşı" sunuyordu; tek tek gün ekleyip çıkarma yoktu. Sunucu (`sp_revize_iste/uygula`) gün listesini zaten kesintisiz olmak zorunda tutmuyordu.
+- Çözüm (arayüz): Süre & Gün Planı'nda her günün yanında **Günü çıkar** (atanmış kişi varsa kapalı, en az 1 gün kalır) ve **Gün ekle** (tarih + dilim). Eklenen günlere görevdeki kişiler uygunsa otomatik atanır; izin/rapor/başka görev çakışması olan atlanır (mevcut davranış).
+- Test: UI `revize_gun_atla`; SQL `Dilim74_gun_atlayan_revize_…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — UI/test/belge. Yapılacak — CI, Murat sınaması.
+
 ### Dilim 73 – Görevi Yönet'ten boş kontenjana doğrudan personel atama (2026-12-10) — dal `dilim-68-onay-kutusu`
 - Eksik (Murat): 2 personel istenen görevde biri atanıp diğeri revizeye düşünce, revize kaydından ikinci personel atanamıyordu; görev "Atanan görevler"de aranıp oradan atama yapılıyordu.
 - Çözüm (yalnız arayüz; sunucu kuralı değişmedi, atama KISMEN_ATANDI/ONAY_BEKLIYOR'da zaten serbest): Görevi Yönet'in her sekmesinde, istenen > atanan ise "👥 Henüz atanmamış N kişi-gün kontenjan var" bandı + **Personel ata…**; Süre & Gün Planı tablosunda boş satırda **Personel ata…**. Atama paneli aynı ekranda açılır, bitince Görevi Yönet'e dönülür.

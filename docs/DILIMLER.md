@@ -249,6 +249,12 @@ Bkz. CHANGELOG Dilim 51: kişinin kendi postalarını izlediği rozet + pencere,
 ## Dilim 50 – Yetki düşürme (Murat 3.12.2026)
 Bkz. CHANGELOG Dilim 50. Yönetici olarak açılan exe kendini normal yetkiyle yeniden başlatır (Outlook yetki uyumu).
 
+## Dilim 75 – Görevi Yönet yeni arayüz (Murat 11.12.2026)
+Bkz. CHANGELOG Dilim 75. Yalnız arayüz.
+
+## Dilim 74 – Revizede gün atlama (Murat 10.12.2026)
+Bkz. CHANGELOG Dilim 74. Yalnız arayüz.
+
 ## Dilim 73 – Görevi Yönet'ten personel atama (Murat 10.12.2026)
 Bkz. CHANGELOG Dilim 73. Yalnız arayüz.
 

@@ -184,6 +184,22 @@ public class RevizeTests
     }
 
     [SqlFact]
+    public async Task Dilim74_gun_atlayan_revize_cakisan_gunleri_gecer_bos_gunlere_atar()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var id = await TalepAsync(o, G(D(40)));                                                                 // B: yalnız ilk gün
+        await Ata(o, id, "1002", D(40));
+        var a = await TalepAsync(o, G(D(42)), G(D(43)));                                                        // A: 1002'nin çarşamba-perşembe görevi
+        await Ata(o, a, "1002", D(42)); await Ata(o, a, "1002", D(43));
+        await RevizeService.ReviziteAsync(o.Yonetici, id, null, null, null, null,
+            new[] { G(D(40)), G(D(41)), G(D(44)) }, "gün atlayan revize");                                      // Pzt, Sal, Cum (Çar-Per atlandı)
+        Assert.Equal(3, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gunleri WHERE talep_id = {id}")));
+        Assert.Equal(0, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gunleri WHERE talep_id = {id} AND tarih IN ('{D(42)}','{D(43)}')")));
+        Assert.Equal(3, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.atamalar WHERE talep_id = {id} AND sicil_no = N'1002' AND durum = 'AKTIF'")));
+        Assert.Equal(2, await Aktif(o, a, "1002"));                                                             // A görevinden çıkarılmadı
+    }
+
+    [SqlFact]
     public async Task Sorumlu_baska_sorumlu_adina_vekaleten_talep_acar()
     {
         var o = await KurAsync(); await using var _t = o.T;
