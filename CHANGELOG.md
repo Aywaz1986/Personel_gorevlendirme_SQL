@@ -12,6 +12,7 @@ Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yüks
 - **Geçmiş & Onaylar**: Eski → Yeni fark kartları (Onayla / Reddet / Geri çek) + zaman tüneli (revize ve sorumlu devri kayıtları).
 - Sunucu tarafı değişmedi; prototipteki "tek günlük ikame" ve görev bazlı tam denetim günlüğü sunucuda karşılığı olmadığından eklenmedi (ikame: seçilen günden itibaren; zaman tüneli: revize + devir).
 - Test: UI `yonet_personel_kartlari` + güncellenen `revize_korunur`, `revize_gun_atla`, `gorev_tasi`, `atanan_sirala_vazgec`.
+- Dilim 75 eki: Personel sekmesinde gün satırında "+ Personel ata" yanına **⚠ Atanamadı** düğmesi (o gün seçili atanamadı formunu açar).
 - Oturum devir notu: yapıldı — UI/test/belge. Yapılacak — CI, Murat sınaması; kılavuz ekran görüntüleri yenilenmedi (metin güncellendi).
 
 ### Dilim 74 – Revizede gün atlayarak plan (Pzt-Sal-Cum) (2026-12-10) — dal `dilim-68-onay-kutusu`

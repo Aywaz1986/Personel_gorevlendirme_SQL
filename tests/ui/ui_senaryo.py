@@ -432,6 +432,9 @@ def s_yonet_personel_kartlari(t, idx):
     pg.locator('.y-sekme-btn', has_text='Personel').first.click(); pg.wait_for_timeout(300)
     if pg.locator('.yn-kisi').count() != 1: h.append('Kişi bazlı özet kartı yok'); return h + pg.hata
     if pg.locator('#yn-kalan-atanamadi').count() != 1: h.append('"Kalan eksikleri atanamadı bildir" düğmesi yok')
+    pg.locator('button[aria-label*="atanamadı"]').first.click(); pg.wait_for_timeout(300)
+    if pg.locator('#atanamadiForm').count() != 1: h.append('Gün satırındaki Atanamadı düğmesi formu açmadı')
+    pg.locator('#atanamadiForm button', has_text='Vazgeç').click(); pg.wait_for_timeout(200)
     pg.locator('button[aria-label*="ikame"]').nth(1).click(); pg.wait_for_timeout(300)
     if 'İkame:' not in metin(pg): h.append('Gün satırındaki İkame… formu açmadı')
     pg.locator('button', has_text='Vazgeç').first.click(); pg.wait_for_timeout(200)

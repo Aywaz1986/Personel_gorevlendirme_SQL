@@ -324,6 +324,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     const eksik = eksikSayi(t), atanabilir = t.durum === 'KISMEN_ATANDI' || t.durum === 'ONAY_BEKLIYOR';
     const eksikGunler = t.gunler.filter((g) => (g.atananlar || []).length < g.kisi);
     const atanamadiAc = () => { st.acik = 'atanamadi'; st.atanamadi = { tarih: eksikGunler[0].tarih, zaman: eksikGunler[0].zaman, eksik: 1, secili: new Set(eksikGunler.map(gunAnahtar)) }; ciz(); setTimeout(() => { const f = document.getElementById('atanamadiForm'); if (f) f.scrollIntoView({ block: 'center' }); }, 50); };
+    const atanamadiGun = (g) => { st.acik = 'atanamadi'; st.atanamadi = { tarih: g.tarih, zaman: g.zaman, secili: new Set([gunAnahtar(g)]) }; ciz(); setTimeout(() => { const f = document.getElementById('atanamadiForm'); if (f) f.scrollIntoView({ block: 'center' }); }, 50); };
     const ikameAc = (sicil, ad, bastan) => { st.acik = 'ikame'; st.ikame = { sicil, ad, bastan }; st.yeniKisi = null; ciz(); };
     return [cakismaKutusu(), ikameFormu(), cikarFormu(), atanamadiFormu(),
       eksik > 0 && yon && atanabilir ? h('section', { class: 'kart yn-uyari-bant', id: 'yn-eksik-bandi' }, h('div', null, h('strong', null, '👥 Görevde henüz atanmamış ' + eksik + ' kişi-gün kontenjan bulunuyor.'), h('div', { class: 'alt' }, 'Boş günlere müsait personel atayabilir veya uygun personel yoksa talebi reddetmeden "Atanamadı" bildirebilirsiniz.')),
@@ -340,7 +341,7 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
               h('td', null, h('div', { class: 'yn-chipler' }, (g.atananlar || []).length ? g.atananlar.map((a) => h('span', { class: 'yn-chip' }, '👤 ' + a.ad,
                 yon ? h('button', { type: 'button', class: 'kucuk', title: 'Bu günden itibaren yerine başkasını ata', 'aria-label': a.ad + ' ' + takvimTarihYaz(g.tarih) + ' ikame', onclick: () => ikameAc(a.sicil, a.ad, g.tarih) }, 'İkame…') : null,
                 yon ? h('button', { type: 'button', class: 'kucuk kotu-btn', title: 'Yalnız bu günden çıkar', 'aria-label': a.ad + ' ' + takvimTarihYaz(g.tarih) + ' çıkar', onclick: () => { st.acik = 'cikar'; st.cikar = { sicil: a.sicil, ad: a.ad, tarih: g.tarih, zaman: g.zaman }; ciz(); } }, 'Çıkar') : null)) : [h('span', { class: 'alt' }, '—')])),
-              h('td', { style: 'text-align:right;white-space:nowrap' }, ek > 0 ? (yon && atanabilir ? h('button', { type: 'button', class: 'kucuk ana', onclick: atamaAc }, '+ Personel ata (' + ek + ')') : rozet('Eksik ' + ek, 'uyari')) : rozet('✓ Tam', 'iyi'))); }))))),
+              h('td', { style: 'text-align:right;white-space:nowrap' }, ek > 0 ? (yon && atanabilir ? h('span', { class: 'yn-satir', style: 'justify-content:flex-end' }, h('button', { type: 'button', class: 'kucuk ana', onclick: atamaAc }, '+ Personel ata (' + ek + ')'), h('button', { type: 'button', class: 'kucuk uyari-btn', 'aria-label': takvimTarihYaz(g.tarih) + ' ' + atamaTamAd(g.zaman) + ' atanamadı', onclick: () => atanamadiGun(g) }, '⚠ Atanamadı')) : rozet('Eksik ' + ek, 'uyari')) : rozet('✓ Tam', 'iyi'))); }))))),
     ];
   }
 
