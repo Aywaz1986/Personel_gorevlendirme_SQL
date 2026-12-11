@@ -272,3 +272,6 @@ Bkz. CHANGELOG Dilim 76. SQL 051 sunucuda sınanmadı.
 
 ## Dilim 77 – Tek günlük ikame, görev denetim günlüğü (Murat 11.12.2026)
 Bkz. CHANGELOG Dilim 77. SQL 052 sunucuda sınanmadı.
+
+## Dilim 78 – Havuz günlük paneli düzeltmesi (Murat 11.12.2026)
+Bkz. CHANGELOG Dilim 78. SQL 053 sunucuda sınanmadı.

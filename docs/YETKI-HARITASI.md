@@ -80,7 +80,7 @@
 | `gorev.sp_kadro_listele` | YÖNETİCİ | okur | 033_eposta_bildirim.sql | KadroService.cs |
 | `gorev.sp_kadro_ozet` | YÖNETİCİ | okur | 002_kimlik.sql | KadroService.cs |
 | `gorev.sp_log_islem_turleri` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
-| `gorev.sp_log_listele` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
+| `gorev.sp_log_listele` | YÖNETİCİ | okur | 053_log_nesne_arama.sql | SenaryoService.cs |
 | `gorev.sp_matris_bolumler` | ROL/KAPSAM | okur | 008_matris.sql | MatrisService.cs |
 | `gorev.sp_matris_hafta` | ROL/KAPSAM | yazar | 047_ertelendi_matris.sql | MatrisCommands.cs, MatrisService.cs |
 | `gorev.sp_matris_surum` | ROL/KAPSAM | okur | 009_izin_rapor.sql | MatrisService.cs |

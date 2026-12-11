@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 78 – Proje havuzu işlem günlüğü paneli boş geliyordu (2026-12-11) — dal `dilim-68-onay-kutusu`
+- Neden: panel `logListe`'yi `q='proje_havuzu'` ile çağırıyor, ama `sp_log_listele` aramayı yalnız kullanıcı/ayrıntı/nesne_id/ad alanlarında yapıyordu; `nesne` sütununda aramıyordu → hiç satır dönmüyordu. (Yönetici olmayanda yordam yetki hatası verir; panel boş görünür — beklenen.)
+- Düzeltme: SQL 053 — `sp_log_listele` arama `nesne` adında da bakar. Test: `Islem_gunlugu_…` içine nesne adı araması eklendi (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — SQL/test/belge. Yapılacak — CI, Murat sınaması.
+
 ### Dilim 77 – Tek günlük ikame + görev bazlı tam denetim günlüğü (2026-12-11) — dal `dilim-68-onay-kutusu`
 - İstek (Murat): prototipte olup eklenmeyen iki özelliğin tamamlanması.
 - **Tek günlük ikame**: Personel sekmesinde gün satırındaki "İkame…" artık varsayılan olarak "yalnız bu gün" işaretli açılır; işaret kalkarsa eskisi gibi bu günden itibaren. `sp_atama_ikame` (SQL 052) `@sadece_gun` alır; köprü `atamaIkame` `gun?`. Onay kutusu "Kapsam: Yalnız GG.AA.YYYY" gösterir. "Tüm günlerde ikame" aynen.

@@ -70,6 +70,7 @@ public class Dilim12Tests
         var turler = Liste(await SenaryoService.LogIslemTurleriAsync(o.Yonetici)).Select(x => P(x, "islem")).ToList();
         Assert.Contains("SEMA", turler);
         Assert.All(Liste(await SenaryoService.LogListeAsync(o.Yonetici, null, null, "SEMA", null, 500)), x => Assert.Equal("SEMA", P(x, "islem")));
+        Assert.NotEmpty(Liste(await SenaryoService.LogListeAsync(o.Yonetici, null, null, null, "sema_surumleri", 500)));   // Dilim 78: arama nesne adında da bulur
         Assert.Equal("yetki", await Kod(() => SenaryoService.LogListeAsync(o.Sorumlu, null, null, null, null, 500)));
         Assert.Equal("yetki", await Kod(() => SenaryoService.LogIslemTurleriAsync(o.Saha1)));
     }
