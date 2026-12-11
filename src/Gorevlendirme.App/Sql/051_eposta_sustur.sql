@@ -114,3 +114,5 @@ BEGIN
       AND (k.tur = 'TALEP_VEKALET' OR k.sicil_no <> ISNULL(gorev.fn_ben_sicil(), N''));   -- vekâleten talebi açan kişi (işlemi yapan) bilgi postasını alır
 END;
 GO
+INSERT INTO gorev.islem_log (islem, nesne, nesne_id, ayrinti) VALUES (N'SEMA', N'sema_surumleri', N'51', N'Dilim 76: e-posta susturma bayrağı');
+GO
