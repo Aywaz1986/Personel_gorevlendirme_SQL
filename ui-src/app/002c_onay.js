@@ -17,7 +17,7 @@ const Onay = (() => {
     talepSil: { b: (a) => (a.hepsi ? 'Kapalı görevlerin tümünü sil' : 'Görevi kalıcı sil'), s: (a) => (a.hepsi ? 'Kapalı olan TÜM görevler kalıcı silinsin mi? Bu işlem geri alınamaz.' : 'Bu görev kalıcı silinsin mi? Bu işlem geri alınamaz.'), ad: 'Kalıcı sil', talep: (a) => a.id || null, satir: () => [['Etki', 'Görevin gün, atama, bildirim, e-posta ve revize kayıtları da silinir; analizlerden çıkar. Denetim kaydında silme izi kalır.']] },
     talepReddet: { b: 'Talebi reddet', s: 'Talep reddedilsin mi?', ad: 'Reddet', talep: (a) => a.id, satir: nedenSatir },
     atamaCikar: { b: 'Görevden çıkar', s: 'Kişi görevden çıkarılsın mı?', ad: 'Çıkar', talep: (a) => a.talepId, satir: (a) => [...gunSatir([{ tarih: a.tarih, zaman: a.zaman }].filter((x) => x.tarih)), ...nedenSatir(a)] },
-    atamaIkame: { b: 'Personel ikamesi', s: 'İkame yapılsın mı?', ad: 'İkame yap', talep: (a) => a.talepId, satir: (a) => [a.bastan ? ['Başlangıç', takvimTarihYaz(a.bastan)] : null, a.karar === 'CIKAR' ? ['Çakışma kararı', 'Çakışan görevden çıkar, ikameyi uygula'] : null, ...nedenSatir(a)].filter(Boolean) },
+    atamaIkame: { b: 'Personel ikamesi', s: 'İkame yapılsın mı?', ad: 'İkame yap', talep: (a) => a.talepId, satir: (a) => [a.gun ? ['Kapsam', 'Yalnız ' + takvimTarihYaz(a.gun)] : (a.bastan ? ['Başlangıç', takvimTarihYaz(a.bastan)] : null), a.karar === 'CIKAR' ? ['Çakışma kararı', 'Çakışan görevden çıkar, ikameyi uygula'] : null, ...nedenSatir(a)].filter(Boolean) },
     atamaGunAtanamadi: { b: 'Atanamadı bildirimi', s: 'Seçili gün(ler) atanamadı olarak bildirilsin mi?', ad: 'Bildir', talep: (a) => a.talepId, satir: (a) => [...gunSatir(a.gunler || (a.tarih ? [{ tarih: a.tarih, zaman: a.zaman }] : [])), ...nedenSatir(a)] },
     sorumluDevret: { b: 'Sorumlu devri', s: 'Proje sorumlusu devredilsin mi?', ad: 'Devret', talep: (a) => a.talepId, satir: nedenSatir },
     talepIptal: { b: 'Görevi iptal et', s: 'Görev iptal edilsin mi?', ad: 'İptal et', talep: (a) => a.id, satir: nedenSatir },
@@ -37,6 +37,8 @@ const Onay = (() => {
     raporKaydet: { b: 'Sağlık raporu', s: 'Rapor kaydedilsin mi?', ad: 'Kaydet', satir: (a) => [['Tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)], ...(a.aciklama ? [['Açıklama', kisa(a.aciklama)]] : [])] },
     raporReddet: { b: 'Raporu reddet', s: 'Rapor reddedilsin mi?', ad: 'Reddet', satir: nedenSatir },
     raporIptal: { b: 'Raporu iptal et', s: 'Rapor iptal edilsin mi?', ad: 'İptal et', satir: nedenSatir },
+    sistemAyarKaydet: { eposta: false, b: 'Sistem ayarı', s: 'Ayar değiştirilsin mi? Bu işlem tüm kullanıcıları etkiler.', ad: 'Değiştir' },
+    kadroEsitle: { eposta: false, b: 'Kadro eşitleme', s: "Özlük kadrosu bu sisteme eşitlensin mi? Yeni kişiler eklenir, ayrılanlar pasife alınır; hiçbir kayıt silinmez.", ad: 'Eşitle' },
     epostaTekrar: { b: 'Postaları tekrar gönder', s: (a) => (a.id ? 'Bu posta yeniden gönderilsin mi?' : 'Hatalı postaların hepsi yeniden gönderilsin mi?'), ad: 'Tekrar gönder' },
     raporOnayla: { b: 'Rapor onayı', s: 'Rapor onaylansın mı?', ad: 'Onayla', satir: (a) => [['Tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)]] },
     raporDuzelt: { b: 'Rapor düzeltme', s: 'Rapor tarihleri düzeltilsin mi?', ad: 'Düzelt', satir: (a) => [['Yeni tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)], ...nedenSatir(a)] },
@@ -63,8 +65,10 @@ const Onay = (() => {
         h('button', { type: 'button', id: 'onay-outlook-one', onclick: async () => { try { const r = await ham('epostaOutlookOneGetir'); toast(r && r.bulundu ? "Outlook öne getirildi" : "Outlook penceresi bulunamadı", r && r.bulundu ? 'iyi' : 'uyari'); } catch (e) { /* önemli değil */ } } }, "Outlook'u öne getir"));
       const vazgec = h('button', { type: 'button', id: 'onay-vazgec', onclick: () => kapat(null, true) }, 'Vazgeç');
       const onay = h('button', { type: 'button', class: 'ana', id: 'onay-tamam', onclick: () => calis() }, f(t.ad, a) || 'Onayla');
+      const epostaKutu = h('input', { type: 'checkbox', id: 'onay-eposta-gonder', checked: true });
+      const epostaSatir = yon() && t.eposta !== false ? h('label', { id: 'onay-eposta-satir', style: 'display:flex;gap:8px;align-items:center;margin:10px 0 0;cursor:pointer' }, epostaKutu, 'Bilgilendirme e-postası gönder') : null;
       const tablo = h('table', { class: 'detay-tablo', style: 'width:100%' }, h('tbody', null, satirlar.filter((x) => x && x[1]).map(([k, v]) => h('tr', null, h('td', { style: 'color:var(--soluk);white-space:nowrap;vertical-align:top;padding:3px 12px 3px 0' }, k + ':'), h('td', { style: 'padding:3px 0' }, h('strong', null, String(v)))))));
-      const govde = h('div', { id: 'onay-kutusu' }, tablo, h('div', { style: 'margin:14px 0 8px;font-weight:700;font-size:calc(15px * var(--yk,1))' }, f(t.s, a)), durum, uyari, h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, vazgec, onay));
+      const govde = h('div', { id: 'onay-kutusu' }, tablo, h('div', { style: 'margin:14px 0 8px;font-weight:700;font-size:calc(15px * var(--yk,1))' }, f(t.s, a)), durum, uyari, epostaSatir, h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, vazgec, onay));
       const perde = h('div', { class: 'perde', id: 'onay-perde' }, h('div', { class: 'pencere', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': f(t.b, a) }, h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, f(t.b, a))), h('div', { class: 'pgovde' }, govde)));
       let kilit = false;
       const esc = (e) => { if (e.key === 'Escape' && !kilit) kapat(null, true); };
@@ -73,8 +77,11 @@ const Onay = (() => {
       async function calis() {
         if (kilit) return; kilit = true; onay.disabled = true; vazgec.disabled = true;
         goster('⏳ İşlem yapılıyor…');
+        const sus = !!epostaSatir && !epostaKutu.checked;   // Yönetici işareti kaldırdıysa e-posta üretilmez ve gönderim beklenmez
+        if (epostaSatir) epostaKutu.disabled = true;
         let sonuc;
-        try { sonuc = await ham(cmd, sade(a)); } catch (e) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; bitir({ hata: e }); return; }   // hata çağırana iletilir (null döndürülürse arayüz gerçek hatayı göremez)
+        try { sonuc = await ham(cmd, sus ? Object.assign({}, sade(a), { epostaYok: true }) : sade(a)); } catch (e) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; bitir({ hata: e }); return; }   // hata çağırana iletilir (null döndürülürse arayüz gerçek hatayı göremez)
+        if (sus) { kapat(sonuc); return; }
         goster('✉ E-posta gönderiliyor…'); uyari.hidden = false;
         let sorun = '';
         try {

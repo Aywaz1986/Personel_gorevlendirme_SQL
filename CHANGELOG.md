@@ -3,6 +3,35 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 79 – Sistem ayarları, e-posta hata kartı, denetim süzgeci, kadro eşitleme onayı (2026-12-12) — dal `dilim-79-ayarlar-gunluk`
+- İstek (Murat): öneri listesinden 3, 4, 5, 7, 8 uygulansın.
+- **Sistem ayarları** (Ayarlar › Sistem, yalnız Yönetici): Asgari uygulama sürümü ve Atama ufku (gün) kutuları; kaydetmeden önce onay kutusu. SQL 054 `sp_sistem_ayar_listele/kaydet` (yalnız bu iki anahtar; ufuk 1–365, sürüm biçimi 1.2.3; `islem_log` SISTEM_AYAR). Asgari sürüm, çalışan exe sürümünden büyük girilemez (kendi kendini kilitleme koruması; C# `SistemAyarService.KendiniKilitler`). Köprü: `sistemAyarListe`, `sistemAyarKaydet`.
+- **Kadro eşitleme** artık Özet Onay Kutusu'ndan geçer. Onay kutusunda e-posta tiki yalnız e-posta üretebilecek işlemlerde görünür (TANIM `eposta:false` ile gizlenir: kadro eşitleme, sistem ayarı).
+- **E-posta hata kartı**: Yönetici ana ekranında, herhangi bir göndericinin gönderilemeyen e-postası varsa kırmızı "E-posta Hatası" kartı; tıklayınca Ayarlar › E-posta açılır (mevcut posta izleme yalnız kişinin kendi postasını izliyordu).
+- **Görev denetim günlüğü**: işlem türü süzgeci, kullanıcı/ayrıntı arama ve CSV indirme (Dilim 77 tablosuna).
+- Test: UI `sistem_ayar_gunluk`; birim `SistemAyarTests`; SQL `Dilim79_sistem_ayari_…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — SQL/C#/UI/test/belge. Yapılacak — CI, PR, Murat sınaması.
+
+### Dilim 78 – Proje havuzu işlem günlüğü paneli boş geliyordu (2026-12-11) — dal `dilim-68-onay-kutusu`
+- Neden: panel `logListe`'yi `q='proje_havuzu'` ile çağırıyor, ama `sp_log_listele` aramayı yalnız kullanıcı/ayrıntı/nesne_id/ad alanlarında yapıyordu; `nesne` sütununda aramıyordu → hiç satır dönmüyordu. (Yönetici olmayanda yordam yetki hatası verir; panel boş görünür — beklenen.)
+- Düzeltme: SQL 053 — `sp_log_listele` arama `nesne` adında da bakar. Test: `Islem_gunlugu_…` içine nesne adı araması eklendi (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — SQL/test/belge. Yapılacak — CI, Murat sınaması.
+
+### Dilim 77 – Tek günlük ikame + görev bazlı tam denetim günlüğü (2026-12-11) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): prototipte olup eklenmeyen iki özelliğin tamamlanması.
+- **Tek günlük ikame**: Personel sekmesinde gün satırındaki "İkame…" artık varsayılan olarak "yalnız bu gün" işaretli açılır; işaret kalkarsa eskisi gibi bu günden itibaren. `sp_atama_ikame` (SQL 052) `@sadece_gun` alır; köprü `atamaIkame` `gun?`. Onay kutusu "Kapsam: Yalnız GG.AA.YYYY" gösterir. "Tüm günlerde ikame" aynen.
+- **Tam denetim günlüğü**: Geçmiş & Onaylar'da (yalnız Yönetici) "🗂 Tam denetim günlüğü" tablosu: atama, çıkarma, ikame, revize, devir, iptal, erken bitiş kayıtları. Yeni yordam `sp_talep_denetim` (yalnız Yönetici), köprü `talepDenetim`.
+- Hata yakalandı/düzeltildi: tek gün tiki kişi seçilince yeniden çizimde sıfırlanıyordu (durum st.ikame.tek'te tutuluyor).
+- Test: UI `ikame_tek_gun`; SQL `Dilim77_tek_gunluk_ikame_…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — SQL/C#/UI/test/belge. Yapılacak — CI, Murat sınaması.
+
+### Dilim 76 – Onay kutusunda "Bilgilendirme e-postası gönder" tiki (2026-12-11) — dal `dilim-68-onay-kutusu`
+- İstek (Murat): karmaşık süreç değişikliklerinde çok sayıda bilgilendirme e-postası karışıklık yaratıyor; Yönetici işlemi e-posta atmadan yapabilsin.
+- Özet Onay Kutusu'nda (yalnız Yönetici görünümü) **varsayılan işaretli** "Bilgilendirme e-postası gönder" tiki. Kaldırılırsa işlem yapılır, e-posta üretilmez/gönderilmez; uygulama içi bildirimler ve işlem günlüğü aynen sürer.
+- Teknik: arayüz komuta `epostaYok:true` ekler; köprü bunu o isteğin yordam çağrılarında oturum bağlamı bayrağına (`eposta_sus`) çevirir (`SqlService.EpostaSus`); `sp_eposta_uret` (SQL 051 = 050 gövdesi + bayrak) bayrak açık ve çağıran Yönetici ise çıkar. Yönetici olmayanda bayrak yok sayılır (zorunlu olaylar dahil susturulabilir; bilinçli karar).
+- Test: UI `onay_eposta_tik`; SQL `Dilim76_yonetici_epostayi_susturunca_…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — SQL/C#/UI/test/belge. Yapılacak — CI, Murat sınaması.
+
 ### Dilim 75 – Görevi Yönet yeni arayüz (Murat'ın tasarım prototipi) (2026-12-11) — dal `dilim-68-onay-kutusu`
 - İstek: "Görevi Yönet" prototipinin (gorevi_yonet_tam_prototip.html) uygulamaya aktarılması.
 - **Görev Bilgileri**: proje yolu + yerleşke + görev açıklaması + saha notu tek kartta; "N alan değiştirildi" rozeti; tek kayıt (proje değişimi `talepProjeDegistir`, metin/nitelik `revizeIste`).

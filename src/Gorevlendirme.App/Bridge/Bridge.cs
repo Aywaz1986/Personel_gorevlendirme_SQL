@@ -34,6 +34,7 @@ public class Bridge
                 throw new GorevException("surum", _state.Engel);
             var sw = Stopwatch.StartNew();
             object? data;
+            SqlService.EpostaSus.Value = args.ValueKind == JsonValueKind.Object && args.TryGetProperty("epostaYok", out var ey) && ey.ValueKind == JsonValueKind.True;
             try { data = await entry.Handler(_state, args); }
             catch (GorevException ex) { await DenetimService.HataAsync(_state, cmd, args, ex); throw; }
             await DenetimService.KancaAsync(_state, cmd, args, data);   // hassas okuma / dışa aktarım izi (en iyi çaba)
