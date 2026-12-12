@@ -120,3 +120,4 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - Bildirim oluşunca ilgili kişiye (kendi işlemi hariç) posta kuyruğa düşer; işlemi yapanın uygulaması 15 sn içinde Outlook ile gönderir.
 - [ ] Dilim 76: Yönetici, herhangi bir onay kutusunda "Bilgilendirme e-postası gönder" tikini varsayılan işaretli görür; tik kaldırılıp onaylanınca işlem yapılır, e-posta kuyruğuna satır düşmez; Yönetici olmayan kullanıcıda tik görünmez.
 - [ ] Dilim 77: Görevi Yönet › Personel: gün satırı "İkame…" yalnız o günü değiştirir (tik kalkınca bu günden itibaren); Geçmiş & Onaylar'da Yönetici "Tam denetim günlüğü" tablosunu görür, Sorumlu görmez.
+- [ ] Dilim 79: Ayarlar › Sistem'de Asgari uygulama sürümü ve Atama ufku kaydedilir (onay kutusunda e-posta tiki yok); çalışan sürümden büyük asgari sürüm reddedilir; kadro eşitleme onay kutusu ister; hatalı e-posta varsa Yönetici ana ekranda kırmızı kart görür; görev denetim günlüğü süzülür ve CSV iner.

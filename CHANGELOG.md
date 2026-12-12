@@ -3,6 +3,15 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 79 – Sistem ayarları, e-posta hata kartı, denetim süzgeci, kadro eşitleme onayı (2026-12-12) — dal `dilim-79-ayarlar-gunluk`
+- İstek (Murat): öneri listesinden 3, 4, 5, 7, 8 uygulansın.
+- **Sistem ayarları** (Ayarlar › Sistem, yalnız Yönetici): Asgari uygulama sürümü ve Atama ufku (gün) kutuları; kaydetmeden önce onay kutusu. SQL 054 `sp_sistem_ayar_listele/kaydet` (yalnız bu iki anahtar; ufuk 1–365, sürüm biçimi 1.2.3; `islem_log` SISTEM_AYAR). Asgari sürüm, çalışan exe sürümünden büyük girilemez (kendi kendini kilitleme koruması; C# `SistemAyarService.KendiniKilitler`). Köprü: `sistemAyarListe`, `sistemAyarKaydet`.
+- **Kadro eşitleme** artık Özet Onay Kutusu'ndan geçer. Onay kutusunda e-posta tiki yalnız e-posta üretebilecek işlemlerde görünür (TANIM `eposta:false` ile gizlenir: kadro eşitleme, sistem ayarı).
+- **E-posta hata kartı**: Yönetici ana ekranında, herhangi bir göndericinin gönderilemeyen e-postası varsa kırmızı "E-posta Hatası" kartı; tıklayınca Ayarlar › E-posta açılır (mevcut posta izleme yalnız kişinin kendi postasını izliyordu).
+- **Görev denetim günlüğü**: işlem türü süzgeci, kullanıcı/ayrıntı arama ve CSV indirme (Dilim 77 tablosuna).
+- Test: UI `sistem_ayar_gunluk`; birim `SistemAyarTests`; SQL `Dilim79_sistem_ayari_…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — SQL/C#/UI/test/belge. Yapılacak — CI, PR, Murat sınaması.
+
 ### Dilim 78 – Proje havuzu işlem günlüğü paneli boş geliyordu (2026-12-11) — dal `dilim-68-onay-kutusu`
 - Neden: panel `logListe`'yi `q='proje_havuzu'` ile çağırıyor, ama `sp_log_listele` aramayı yalnız kullanıcı/ayrıntı/nesne_id/ad alanlarında yapıyordu; `nesne` sütununda aramıyordu → hiç satır dönmüyordu. (Yönetici olmayanda yordam yetki hatası verir; panel boş görünür — beklenen.)
 - Düzeltme: SQL 053 — `sp_log_listele` arama `nesne` adında da bakar. Test: `Islem_gunlugu_…` içine nesne adı araması eklendi (CI; sunucuda sınanmadı).

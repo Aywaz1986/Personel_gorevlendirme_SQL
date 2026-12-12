@@ -382,9 +382,27 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
   function denetimKutusu() {
     const d = st.denetim;
     if (!d) return null;
-    return kutu(baslik('🗂 Tam denetim günlüğü (Yönetici)', rozet(d.length + ' kayıt', 'bilgi'), 'Bu göreve ait atama, çıkarma, ikame, revize, devir ve iptal işlemlerinin tümü; en yeni üstte.'),
-      d.length ? h('table', { class: 'detay-tablo', id: 'yn-denetim-tablo', style: 'width:100%' }, h('thead', null, h('tr', null, ['Zaman', 'İşlemi yapan', 'İşlem', 'Ayrıntı'].map((x) => h('th', { style: 'text-align:left' }, x)))),
-        h('tbody', null, d.map((x) => h('tr', null, h('td', { style: 'white-space:nowrap' }, String(x.zaman).slice(0, 16).replace('T', ' ')), h('td', null, x.kullanici || ''), h('td', null, DENETIM_AD[x.olay] || x.olay), h('td', null, x.ayrinti || ''))))) : h('div', { class: 'alt' }, 'Kayıt yok.'));
+    const ad = (o) => DENETIM_AD[o] || o;
+    const tur = h('select', { id: 'yn-denetim-tur', 'aria-label': 'İşlem türü süzgeci' }, h('option', { value: '' }, 'Tüm işlemler'), [...new Set(d.map((x) => x.olay))].sort().map((o) => h('option', { value: o, selected: st.dnTur === o }, ad(o))));
+    const q = h('input', { type: 'text', id: 'yn-denetim-ara', placeholder: 'Kullanıcı veya ayrıntıda ara', value: st.dnQ || '', style: 'min-width:220px' });
+    const govde = h('tbody'); const sayi = rozet('', 'bilgi');
+    const suz = () => d.filter((x) => (!st.dnTur || x.olay === st.dnTur) && (!st.dnQ || (String(x.kullanici || '') + ' ' + String(x.ayrinti || '')).toLocaleLowerCase('tr').includes(st.dnQ.toLocaleLowerCase('tr'))));
+    const zaman = (z) => String(z).slice(0, 16).replace('T', ' ');
+    const doldur = () => {
+      const l = suz(); sayi.textContent = l.length + ' / ' + d.length + ' kayıt';
+      govde.replaceChildren(...(l.length ? l.map((x) => h('tr', null, h('td', { style: 'white-space:nowrap' }, zaman(x.zaman)), h('td', null, x.kullanici || ''), h('td', null, ad(x.olay)), h('td', null, x.ayrinti || ''))) : [h('tr', null, h('td', { colspan: 4, class: 'alt' }, 'Süzgece uyan kayıt yok.'))]));
+    };
+    tur.onchange = () => { st.dnTur = tur.value; doldur(); };
+    q.oninput = () => { st.dnQ = q.value.trim(); doldur(); };
+    const csv = h('button', { type: 'button', id: 'yn-denetim-csv', class: 'kucuk', onclick: async () => {
+      const l = suz();
+      const metin = [['Zaman', 'İşlemi yapan', 'İşlem', 'Ayrıntı']].concat(l.map((x) => [zaman(x.zaman), x.kullanici || '', ad(x.olay), x.ayrinti || ''])).map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+      if (await dosyaKaydet('Gorev_Denetim_' + (st.t.kod || st.t.id) + '.csv', metin)) toast('CSV kaydedildi (' + l.length + ' kayıt)', 'iyi');
+    } }, '📥 CSV');
+    doldur();
+    return kutu(baslik('🗂 Tam denetim günlüğü (Yönetici)', sayi, 'Bu göreve ait atama, çıkarma, ikame, revize, devir ve iptal işlemlerinin tümü; en yeni üstte.'),
+      h('div', { class: 'satir', style: 'margin-bottom:8px;align-items:center' }, tur, q, csv),
+      h('div', { class: 'kaydir' }, h('table', { class: 'detay-tablo', id: 'yn-denetim-tablo', style: 'width:100%' }, h('thead', null, h('tr', null, ['Zaman', 'İşlemi yapan', 'İşlem', 'Ayrıntı'].map((x) => h('th', { style: 'text-align:left' }, x)))), govde)));
   }
   function gecmisSekmesi() {
     const bek = st.revizeler.filter((x) => x.durum === 'BEKLIYOR');

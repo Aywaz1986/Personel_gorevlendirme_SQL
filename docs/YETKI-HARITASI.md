@@ -106,6 +106,8 @@
 | `gorev.sp_revize_uygula` | KİMLİK | yazar | 046_revize_erteleme.sql | — |
 | `gorev.sp_rol_personel` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | SenaryoService.cs |
 | `gorev.sp_sayaclar` | ROL/KAPSAM | okur | 039_dilim56.sql | SenaryoService.cs |
+| `gorev.sp_sistem_ayar_kaydet` | YÖNETİCİ | yazar | 054_sistem_ayar.sql | SistemAyarService.cs |
+| `gorev.sp_sistem_ayar_listele` | YÖNETİCİ | okur | 054_sistem_ayar.sql | SistemAyarService.cs |
 | `gorev.sp_sorumlu_devir_listele` | ROL/KAPSAM | okur | 030_talep_yetki.sql | RevizeService.cs |
 | `gorev.sp_sorumlu_devret` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
 | `gorev.sp_surum_bilgi` | KİMLİK | okur | 001_cekirdek.sql | — |

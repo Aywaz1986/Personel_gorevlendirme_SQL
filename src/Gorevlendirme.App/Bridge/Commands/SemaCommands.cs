@@ -24,6 +24,8 @@ public static class SemaCommands
         // Yönetici (db_owner) yetkisi gerektirir; yetki yoksa SQL Server hata mesajı arayüze döner.
         r.Register("semaDurum", async (st, a) => await new Migrator(st.RequireSql).DurumAsync());
         r.Register("semaUygula", async (st, a) => await new Migrator(st.RequireSql).UygulaAsync(Args.B(a, "zorla")));
+        r.Register("sistemAyarListe", async (st, a) => await SistemAyarService.ListeAsync(st.RequireSql), kapiGerekli: true);
+        r.Register("sistemAyarKaydet", async (st, a) => await SistemAyarService.KaydetAsync(st.RequireSql, Args.S(a, "anahtar"), Args.S(a, "deger")), kapiGerekli: true);
         r.Register("sunucuDenetimi", async (st, a) => await SunucuDenetimi.CalistirAsync(st.RequireSql));
     }
 }

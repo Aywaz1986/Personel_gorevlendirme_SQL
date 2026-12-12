@@ -53,7 +53,7 @@ public class BridgeTests
                                   "atamaAdaylar", "atamaCakismaKontrol", "atamaOnayla", "talepReddet", "bildirimListe", "bildirimOkundu",
                                   "matrisHafta", "matrisSurum", "matrisBolumler", "matrisExcel",
                                   "izinKaydet", "izinOnayla", "izinReddet", "izinGeriCek", "izinKisalt", "izinListe", "raporEvrakSec", "raporKaydet", "raporIptal", "raporListe", "raporEvrakKaydet", "gorevlerim",
-                                  "talepIptal", "talepErkenBitir", "atamaCikar", "atamaIkame", "sorumluDevret", "sorumluDevirListe", "talepDenetim", "revizeIste", "revizeOnayla", "revizeReddet", "revizeGeriCek", "revizeListe",
+                                  "talepIptal", "talepErkenBitir", "atamaCikar", "atamaIkame", "sorumluDevret", "sorumluDevirListe", "talepDenetim", "sistemAyarListe", "sistemAyarKaydet", "revizeIste", "revizeOnayla", "revizeReddet", "revizeGeriCek", "revizeListe",
                                   "analizAnaProjeler", "analizProje", "analizPersonel", "analizPersonelDetay", "arsivGecmis", "analizExcel",
                                   "canliKontrol", "canliyaGec", "eskiAktarDurum", "eskiAktar", "eskiAktarGeriAl", "talepIletisim", "sayaclar", "ikameBekleyenler", "rolPersonel", "logListe", "denetimListe", "denetimOzet", "denetimKapsam", "olayTemizle", "olayToplu", "oturumBildir", "raporDuzelt", "analizKirilim", "talepTasi", "talepSil", "aciktaGunler", "analizAtanamayan", "revizeFazlalik", "revizeMusaitlik" })
             Assert.NotNull(r.Find(k));

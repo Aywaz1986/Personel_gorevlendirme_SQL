@@ -135,6 +135,8 @@ Dilim 67: `matrisHafta` hücresine `yonetilebilir` (bool: Yönetici ya da görev
 | `sorumluDevret` | `talepId, yeniSicil, neden?` | `{tamam}` | Yönetici | kapanmış talepte yok; her iki sorumluya bildirim |
 | `sorumluDevirListe` | `talepId` | `[{id, eski, yeni, neden, hesap, tarih}]` | Yönetici; Sorumlu kendi talebi | |
 | `talepDenetim` | `talepId` | `[{zaman, kullanici, olay, ayrinti}]` | Yönetici | görev bazlı tam günlük: talep, revize, devir, atama, çıkarma, ikame (en yeni üstte, en çok 500) |
+| `sistemAyarListe` | – | `[{anahtar, deger, aciklama, guncelleme}]` | Yönetici | izinli ayarlar: MIN_UYGULAMA_SURUMU, ATAMA_UFKU_GUN |
+| `sistemAyarKaydet` | `anahtar, deger` | `{tamam}` | Yönetici | ufuk 1–365; asgari sürüm biçimi 1.2.3 ve çalışan exe sürümünden büyük olamaz; islem_log SISTEM_AYAR |
 | `revizeIste` | `talepId, gorevMetni?, nitelik?, saatBaslangic?, saatBitis?, gunler?[{tarih, zaman, kisi}], neden?, yeniSorumlu?` | `{id, kod, durum}` | Yönetici (anında uygular); Sorumlu kendi talebi (BEKLIYOR) | bir talepte tek bekleyen revize; boş alan değişmez |
 | `revizeOnayla` | `id` | `{id, durum}` | Yönetici | atanmış kişiden az kişi sayısı / atanmış gün kaldırma → `dogrulama`, revize bekler |
 | `revizeReddet` | `id, neden` (≥3) | `{tamam}` | Yönetici | |

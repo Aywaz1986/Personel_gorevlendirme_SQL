@@ -37,6 +37,8 @@ const Onay = (() => {
     raporKaydet: { b: 'Sağlık raporu', s: 'Rapor kaydedilsin mi?', ad: 'Kaydet', satir: (a) => [['Tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)], ...(a.aciklama ? [['Açıklama', kisa(a.aciklama)]] : [])] },
     raporReddet: { b: 'Raporu reddet', s: 'Rapor reddedilsin mi?', ad: 'Reddet', satir: nedenSatir },
     raporIptal: { b: 'Raporu iptal et', s: 'Rapor iptal edilsin mi?', ad: 'İptal et', satir: nedenSatir },
+    sistemAyarKaydet: { eposta: false, b: 'Sistem ayarı', s: 'Ayar değiştirilsin mi? Bu işlem tüm kullanıcıları etkiler.', ad: 'Değiştir' },
+    kadroEsitle: { eposta: false, b: 'Kadro eşitleme', s: "Özlük kadrosu bu sisteme eşitlensin mi? Yeni kişiler eklenir, ayrılanlar pasife alınır; hiçbir kayıt silinmez.", ad: 'Eşitle' },
     epostaTekrar: { b: 'Postaları tekrar gönder', s: (a) => (a.id ? 'Bu posta yeniden gönderilsin mi?' : 'Hatalı postaların hepsi yeniden gönderilsin mi?'), ad: 'Tekrar gönder' },
     raporOnayla: { b: 'Rapor onayı', s: 'Rapor onaylansın mı?', ad: 'Onayla', satir: (a) => [['Tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)]] },
     raporDuzelt: { b: 'Rapor düzeltme', s: 'Rapor tarihleri düzeltilsin mi?', ad: 'Düzelt', satir: (a) => [['Yeni tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)], ...nedenSatir(a)] },
@@ -64,7 +66,7 @@ const Onay = (() => {
       const vazgec = h('button', { type: 'button', id: 'onay-vazgec', onclick: () => kapat(null, true) }, 'Vazgeç');
       const onay = h('button', { type: 'button', class: 'ana', id: 'onay-tamam', onclick: () => calis() }, f(t.ad, a) || 'Onayla');
       const epostaKutu = h('input', { type: 'checkbox', id: 'onay-eposta-gonder', checked: true });
-      const epostaSatir = yon() ? h('label', { id: 'onay-eposta-satir', style: 'display:flex;gap:8px;align-items:center;margin:10px 0 0;cursor:pointer' }, epostaKutu, 'Bilgilendirme e-postası gönder') : null;
+      const epostaSatir = yon() && t.eposta !== false ? h('label', { id: 'onay-eposta-satir', style: 'display:flex;gap:8px;align-items:center;margin:10px 0 0;cursor:pointer' }, epostaKutu, 'Bilgilendirme e-postası gönder') : null;
       const tablo = h('table', { class: 'detay-tablo', style: 'width:100%' }, h('tbody', null, satirlar.filter((x) => x && x[1]).map(([k, v]) => h('tr', null, h('td', { style: 'color:var(--soluk);white-space:nowrap;vertical-align:top;padding:3px 12px 3px 0' }, k + ':'), h('td', { style: 'padding:3px 0' }, h('strong', null, String(v)))))));
       const govde = h('div', { id: 'onay-kutusu' }, tablo, h('div', { style: 'margin:14px 0 8px;font-weight:700;font-size:calc(15px * var(--yk,1))' }, f(t.s, a)), durum, uyari, epostaSatir, h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, vazgec, onay));
       const perde = h('div', { class: 'perde', id: 'onay-perde' }, h('div', { class: 'pencere', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': f(t.b, a) }, h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, f(t.b, a))), h('div', { class: 'pgovde' }, govde)));
