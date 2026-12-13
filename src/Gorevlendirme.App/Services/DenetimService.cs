@@ -53,6 +53,7 @@ public static class DenetimService
         ["analizPersonel"] = new("ANALIZ", "OKUMA", "PERSONEL_KAPASITE_OKU", "PersonelAnaliz"),
         ["analizPersonelDetay"] = new("ANALIZ", "OKUMA", "PERSONEL_DETAY_OKU", "PersonelDetay"),
         ["matrisExcel"] = new("HAFTALIK", "DISA_AKTARIM", "MATRIS_EXCEL", "HaftalikMatris"),
+        ["matrisEposta"] = new("HAFTALIK", "DISA_AKTARIM", "MATRIS_EPOSTA", "HaftalikMatris"),
         ["analizExcel"] = new("ANALIZ", "DISA_AKTARIM", "EXCEL_AKTAR", "AnalizRapor"),
         ["takvimSablonXlsx"] = new("HAVUZ_TAKVIM", "DISA_AKTARIM", "TAKVIM_SABLON_AKTAR", "TakvimSablon"),
         ["dosyaKaydet"] = new("SISTEM_OTURUM", "DISA_AKTARIM", "DOSYA_KAYDET", "Dosya"),

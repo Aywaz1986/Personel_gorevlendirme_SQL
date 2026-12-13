@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 81 – Haftalık Özet tablosunu e-postayla gönderme (2026-12-13) — dal `dilim-81-matris-eposta`
+- İstek (Murat): Haftalık Özet ekranındaki tablo aynı şekilde e-postayla aktarılabilsin.
+- Haftalık Özet üst çubuğunda **✉ E-postayla gönder**: kime / CC / konu / not; ekrandaki hafta ve süzgeçler (bölüm, ana proje, yerleşke, görevli/müsait/saha) aynı tablo biçiminde (personel × 7 gün, görev mavi · izin turuncu · rapor kırmızı · boş gri) HTML olarak gider. Onay kutusu çıkar (veri kurum dışına çıkabilir).
+- Köprü `matrisEposta`; gönderen işlemi yapanın kendi Outlook hesabıdır (kuyruk kullanılmaz, anında gider; Outlook yoksa/yetki uyuşmazsa hata gösterilir). Yetki `matrisHafta` ile aynı (sunucu kapsamı süzer). Denetim olayı `DISA_AKTARIM / MATRIS_EPOSTA`. En çok 30 adres; adres doğrulanır.
+- Yeni: `Services/MatrisPosta.cs` (HTML + adres doğrulama), `OutlookGonderici.GonderHtmlAsync`, `MatrisCommands.TabloAlAsync` (Excel ile ortak). SQL değişikliği YOK.
+- Test: birim `MatrisPostaTests`; UI `matris_eposta`. Gerçek Outlook'ta gönderim sınanmadı (Murat sahada sınar).
+
 ### Dilim 80 – Öneri paketi: eksik kadro uyarısı, çıkarma geri alma, kişi takvimi, güncelleme yolu, veri bekletme, hafta sonu kuralı (2026-12-12) — dal `dilim-80-oneriler`
 - İstek (Murat): öneri listesindeki 2–9 numaralı maddeler (1. haftalık özet e-postası kapsamlı çalışma olarak BEKLETİLDİ).
 - **Eksik kadro uyarısı (2)**: başlamasına ≤3 gün kalıp kadrosu eksik görev varsa Yönetici ana ekranda "Eksik Kadro" kartı (üstüne gelince ilk 5 görev); tıklayınca Bekleyen Talepler. SQL 056 `sp_eksik_kontenjan_uyari`, köprü `eksikKontenjan`.

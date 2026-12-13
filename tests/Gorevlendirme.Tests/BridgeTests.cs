@@ -51,7 +51,7 @@ public class BridgeTests
                                   "takvimMetinOku", "takvimXlsxOku", "takvimSablonXlsx", "takvimOnizle", "takvimUygula", "eskiVeriDenetle",
                                   "personelAra", "talepListe", "talepGetir", "talepKaydet", "talepGeriCek",
                                   "atamaAdaylar", "atamaCakismaKontrol", "atamaOnayla", "talepReddet", "bildirimListe", "bildirimOkundu",
-                                  "matrisHafta", "matrisSurum", "matrisBolumler", "matrisExcel",
+                                  "matrisHafta", "matrisSurum", "matrisBolumler", "matrisExcel", "matrisEposta",
                                   "izinKaydet", "izinOnayla", "izinReddet", "izinGeriCek", "izinKisalt", "izinListe", "raporEvrakSec", "raporKaydet", "raporIptal", "raporListe", "raporEvrakKaydet", "gorevlerim",
                                   "talepIptal", "talepErkenBitir", "atamaCikar", "atamaIkame", "sorumluDevret", "sorumluDevirListe", "talepDenetim", "sistemAyarListe", "sistemAyarKaydet", "eksikKontenjan", "personelTakvim", "atamaCikarmaGeriAl", "eskiKayitTemizle", "revizeIste", "revizeOnayla", "revizeReddet", "revizeGeriCek", "revizeListe",
                                   "analizAnaProjeler", "analizProje", "analizPersonel", "analizPersonelDetay", "arsivGecmis", "analizExcel",
