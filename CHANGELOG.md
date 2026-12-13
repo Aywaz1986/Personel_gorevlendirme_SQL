@@ -12,9 +12,9 @@ Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yüks
 - **Çıkarmayı geri alma (7)**: Tam denetim günlüğünde "Görevden çıkarma" satırında "↩ Geri al": kayıtlar yeniden aktif olur (yalnız bugün ve sonrası günler; çakışan görev/izin/rapor ya da dolu kontenjan varsa reddedilir; ikame sonrası önce yeni kişi çıkarılmalı); bildirim/e-posta gönderilmez; günlüğe `ATAMA_CIKARMA_GERI_AL` yazılır. SQL 057 `sp_atama_cikarma_geri_al` (+ `sp_talep_denetim` sicil/zamanHam), köprü `atamaCikarmaGeriAl`. Ayrı bir "ikameyi geri al" yoktur.
 - **Hafta sonu kuralı (8)**: atama ufku kesintisiz görev istisnasında yalnız Cumartesi/Pazar ile bölünmüş görev (Cuma + Pazartesi) kesintisiz sayılır. SQL 055 (`sp_atama_onayla` 049 gövdesi + `@hs`).
 - **Toplu işlem (3)**: Bekleyen Talepler’de (yalnız Yönetici) görev kartlarında seçim kutusu; “Seçililere personel ata…” ve “Seçilileri iptal et…” tek onayla çalışır, görev başına sonuç listelenir.
-- **Kılavuz görüntüleri (9)**: `tools/kilavuz/ekran_goruntusu.py` betiği eski arayüze göre bozulmuş (bağlantı penceresi adımında zaman aşımı); görüntüler yenilenmedi, kılavuz METNİ güncellendi. Betiğin onarımı ayrı iş.
+- **Kılavuz görüntüleri (9)**: `tools/kilavuz/ekran_goruntusu.py` yeni arayüze uyarlandı (Ayarlar sekmeleri `.ayar-kok`, Bekleyen Talepler adı, Görevi Yönet sekmeleri, açık pencere kapatma); 37 görüntü yenilendi, docx yeniden üretildi.
 - Test: UI `oneriler_dilim80`; birim `SurumTests.Eski_uygulama_mesajinda…`; SQL `Dilim80_eksik_kontenjan_geri_al_takvim_ve_temizlik`, `Dilim80_hafta_sonu_boslugu…` (CI; sunucuda sınanmadı).
-- Oturum devir notu: yapıldı — 2,4,5,6,7,8 (SQL/C#/UI/test). Yapılacak — 3 (toplu işlem), belgeler, CI, PR, 9 (betik onarımı).
+- Oturum devir notu: yapıldı — 2,4,5,6,7,8 (SQL/C#/UI/test). Tamamlandı — 3, 9, belgeler, CI, PR #84.
 
 ### Dilim 79 – Sistem ayarları, e-posta hata kartı, denetim süzgeci, kadro eşitleme onayı (2026-12-12) — dal `dilim-79-ayarlar-gunluk`
 - İstek (Murat): öneri listesinden 3, 4, 5, 7, 8 uygulansın.

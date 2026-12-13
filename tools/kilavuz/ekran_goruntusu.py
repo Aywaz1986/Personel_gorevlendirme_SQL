@@ -1,5 +1,5 @@
 # Kılavuz ekran görüntüleri. Önce: cd ui-src && python3 build.py /tmp/gorev_idx.html
-import os, json
+import os, json, re
 from playwright.sync_api import sync_playwright
 from mock_kopru import *
 os.makedirs(D, exist_ok=True)
@@ -11,13 +11,13 @@ def sh(pg, n, sel=None):
 with sync_playwright() as P:
     b = P.chromium.launch()
     def ac(benv):
-        pg = b.new_page(viewport={'width': 1200, 'height': 800}); pg.add_init_script(mock(benv))
+        pg = b.new_page(viewport={'width': 1200, 'height': 800}); pg.set_default_timeout(8000); pg.add_init_script(mock(benv))
         pg.goto('file:///tmp/gorev_idx.html'); pg.wait_for_timeout(600); return pg
     pg = ac(ben(True, True, True, False, ["YONETICI", "SORUMLU"]))
     def menu(ad): pg.locator('nav.sekmeler button', has_text=ad).first.click()
     def ayarlar(): pg.locator('button', has_text='⚙ Ayarlar').first.click()   # Dilim 33'ten beri sekme değil, üst çubuk düğmesi
     ayarlar(); pg.wait_for_timeout(300)
-    def sekme(ad): pg.locator('button', has_text=ad).first.click(); pg.wait_for_timeout(300)
+    def sekme(ad): pg.locator('.ayar-kok button', has_text=ad).first.click(); pg.wait_for_timeout(300)
     sh(pg, '16_ayarlar_gorunum'); sekme('Kadro'); sh(pg, '01_kadro')
     menu('Kullanıcı Yetki'); pg.wait_for_timeout(500)
     pg.set_viewport_size({'width': 1400, 'height': 1500}); sh(pg, '03_istisna')
@@ -49,11 +49,11 @@ with sync_playwright() as P:
     pg.locator('#tk-yapistir').fill('10-11-12 NİSAN Çarşamba-Perşembe-Cuma / Ramazan Bayramı\n11-12 KASIM Pazartesi-Salı / Kurumsal Tatil - Yıllık İzinden Kesilecek'); sh(pg, '07_takvim')
     pg.get_by_role('button', name='Vazgeç').first.click(); pg.wait_for_timeout(200)
     pg.get_by_role('button', name='✎ Düzenle').nth(1).click(); pg.wait_for_timeout(400); sh(pg, '24_takvim_duzenle')
-    pg.keyboard.press('Escape')
+    pg.get_by_role('button', name='Vazgeç').first.click(); pg.wait_for_timeout(300)
     pg.set_viewport_size({'width': 1200, 'height': 800})
     pg.evaluate('window.scrollTo(0, 0)'); sh(pg, '04_gorunum', '.ust2')
     sh(ac(ben(False, False, False, False, [])), '05_yetkisiz')
-    pg.locator('#bglCol').click(); sh(pg, '18_baglanti_penceresi', '#bglPen')
+    pg.set_viewport_size({'width': 1200, 'height': 1100}); pg.wait_for_timeout(300); pg.locator('#bglCol').click(); sh(pg, '18_baglanti_penceresi', '#bglPen')
     pg.locator('#bglPen button', has_text='Bağlantıyı değiştir').click(); sh(pg, '19_baglanti_formu')
     v0 = dict(VERI); v0["baglantiDene"] = {"kayit": False};
     q = b.new_page(viewport={'width': 1200, 'height': 700}); q.add_init_script(mock(ben(True, False, False, True, ["SAHA"])).replace(json.dumps(dict(VERI, ben=ben(True, False, False, True, ["SAHA"]))), json.dumps(dict(v0, ben=ben(True, False, False, True, ["SAHA"])))))
@@ -71,13 +71,14 @@ with sync_playwright() as P:
     ps.locator('input[type=search]').fill('Örnek'); ps.wait_for_timeout(600); ps.get_by_role('button', name='Örnek Personel 2 ·').click(); ps.wait_for_timeout(200)
     ps.set_viewport_size({'width': 1200, 'height': 1500}); sh(ps, '09_talep_form')
     py = ac(ben(True, False, False, False, ["YONETICI"]))
-    py.locator('nav.sekmeler button', has_text='Bekleyen Görev').first.click(); py.wait_for_timeout(200)
-    py.get_by_role('button', name='Atama Yap').first.click(); py.wait_for_timeout(400)
+    py.locator('nav.sekmeler button', has_text='Bekleyen Talepler').first.click(); py.wait_for_timeout(200)
+    py.locator('.satir button', has_text=re.compile(r'^Bekleyen\b(?! Talepler)')).first.click(); py.wait_for_timeout(400)
+    py.get_by_role('button', name=re.compile('Atama Yap')).first.click(); py.wait_for_timeout(400)
     py.locator('input[type=checkbox]').nth(1).check(); py.locator('input[type=checkbox]').nth(2).check()
     py.get_by_role('button', name='Seçili günlere ata').nth(1).click(); py.wait_for_timeout(200)
     py.set_viewport_size({'width': 1200, 'height': 1250}); sh(py, '10_atama_paneli')
     pz = ac(ben(True, False, False, False, ["YONETICI"]))
-    pz.locator('nav.sekmeler button', has_text='Bekleyen Görev').first.click(); pz.wait_for_timeout(500)
+    pz.locator('nav.sekmeler button', has_text='Bekleyen Talepler').first.click(); pz.wait_for_timeout(500)
     pz.set_viewport_size({'width': 1400, 'height': 900}); sh(pz, '22_talep_ozet')
     pz.get_by_role('button', name='Revize & İkame Uyarıları').click(); pz.wait_for_timeout(400); sh(pz, '23_revize_ikame')
     pm = ac(ben(True, False, False, True, ["SAHA"]))
@@ -102,15 +103,15 @@ with sync_playwright() as P:
     ps.set_viewport_size({'width': 1400, 'height': 900}); sh(ps, '28_takvim_salt_okunur')
     py2 = ac(ben(True, False, False, False, ["YONETICI"]))
     py2.evaluate("window.__V.talepGetir.durum='KISMEN_ATANDI'")
-    py2.locator('nav.sekmeler button', has_text='Bekleyen Görev').first.click(); py2.wait_for_timeout(300)
+    py2.locator('nav.sekmeler button', has_text='Bekleyen Talepler').first.click(); py2.wait_for_timeout(300)
     py2.get_by_role('button', name='Yönet…').first.click(); py2.wait_for_timeout(500)
-    py2.get_by_role('button', name='Erken bitir…').click(); py2.wait_for_timeout(200)
-    py2.set_viewport_size({'width': 1200, 'height': 1250}); sh(py2, '13_yonet')
+    py2.locator('.y-sekme-btn', has_text='Süre').first.click(); py2.wait_for_timeout(300); py2.get_by_role('button', name=re.compile('Erken bitir')).first.click(); py2.wait_for_timeout(200)
+    py2.set_viewport_size({'width': 1500, 'height': 1250}); sh(py2, '13_yonet')
     pa = ac(ben(True, False, False, False, ["YONETICI"]))
     pa.locator('nav.sekmeler button', has_text='Personel Analizi').first.click(); pa.wait_for_timeout(500)
     pa.set_viewport_size({'width': 1200, 'height': 700}); sh(pa, '14_analiz')
     pc = ac(ben(True, False, False, False, ["YONETICI"]))
-    pc.locator('nav.sekmeler button', has_text='Ayarlar').first.click(); pc.wait_for_timeout(300)
-    pc.locator('button', has_text='Sistem').first.click(); pc.wait_for_timeout(500)
+    pc.locator('button', has_text='⚙ Ayarlar').first.click(); pc.wait_for_timeout(300)
+    pc.locator('.ayar-kok button', has_text='Sistem').first.click(); pc.wait_for_timeout(500)
     pc.set_viewport_size({'width': 1200, 'height': 1100}); sh(pc, '15_canli')
     b.close()
