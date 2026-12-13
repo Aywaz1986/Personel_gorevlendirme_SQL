@@ -1,6 +1,6 @@
 # Haftalık özet e-postası (tasarım, 13.12.2026)
 
-Durum: TASARIM ONAYLANDI, kodlanmadı. Karar: yalnız Yönetici; Pazartesi sabah (cari hafta); mevcut Outlook kuyruğu.
+Durum: KODLANDI (Dilim 83). Alıcılar güncellendi: talep yapan Proje Sorumluları + saha personeli + Yönetici'nin seçtiği ek kişiler (ilk karar "yalnız Yönetici" idi). Karar: yalnız Yönetici; Pazartesi sabah (cari hafta); mevcut Outlook kuyruğu.
 
 ## Kararlar
 - Alıcı (1. aşama): yalnız Yönetici. Sorumlu ve saha özetleri sonraki aşama.

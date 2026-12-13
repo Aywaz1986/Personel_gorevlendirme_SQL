@@ -179,6 +179,18 @@ async function talepSayfa() {
         kapat(); topluCalistir({ tur: 'IPTAL', talepler: l.map((x) => x.id), kodlar: Object.fromEntries(l.map((x) => [x.id, x.kod])), neden: neden.value.trim(), __ozet: [['Neden', neden.value.trim()], ['Görevler', l.map((x) => x.kod).join(', ')]] });
       } }, 'Devam'));
   }
+  function topluCikar() {
+    const l = seciliTalepler(); let kisi = null;
+    const bilgi = h('div', { class: 'alt', id: 'toplu-kisi' }, 'Kişi seçilmedi.');
+    const ara = talepPersonelAra('Çıkarılacak kişinin adını yazın…', (p) => { kisi = p; bilgi.textContent = 'Seçilen: ' + p.ad + ' (' + p.sicil + ')'; });
+    const neden = h('input', { type: 'text', class: 'metin', id: 'toplu-neden', placeholder: 'Çıkarma nedeni (zorunlu)', maxlength: '300', style: 'width:100%;margin-top:6px' });
+    topluForm('Seçilen ' + l.length + ' görevden personel çıkar', h('div', null, h('div', { class: 'alt' }, 'Kişi, seçilen görevlerdeki bugün ve sonraki günlerden çıkarılır. Görevinde ataması olmayanlar sonuçta sorunlu listelenir; kişiye ve sorumlulara bildirim gider.'), ara, bilgi, neden),
+      (kapat) => h('button', { type: 'button', class: 'kotu-btn', id: 'toplu-devam', onclick: () => {
+        if (!kisi) { toast('Önce bir kişi seçin.', 'uyari'); return; }
+        if (!neden.value.trim()) { toast('Çıkarma nedeni gerekli.', 'uyari'); return; }
+        kapat(); topluCalistir({ tur: 'CIKAR', talepler: l.map((x) => x.id), kodlar: Object.fromEntries(l.map((x) => [x.id, x.kod])), sicil: kisi.sicil, ad: kisi.ad, neden: neden.value.trim(), __ozet: [['Kişi', kisi.ad + ' (' + kisi.sicil + ')'], ['Neden', neden.value.trim()], ['Görevler', l.map((x) => x.kod).join(', ')]] });
+      } }, 'Devam'));
+  }
   function topluBar(goster) {
     if (!yonetici) return null;
     const secilebilir = goster.filter((x) => ['ONAY_BEKLIYOR', 'KISMEN_ATANDI'].includes(x.durum));
@@ -189,6 +201,7 @@ async function talepSayfa() {
       h('label', { style: 'display:flex;gap:6px;align-items:center;cursor:pointer' }, h('input', { type: 'checkbox', id: 'toplu-hepsi', checked: secilebilir.length > 0 && secilebilir.every((x) => durum.sec.has(x.id)), onchange: (e) => { secilebilir.forEach((x) => e.target.checked ? durum.sec.add(x.id) : durum.sec.delete(x.id)); ciz(); } }), 'Tümünü seç'),
       durum.sec.size ? h('span', { class: 'alt' }, durum.sec.size + ' görev seçili') : null,
       durum.sec.size ? h('button', { type: 'button', id: 'toplu-ata', onclick: topluAta }, '👤 Seçililere personel ata…') : null,
+      durum.sec.size ? h('button', { type: 'button', id: 'toplu-cikar', onclick: topluCikar }, '➖ Seçililerden personel çıkar…') : null,
       durum.sec.size ? h('button', { type: 'button', id: 'toplu-iptal', class: 'kotu-btn', onclick: topluIptal }, '✖ Seçilileri iptal et…') : null,
       durum.sec.size ? h('button', { type: 'button', class: 'kucuk', onclick: () => { durum.sec.clear(); ciz(); } }, 'Seçimi temizle') : null), sonucKutu);
   }

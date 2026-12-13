@@ -43,6 +43,12 @@ public static class MatrisCommands
             await File.WriteAllBytesAsync(yol, MatrisExcel.Xlsx(tablo));
             return (object?)new { iptal = false, yol, satir = tablo.Count - 1 };
         }, kapiGerekli: true);
+        // Dilim 82: yazdır / PDF — e-postadakiyle aynı HTML tablo; arayüz yazdırma görünümünde gösterir (WebView2 yazdır iletişim kutusunda "PDF olarak kaydet" vardır).
+        r.Register("matrisHtml", async (st, a) =>
+        {
+            var (pzt, tablo) = await TabloAlAsync(st.RequireSql, a);
+            return (object?)new { html = MatrisPosta.Html(pzt, tablo, OptS(a, "not")), satir = tablo.Count - 1 };
+        }, kapiGerekli: true);
         // Dilim 81: ekrandaki tablo aynı süzgeçlerle, aynı biçimde e-postayla (gönderen: işlemi yapanın Outlook hesabı).
         r.Register("matrisEposta", async (st, a) =>
         {

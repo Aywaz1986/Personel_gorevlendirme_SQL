@@ -284,3 +284,9 @@ Bkz. CHANGELOG Dilim 80. SQL 055–060 sunucuda sınanmadı.
 
 ## Dilim 81 – Haftalık Özet tablosunu e-postayla gönderme (Murat 13.12.2026)
 Bkz. CHANGELOG Dilim 81. SQL değişikliği yok; gerçek Outlook gönderimi sınanmadı.
+
+## Dilim 82 – Adres listeleri, yazdır/PDF, ikame geri alma, toplu çıkarma (Murat 13.12.2026)
+Bkz. CHANGELOG Dilim 82. SQL 061–062 sunucuda sınanmadı.
+
+## Dilim 83 – Pazartesi sabahı otomatik haftalık özet (Murat 13.12.2026)
+Bkz. CHANGELOG Dilim 83 ve docs/HAFTALIK-OZET.md. SQL 063 sunucuda sınanmadı.

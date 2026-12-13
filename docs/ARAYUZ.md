@@ -91,6 +91,18 @@ Yeni hata eşlemesi: sunucu 50022/50023 → `yetki`; 50020/50021/50024/50025 →
 | `matrisBolumler` | – | `[bolum]` | ✔ | filtre listesi |
 | `matrisExcel` | `bas, bolum?, ana?, q?, sadeceGorevli?` | `{iptal, yol?, satir?}` | ✔ | kayıt penceresi açar; `.xlsx` (Sicil, Personel, Bölüm, 7 gün) yazar; iptalde `iptal:true` |
 | `matrisEposta` | `bas, bolum?, ana?, konum?, q?, sadeceGorevli?, sadeceMusait?, sadeceSaha?, adres, cc?, konu?, not?` | `{gonderildi, alici, satir}` | ✔ | Dilim 81: `matrisExcel` ile aynı tablo, HTML e-posta olarak; kime ≥1 (en çok 30 adres, `;` ayraçlı), konu ≤200, not ≤1000; gönderen = kişinin Outlook hesabı; olay `MATRIS_EPOSTA` |
+| `matrisHtml` | `bas, bolum?, ana?, konum?, q?, sadeceGorevli?, sadeceMusait?, sadeceSaha?, not?` | `{html, satir}` | ✔ | Dilim 82: e-postadakiyle aynı HTML tablo (yazdır/PDF için); olay `MATRIS_YAZDIR` |
+| `ikameGeriAl` | `talepId, sicil (eski kişi), zaman (denetim günlüğündeki zamanHam)` | `{tamam, geriAlinan}` | Yönetici | Dilim 82: yerine atanan kişi çıkarılır, eski kişi geri gelir (bugün ve sonrası); çakışma/izin/rapor kontrolü; bildirim yok; `IKAME_GERI_AL` |
+| `adresListeleri` | – | `[{id, ad, adresler}]` | ✔ | Dilim 82: kişinin KENDİ kayıtlı e-posta adres listeleri |
+| `adresListeKaydet` | `ad, adresler` | `{id, ad, adresler}` | ✔ | aynı adla varsa günceller; adresler doğrulanır (en çok 30), en çok 50 liste |
+| `adresListeSil` | `id` | `{tamam}` | ✔ | yalnız kendi listesi |
+| `haftalikOzetAyar` | – | `{acik, saat, sorumlu, saha, ek, telafi}` | Yönetici | Dilim 83: otomatik haftalık özet ayarları |
+| `haftalikOzetAyarKaydet` | `acik, saat (SS:DD), sorumlu, saha, ek, telafi` | `{tamam}` | Yönetici | saat doğrulanır; `HAFTALIK_OZET_AYAR` |
+| `haftalikOzetEkListe` | – | `[{sicil, ad, eposta, aktif}]` | Yönetici | Yönetici'nin belirlediği ek alıcılar |
+| `haftalikOzetEkKaydet` | `liste: [sicil]` | `{tamam}` | Yönetici | listeyi bütünüyle değiştirir; en çok 50, kadroda olmalı |
+| `haftalikOzetGecmis` | – | `[{hafta, sicil, ad, tur, durum, hata, zaman}]` | Yönetici | son 200 gönderim kaydı |
+| `haftalikOzetOnizle` | – | `[{sicil, ad, eposta, tur}]` | Yönetici | bu hafta gidecekler (kayıt yazmaz) |
+| `haftalikOzetGonder` | – | `{hafta, gonderilen, hatali, atlanan, durduruldu, sonHata}` | Yönetici | şimdi gönder (bu hafta; HATA olanlar yeniden denenir); Yönetici'nin Outlook'uyla |
 | `canliKontrol` | – | `[{sira, kontrol, zorunlu, tamam, ayrinti}]` | Yönetici | canlıya geçiş kontrol listesi (8 madde) |
 | `canliyaGec` | `onay` (`CANLI`), `minSurum?` | `{tamam}` | Yönetici | zorunlu maddeler tamamsa ORTAM=CANLI (tek yönlü); asgari sürümü ayarlar |
 | `eskiAktarDurum` | – | `{talep, atama, izin, rapor, gecmis, havuz, ortam}` | Yönetici | `kaynak='ESKI_ARAC'` sayıları |
