@@ -260,6 +260,28 @@ public class RevizeTests
     }
 
     [SqlFact]
+    public async Task Dilim84_eposta_muaf_kisi_plana_ve_kuyruga_girmez()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        await o.T.ExecAsync("UPDATE gorev.personel SET eposta = N'kisi' + sicil_no + N'@kurum.gov.tr', aktif = 1;");
+        Assert.Equal("yetki", await Kod(() => YonetimService.EpostaMuafListeAsync(o.Sorumlu)));
+        Assert.Equal("yetki", await Kod(() => YonetimService.EpostaMuafKaydetAsync(o.Sorumlu, new[] { "1002" })));
+        Assert.Equal("dogrulama", await Kod(() => YonetimService.EpostaMuafKaydetAsync(o.Yonetici, new[] { "9999999" })));
+        await YonetimService.EpostaMuafKaydetAsync(o.Yonetici, new[] { "1002" });
+        Assert.Single((System.Collections.IList)await YonetimService.EpostaMuafListeAsync(o.Yonetici));
+        var id = await TalepAsync(o, G(D(1)));
+        await Ata(o, id, "1002", D(1));
+        var hafta = DateTime.Today.AddDays(1).Date;
+        var plan = await o.Yonetici.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta), ("@zorla", true), ("@yaz", false));
+        Assert.DoesNotContain(plan, r => Convert.ToString(r["sicil_no"]) == "1002");
+        Assert.Equal(0, N(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.eposta_kuyrugu WHERE alici_sicil = N'1002'")));
+        // liste boşaltılınca kişi yeniden plana girer
+        await YonetimService.EpostaMuafKaydetAsync(o.Yonetici, new string[0]);
+        plan = await o.Yonetici.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta), ("@zorla", true), ("@yaz", false));
+        Assert.Contains(plan, r => Convert.ToString(r["sicil_no"]) == "1002");
+    }
+
+    [SqlFact]
     public async Task Dilim83_haftalik_ozet_alicilar_icerik_ve_gonderim_kaydi()
     {
         var o = await KurAsync(); await using var _t = o.T;

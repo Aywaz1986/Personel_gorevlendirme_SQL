@@ -468,6 +468,21 @@ def s_matris_eposta(t, idx):
     if len(cagrilar(pg, 'matrisHtml')) != 1: h.append('matrisHtml 1 kez beklenirdi')
     return h + pg.hata
 
+def s_eposta_muaf(t, idx):
+    """Dilim 84: Kullanıcı Yetki › e-posta almayacak kişiler: kişi ekle, kaydet (onaylı), liste argümanı."""
+    h = []
+    pg = sayfa(t, idx, YON); sekme(pg, 'Kullanıcı Yetki'); pg.wait_for_timeout(500)
+    if pg.locator('#muaf-kart').count() != 1: return h + ['Muaf kartı yok']
+    if 'Örnek Müdür' not in pg.locator('#muaf-liste').inner_text(): h.append('Mevcut muaf kişi görünmüyor')
+    pg.locator('#muaf-kart input[type=search]').fill('Örnek'); pg.wait_for_timeout(700)
+    pg.locator('#muaf-kart .satir button', has_text='Örnek').first.click(); pg.wait_for_timeout(200)
+    pg.locator('#muaf-kaydet').click(); pg.wait_for_timeout(400)
+    onay_tamam(pg, h, 'epostaMuafKaydet')
+    e = (cagrilar(pg, 'epostaMuafKaydet') or [{}])[0].get('args') or {}
+    if not isinstance(e.get('liste'), list) or len(e['liste']) < 1 or '__ozet' in e: h.append(f'muaf liste yanlış: {e}')
+    return h
+
+
 def s_haftalik_ozet(t, idx):
     """Dilim 83: Ayarlar › Sistem › Haftalık özet e-postası: ayar kaydı, ek kişi ekleme/kaydetme, önizleme, elle gönderim (onaylı)."""
     h = []
@@ -1105,7 +1120,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

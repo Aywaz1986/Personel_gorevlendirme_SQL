@@ -34,8 +34,8 @@ async function yetkiSayfa() {
 
   async function yukle() {
     try {
-      const [k, i, e] = await Promise.all([Kopru.cagir('kadroListe'), Kopru.cagir('istisnaListe'), Kopru.cagir('eslestirmeListe')]);
-      D.kadro = k; D.ist = i; D.esl = e; D.hazir = new Map([...D.hazir].filter(([b, r]) => kayitliRol(b) !== r));
+      const [k, i, e, mu] = await Promise.all([Kopru.cagir('kadroListe'), Kopru.cagir('istisnaListe'), Kopru.cagir('eslestirmeListe'), Kopru.cagir('epostaMuafListe')]);
+      D.kadro = k; D.ist = i; D.esl = e; D.muaf = mu; D.hazir = new Map([...D.hazir].filter(([b, r]) => kayitliRol(b) !== r));
       D.haricHazir = new Map([...D.haricHazir].filter(([sn, v]) => { const kk = D.kadro.find((x) => String(x.sicilNo) === sn); return kk && !!kk.haric !== v; }));
       ciz();
     } catch (e) { hata(e); }
@@ -232,12 +232,28 @@ async function yetkiSayfa() {
     kisi.focus();
   }
 
+  // Dilim 84: e-posta bilgilendirmesi almayacak kişiler (müdür/direktör vb.; rolden bağımsız)
+  function muafKart() {
+    let liste = (D.muaf || []).map((x) => ({ sicil: x.sicil, ad: x.ad }));
+    const kutu = h('div', { class: 'satir', id: 'muaf-liste', style: 'flex-wrap:wrap;margin:6px 0' });
+    const cizL = () => kutu.replaceChildren(...(liste.length ? liste.map((k) => h('span', { class: 'rozet' }, k.ad, ' ',
+      h('button', { type: 'button', class: 'kucuk', 'aria-label': 'Çıkar ' + k.ad, onclick: () => { liste = liste.filter((x) => x.sicil !== k.sicil); cizL(); } }, '✕'))) : [h('span', { class: 'alt' }, 'Muaf kişi yok; herkes bilgilendirilir.')]));
+    cizL();
+    const ara = talepPersonelAra('Kişi eklemek için adını yazın…', (p) => { if (!liste.some((x) => x.sicil === p.sicil)) liste = [...liste, { sicil: p.sicil, ad: p.ad }]; cizL(); });
+    const kaydet = h('button', { type: 'button', class: 'ana', id: 'muaf-kaydet', onclick: async () => {
+      try { await Kopru.cagir('epostaMuafKaydet', { liste: liste.map((x) => x.sicil), __ozet: [['E-posta almayacaklar', liste.map((x) => x.ad).join(', ') || '(boş)']] }); toast('E-posta muaf listesi kaydedildi.', 'iyi'); await yukle(); }
+      catch (e) { if (!(e && e.iptal)) hata(e); }
+    } }, 'Muaf listesini kaydet');
+    return h('section', { class: 'kart', id: 'muaf-kart' }, h('h2', null, '✉ E-posta bilgilendirmesi almayacak kişiler'),
+      h('p', { class: 'alt' }, 'Müdür, direktör gibi Yönetici statüsünde olup e-posta istemeyenleri seçin. Bu kişilere olay e-postası, bilgi (CC) ve haftalık özet gitmez. Yetkileri ve uygulama içi bildirimleri aynen sürer.'), kutu, ara, h('div', { class: 'satir', style: 'justify-content:flex-end' }, kaydet));
+  }
+
   function ciz() {
     const y = window.scrollY;
     kap.replaceChildren(
       h('section', { class: 'hz-bas-kart' }, h('span', { class: 'hz-ikon', 'aria-hidden': 'true' }, '🛡️'), h('div', { style: 'min-width:0' }, h('h1', { style: 'margin:0;font-size:calc(20px * var(--yk,1))' }, 'Kullanıcı Yetki Yönetimi'),
         h('div', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1))' }, 'Yetkilendirme & Özlük Rol Eşleştirme Merkezi • Kişi bazlı istisna her zaman bölüm kuralının önündedir')), h('span', { style: 'flex:1' }), h('button', { type: 'button', onclick: () => simulator() }, '🔍 Etkin Yetki Test Et')),
-      kpi(), bolum1(), bolum2());
+      kpi(), bolum1(), bolum2(), muafKart());
     window.scrollTo(0, y);
   }
   await yukle();

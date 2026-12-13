@@ -44,6 +44,15 @@ public static class YonetimService
         return new { tamam = true };
     }
 
+    public static async Task<object> EpostaMuafListeAsync(SqlService sql) =>
+        (await sql.ProcAsync("gorev.sp_eposta_muaf_listele")).Select(r => new { sicil = r["sicil_no"], ad = r["ad"], bolum = r["bolum"] }).ToList();
+
+    public static async Task<object> EpostaMuafKaydetAsync(SqlService sql, IEnumerable<string> sicilListesi)
+    {
+        await sql.ProcAsync("gorev.sp_eposta_muaf_kaydet", ("@liste", System.Text.Json.JsonSerializer.Serialize(sicilListesi.Select(x => x.Trim()).Where(x => x.Length > 0).Distinct())));
+        return new { tamam = true };
+    }
+
     public static async Task<object> TemizlikAsync(SqlService sql, int ay, bool sadeceSay)
     {
         var r = (await sql.ProcAsync("gorev.sp_eski_kayit_temizle", ("@ay", ay), ("@sadece_say", sadeceSay))).First();

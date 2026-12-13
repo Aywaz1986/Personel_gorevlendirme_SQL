@@ -3,6 +3,14 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 84 – E-posta almayacak kişiler (müdür/direktör muafiyeti) (2026-12-13) — dal `dilim-84-eposta-muaf`
+- İstek (Murat): Yönetici statüsünde olup mail gitmemesi gereken kişiler (müdür, direktör) Kullanıcı Yetki alanından ayarlansın.
+- Kullanıcı Yetki sayfasının altına **✉ E-posta bilgilendirmesi almayacak kişiler** kartı: kişi ara-ekle, ✕ ile çıkar, Kaydet (onay kutusu). Rolden bağımsız (Yönetici, Sorumlu, Saha, bölümden gelen yetki — hepsi için çalışır); yetki ve uygulama içi bildirimler aynen sürer.
+- Sunucu tarafı: muaf kişiye olay e-postası (kuyruk), bilgi (CC), ek alıcı kuralı ve otomatik haftalık özet üretilmez. SQL 064: `gorev.eposta_muaf`, `sp_eposta_muaf_listele/kaydet` (yalnız Yönetici, `EPOSTA_MUAF` log), `sp_eposta_uret` ve `sp_haftalik_ozet_plan` muaf süzgeciyle yeniden tanımlı (051/063 gövdeleri + süzgeç). Köprü `epostaMuafListe/epostaMuafKaydet`.
+- Not: ekrandan elle yazılan ✉ (Haftalık Özet e-postayla gönder) muafiyete bakmaz; gönderen kişi adresi kendisi seçer.
+- Test: SQL `Dilim84_eposta_muaf_…`; UI `eposta_muaf`. SQL 064 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI sonucu, Murat'ın sınaması.
+
 ### Dilim 83 – Pazartesi sabahı otomatik haftalık özet e-postası (2026-12-13) — dal `dilim-82-oneriler-2` (Dilim 82 ile aynı PR)
 - İstek (Murat): otomatik gönderim yalnız PAZARTESİ sabahı, talep yapan proje sorumlularına ve saha personeline, ek olarak Murat'ın belirlediği kişilere.
 - Alıcılar: **Sorumlu** = o hafta günü olan görevi (ONAY_BEKLIYOR/KISMEN/TAMAMEN) bulunan Proje Sorumlusu → sorumlu olduğu görevlerdeki kişiler + kendisi; **Saha** = o hafta aktif ataması olan kişi → yalnız kendi satırı; **Ek** = Yönetici'nin seçtiği kişiler → tüm tablo. Kişi başı tek posta (öncelik Ek > Sorumlu > Saha). E-postası olmayan/pasif kişi "ATLANDI" olarak kaydedilir.
