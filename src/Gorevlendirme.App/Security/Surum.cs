@@ -28,12 +28,12 @@ public static class Surum
     /// <param name="asgari">Veritabanındaki asgari uygulama sürümü (null: kayıt yok).</param>
     /// <param name="dbSema">Veritabanındaki en yüksek şema sürümü (null: şema yok).</param>
     /// <param name="hedefSema">Bu exe'nin bildiği en yüksek şema betiği.</param>
-    public static Sonuc Denetle(string uygulama, string? asgari, int? dbSema, int hedefSema)
+    public static Sonuc Denetle(string uygulama, string? asgari, int? dbSema, int hedefSema, string? guncellemeYolu = null)
     {
         if (dbSema is null)
             return new("semaYok", "Şema kurulu değil (yönetici 'Şemayı kur' çalıştırmalı).");
         if (asgari is not null && Karsilastir(uygulama, asgari) < 0)
-            return new("uygulamaEski", $"Bu uygulama sürümü ({uygulama}) eski; en az {asgari} gerekir. Güncel exe'yi kullanın.");
+            return new("uygulamaEski", $"Bu uygulama sürümü ({uygulama}) eski; en az {asgari} gerekir. " + (string.IsNullOrWhiteSpace(guncellemeYolu) ? "Güncel exe'yi kullanın." : $"Yeni sürümü şuradan alın: {guncellemeYolu.Trim()}"));
         if (dbSema > hedefSema)
             return new("semaYeni", $"Veritabanı şeması ({dbSema}) bu uygulamanın bildiğinden ({hedefSema}) yeni. Güncel exe'yi kullanın.");
         if (dbSema < hedefSema)

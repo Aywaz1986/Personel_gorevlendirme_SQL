@@ -200,6 +200,38 @@ public class RevizeTests
     }
 
     [SqlFact]
+    public async Task Dilim80_eksik_kontenjan_geri_al_takvim_ve_temizlik()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var id = await TalepAsync(o, G(D(1)), G(D(2)));
+        // eksik kontenjan: iki gün de boş
+        var u = (System.Collections.IList)await YonetimService.EksikKontenjanAsync(o.Yonetici, 3);
+        Assert.True(u.Count >= 1);
+        Assert.Equal("yetki", await Kod(() => YonetimService.EksikKontenjanAsync(o.Sorumlu, 3)));
+        await Ata(o, id, "1002", D(1)); await Ata(o, id, "1002", D(2));
+        var u2 = (System.Collections.IList)await YonetimService.EksikKontenjanAsync(o.Yonetici, 3);
+        Assert.True(u2.Count < u.Count || u2.Count == 0);
+        // çıkarma + geri alma
+        await RevizeService.CikarAsync(o.Yonetici, id, "1002", null, null, "Deneme");
+        Assert.Equal(0, await Aktif(o, id, "1002"));
+        var zaman = Convert.ToString(await o.T.SkalerAsync($"SELECT CONVERT(VARCHAR(19), MIN(cikarma_tarihi), 126) FROM gorev.atamalar WHERE talep_id = {id} AND sicil_no = N'1002'"))!;
+        await YonetimService.CikarmaGeriAlAsync(o.Yonetici, id, "1002", zaman);
+        Assert.Equal(2, await Aktif(o, id, "1002"));
+        Assert.Equal("yetki", await Kod(() => YonetimService.CikarmaGeriAlAsync(o.Sorumlu, id, "1002", zaman)));
+        Assert.Equal("dogrulama", await Kod(() => YonetimService.CikarmaGeriAlAsync(o.Yonetici, id, "1002", zaman)));   // zaten aktif: geri alınacak kayıt yok
+        // takvim
+        var ay = DateTime.Today.AddDays(1);
+        var tk = (System.Collections.IList)await YonetimService.PersonelTakvimAsync(o.Yonetici, "1002", ay.Year, ay.Month);
+        Assert.True(tk.Count >= 1);
+        Assert.Equal("yetki", await Kod(() => YonetimService.PersonelTakvimAsync(o.Sorumlu, "1002", ay.Year, ay.Month)));
+        // temizlik: yeni kayıt silinmez, ay sınırı doğrulanır
+        var say = await YonetimService.TemizlikAsync(o.Yonetici, 18, true);
+        Assert.NotNull(say);
+        Assert.Equal("dogrulama", await Kod(() => YonetimService.TemizlikAsync(o.Yonetici, 1, true)));
+        Assert.Equal("yetki", await Kod(() => YonetimService.TemizlikAsync(o.Sorumlu, 18, true)));
+    }
+
+    [SqlFact]
     public async Task Dilim77_tek_gunluk_ikame_yalniz_o_gunu_degistirir_ve_talep_denetim_gunlugu_dolar()
     {
         var o = await KurAsync(); await using var _t = o.T;

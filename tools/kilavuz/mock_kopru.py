@@ -67,10 +67,15 @@ VERI = {
   "sorumluDevirListe": [],
   "talepDenetim": [],
   "sistemAyarListe": [
+    {"anahtar": "GUNCELLEME_YOLU", "deger": "", "aciklama": "Güncelleme yolu", "guncelleme": ""},
     {"anahtar": "ATAMA_UFKU_GUN", "deger": "14", "aciklama": "Atama ufku", "guncelleme": "2026-12-01T09:00:00"},
     {"anahtar": "MIN_UYGULAMA_SURUMU", "deger": "0.1.70", "aciklama": "Asgari sürüm", "guncelleme": "2026-12-01T09:00:00"},
   ],
   "sistemAyarKaydet": {"tamam": True},
+  "eksikKontenjan": [{"talepId": 100, "kod": "TLP-0100", "gorev": "Örnek görev", "sorumlu": "Örnek Sorumlu", "ilkEksikTarih": "2026-12-14", "eksikKisiGun": 2}],
+  "personelTakvim": [{"tarih": "2026-12-14", "zaman": "TAM", "tur": "GOREV", "etiket": "TLP-0100 · Örnek görev", "talepId": 100}, {"tarih": "2026-12-15", "zaman": "TAM", "tur": "IZIN", "etiket": "Yıllık izin", "talepId": None}],
+  "atamaCikarmaGeriAl": {"tamam": True},
+  "eskiKayitTemizle": {"ay": 18, "sinirTarih": "2025-06-12", "epostaSilinecek": 3, "epostaSilinen": 0, "epostaToplam": 10, "gunlukToplam": 50},
   "kadroEsitle": {"eklenen": 0, "guncellenen": 0, "pasifeAlinan": 0},
   "analizAnaProjeler": ["Örnek Ana Proje A", "Örnek Ana Proje B"],
   "analizProje": [

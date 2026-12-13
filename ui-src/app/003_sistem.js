@@ -42,7 +42,7 @@ async function sistemIcerik() {
     h('button', { onclick: yenile }, 'Yenile'),
     h('button', { onclick: async () => { await Kopru.cagir('baglantiKapat'); S.kimlik = null; baglantiFormu(); } }, 'Bağlantı ayarları')), islem);
   await yenile();
-  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, 'Sistem'), kart, await ayarKart(yenile), await canliKart(yenile), denetim);
+  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, 'Sistem'), kart, await ayarKart(yenile), bekletmeKart(yenile), await canliKart(yenile), denetim);
 }
 
 /* Sistem ayarları (Dilim 79): asgari uygulama sürümü ve atama ufku. Yalnız Yönetici; kaydetmeden önce onay kutusu. */
@@ -50,7 +50,7 @@ async function ayarKart(sonra) {
   const kart = h('section', { class: 'kart', id: 'sistem-ayar-kart' }, h('h2', null, 'Sistem ayarları'));
   let liste = [];
   try { liste = await Kopru.cagir('sistemAyarListe'); } catch (e) { kart.append(mesajKutu('kotu', e.message)); return kart; }
-  const AD = { MIN_UYGULAMA_SURUMU: ['Asgari uygulama sürümü', 'Bu sürümden eski exe bağlanamaz. Yeni sürümü herkese dağıttıktan sonra yükseltin; çalışan sürümünüzden büyük girilemez.', '0.1.80'], ATAMA_UFKU_GUN: ['Atama ufku (gün)', 'Bugünden itibaren en fazla kaç gün ileriye atama yapılabilir (1–365).', '14'] };
+  const AD = { MIN_UYGULAMA_SURUMU: ['Asgari uygulama sürümü', 'Bu sürümden eski exe bağlanamaz. Yeni sürümü herkese dağıttıktan sonra yükseltin; çalışan sürümünüzden büyük girilemez.', '0.1.80'], GUNCELLEME_YOLU: ['Güncelleme yolu', 'Asgari sürüm yükselince eski exe kullanan kişiye "Yeni sürümü şuradan alın" diye gösterilir (paylaşım yolu ya da adres; boş bırakılabilir).', '\\\\sunucu\\paylasim\\Gorevlendirme'], ATAMA_UFKU_GUN: ['Atama ufku (gün)', 'Bugünden itibaren en fazla kaç gün ileriye atama yapılabilir (1–365).', '14'] };
   const girdi = {};
   const satirlar = Object.keys(AD).map((k) => {
     const r = liste.find((x) => x.anahtar === k) || { deger: '', guncelleme: '' };
@@ -64,6 +64,29 @@ async function ayarKart(sonra) {
     return h('div', { style: 'margin:0 0 12px' }, h('label', { style: 'font-weight:600' }, AD[k][0]), h('div', { class: 'alt', style: 'margin:2px 0 6px' }, AD[k][1] + (r.guncelleme ? ' Son değişiklik: ' + String(r.guncelleme).replace('T', ' ') : '')), h('div', { class: 'satir' }, i, kay));
   });
   kart.append(...satirlar);
+  return kart;
+}
+
+/* Veri bekletme (Dilim 80): eski e-posta kuyruğu satırlarını say / sil. İşlem günlüğü değişmez tasarımdır, silinmez. Yalnız Yönetici. */
+function bekletmeKart(sonra) {
+  const kart = h('section', { class: 'kart', id: 'sistem-bekletme-kart' }, h('h2', null, 'Veri bekletme'));
+  const ay = h('input', { type: 'text', id: 'bek-ay', value: '18', style: 'max-width:80px', 'aria-label': 'Bekletme süresi (ay)', inputmode: 'numeric' });
+  const sonuc = h('div', { class: 'alt', id: 'bek-sonuc', style: 'margin:8px 0' }, 'Önce "Say" ile kaç kaydın silineceğini görün.');
+  const sil = h('button', { type: 'button', class: 'kotu-btn', id: 'bek-sil', disabled: true }, 'Sil');
+  const al = () => parseInt(ay.value, 10) || 0;
+  const say = h('button', { type: 'button', id: 'bek-say', onclick: async () => {
+    try {
+      const r = await Kopru.cagir('eskiKayitTemizle', { ay: al(), sadeceSay: true });
+      sonuc.textContent = r.sinirTarih + ' tarihinden eski, gönderilmiş/atlanmış e-posta kaydı: ' + r.epostaSilinecek + ' (kuyrukta toplam ' + r.epostaToplam + '). İşlem günlüğü ' + r.gunlukToplam + ' satır, değişmez.';
+      sil.disabled = !(r.epostaSilinecek > 0); sil.textContent = r.epostaSilinecek > 0 ? r.epostaSilinecek + ' kaydı sil' : 'Silinecek kayıt yok';
+    } catch (e) { hata(e); }
+  } }, 'Say');
+  sil.onclick = async () => {
+    try { const r = await Kopru.cagir('eskiKayitTemizle', { ay: al(), sadeceSay: false, __ozet: [['Süre', al() + ' aydan eski e-posta kuyruğu kayıtları']] }); toast(r.epostaSilinen + ' kayıt silindi', 'iyi'); await sonra(); }
+    catch (e) { if (!e.iptal) hata(e); }
+  };
+  kart.append(h('div', { class: 'alt' }, 'Gönderilmiş ya da atlanmış eski e-posta kuyruğu satırlarını temizler. İşlem günlüğü (denetim kaydı) hiçbir zaman silinmez.'),
+    h('div', { class: 'satir', style: 'align-items:center;margin-top:8px' }, h('label', null, 'Şu aydan eskiler (6–120):'), ay, say, sil), sonuc);
   return kart;
 }
 

@@ -6,6 +6,17 @@ namespace Gorevlendirme.Tests;
 public class SurumTests
 {
     [Fact]
+    public void Eski_uygulama_mesajinda_guncelleme_yolu_gosterilir()
+    {
+        var yolsuz = Surum.Denetle("0.1.5", "0.1.9", 1, 1);
+        var yollu = Surum.Denetle("0.1.5", "0.1.9", 1, 1, @"\\sunucu\paylasim\Gorevlendirme");
+        Assert.Equal("uygulamaEski", yollu.Durum);
+        Assert.Contains("Güncel exe", yolsuz.Mesaj);
+        Assert.Contains(@"\\sunucu\paylasim\Gorevlendirme", yollu.Mesaj);
+        Assert.DoesNotContain("Güncel exe", yollu.Mesaj);
+    }
+
+    [Fact]
     public void Sema_yoksa_semaYok_ve_engel_degil()
     {
         var s = Surum.Denetle("0.1.5", "0.0.0", null, 1);

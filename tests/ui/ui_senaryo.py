@@ -432,6 +432,78 @@ def s_sistem_ayar_gunluk(t, idx):
     if pg2.locator('#yn-denetim-csv').count() != 1: h.append('CSV düğmesi yok')
     return h + pg.hata + pg2.hata
 
+def s_oneriler_dilim80(t, idx):
+    """Dilim 80: Eksik Kadro kartı; Veri bekletme (say → sil onayı, e-posta tiksiz); kişi takvimi; denetim günlüğünden çıkarmayı geri alma."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    if pg.locator('#kpi-eksik-kadro').count() != 1: h.append('Yönetici ana ekranda Eksik Kadro kartı yok')
+    pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
+    pg.locator('button', has_text='Sistem').first.click(); pg.wait_for_timeout(700)
+    if pg.locator('#sistem-bekletme-kart').count() != 1: return h + ['Veri bekletme kartı yok']
+    if not pg.locator('#bek-sil').is_disabled(): h.append('Say yapılmadan Sil açık')
+    pg.locator('#bek-say').click(); pg.wait_for_timeout(400)
+    if pg.locator('#bek-sil').is_disabled(): h.append('Say sonrası Sil açılmadı')
+    pg.locator('#bek-sil').click(); pg.wait_for_timeout(500)
+    if pg.locator('#onay-eposta-gonder').count(): h.append('Temizlik onayında e-posta tiki görünüyor')
+    onay_tamam(pg, h, 'eskiKayitTemizle')
+    h[:] = [x for x in h if 'eskiKayitTemizle: onaydan önce' not in x]   # "Say" çağrısı (sadeceSay=true) onaysız çalışır; silme çağrısı aşağıda ayrıca denetlenir
+    c = [x for x in cagrilar(pg, 'eskiKayitTemizle') if (x['args'] or {}).get('sadeceSay') is False]
+    if len(c) != 1: h.append(f'Silme çağrısı beklenirdi: {c}')
+    pg2 = sayfa(t, idx, YON)
+    _atanmis_liste(pg2, ['TLP-2026-0100'])
+    pg2.evaluate("""() => { const g = window.__V.talepGetir; g.durum = 'KISMEN_ATANDI';
+      g.gunler = g.gunler.map((x) => Object.assign({}, x, { kisi: 2, atananlar: [{ sicil: '1001', ad: 'Örnek Personel 1' }] }));
+      window.__V.talepDenetim = [{ zaman: '2026-12-11T10:00:00', kullanici: 'a', olay: 'ATAMA_CIKARMA', ayrinti: 'Örnek · 2 gün', sicil: '1001', zamanHam: '2026-12-11T10:00:00' }]; return 1; }""")
+    sekme(pg2, 'Bekleyen Talepler')
+    pg2.locator('button', has_text='Yönet…').first.click(); pg2.wait_for_timeout(600)
+    pg2.locator('.y-sekme-btn', has_text='Personel').first.click(); pg2.wait_for_timeout(300)
+    pg2.locator('.yn-kisi button', has_text='Takvim').first.click(); pg2.wait_for_timeout(600)
+    if pg2.locator('#pt-perde .pt-oge').count() < 1: h.append('Takvimde görev/izin öğesi yok')
+    pg2.locator('#pt-sonraki').click(); pg2.wait_for_timeout(400)
+    if len(cagrilar(pg2, 'personelTakvim')) < 2: h.append('Sonraki ay yüklenmedi')
+    pg2.locator('#pt-kapat').click(); pg2.wait_for_timeout(200)
+    if pg2.locator('#pt-perde').count(): h.append('Takvim kapanmadı')
+    pg2.locator('.y-sekme-btn', has_text='Geçmiş').first.click(); pg2.wait_for_timeout(300)
+    pg2.locator('button[aria-label*="Çıkarmayı geri al"]').first.click(); pg2.wait_for_timeout(500)
+    if pg2.locator('#onay-eposta-gonder').count(): h.append('Geri al onayında e-posta tiki görünüyor')
+    onay_tamam(pg2, h, 'atamaCikarmaGeriAl')
+    g = cagrilar(pg2, 'atamaCikarmaGeriAl')
+    if len(g) != 1 or (g[0]['args'] or {}).get('sicil') != '1001' or not (g[0]['args'] or {}).get('zaman'): h.append(f'atamaCikarmaGeriAl argümanı yanlış: {g}')
+    return h + pg.hata + pg2.hata
+
+def s_toplu_islem(t, idx):
+    """Dilim 80: Bekleyen görevlerde çoklu seçim; Seçililere personel ata ve Seçilileri iptal et tek onayla çalışır, her görev için komut gider; Yönetici dışında seçim kutusu yok."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    pg.evaluate("""() => { const b = window.__V.talepListe.find((x) => x.id === 2);
+      window.__V.talepListe = ['TLP-2026-0201', 'TLP-2026-0202'].map((k, i) => Object.assign({}, b, { id: 200 + i, kod: k, durum: 'ONAY_BEKLIYOR', atanan: 0, istenen: 2 }));
+      const g = window.__V.talepGetir; g.durum = 'ONAY_BEKLIYOR'; g.gunler = g.gunler.map((x) => Object.assign({}, x, { kisi: 1, atananlar: [] })); return 1; }""")
+    sekme(pg, 'Bekleyen Talepler'); pg.locator('.satir button.chip, .satir button', has_text=re.compile(r'^Bekleyen\b(?! Talepler)')).first.click(); pg.wait_for_timeout(500)
+    if pg.locator('.tk-sec').count() != 2: return h + [f'Seçim kutusu 2 beklenirdi: {pg.locator(".tk-sec").count()}']
+    pg.locator('#toplu-hepsi').check(); pg.wait_for_timeout(300)
+    if '2 görev seçili' not in metin(pg): h.append('Tümünü seç çalışmadı')
+    pg.locator('#toplu-ata').click(); pg.wait_for_timeout(300)
+    pg.locator('#toplu-perde input[type=search]').fill('Örnek'); pg.wait_for_timeout(700)
+    pg.locator('#toplu-perde button', has_text='Örnek').first.click(); pg.wait_for_timeout(200)
+    pg.locator('#toplu-devam').click(); pg.wait_for_timeout(500)
+    if pg.locator('#onay-kutusu').count() != 1: return h + ['Toplu atamada onay kutusu açılmadı']
+    pg.locator('#onay-eposta-gonder').uncheck()
+    pg.locator('#onay-tamam').click(); pg.wait_for_timeout(1800)
+    a = cagrilar(pg, 'atamaOnayla')
+    if len(a) != 2: h.append(f'atamaOnayla 2 kez beklenirdi: {len(a)}')
+    elif not all((x['args'] or {}).get('epostaYok') for x in a): h.append('Toplu atamada epostaYok iletilmedi')
+    if '2 başarılı' not in metin(pg) and '2 görev işlendi' not in metin(pg): h.append('Toplu işlem sonucu görünmedi')
+    # toplu iptal
+    pg.locator('.tk-sec').first.check(); pg.wait_for_timeout(300)
+    pg.locator('#toplu-iptal').click(); pg.wait_for_timeout(300)
+    pg.locator('#toplu-devam').click(); pg.wait_for_timeout(300)
+    if pg.locator('#toplu-perde').count() != 1: h.append('İptal nedeni boşken form kapandı')
+    pg.locator('#toplu-neden').fill('Deneme iptali'); pg.locator('#toplu-devam').click(); pg.wait_for_timeout(500)
+    onay_tamam(pg, h, 'talepIptal')
+    i = cagrilar(pg, 'talepIptal')
+    if len(i) != 1 or (i[0]['args'] or {}).get('neden') != 'Deneme iptali': h.append(f'talepIptal beklenen gibi değil: {i}')
+    return h + pg.hata
+
 def s_ikame_tek_gun(t, idx):
     """Dilim 77: gün satırındaki İkame… "yalnız bu gün" işaretli açılır ve atamaIkame'ye gun gönderir; işaret kalkınca gun boş; Geçmiş sekmesinde Yönetici tam denetim günlüğünü görür."""
     h = []
@@ -938,7 +1010,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
