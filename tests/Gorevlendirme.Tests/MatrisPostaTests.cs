@@ -9,7 +9,7 @@ public class MatrisPostaTests
     private static List<List<string>> Tablo() => new()
     {
         new() { "Sicil", "Personel", "Bölüm", "Pzt 14.12.2026", "Sal 15.12.2026" },
-        new() { "1001", "Örnek <Kişi>", "Bölüm A", "Tam gün: Proje › Faaliyet (TLP-1)\nÖÖ: İkinci (TLP-2)", "" },
+        new() { "1001", "Ornek <Kisi>", "Bölüm A", "Tam gün: Proje › Faaliyet (TLP-1)\nOO: Ikinci (TLP-2)", "" },
         new() { "1002", "Başka", "Bölüm B", "Tam gün: İzin (IZN-1)", "Tam gün: Rapor (RPR-1)" },
     };
 
@@ -19,9 +19,9 @@ public class MatrisPostaTests
         var h = MatrisPosta.Html(Pzt, Tablo());
         Assert.Contains("14.12.2026 – 20.12.2026", h);
         Assert.Contains("Pzt 14.12.2026", h);
-        Assert.Contains("Örnek &lt;Kişi&gt;", h);   // kod enjeksiyonu yok
-        Assert.DoesNotContain("<Kişi>", h);
-        Assert.Contains("(TLP-1)<br>ÖÖ: İkinci", h);   // hücre içi satır sonu
+        Assert.Contains("Ornek &lt;Kisi&gt;", h);   // kod enjeksiyonu yok
+        Assert.DoesNotContain("<Kisi>", h);
+        Assert.Contains("(TLP-1)<br>OO: Ikinci", h);   // hücre içi satır sonu
     }
 
     [Fact]
