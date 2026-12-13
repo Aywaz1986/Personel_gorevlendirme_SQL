@@ -137,6 +137,9 @@ BEGIN
         FROM #s s LEFT JOIN gorev.personel p ON p.sicil_no = s.sicil
         WHERE (p.sicil_no IS NULL OR p.aktif = 0 OR NULLIF(LTRIM(RTRIM(ISNULL(p.eposta, N''))), N'') IS NULL)
           AND NOT EXISTS (SELECT 1 FROM gorev.haftalik_ozet_gonderim g WHERE g.hafta_bas = @bas AND g.sicil_no = s.sicil);
+    DECLARE @atl INT = @@ROWCOUNT;
+    IF @yaz = 1 AND @atl > 0
+        INSERT INTO gorev.islem_log (islem, nesne, nesne_id, ayrinti) VALUES (N'HAFTALIK_OZET_ATLANDI', N'haftalik_ozet_gonderim', CONVERT(NVARCHAR(10), @bas, 23), CONCAT(@atl, N' alıcı atlandı (adres yok/pasif)'));
     SELECT @bas AS hafta_bas, s.sicil AS sicil_no, p.adi_soyadi AS ad, p.eposta, s.tur
     FROM #s s JOIN gorev.personel p ON p.sicil_no = s.sicil
     WHERE p.aktif = 1 AND NULLIF(LTRIM(RTRIM(ISNULL(p.eposta, N''))), N'') IS NOT NULL
