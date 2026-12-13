@@ -45,7 +45,7 @@ BEGIN
     IF @durum IS NULL THROW 50024, N'Talep bulunamadı.', 1;
     IF @durum NOT IN ('ONAY_BEKLIYOR', 'KISMEN_ATANDI', 'TAMAMEN_ATANDI') THROW 50024, N'Bu durumdaki görevde çıkarma geri alınamaz.', 1;
     DECLARE @bugun DATE = CAST(SYSDATETIME() AS DATE);
-    CREATE TABLE #g (id INT PRIMARY KEY, tarih DATE, zaman VARCHAR(3));
+    CREATE TABLE #g (id INT PRIMARY KEY, tarih DATE, zaman VARCHAR(3) COLLATE DATABASE_DEFAULT);
     INSERT INTO #g
     SELECT a.id, a.tarih, a.zaman_dilimi FROM gorev.atamalar a
     WHERE a.talep_id = @talep_id AND a.sicil_no = @sicil AND a.durum = 'CIKARILDI' AND a.tarih >= @bugun
