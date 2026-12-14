@@ -1,11 +1,11 @@
 // Görev talebi (Proje Sorumlusu; Yönetici vekâleten): Taleplerim listesi + talep formu. Kurallar ve yetki sunucudadır.
 // Dilim 89: Atanamadı olarak kapanan görevi yeniden açar (neden zorunlu)
-function yenidenAcForm(x) {
+function yenidenAcForm(x, sonra) {
   let kapat = null;
   const neden = h('textarea', { class: 'metin', id: 'yeniden-ac-neden', rows: '2', maxlength: '300', style: 'width:100%', placeholder: 'Neden (en az 3 karakter)' });
   const ac = h('button', { class: 'ana', type: 'button', id: 'yeniden-ac-tamam', onclick: async () => {
     if (neden.value.trim().length < 3) { toast('Yeniden açma nedenini yazın (en az 3 karakter).', 'uyari'); neden.focus(); return; }
-    try { await Kopru.cagir('talepYenidenAc', { id: x.id, neden: neden.value.trim() }); if (kapat) kapat(); toast(x.kod + ' yeniden açıldı.'); await yukle(); } catch (e) { if (!(e && e.iptal)) hata(e); }
+    try { await Kopru.cagir('talepYenidenAc', { id: x.id, neden: neden.value.trim() }); if (kapat) kapat(); toast(x.kod + ' yeniden açıldı.'); if (sonra) await sonra(); } catch (e) { if (!(e && e.iptal)) hata(e); }
   } }, 'Yeniden aç');
   kapat = pencereAc('↩ Görevi yeniden aç — ' + x.kod, h('div', null, h('p', { class: 'alt' }, 'Görev Onay bekliyor durumuna döner; atanamadı kayıtları silinir (geçmiş işlem günlüğünde kalır).'), neden, h('div', { class: 'satir', style: 'margin-top:8px' }, ac)));
 }
@@ -316,7 +316,7 @@ async function talepSayfa() {
           ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) ? h('button', { onclick: () => yonetAc(x.id) }, 'Yönet…') : null,
           h('button', { onclick: async () => { try { await formAc(await Kopru.cagir('talepGetir', { id: x.id }), true); } catch (e) { hata(e); } } }, '📋 Kopyala'),
           talepDegistirilebilir(x.durum) ? h('button', { onclick: async () => { try { await formAc(await Kopru.cagir('talepGetir', { id: x.id }), false); } catch (e) { hata(e); } } }, 'Revize') : null,
-          yonetici && x.durum === 'ATANAMADI' ? h('button', { id: 'yeniden-ac-' + x.id, onclick: () => yenidenAcForm(x) }, '↩ Yeniden aç') : null,
+          yonetici && x.durum === 'ATANAMADI' ? h('button', { id: 'yeniden-ac-' + x.id, onclick: () => yenidenAcForm(x, yukle) }, '↩ Yeniden aç') : null,
           yonetici && ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL', 'ATANAMADI'].includes(x.durum) ? h('button', { class: 'ret', title: 'Kapalı görevi kalıcı siler (deneme/sahte veriyi analizden çıkarmak için)', onclick: async () => { try { await Kopru.cagir('talepSil', { id: x.id }); toast(x.kod + ' silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kalıcı sil') : null,
           talepDegistirilebilir(x.durum) ? h('button', { onclick: async () => {
             try { await Kopru.cagir('talepGeriCek', { id: x.id }); toast('Talep geri çekildi.'); await yukle(); } catch (e) { hata(e); }
