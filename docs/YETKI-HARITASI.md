@@ -17,7 +17,7 @@
 | `gorev.sp_atama_adaylar` | YÖNETİCİ | okur | 017_dilim16.sql | AtamaService.cs |
 | `gorev.sp_atama_cakisma_kontrol` | YÖNETİCİ | okur | 007_atama.sql | AtamaService.cs |
 | `gorev.sp_atama_cikar` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
-| `gorev.sp_atama_ikame` | YÖNETİCİ | yazar | 039_dilim56.sql | RevizeService.cs |
+| `gorev.sp_atama_ikame` | YÖNETİCİ | yazar | 052_ikame_gun_denetim.sql | RevizeService.cs |
 | `gorev.sp_atama_onayla` | YÖNETİCİ | yazar | 049_ufuk_istisna.sql | AtamaService.cs |
 | `gorev.sp_ben` | KİMLİK | okur | 031_personel_haric.sql | KimlikService.cs |
 | `gorev.sp_bildirim_listele` | KİMLİK | okur | 007_atama.sql | AtamaService.cs |
@@ -45,7 +45,7 @@
 | `gorev.sp_eposta_tekrar` | KİMLİK | yazar | 035_eposta_takip.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
-| `gorev.sp_eposta_uret` | KİMLİK | yazar | 050_eposta_alici.sql | — |
+| `gorev.sp_eposta_uret` | ROL/KAPSAM | yazar | 051_eposta_sustur.sql | — |
 | `gorev.sp_eposta_ustlen` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eski_aktar` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_durum` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
@@ -80,7 +80,7 @@
 | `gorev.sp_kadro_listele` | YÖNETİCİ | okur | 033_eposta_bildirim.sql | KadroService.cs |
 | `gorev.sp_kadro_ozet` | YÖNETİCİ | okur | 002_kimlik.sql | KadroService.cs |
 | `gorev.sp_log_islem_turleri` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
-| `gorev.sp_log_listele` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
+| `gorev.sp_log_listele` | YÖNETİCİ | okur | 053_log_nesne_arama.sql | SenaryoService.cs |
 | `gorev.sp_matris_bolumler` | ROL/KAPSAM | okur | 008_matris.sql | MatrisService.cs |
 | `gorev.sp_matris_hafta` | ROL/KAPSAM | yazar | 047_ertelendi_matris.sql | MatrisCommands.cs, MatrisService.cs |
 | `gorev.sp_matris_surum` | ROL/KAPSAM | okur | 009_izin_rapor.sql | MatrisService.cs |
@@ -106,6 +106,8 @@
 | `gorev.sp_revize_uygula` | KİMLİK | yazar | 046_revize_erteleme.sql | — |
 | `gorev.sp_rol_personel` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | SenaryoService.cs |
 | `gorev.sp_sayaclar` | ROL/KAPSAM | okur | 039_dilim56.sql | SenaryoService.cs |
+| `gorev.sp_sistem_ayar_kaydet` | YÖNETİCİ | yazar | 054_sistem_ayar.sql | SistemAyarService.cs |
+| `gorev.sp_sistem_ayar_listele` | YÖNETİCİ | okur | 054_sistem_ayar.sql | SistemAyarService.cs |
 | `gorev.sp_sorumlu_devir_listele` | ROL/KAPSAM | okur | 030_talep_yetki.sql | RevizeService.cs |
 | `gorev.sp_sorumlu_devret` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
 | `gorev.sp_surum_bilgi` | KİMLİK | okur | 001_cekirdek.sql | — |
@@ -116,6 +118,7 @@
 | `gorev.sp_takvim_toplu_onizle` | YÖNETİCİ | yazar | 021_takvim_akademik.sql | TakvimService.cs |
 | `gorev.sp_takvim_toplu_uygula` | YÖNETİCİ | yazar | 005_takvim_standart.sql | TakvimService.cs |
 | `gorev.sp_talep_atanan_adlar` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
+| `gorev.sp_talep_denetim` | YÖNETİCİ | okur | 052_ikame_gun_denetim.sql | RevizeService.cs |
 | `gorev.sp_talep_erken_bitir` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |
 | `gorev.sp_talep_geri_cek` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | TalepService.cs |
 | `gorev.sp_talep_getir` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |

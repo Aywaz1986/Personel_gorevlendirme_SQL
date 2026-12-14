@@ -76,6 +76,17 @@ async function kabukCiz() {
         kpiKutu.replaceChildren(kpiKart('t1', 'Bekleyen Talepler', c.bekleyenTalep || 0, 'Onay / Kısmi'), kpiKart('t2', 'İzin / Rapor Onayları', (c.izinOnay || 0) + (c.raporOnay || 0), 'İzin ' + (c.izinOnay || 0) + ' · Rapor ' + (c.raporOnay || 0), c.raporOnay > 0 ? ' acil' : ''), kpiKart('t3', 'Revize Talepleri', c.revizeBekleyen || 0, 'Süre / Kişi'),
           kpiKart('t4', 'Rapor Kaynaklı İkame', c.ikameUyari || 0, 'Acil İkame', c.ikameUyari > 0 ? ' acil' : ''),
           kpiKart('t5', 'Aktif Sahadaki Personel', h('span', null, String(c.sahadaBugun || 0), ' ', h('small', null, '/ ' + (c.sahaToplam || 0))), 'Bugün Sahada'));
+        // Dilim 79: herhangi bir göndericinin gönderilemeyen e-postası varsa Yönetici ana ekranda görür (posta izleme yalnız kişinin kendi postasını izler).
+        try {
+          const eo = await Kopru.cagir('epostaOzet');
+          if (Number(eo.toplamHata) > 0) {
+            const k = kpiKart('t4', 'E-posta Hatası', eo.toplamHata, 'Gönderilemeyen · aç', ' acil');
+            Object.assign(k, { id: 'kpi-eposta-hata', title: 'E-posta ayarlarını ve hatalı postaları aç', tabIndex: 0 }); k.setAttribute('role', 'button'); k.style.cursor = 'pointer';
+            const git = () => { S.sayfa = 'ayarlar'; S.ayarSekme = 'eposta'; kabukCiz(); };
+            k.onclick = git; k.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); git(); } };
+            kpiKutu.append(k);
+          }
+        } catch (e) { /* e-posta özeti okunamazsa kart gösterilmez */ }
       }
     } catch (e) { /* sayaç yüklenemezse menü yine çalışır */ }
   }

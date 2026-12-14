@@ -61,6 +61,21 @@ public class Dilim12Tests
     }
 
     [SqlFact]
+    public async Task Dilim79_sistem_ayari_yalniz_yonetici_izinli_anahtar_ve_gecerli_deger()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        Assert.Equal(2, Liste(await SistemAyarService.ListeAsync(o.Yonetici)).Count);
+        await SistemAyarService.KaydetAsync(o.Yonetici, "ATAMA_UFKU_GUN", "21");
+        Assert.Equal("21", Convert.ToString(await o.T.SkalerAsync("SELECT deger FROM gorev.sistem_ayarlari WHERE anahtar = N'ATAMA_UFKU_GUN'")));
+        Assert.Equal("dogrulama", await Kod(() => SistemAyarService.KaydetAsync(o.Yonetici, "ATAMA_UFKU_GUN", "0")));
+        Assert.Equal("dogrulama", await Kod(() => SistemAyarService.KaydetAsync(o.Yonetici, "MIN_UYGULAMA_SURUMU", "abc")));
+        Assert.Equal("dogrulama", await Kod(() => SistemAyarService.KaydetAsync(o.Yonetici, "ORTAM", "CANLI")));
+        Assert.Equal("yetki", await Kod(() => SistemAyarService.KaydetAsync(o.Sorumlu, "ATAMA_UFKU_GUN", "30")));
+        Assert.Equal("yetki", await Kod(() => SistemAyarService.ListeAsync(o.Saha1)));
+        Assert.Equal(1, Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.islem_log WHERE islem = N'SISTEM_AYAR'")));
+    }
+
+    [SqlFact]
     public async Task Islem_gunlugu_yalniz_yoneticiye_acilir_ve_suzulur()
     {
         var o = await KurAsync(); await using var _t = o.T; var p = Pazartesi();
@@ -70,6 +85,7 @@ public class Dilim12Tests
         var turler = Liste(await SenaryoService.LogIslemTurleriAsync(o.Yonetici)).Select(x => P(x, "islem")).ToList();
         Assert.Contains("SEMA", turler);
         Assert.All(Liste(await SenaryoService.LogListeAsync(o.Yonetici, null, null, "SEMA", null, 500)), x => Assert.Equal("SEMA", P(x, "islem")));
+        Assert.NotEmpty(Liste(await SenaryoService.LogListeAsync(o.Yonetici, null, null, null, "sema_surumleri", 500)));   // Dilim 78: arama nesne adında da bulur
         Assert.Equal("yetki", await Kod(() => SenaryoService.LogListeAsync(o.Sorumlu, null, null, null, null, 500)));
         Assert.Equal("yetki", await Kod(() => SenaryoService.LogIslemTurleriAsync(o.Saha1)));
     }

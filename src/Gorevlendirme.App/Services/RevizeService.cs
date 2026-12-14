@@ -28,9 +28,9 @@ public static class RevizeService
         return new { talepId = r["talep_id"], durum = r["durum"], cikarilan = r["cikarilan"] };
     }
 
-    public static async Task<object> IkameAsync(SqlService sql, int talepId, string eski, string yeni, string? bastan, string karar, string? neden)
+    public static async Task<object> IkameAsync(SqlService sql, int talepId, string eski, string yeni, string? bastan, string karar, string? neden, string? sadeceGun = null)
     {
-        var r = (await sql.ProcAsync("gorev.sp_atama_ikame", ("@talep_id", talepId), ("@eski", eski), ("@yeni", yeni), ("@bastan", Bos(bastan)), ("@karar", karar), ("@neden", Bos(neden)))).First();
+        var r = (await sql.ProcAsync("gorev.sp_atama_ikame", ("@talep_id", talepId), ("@eski", eski), ("@yeni", yeni), ("@bastan", Bos(bastan)), ("@karar", karar), ("@neden", Bos(neden)), ("@sadece_gun", Bos(sadeceGun)))).First();
         return new { talepId = r["talep_id"], durum = r["durum"], degisen = r["degisen"], cikarilan = r["cikarilan"], uyari = r["uyari"] };
     }
 
@@ -65,6 +65,11 @@ public static class RevizeService
 
     public static Task DevretAsync(SqlService sql, int talepId, string yeniSicil, string? neden) =>
         sql.ProcAsync("gorev.sp_sorumlu_devret", ("@talep_id", talepId), ("@yeni_sicil", yeniSicil), ("@neden", Bos(neden)));
+
+    /// <summary>Görev bazlı tam denetim günlüğü (Dilim 77; yalnız Yönetici): talep, revize, atama ve çıkarma kayıtları.</summary>
+    public static async Task<object> TalepDenetimAsync(SqlService sql, int talepId) =>
+        (await sql.ProcAsync("gorev.sp_talep_denetim", ("@talep_id", talepId))).Select(r => new
+        { zaman = r["zaman"], kullanici = r["kullanici"], olay = r["olay"], ayrinti = r["ayrinti"] }).ToList();
 
     public static async Task<object> DevirListeAsync(SqlService sql, int talepId) =>
         (await sql.ProcAsync("gorev.sp_sorumlu_devir_listele", ("@talep_id", talepId))).Select(r => new

@@ -44,7 +44,8 @@ public static class RevizeCommands
                 return await RevizeService.GunAtanamadiCokluAsync(st.RequireSql, Args.I(a, "talepId"), arr.EnumerateArray().Select(e => (Args.S(e, "tarih"), Args.S(e, "zaman"))).ToList(), Args.S(a, "neden"));
             return await RevizeService.GunAtanamadiAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "tarih"), Args.S(a, "zaman"), Args.S(a, "neden"));
         }, kapiGerekli: true);
-        r.Register("atamaIkame", async (st, a) => await RevizeService.IkameAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "eski"), Args.S(a, "yeni"), OptS(a, "bastan"), OptS(a, "karar") ?? "REDDET", OptS(a, "neden")), kapiGerekli: true);
+        r.Register("atamaIkame", async (st, a) => await RevizeService.IkameAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "eski"), Args.S(a, "yeni"), OptS(a, "bastan"), OptS(a, "karar") ?? "REDDET", OptS(a, "neden"), OptS(a, "gun")), kapiGerekli: true);
+        r.Register("talepDenetim", async (st, a) => await RevizeService.TalepDenetimAsync(st.RequireSql, Args.I(a, "talepId")), kapiGerekli: true);
         r.Register("sorumluDevret", async (st, a) => { await RevizeService.DevretAsync(st.RequireSql, Args.I(a, "talepId"), Args.S(a, "yeniSicil"), OptS(a, "neden")); return (object?)new { tamam = true }; }, kapiGerekli: true);
         r.Register("sorumluDevirListe", async (st, a) => await RevizeService.DevirListeAsync(st.RequireSql, Args.I(a, "talepId")), kapiGerekli: true);
         r.Register("revizeIste", async (st, a) => await RevizeService.ReviziteAsync(st.RequireSql, Args.I(a, "talepId"), OptS(a, "gorevMetni"), OptS(a, "nitelik"), OptS(a, "saatBaslangic"), OptS(a, "saatBitis"), Gunler(a), OptS(a, "neden"), OptS(a, "yeniSorumlu")), kapiGerekli: true);

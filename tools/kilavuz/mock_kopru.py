@@ -65,6 +65,13 @@ VERI = {
   ],
   "revizeListe": [{"id": 1, "kod": "REV-0001", "talepId": 3, "talepKod": "TLP-0003", "durum": "BEKLIYOR", "isteyen": "Örnek Personel 1", "neden": "Ek personel gerekti", "gorevMetni": None, "nitelik": None, "saatBaslangic": None, "saatBitis": None, "gunler": [{"tarih": "2026-11-23", "zaman": "TAM", "kisi": 3}], "tarih": "2026-11-21T10:00:00", "retNedeni": None}],
   "sorumluDevirListe": [],
+  "talepDenetim": [],
+  "sistemAyarListe": [
+    {"anahtar": "ATAMA_UFKU_GUN", "deger": "14", "aciklama": "Atama ufku", "guncelleme": "2026-12-01T09:00:00"},
+    {"anahtar": "MIN_UYGULAMA_SURUMU", "deger": "0.1.70", "aciklama": "Asgari sürüm", "guncelleme": "2026-12-01T09:00:00"},
+  ],
+  "sistemAyarKaydet": {"tamam": True},
+  "kadroEsitle": {"eklenen": 0, "guncellenen": 0, "pasifeAlinan": 0},
   "analizAnaProjeler": ["Örnek Ana Proje A", "Örnek Ana Proje B"],
   "analizProje": [
     {"ana": "Örnek Ana Proje A", "alt": "Örnek Alt Proje 1", "faaliyet": "Örnek Faaliyet", "adamGun": 7.5, "kisi": 3, "gun": 5, "talep": 2, "ilk": "2026-11-02", "son": "2026-11-13"},

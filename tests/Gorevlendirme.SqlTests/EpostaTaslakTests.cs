@@ -74,6 +74,18 @@ public class EpostaTaslakTests
     }
 
     [SqlFact]
+    public async Task Dilim76_yonetici_epostayi_susturunca_islem_yapilir_bildirim_olusur_posta_uretilmez()
+    {
+        var (t, yon, _, id) = await HazirAsync(); await using var _t = t;
+        await t.ExecAsync($"UPDATE gorev.talepler SET durum = 'ONAY_BEKLIYOR' WHERE id = {id}; DELETE FROM gorev.eposta_kuyrugu;");
+        SqlService.EpostaSus.Value = true;
+        try { await AtamaService.ReddetAsync(yon, id, "Deneme"); } finally { SqlService.EpostaSus.Value = false; }
+        Assert.Equal("REDDEDILDI", await S(t, $"SELECT durum FROM gorev.talepler WHERE id = {id}"));
+        Assert.True(await N(t, "SELECT COUNT(*) FROM gorev.bildirimler WHERE tur = 'REDDEDILDI'") >= 1);   // uygulama içi bildirim korunur
+        Assert.Equal(0, await N(t, "SELECT COUNT(*) FROM gorev.eposta_kuyrugu"));
+    }
+
+    [SqlFact]
     public async Task Kisiye_atama_ve_atandi_bildirimi_olay_2_taslagiyla_gider_cc_kurali_uygulanir()
     {
         var (t, yon, _, id) = await HazirAsync(); await using var _t = t;

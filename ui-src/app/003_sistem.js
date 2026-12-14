@@ -42,7 +42,29 @@ async function sistemIcerik() {
     h('button', { onclick: yenile }, 'Yenile'),
     h('button', { onclick: async () => { await Kopru.cagir('baglantiKapat'); S.kimlik = null; baglantiFormu(); } }, 'Bağlantı ayarları')), islem);
   await yenile();
-  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, 'Sistem'), kart, await canliKart(yenile), denetim);
+  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, 'Sistem'), kart, await ayarKart(yenile), await canliKart(yenile), denetim);
+}
+
+/* Sistem ayarları (Dilim 79): asgari uygulama sürümü ve atama ufku. Yalnız Yönetici; kaydetmeden önce onay kutusu. */
+async function ayarKart(sonra) {
+  const kart = h('section', { class: 'kart', id: 'sistem-ayar-kart' }, h('h2', null, 'Sistem ayarları'));
+  let liste = [];
+  try { liste = await Kopru.cagir('sistemAyarListe'); } catch (e) { kart.append(mesajKutu('kotu', e.message)); return kart; }
+  const AD = { MIN_UYGULAMA_SURUMU: ['Asgari uygulama sürümü', 'Bu sürümden eski exe bağlanamaz. Yeni sürümü herkese dağıttıktan sonra yükseltin; çalışan sürümünüzden büyük girilemez.', '0.1.80'], ATAMA_UFKU_GUN: ['Atama ufku (gün)', 'Bugünden itibaren en fazla kaç gün ileriye atama yapılabilir (1–365).', '14'] };
+  const girdi = {};
+  const satirlar = Object.keys(AD).map((k) => {
+    const r = liste.find((x) => x.anahtar === k) || { deger: '', guncelleme: '' };
+    const i = h('input', { type: 'text', id: 'ayar-' + k, value: r.deger || '', placeholder: AD[k][2], style: 'max-width:160px', 'aria-label': AD[k][0] });
+    girdi[k] = { i, ilk: r.deger || '' };
+    const kay = h('button', { type: 'button', class: 'ana', id: 'ayar-kaydet-' + k, onclick: async () => {
+      const yeni = i.value.trim(); if (yeni === girdi[k].ilk) { toast('Değişiklik yok', 'uyari'); return; }
+      try { await Kopru.cagir('sistemAyarKaydet', { anahtar: k, deger: yeni, __ozet: [[AD[k][0], (girdi[k].ilk || '(yok)') + ' → ' + yeni]] }); toast('Kaydedildi', 'iyi'); await sonra(); }
+      catch (e) { if (!e.iptal) hata(e); }
+    } }, 'Kaydet');
+    return h('div', { style: 'margin:0 0 12px' }, h('label', { style: 'font-weight:600' }, AD[k][0]), h('div', { class: 'alt', style: 'margin:2px 0 6px' }, AD[k][1] + (r.guncelleme ? ' Son değişiklik: ' + String(r.guncelleme).replace('T', ' ') : '')), h('div', { class: 'satir' }, i, kay));
+  });
+  kart.append(...satirlar);
+  return kart;
 }
 
 /* Canlıya geçiş kontrolü (Dilim 10): zorunlu maddeler tamamsa tek yönlü TEST → CANLI. */
