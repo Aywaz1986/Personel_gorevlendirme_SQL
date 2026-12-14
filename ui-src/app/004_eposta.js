@@ -158,9 +158,14 @@ async function epostaSayfa() {
     const kur = async () => { try { const kart = await haftalikKart(async () => { if (kapat) kapat(); await kur(); }); if (kapat) kapat(); kapat = pencereAc('📅 Haftalık özet e-postası', kart); } catch (e) { hata(e); } };
     await kur();
   }
+  let eksik = []; try { eksik = await Kopru.cagir('epostaEksikListe'); } catch (e) { /* rapor yoksa sayfa yine açılır */ }
+  const eksikKart = eksik.length ? h('section', { class: 'kart', id: 'eposta-eksik-kart' }, h('strong', null, '⚠ E-posta adresi olmayan kişiler (' + eksik.length + ')'),
+    h('p', { class: 'alt' }, 'Bu kişilere e-posta ve haftalık özet gitmez (adres Özlük kadrosunda boş). Adresleri Özlük\'te tamamlayıp kadroyu eşitleyin.'),
+    h('div', { class: 'kaydir' }, h('table', null, h('thead', null, h('tr', null, ['Kişi', 'Bölüm', 'Neden listede'].map((x) => h('th', null, x)))),
+      h('tbody', null, eksik.map((k) => h('tr', null, h('td', null, k.ad, ' (', k.sicil, ')'), h('td', null, k.bolum || '-'), h('td', null, k.neden || '-'))))))) : null;
   return h('div', { class: 'icerik', style: 'padding:0' },
     h('div', null, h('h1', null, 'E-posta bildirimleri'), h('p', { class: 'alt' }, "Uygulama içi bildirimler ilgili kişiye e-posta olarak da gider. Posta, işlemi yapan kişinin bilgisayarında, kendi Outlook'u (varsayılan hesabı) ile gönderilir; alıcı adresi Özlük'ten gelir. Kişi kendi işlemi için kendine posta almaz.")),
-    uyari, kisayolKart,
+    uyari, eksikKart, kisayolKart,
     h('section', { class: 'kart', id: 'eposta-haftalik-kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' },
       h('div', null, h('strong', null, 'Haftalık özet e-postası'), h('div', { class: 'alt' }, 'Pazartesi sabahı otomatik gönderim, alıcılar ve elle gönderim.')),
       h('button', { type: 'button', id: 'hz-ac', onclick: haftalikAc }, '📅 Haftalık özet e-postası…'))),

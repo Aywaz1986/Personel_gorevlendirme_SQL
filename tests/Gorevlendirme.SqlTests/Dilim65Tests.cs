@@ -96,4 +96,27 @@ public class Dilim65Tests
         await RevizeService.GunAtanamadiAsync(o.Yonetici, c, D(60), "TAM", "x");
         Assert.Equal("ATANAMADI", await Durum(o, c));
     }
+
+    [SqlFact]
+    public async Task Dilim89_atanamadi_gorev_yeniden_acilir_ve_eposta_eksik_raporu()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var a = await TalepAsync(o, G(D(70)));
+        await RevizeService.GunAtanamadiAsync(o.Yonetici, a, D(70), "TAM", "Personel yok");
+        Assert.Equal("ATANAMADI", await Durum(o, a));
+        Assert.Equal("yetki", await Kod(() => RevizeService.YenidenAcAsync(o.Sorumlu, a, "Yanlışlıkla")));
+        Assert.Equal("dogrulama", await Kod(() => RevizeService.YenidenAcAsync(o.Yonetici, a, " ")));
+        await RevizeService.YenidenAcAsync(o.Yonetici, a, "Yanlışlıkla bildirildi");
+        Assert.Equal("ONAY_BEKLIYOR", await Durum(o, a));
+        Assert.Equal(0, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gun_atanamadi WHERE talep_id = {a}")));
+        Assert.Equal("dogrulama", await Kod(() => RevizeService.YenidenAcAsync(o.Yonetici, a, "tekrar")));   // artık atanamadı değil
+        Assert.Equal(1, N(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.islem_log WHERE islem = N'TALEP_YENIDEN_AC'")));
+        // e-posta eksik raporu: adresi boş olan atanmış kişi listelenir, adresi olan listelenmez
+        await Ata(o, a, "1002", D(70));
+        await o.T.ExecAsync("UPDATE gorev.personel SET eposta = NULL WHERE sicil_no = N'1002';");
+        Assert.Equal("yetki", await Kod(() => YonetimService.EpostaEksikListeAsync(o.Sorumlu)));
+        Assert.Contains(Liste(await YonetimService.EpostaEksikListeAsync(o.Yonetici)), x => P(x, "sicil") == "1002");
+        await o.T.ExecAsync("UPDATE gorev.personel SET eposta = N'k1002@kurum.gov.tr' WHERE sicil_no = N'1002';");
+        Assert.DoesNotContain(Liste(await YonetimService.EpostaEksikListeAsync(o.Yonetici)), x => P(x, "sicil") == "1002");
+    }
 }

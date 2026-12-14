@@ -37,6 +37,7 @@
 | `gorev.sp_eposta_benim` | KİMLİK | okur | 035_eposta_takip.sql | EpostaService.cs |
 | `gorev.sp_eposta_cc_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_cc_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
+| `gorev.sp_eposta_eksik_kisiler` | YÖNETİCİ | okur | 066_yeniden_ac_eposta_eksik.sql | YonetimService.cs |
 | `gorev.sp_eposta_genel_kaydet` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eposta_kisayol_kaydet` | YÖNETİCİ | yazar | 041_eposta_sablon.sql | EpostaService.cs |
 | `gorev.sp_eposta_kisayol_oku` | YÖNETİCİ | okur | 041_eposta_sablon.sql | EpostaService.cs |
@@ -148,3 +149,4 @@
 | `gorev.sp_talep_reddet` | YÖNETİCİ | yazar | 007_atama.sql | AtamaService.cs |
 | `gorev.sp_talep_sil` | YÖNETİCİ | yazar | 065_atanamadi_durumu.sql | RevizeService.cs |
 | `gorev.sp_talep_tasi` | YÖNETİCİ | yazar | 045_talep_tasi.sql | RevizeService.cs |
+| `gorev.sp_talep_yeniden_ac` | YÖNETİCİ | yazar | 066_yeniden_ac_eposta_eksik.sql | RevizeService.cs |

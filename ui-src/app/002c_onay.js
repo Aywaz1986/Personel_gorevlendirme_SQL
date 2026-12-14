@@ -63,6 +63,7 @@ const Onay = (() => {
     ikameGeriAl: { eposta: false, b: 'İkameyi geri al', s: 'İkame geri alınsın mı? Yerine atanan kişi bugün ve sonraki günlerden çıkarılır, eski kişi geri gelir; bildirim/e-posta gönderilmez.', ad: 'Geri al', talep: (a) => a.talepId || null, satir: (a) => a.__ozet || [] },
     adresListeSil: { eposta: false, b: 'Listeyi sil', s: 'Kayıtlı adres listesi silinsin mi?', ad: 'Sil' },
     haftalikOzetAyarKaydet: { eposta: false, b: 'Haftalık özet ayarları', s: 'Haftalık özet e-postası ayarları kaydedilsin mi?', ad: 'Kaydet', satir: (a) => a.__ozet || [] },
+    talepYenidenAc: { b: 'Görevi yeniden aç', s: 'Atanamadı olarak kapanan görev tekrar Onay bekliyor durumuna alınsın mı?', ad: 'Yeniden aç' },
     epostaMuafKaydet: { eposta: false, b: 'E-posta muafiyeti', s: 'Bu kişiler hiçbir bilgilendirme e-postası almayacak (yetkileri ve uygulama içi bildirimleri sürer). Kaydedilsin mi?', ad: 'Kaydet', satir: (a) => a.__ozet || [] },
     haftalikOzetEkKaydet: { eposta: false, b: 'Ek kişiler', s: 'Ek alıcı listesi kaydedilsin mi? Bu kişiler her hafta tüm haftalık tabloyu alır.', ad: 'Kaydet', satir: (a) => a.__ozet || [] },
     haftalikOzetGonder: { eposta: false, b: 'Haftalık özeti şimdi gönder', s: 'Bu haftanın özet e-postaları alıcılara şimdi gönderilsin mi? Outlook hesabınızla gider; daha önce gönderilenlere tekrar gitmez.', ad: 'Gönder', satir: (a) => a.__ozet || [] },

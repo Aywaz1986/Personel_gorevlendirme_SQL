@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 89 – Yeniden aç, muaf rozeti, e-posta eksik raporu (2026-12-15) — dal `dilim-89-oneriler-3` (Dilim 88 üzerine)
+- **Atanamadı görevi yeniden aç**: Kapalı listede ATANAMADI görevde "↩ Yeniden aç" (neden ≥3 karakter, onay); görev ONAY_BEKLIYOR'a döner, atanamadı günü kayıtları silinir, geçmiş `islem_log`'da (`TALEP_YENIDEN_AC`) kalır. SQL 066 `sp_talep_yeniden_ac`, köprü `talepYenidenAc`.
+- **Muaf rozeti**: Kullanıcı Yetki'de e-posta bilgilendirmesi almayan kişinin yanında "✉ yok".
+- **E-posta eksik raporu**: Ayarlar › E-posta'da, adresi boş olup 14 gün içinde görevi olan / açık görev sorumlusu / Merkez Yönetici kişiler kartı (yoksa görünmez). SQL 066 `sp_eposta_eksik_kisiler`, köprü `epostaEksikListe`.
+- Test: SQL `Dilim89_…` (Dilim65Tests), UI `yeniden_ac_eposta_eksik`. SQL 066 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI (tüm iş akışları bitene kadar), Murat'ın sınaması.
+
 ### Dilim 88 – "Atanamadı" her göreve uygulanabilir: ATANAMADI durumu (2026-12-14) — dal `dilim-88-atanamadi-her-gorev`
 - Hata/istek (Murat): standarda uyan bir görevin tüm günleri için personel bulunamıyorsa "Reddet ya da geri çekin" uyarısı çıkıyordu; Atanamadı bu görevlerde de yapılabilmeli; Reddet/Geri çek yalnız standarda uymayan hatalı görevler için kalmalı.
 - SQL 065: `talepler.durum`'a yeni **ATANAMADI** değeri (CK genişletildi). `sp_gun_atanamadi_coklu`: tüm günler işaretlenince talep reddedilmez; durum ATANAMADI olur, günler `talep_gun_atanamadi`'ya yazılır, talep sahibine mevcut "personel atanamadı" bildirimi/e-postası gider. `sp_gun_atanamadi` (tek gün) çoklu yordama devreder. `sp_talep_sil` ATANAMADI görevi de siler.
