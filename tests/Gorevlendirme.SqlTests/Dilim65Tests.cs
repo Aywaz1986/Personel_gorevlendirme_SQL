@@ -91,8 +91,9 @@ public class Dilim65Tests
         await RevizeService.GunAtanamadiAsync(o.Yonetici, a, D(40), "TAM", "Personel yok");
         Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT kisi_sayisi FROM gorev.talep_gunleri WHERE talep_id = {a} AND tarih = '{D(40)}'")));
         Assert.Equal("dogrulama", await Kod(() => RevizeService.GunAtanamadiAsync(o.Yonetici, a, D(40), "TAM", "tekrar")));   // artık eksik yok
-        // Tek kalan gün bildirilemez (talep reddedilmeli)
+        // Dilim 88: tek günlük talepte de Atanamadı bildirilebilir; talep ATANAMADI durumuyla kapanır
         var c = await TalepAsync(o, G(D(60)));
-        Assert.Equal("dogrulama", await Kod(() => RevizeService.GunAtanamadiAsync(o.Yonetici, c, D(60), "TAM", "x")));
+        await RevizeService.GunAtanamadiAsync(o.Yonetici, c, D(60), "TAM", "x");
+        Assert.Equal("ATANAMADI", await Durum(o, c));
     }
 }
