@@ -246,7 +246,8 @@ async function talepSayfa() {
   }
   function liste() {
     const f = durum.filtre;
-    const goster0 = durum.liste.filter((x) => !f || (f === 'BEKLEYEN' ? ['TASLAK', 'ONAY_BEKLIYOR'].includes(x.durum) : f === 'ATANMIS' ? ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) : ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum)));
+    const eksik = durum.eksikIds && durum.eksikIds.length ? new Set(durum.eksikIds.map(Number)) : null;
+    const goster0 = durum.liste.filter((x) => eksik ? eksik.has(Number(x.id)) : (!f || (f === 'BEKLEYEN' ? ['TASLAK', 'ONAY_BEKLIYOR'].includes(x.durum) : f === 'ATANMIS' ? ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) : ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum))));
     const q = durum.ara.trim().toLocaleLowerCase('tr-TR');
     const bul = (x) => !q || [x.kod, x.ana, x.alt, x.faaliyet, x.konum, x.sorumluAdi, durum.adlar[x.id]].some((v) => v && String(v).toLocaleLowerCase('tr-TR').includes(q));
     // Talep numarasına (TLP-YYYY-XXXX) göre yeniden eskiye: yıl sonra sıra numarası, sayısal karşılaştırma (Dilim 45).
@@ -255,7 +256,7 @@ async function talepSayfa() {
     const sayi = (fn) => durum.liste.filter(fn).length;
     const chip = (kod, ad, n) => h('button', { class: durum.filtre === kod ? 'secili ana' : '', onclick: async () => {
       try {
-        durum.filtre = kod; S.talepFiltre = kod;
+        durum.filtre = kod; S.talepFiltre = kod; durum.eksikIds = null;
         if (kod === 'REVIZE') durum.revizeKap = await revizeIkameSayfa(); else if (kod === 'IZIN') durum.izinKap = await izinRaporSayfa(); else S.yenile = talepYenile;
         ciz();
       } catch (e) { hata(e); }
@@ -312,6 +313,7 @@ async function talepSayfa() {
     return h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
       bildirimBandi(),
       sekmeSatiri(),
+      eksik ? h('div', { class: 'mesaj uyari', id: 'eksik-bant', style: 'display:flex;gap:8px;align-items:center;margin:0' }, h('span', { style: 'flex:1' }, '⚠ Kadrosu eksik görevler (önümüzdeki 5 gün): ' + goster.length + ' görev gösteriliyor.'), h('button', { type: 'button', id: 'eksik-kaldir', onclick: () => { durum.eksikIds = null; ciz(); } }, 'Süzgeci kaldır')) : null,
       h('div', { class: 'satir', style: 'align-items:center' }, araEl, q ? h('span', { class: 'alt' }, goster.length + ' / ' + goster0.length + ' kayıt') : null),
       yonetici && f === 'KAPALI' && durum.liste.some((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum)) ? h('div', { class: 'satir', style: 'align-items:center;justify-content:flex-end' }, h('span', { class: 'alt', style: 'flex:1' }, 'Kapalı görevler analizi etkiler; deneme verisini temizlemek için silebilirsiniz.'), h('button', { class: 'ret', id: 'kapaliHepsiSil', type: 'button', onclick: async () => { try { const r = await Kopru.cagir('talepSil', { hepsi: true }); toast(r.silinen + ' kapalı görev silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kapalıların tümünü sil')) : null,
       topluBar(goster),
@@ -538,6 +540,7 @@ async function talepSayfa() {
 
   function ciz() { kap.replaceChildren(durum.gorunum === 'form' ? form() : durum.gorunum === 'atama' ? durum.atama : liste()); }
 
+  durum.eksikIds = S.eksikKadro || null; S.eksikKadro = null;   // Dilim 86: ana ekrandaki Eksik Kadro kartından gelindiyse yalnız o görevler
   const geriFiltre = S.filtreGeri; S.filtreGeri = null; S.talepFiltre = null;
   await yukle();
   if (geriFiltre && geriFiltre !== durum.filtre && S.talepSekme !== 'IZIN') {   // elle Yenile: önceki sekmeyi geri kur

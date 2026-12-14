@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 86 – Eksik Kadro: 5 gün + kartta doğrudan liste (2026-12-14) — dal `dilim-86-eksik-kadro`
+- İstek (Murat): süre 5 gün olsun; karta basınca kadrosu eksik görevler gelsin (listeden aratmak gerekmesin).
+- Ana ekran "Eksik Kadro" kartı artık önümüzdeki **5** günü tarar. Karta basınca Bekleyen Talepler yalnız kadrosu eksik görevleri gösterir; üstte "Kadrosu eksik görevler" bandı ve **Süzgeci kaldır** düğmesi; bir sekmeye geçince süzgeç kalkar. SQL değişikliği yok (yordam 0–30 gün kabul eder).
+- Test: UI `eksik_kadro_liste`.
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 85 – Erken bitiş nedeni kutusu (2026-12-14) — dal `dilim-85-erken-bitis-neden`
 - Hata (Murat): Görevi Yönet › Süre & Gün Planı › Erken bitir'de atanmış kişi varken "Erken bitiş nedeni en az 3 karakter olmalı" uyarısı çıkıyor ama yazılacak alan yok (neden kutusu sayfanın altındaki revize çubuğundaydı, bu formdan görünmüyordu).
 - Düzeltme: forma **Erken bitiş nedeni** kutusu eklendi; atanmış kişi varken boş/3 karakterden kısaysa sunucuya gitmeden uyarı verir. SQL değişikliği yok.
