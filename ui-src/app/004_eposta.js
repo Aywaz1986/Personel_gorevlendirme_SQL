@@ -152,9 +152,18 @@ async function epostaSayfa() {
     h('p', { class: 'alt' }, 'Bağlantıyı buraya yapıştırın; tüm e-postalardaki "🔗 [işlem adı]" bağlantısı buradan alınır; alıcı açık adresi değil işlem adını (ör. "Talebi İncele ve Onayla") görür. Boş bırakılırsa işlem adı bağlantısız yazılır. Şablonlarda [işlem adı]({uygulama_linki}) biçimi kullanılır.'),
     h('div', { class: 'satir', style: 'gap:8px;align-items:center' }, kisayol, kisayolKaydet), kisayolOnizleme);
   await tumu();
+  // Dilim 87: haftalık özet e-postası (eskiden Sistem sayfasındaydı) buradan, düğmeyle açılan pencerede yönetilir
+  async function haftalikAc() {
+    let kapat = null;
+    const kur = async () => { try { const kart = await haftalikKart(async () => { if (kapat) kapat(); await kur(); }); if (kapat) kapat(); kapat = pencereAc('📅 Haftalık özet e-postası', kart); } catch (e) { hata(e); } };
+    await kur();
+  }
   return h('div', { class: 'icerik', style: 'padding:0' },
     h('div', null, h('h1', null, 'E-posta bildirimleri'), h('p', { class: 'alt' }, "Uygulama içi bildirimler ilgili kişiye e-posta olarak da gider. Posta, işlemi yapan kişinin bilgisayarında, kendi Outlook'u (varsayılan hesabı) ile gönderilir; alıcı adresi Özlük'ten gelir. Kişi kendi işlemi için kendine posta almaz.")),
     uyari, kisayolKart,
+    h('section', { class: 'kart', id: 'eposta-haftalik-kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' },
+      h('div', null, h('strong', null, 'Haftalık özet e-postası'), h('div', { class: 'alt' }, 'Pazartesi sabahı otomatik gönderim, alıcılar ve elle gönderim.')),
+      h('button', { type: 'button', id: 'hz-ac', onclick: haftalikAc }, '📅 Haftalık özet e-postası…'))),
     h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' },
       h('label', { class: 'satir', style: 'align-items:center;gap:8px;cursor:pointer' }, genel, h('strong', null, 'Otomatik e-posta açık')), h('div', { class: 'satir' }, tani, ustlen, gonder)), taniKutu, ozetKutu),
     h('section', { class: 'kart' }, h('div', { class: 'satir', style: 'justify-content:space-between;align-items:center' }, h('strong', null, 'Olaylar, taslaklar ve bilgi (CC) alıcıları'),

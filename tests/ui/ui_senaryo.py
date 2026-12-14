@@ -488,7 +488,9 @@ def s_haftalik_ozet(t, idx):
     h = []
     pg = sayfa(t, idx, YON)
     pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
-    pg.locator('.ayar-kok button', has_text='Sistem').first.click(); pg.wait_for_timeout(800)
+    pg.locator('.ayar-kok button', has_text='E-posta').first.click(); pg.wait_for_timeout(800)
+    if pg.locator('#sistem-haftalik-kart').count(): h.append('Haftalık özet kartı hâlâ sayfada açık duruyor (düğmeyle açılmalı)')
+    pg.locator('#hz-ac').click(); pg.wait_for_timeout(800)
     if pg.locator('#sistem-haftalik-kart').count() != 1: return h + ['Haftalık özet kartı yok']
     if not pg.locator('#hz-acik').is_checked() or pg.locator('#hz-saat').input_value() != '08:00': h.append('Ayarlar yüklenmedi')
     pg.locator('#hz-saat').fill('09:30'); pg.locator('#hz-telafi').uncheck()
