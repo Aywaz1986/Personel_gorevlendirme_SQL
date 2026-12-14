@@ -614,6 +614,27 @@ def s_ikame_geri_al(t, idx):
     if len(g) != 1 or (g[0]['args'] or {}).get('sicil') != '1001' or not (g[0]['args'] or {}).get('zaman'): h.append(f'ikameGeriAl argümanı yanlış: {g}')
     return h + pg.hata
 
+def s_erken_bitis_neden(t, idx):
+    """Dilim 85: Süre & Gün Planı › Erken bitir formunda neden kutusu var; atanmış kişi varken nedensiz uygulanmaz, nedenle talepErkenBitir'e gider."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    pg.evaluate("""() => { const g = window.__V.talepGetir; g.durum = 'KISMEN_ATANDI';
+      g.gunler = g.gunler.map((x) => Object.assign({}, x, { kisi: 2, atananlar: [{ sicil: '1001', ad: 'Örnek Personel 1' }] })); return 1; }""")
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    pg.locator('.y-sekme-btn', has_text='Süre').first.click(); pg.wait_for_timeout(300)
+    pg.locator('button', has_text='Erken bitir / kısalt').first.click(); pg.wait_for_timeout(300)
+    if pg.locator('#yn-erken-neden').count() != 1: return h + ['Erken bitiş neden kutusu yok']
+    pg.locator('#yn-erken').click(); pg.wait_for_timeout(300)
+    if cagrilar(pg, 'talepErkenBitir'): h.append('Neden yokken talepErkenBitir çağrıldı')
+    pg.locator('#yn-erken-neden').fill('Saha işi erken bitti'); pg.locator('#yn-erken').click(); pg.wait_for_timeout(400)
+    onay_tamam(pg, h, 'talepErkenBitir')
+    a = (cagrilar(pg, 'talepErkenBitir') or [{}])[0].get('args') or {}
+    if a.get('neden') != 'Saha işi erken bitti': h.append(f'neden iletilmedi: {a}')
+    return h
+
+
 def s_ikame_tek_gun(t, idx):
     """Dilim 77: gün satırındaki İkame… "yalnız bu gün" işaretli açılır ve atamaIkame'ye gun gönderir; işaret kalkınca gun boş; Geçmiş sekmesinde Yönetici tam denetim günlüğünü görür."""
     h = []
@@ -1120,7 +1141,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

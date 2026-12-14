@@ -249,11 +249,13 @@ async function talepYonetPaneli(talepId, geri, ilkAcik) {
     }
     if (st.cek === 'ERKEN') {
       const e = tarihGir('yn-erken-son', 'Yeni son çalışma günü', ekleGun(son, -1), ilk, ekleGun(son, -1));
-      return kap2('uyari', '✂️ Erken bitir / süreyi kısalt', alanKutu('Yeni son çalışma günü', e), h('button', { type: 'button', class: 'uyari-btn', id: 'yn-erken', onclick: () => {
+      const nk = nedenKutusu('Erken bitiş nedeni (atanmış kişi varsa zorunlu, en az 3 karakter)…'); nk.id = 'yn-erken-neden';
+      return kap2('uyari', '✂️ Erken bitir / süreyi kısalt', alanKutu('Yeni son çalışma günü', e), alanKutu('Erken bitiş nedeni', nk), h('button', { type: 'button', class: 'uyari-btn', id: 'yn-erken', onclick: () => {
         if (!e.iso() || e.iso() < ilk || e.iso() >= son) { toast('Geçerli bir erken bitiş tarihi seçin.', 'uyari'); return; }
         const cikan = r.gunler.filter((g) => g.tarih > e.iso()), ca = cikan.reduce((a, g) => a + g.atanan, 0);
         if (ca > 0) {
           if (!yon) { toast('Kısaltılan günlerde atanmış kişi var; önce kişileri görevden çıkarın.', 'kotu'); return; }
+          if ((r.neden || '').trim().length < 3) { toast('Erken bitiş nedenini yazın (en az 3 karakter).', 'uyari'); nk.focus(); return; }
           dene(() => Kopru.cagir('talepErkenBitir', { id: talepId, yeniSon: e.iso(), neden: r.neden || '', __ozet: [['Kaldırılacak atama', ca + ' (kişilere bildirim gider)']] }), 'Görev ' + takvimTarihYaz(e.iso()) + ' tarihinde bitirildi.'); return;
         }
         r.gunler = r.gunler.filter((g) => g.tarih <= e.iso()); r.tasi = null; r.son = null; st.cek = null; ciz(); toast('Görev ' + takvimTarihYaz(e.iso()) + ' tarihinde bitecek şekilde kısaltıldı.');
