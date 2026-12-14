@@ -76,13 +76,13 @@ async function kabukCiz() {
         kpiKutu.replaceChildren(kpiKart('t1', 'Bekleyen Talepler', c.bekleyenTalep || 0, 'Onay / Kısmi'), kpiKart('t2', 'İzin / Rapor Onayları', (c.izinOnay || 0) + (c.raporOnay || 0), 'İzin ' + (c.izinOnay || 0) + ' · Rapor ' + (c.raporOnay || 0), c.raporOnay > 0 ? ' acil' : ''), kpiKart('t3', 'Revize Talepleri', c.revizeBekleyen || 0, 'Süre / Kişi'),
           kpiKart('t4', 'Rapor Kaynaklı İkame', c.ikameUyari || 0, 'Acil İkame', c.ikameUyari > 0 ? ' acil' : ''),
           kpiKart('t5', 'Aktif Sahadaki Personel', h('span', null, String(c.sahadaBugun || 0), ' ', h('small', null, '/ ' + (c.sahaToplam || 0))), 'Bugün Sahada'));
-        // Dilim 80: başlamasına 3 gün kalıp kadrosu eksik görevler
+        // Dilim 80/86: başlamasına 5 gün kalıp kadrosu eksik görevler
         try {
-          const ek = await Kopru.cagir('eksikKontenjan', { gun: 3 });
+          const ek = await Kopru.cagir('eksikKontenjan', { gun: 5 });
           if (ek.length) {
-            const k = kpiKart('t3', 'Eksik Kadro', ek.length, 'Önümüzdeki 3 gün · aç', ' acil');
+            const k = kpiKart('t3', 'Eksik Kadro', ek.length, 'Önümüzdeki 5 gün · aç', ' acil');
             Object.assign(k, { id: 'kpi-eksik-kadro', title: ek.slice(0, 5).map((x) => x.kod + ' ' + x.sorumlu + ' (' + x.eksikKisiGun + ' kişi-gün)').join('\n'), tabIndex: 0 }); k.setAttribute('role', 'button'); k.style.cursor = 'pointer';
-            const git = () => { S.sayfa = 'talep'; kabukCiz(); };
+            const git = () => { S.sayfa = 'talep'; S.eksikKadro = ek.map((x) => x.talepId); kabukCiz(); };
             k.onclick = git; k.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); git(); } };
             kpiKutu.append(k);
           }

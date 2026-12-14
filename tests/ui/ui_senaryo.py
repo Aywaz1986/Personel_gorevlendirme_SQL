@@ -512,6 +512,23 @@ def s_haftalik_ozet(t, idx):
     if pg.locator('#hz-gecmis').count() != 1: h.append('Gönderim geçmişi tablosu yok')
     return h + pg.hata
 
+def s_eksik_kadro_liste(t, idx):
+    """Dilim 86: Eksik Kadro kartı 5 gün sorar; tıklayınca Bekleyen Talepler yalnız kadrosu eksik görevleri gösterir; süzgeç kaldırılabilir."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    _atanmis_liste(pg, ['TLP-2026-0100', 'TLP-2026-0101', 'TLP-2026-0102'])
+    pg.evaluate("() => { window.__V.eksikKontenjan = [{ talepId: 101, kod: 'TLP-2026-0101', gorev: 'x', sorumlu: 'Y', ilkEksikTarih: '2026-12-15', eksikKisiGun: 2 }]; return 1; }")
+    pg.locator('button', has_text='Yenile').first.click(); pg.wait_for_timeout(1200)
+    if (cagrilar(pg, 'eksikKontenjan') or [{}])[0].get('args', {}).get('gun') != 5: h.append('Eksik kontenjan 5 gün sorulmadı')
+    pg.locator('#kpi-eksik-kadro').click(); pg.wait_for_timeout(900)
+    m = metin(pg)
+    if pg.locator('#eksik-bant').count() != 1: return h + ['Eksik kadro süzgeç bandı yok']
+    if 'TLP-2026-0101' not in m or 'TLP-2026-0100' in m or 'TLP-2026-0102' in m: h.append('Yalnız eksik kadrolu görev gösterilmedi')
+    pg.locator('#eksik-kaldir').click(); pg.wait_for_timeout(300)
+    if 'TLP-2026-0100' not in metin(pg): h.append('Süzgeç kaldırılınca liste dönmedi')
+    return h
+
+
 def s_oneriler_dilim80(t, idx):
     """Dilim 80: Eksik Kadro kartı; Veri bekletme (say → sil onayı, e-posta tiksiz); kişi takvimi; denetim günlüğünden çıkarmayı geri alma."""
     h = []
@@ -1141,7 +1158,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
