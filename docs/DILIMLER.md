@@ -299,3 +299,6 @@ Bkz. CHANGELOG Dilim 85.
 
 ## Dilim 86 – Eksik Kadro 5 gün + doğrudan liste (Murat 14.12.2026)
 Bkz. CHANGELOG Dilim 86.
+
+## Dilim 87 – Haftalık özet ayarı E-posta sayfasına (Murat 14.12.2026)
+Bkz. CHANGELOG Dilim 87.
