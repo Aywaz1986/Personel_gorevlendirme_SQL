@@ -278,3 +278,24 @@ Bkz. CHANGELOG Dilim 78. SQL 053 sunucuda sınanmadı.
 
 ## Dilim 79 – Sistem ayarları, e-posta hata kartı, denetim süzgeci (Murat 12.12.2026)
 Bkz. CHANGELOG Dilim 79. SQL 054 sunucuda sınanmadı.
+
+## Dilim 80 – Öneri paketi (Murat 12.12.2026)
+Bkz. CHANGELOG Dilim 80. SQL 055–060 sunucuda sınanmadı.
+
+## Dilim 81 – Haftalık Özet tablosunu e-postayla gönderme (Murat 13.12.2026)
+Bkz. CHANGELOG Dilim 81. SQL değişikliği yok; gerçek Outlook gönderimi sınanmadı.
+
+## Dilim 82 – Adres listeleri, yazdır/PDF, ikame geri alma, toplu çıkarma (Murat 13.12.2026)
+Bkz. CHANGELOG Dilim 82. SQL 061–062 sunucuda sınanmadı.
+
+## Dilim 83 – Pazartesi sabahı otomatik haftalık özet (Murat 13.12.2026)
+Bkz. CHANGELOG Dilim 83 ve docs/HAFTALIK-OZET.md. SQL 063 sunucuda sınanmadı.
+
+## Dilim 84 – E-posta almayacak kişiler (Murat 13.12.2026)
+Bkz. CHANGELOG Dilim 84. SQL 064 sunucuda sınanmadı.
+
+## Dilim 85 – Erken bitiş nedeni kutusu (Murat 14.12.2026)
+Bkz. CHANGELOG Dilim 85.
+
+## Dilim 86 – Eksik Kadro 5 gün + doğrudan liste (Murat 14.12.2026)
+Bkz. CHANGELOG Dilim 86.

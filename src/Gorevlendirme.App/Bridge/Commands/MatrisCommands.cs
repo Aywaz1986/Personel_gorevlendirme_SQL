@@ -37,16 +37,41 @@ public static class MatrisCommands
         r.Register("matrisBolumler", async (st, a) => await MatrisService.BolumlerAsync(st.RequireSql), kapiGerekli: true);
         r.Register("matrisExcel", async (st, a) =>
         {
-            var sql = st.RequireSql;
-            var bas = Args.S(a, "bas");
-            var satirlar = await sql.ProcAsync("gorev.sp_matris_hafta", ("@bas", bas), ("@bolum", OptS(a, "bolum")), ("@ana", OptS(a, "ana")), ("@q", OptS(a, "q")), ("@sadece_gorevli", OptB(a, "sadeceGorevli", true)), ("@konum", OptS(a, "konum")), ("@sadece_musait", OptB(a, "sadeceMusait", false)), ("@sadece_saha", OptB(a, "sadeceSaha", false)));
-            var pzt = DateTime.ParseExact(bas, "yyyy-MM-dd", null).Date;
-            pzt = pzt.AddDays(-(((int)pzt.DayOfWeek + 6) % 7));
-            var tablo = MatrisExcel.Tablo(pzt, satirlar.Select(r => (Convert.ToString(r["sicil_no"]) ?? "", Convert.ToString(r["adi_soyadi"]) ?? "", Convert.ToString(r["bolum"]) ?? "", r["hucreler_json"] as string, r["izinler_json"] as string)));
+            var (pzt, tablo) = await TabloAlAsync(st.RequireSql, a);
             var yol = await KayitYoluAsync("haftalik-matris-" + pzt.ToString("yyyy-MM-dd") + ".xlsx");
             if (yol == null) return (object?)new { iptal = true };
             await File.WriteAllBytesAsync(yol, MatrisExcel.Xlsx(tablo));
             return (object?)new { iptal = false, yol, satir = tablo.Count - 1 };
         }, kapiGerekli: true);
+        // Dilim 82: yazdır / PDF — e-postadakiyle aynı HTML tablo; arayüz yazdırma görünümünde gösterir (WebView2 yazdır iletişim kutusunda "PDF olarak kaydet" vardır).
+        r.Register("matrisHtml", async (st, a) =>
+        {
+            var (pzt, tablo) = await TabloAlAsync(st.RequireSql, a);
+            return (object?)new { html = MatrisPosta.Html(pzt, tablo, OptS(a, "not")), satir = tablo.Count - 1 };
+        }, kapiGerekli: true);
+        // Dilim 81: ekrandaki tablo aynı süzgeçlerle, aynı biçimde e-postayla (gönderen: işlemi yapanın Outlook hesabı).
+        r.Register("matrisEposta", async (st, a) =>
+        {
+            var kime = MatrisPosta.Adresler(OptS(a, "adres"), true);
+            var cc = MatrisPosta.Adresler(OptS(a, "cc"), false);
+            var (pzt, tablo) = await TabloAlAsync(st.RequireSql, a);
+            var konu = string.IsNullOrWhiteSpace(OptS(a, "konu")) ? "Haftalık Özet " + pzt.ToString("dd.MM.yyyy") + " – " + pzt.AddDays(6).ToString("dd.MM.yyyy") : OptS(a, "konu")!.Trim();
+            if (konu.Length > 200) throw new GorevException("dogrulama", "Konu en fazla 200 karakter olabilir.");
+            var not = OptS(a, "not");
+            if (not != null && not.Length > 1000) throw new GorevException("dogrulama", "Not en fazla 1000 karakter olabilir.");
+            var sonuc = await new OutlookGonderici().GonderHtmlAsync(string.Join(";", kime), konu, MatrisPosta.Html(pzt, tablo, not), cc.Count > 0 ? string.Join(";", cc) : null);
+            if (!sonuc.Basarili) throw new GorevException("dogrulama", "E-posta gönderilemedi: " + sonuc.Hata);
+            return (object?)new { gonderildi = true, alici = kime.Count + cc.Count, satir = tablo.Count - 1 };
+        }, kapiGerekli: true);
+    }
+
+    private static async Task<(DateTime Pazartesi, List<List<string>> Tablo)> TabloAlAsync(SqlService sql, JsonElement a)
+    {
+        var bas = Args.S(a, "bas");
+        var satirlar = await sql.ProcAsync("gorev.sp_matris_hafta", ("@bas", bas), ("@bolum", OptS(a, "bolum")), ("@ana", OptS(a, "ana")), ("@q", OptS(a, "q")), ("@sadece_gorevli", OptB(a, "sadeceGorevli", true)), ("@konum", OptS(a, "konum")), ("@sadece_musait", OptB(a, "sadeceMusait", false)), ("@sadece_saha", OptB(a, "sadeceSaha", false)));
+        var pzt = DateTime.ParseExact(bas, "yyyy-MM-dd", null).Date;
+        pzt = pzt.AddDays(-(((int)pzt.DayOfWeek + 6) % 7));
+        var tablo = MatrisExcel.Tablo(pzt, satirlar.Select(r => (Convert.ToString(r["sicil_no"]) ?? "", Convert.ToString(r["adi_soyadi"]) ?? "", Convert.ToString(r["bolum"]) ?? "", r["hucreler_json"] as string, r["izinler_json"] as string)));
+        return (pzt, tablo);
     }
 }

@@ -90,6 +90,21 @@ Yeni hata eşlemesi: sunucu 50022/50023 → `yetki`; 50020/50021/50024/50025 →
 | `matrisSurum` | `bas` | `{surum}` | ✔ | haftanın atama `rowversion` + satır sayısı; arayüz 30 sn'de bir sorar |
 | `matrisBolumler` | – | `[bolum]` | ✔ | filtre listesi |
 | `matrisExcel` | `bas, bolum?, ana?, q?, sadeceGorevli?` | `{iptal, yol?, satir?}` | ✔ | kayıt penceresi açar; `.xlsx` (Sicil, Personel, Bölüm, 7 gün) yazar; iptalde `iptal:true` |
+| `matrisEposta` | `bas, bolum?, ana?, konum?, q?, sadeceGorevli?, sadeceMusait?, sadeceSaha?, adres, cc?, konu?, not?` | `{gonderildi, alici, satir}` | ✔ | Dilim 81: `matrisExcel` ile aynı tablo, HTML e-posta olarak; kime ≥1 (en çok 30 adres, `;` ayraçlı), konu ≤200, not ≤1000; gönderen = kişinin Outlook hesabı; olay `MATRIS_EPOSTA` |
+| `matrisHtml` | `bas, bolum?, ana?, konum?, q?, sadeceGorevli?, sadeceMusait?, sadeceSaha?, not?` | `{html, satir}` | ✔ | Dilim 82: e-postadakiyle aynı HTML tablo (yazdır/PDF için); olay `MATRIS_YAZDIR` |
+| `ikameGeriAl` | `talepId, sicil (eski kişi), zaman (denetim günlüğündeki zamanHam)` | `{tamam, geriAlinan}` | Yönetici | Dilim 82: yerine atanan kişi çıkarılır, eski kişi geri gelir (bugün ve sonrası); çakışma/izin/rapor kontrolü; bildirim yok; `IKAME_GERI_AL` |
+| `adresListeleri` | – | `[{id, ad, adresler}]` | ✔ | Dilim 82: kişinin KENDİ kayıtlı e-posta adres listeleri |
+| `adresListeKaydet` | `ad, adresler` | `{id, ad, adresler}` | ✔ | aynı adla varsa günceller; adresler doğrulanır (en çok 30), en çok 50 liste |
+| `adresListeSil` | `id` | `{tamam}` | ✔ | yalnız kendi listesi |
+| `haftalikOzetAyar` | – | `{acik, saat, sorumlu, saha, ek, telafi}` | Yönetici | Dilim 83: otomatik haftalık özet ayarları |
+| `haftalikOzetAyarKaydet` | `acik, saat (SS:DD), sorumlu, saha, ek, telafi` | `{tamam}` | Yönetici | saat doğrulanır; `HAFTALIK_OZET_AYAR` |
+| `epostaMuafListe` | – | `[{sicil, ad, bolum}]` | Yönetici | e-posta bilgilendirmesi almayacak kişiler |
+| `epostaMuafKaydet` | `liste: [sicil]` | `{tamam}` | Yönetici | listeyi bütünüyle değiştirir; en çok 300, kadroda olmalı |
+| `haftalikOzetEkListe` | – | `[{sicil, ad, eposta, aktif}]` | Yönetici | Yönetici'nin belirlediği ek alıcılar |
+| `haftalikOzetEkKaydet` | `liste: [sicil]` | `{tamam}` | Yönetici | listeyi bütünüyle değiştirir; en çok 50, kadroda olmalı |
+| `haftalikOzetGecmis` | – | `[{hafta, sicil, ad, tur, durum, hata, zaman}]` | Yönetici | son 200 gönderim kaydı |
+| `haftalikOzetOnizle` | – | `[{sicil, ad, eposta, tur}]` | Yönetici | bu hafta gidecekler (kayıt yazmaz) |
+| `haftalikOzetGonder` | – | `{hafta, gonderilen, hatali, atlanan, durduruldu, sonHata}` | Yönetici | şimdi gönder (bu hafta; HATA olanlar yeniden denenir); Yönetici'nin Outlook'uyla |
 | `canliKontrol` | – | `[{sira, kontrol, zorunlu, tamam, ayrinti}]` | Yönetici | canlıya geçiş kontrol listesi (8 madde) |
 | `canliyaGec` | `onay` (`CANLI`), `minSurum?` | `{tamam}` | Yönetici | zorunlu maddeler tamamsa ORTAM=CANLI (tek yönlü); asgari sürümü ayarlar |
 | `eskiAktarDurum` | – | `{talep, atama, izin, rapor, gecmis, havuz, ortam}` | Yönetici | `kaynak='ESKI_ARAC'` sayıları |
@@ -137,6 +152,10 @@ Dilim 67: `matrisHafta` hücresine `yonetilebilir` (bool: Yönetici ya da görev
 | `talepDenetim` | `talepId` | `[{zaman, kullanici, olay, ayrinti}]` | Yönetici | görev bazlı tam günlük: talep, revize, devir, atama, çıkarma, ikame (en yeni üstte, en çok 500) |
 | `sistemAyarListe` | – | `[{anahtar, deger, aciklama, guncelleme}]` | Yönetici | izinli ayarlar: MIN_UYGULAMA_SURUMU, ATAMA_UFKU_GUN |
 | `sistemAyarKaydet` | `anahtar, deger` | `{tamam}` | Yönetici | ufuk 1–365; asgari sürüm biçimi 1.2.3 ve çalışan exe sürümünden büyük olamaz; islem_log SISTEM_AYAR |
+| `eksikKontenjan` | `gun?` (3) | `[{talepId, kod, gorev, sorumlu, ilkEksikTarih, eksikKisiGun}]` | Yönetici | başlamasına `gun` gün kalan ve kadrosu eksik görevler |
+| `personelTakvim` | `sicil, yil, ay` | `[{tarih, zaman, tur(GOREV/IZIN/RAPOR), etiket, talepId}]` | Yönetici | kişinin aylık görev/izin/rapor günleri |
+| `atamaCikarmaGeriAl` | `talepId, sicil, zaman` | `{tamam}` | Yönetici | denetim günlüğündeki çıkarmayı geri alır (bugün ve sonrası; çakışma/izin/rapor/kontenjan dolu ise reddeder) |
+| `eskiKayitTemizle` | `ay?` (18), `sadeceSay?` (true) | `{ay, sinirTarih, epostaSilinecek, epostaSilinen, epostaToplam, gunlukToplam}` | Yönetici | `ay` aydan eski gönderilmiş/atlanmış e-posta kuyruğu satırları; işlem günlüğü değişmez, silinmez |
 | `revizeIste` | `talepId, gorevMetni?, nitelik?, saatBaslangic?, saatBitis?, gunler?[{tarih, zaman, kisi}], neden?, yeniSorumlu?` | `{id, kod, durum}` | Yönetici (anında uygular); Sorumlu kendi talebi (BEKLIYOR) | bir talepte tek bekleyen revize; boş alan değişmez |
 | `revizeOnayla` | `id` | `{id, durum}` | Yönetici | atanmış kişiden az kişi sayısı / atanmış gün kaldırma → `dogrulama`, revize bekler |
 | `revizeReddet` | `id, neden` (≥3) | `{tamam}` | Yönetici | |

@@ -15,6 +15,7 @@ public class MainForm : Form
     private Bridge? _bridge;
     private AppState? _state;
     private System.Windows.Forms.Timer? _postaZamanlayici;
+    private System.Windows.Forms.Timer? _ozetZamanlayici;
 
     /// <summary>Pencere kapatılırken oturum kapanışı olay_log'a yazılır (en iyi çaba, en çok 3 sn bekler).</summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -110,6 +111,22 @@ public class MainForm : Form
                 finally { postaMesgul = false; }
             };
             _postaZamanlayici.Start();
+            // Haftalık özet (Dilim 83): 5 dakikada bir Yönetici bilgisayarında kontrol edilir; ayar kapalıysa / Pazartesi sabahı değilse hiçbir şey gönderilmez.
+            // Yönetici olmayanlarda sunucu 50023 verir; bağlantı değişene kadar tekrar sorulmaz.
+            var ozetMesgul = false; SqlService? ozetSql = null; var ozetYoneticiDegil = false;
+            _ozetZamanlayici = new System.Windows.Forms.Timer { Interval = 300000 };
+            _ozetZamanlayici.Tick += async (_, _) =>
+            {
+                if (ozetMesgul || state.Sql is null || state.Engel is not null) return;
+                if (!ReferenceEquals(ozetSql, state.Sql)) { ozetSql = state.Sql; ozetYoneticiDegil = false; }
+                if (ozetYoneticiDegil) return;
+                ozetMesgul = true;
+                try { await HaftalikOzetService.CalistirAsync(state.Sql, false, gonderici.GonderHtmlAsync); }
+                catch (GorevException ex) when (ex.Code == "yetki") { ozetYoneticiDegil = true; }
+                catch (Exception) { /* bir sonraki turda yeniden denenir; hatalar özet geçmişinde görünür */ }
+                finally { ozetMesgul = false; }
+            };
+            _ozetZamanlayici.Start();
             _bridge = new Bridge(core, state, reg);
             core.WebMessageReceived += async (_, e) =>
             {

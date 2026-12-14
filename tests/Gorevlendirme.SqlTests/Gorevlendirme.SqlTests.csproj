@@ -44,10 +44,14 @@
     <Compile Include="..\..\src\Gorevlendirme.App\Services\PostaArayuz.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\PostaBicim.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\SistemAyarService.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Services\YonetimService.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Shell\AppInfo.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\SurumBilgisi.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\SunucuDenetimi.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\ArayuzAyarService.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Services\MatrisPosta.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Services\MatrisExcel.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Services\HaftalikOzetService.cs" />
     <EmbeddedResource Include="..\..\src\Gorevlendirme.App\Sql\*.sql" LogicalName="Sql/%(Filename)%(Extension)" />
   </ItemGroup>
 

@@ -37,6 +37,38 @@ const Onay = (() => {
     raporKaydet: { b: 'Sağlık raporu', s: 'Rapor kaydedilsin mi?', ad: 'Kaydet', satir: (a) => [['Tarih', takvimTarihYaz(a.ilkTarih) + ' – ' + takvimTarihYaz(a.sonTarih)], ...(a.aciklama ? [['Açıklama', kisa(a.aciklama)]] : [])] },
     raporReddet: { b: 'Raporu reddet', s: 'Rapor reddedilsin mi?', ad: 'Reddet', satir: nedenSatir },
     raporIptal: { b: 'Raporu iptal et', s: 'Rapor iptal edilsin mi?', ad: 'İptal et', satir: nedenSatir },
+    // Dilim 80: toplu işlem (sanal komut; yalnız Onay.toplu ile çağrılır). Seçilen görevlere tek onayla aynı kişiyi ata / hepsini iptal et; tek tek hata toplanır.
+    topluIslem: {
+      b: 'Toplu işlem', s: (a) => a.tur === 'ATA' ? a.talepler.length + ' göreve ' + a.ad + ' atansın mı?' : a.tur === 'CIKAR' ? a.talepler.length + ' görevden ' + a.ad + ' çıkarılsın mı? (bugün ve sonraki günler)' : a.talepler.length + ' görev iptal edilsin mi?', ad: (a) => a.tur === 'ATA' ? 'Ata' : a.tur === 'CIKAR' ? 'Çıkar' : 'İptal et',
+      satir: (a) => a.__ozet || [],
+      calis: async (a, sus) => {
+        const ek = sus ? { epostaYok: true } : {}; const r = { ok: 0, hata: [] };
+        for (const id of a.talepler) {
+          const kod = (a.kodlar && a.kodlar[id]) || String(id);
+          try {
+            if (a.tur === 'IPTAL') await ham('talepIptal', Object.assign({ id, neden: a.neden }, ek));
+            else if (a.tur === 'CIKAR') await ham('atamaCikar', Object.assign({ talepId: id, sicil: a.sicil, neden: a.neden }, ek));
+            else {
+              const t = await ham('talepGetir', { id });
+              const atamalar = t.gunler.filter((g) => (g.atananlar || []).length < g.kisi && !(g.atananlar || []).some((x) => x.sicil === a.sicil)).map((g) => ({ sicil: a.sicil, tarih: g.tarih, zaman: g.zaman }));
+              if (!atamalar.length) { r.hata.push({ kod, mesaj: 'Atanacak boş gün yok' }); continue; }
+              await ham('atamaOnayla', Object.assign({ talepId: id, atamalar, karar: 'REDDET' }, ek));
+            }
+            r.ok++;
+          } catch (e) { r.hata.push({ kod, mesaj: (e && e.message) || String(e) }); }
+        }
+        return r;
+      }
+    },
+    ikameGeriAl: { eposta: false, b: 'İkameyi geri al', s: 'İkame geri alınsın mı? Yerine atanan kişi bugün ve sonraki günlerden çıkarılır, eski kişi geri gelir; bildirim/e-posta gönderilmez.', ad: 'Geri al', talep: (a) => a.talepId || null, satir: (a) => a.__ozet || [] },
+    adresListeSil: { eposta: false, b: 'Listeyi sil', s: 'Kayıtlı adres listesi silinsin mi?', ad: 'Sil' },
+    haftalikOzetAyarKaydet: { eposta: false, b: 'Haftalık özet ayarları', s: 'Haftalık özet e-postası ayarları kaydedilsin mi?', ad: 'Kaydet', satir: (a) => a.__ozet || [] },
+    epostaMuafKaydet: { eposta: false, b: 'E-posta muafiyeti', s: 'Bu kişiler hiçbir bilgilendirme e-postası almayacak (yetkileri ve uygulama içi bildirimleri sürer). Kaydedilsin mi?', ad: 'Kaydet', satir: (a) => a.__ozet || [] },
+    haftalikOzetEkKaydet: { eposta: false, b: 'Ek kişiler', s: 'Ek alıcı listesi kaydedilsin mi? Bu kişiler her hafta tüm haftalık tabloyu alır.', ad: 'Kaydet', satir: (a) => a.__ozet || [] },
+    haftalikOzetGonder: { eposta: false, b: 'Haftalık özeti şimdi gönder', s: 'Bu haftanın özet e-postaları alıcılara şimdi gönderilsin mi? Outlook hesabınızla gider; daha önce gönderilenlere tekrar gitmez.', ad: 'Gönder', satir: (a) => a.__ozet || [] },
+    matrisEposta: { eposta: false, b: 'Tabloyu e-postayla gönder', s: 'Haftalık tablo yazılan adreslere e-postayla gönderilsin mi? Personel adları ve görev bilgileri kurum dışına çıkabilir; adresleri kontrol edin.', ad: 'Gönder', satir: (a) => a.__ozet || [] },
+    atamaCikarmaGeriAl: { eposta: false, b: 'Çıkarmayı geri al', s: 'Görevden çıkarma geri alınsın mı? Bugün ve sonraki günler yeniden atanmış olur; bildirim/e-posta gönderilmez.', ad: 'Geri al', talep: (a) => a.talepId || null, satir: (a) => a.__ozet || [] },
+    eskiKayitTemizle: { kosul: (a) => a.sadeceSay === false, eposta: false, b: 'Eski kayıtları sil', s: 'Eski e-posta kuyruğu kayıtları KALICI olarak silinsin mi? İşlem günlüğü silinmez.', ad: 'Sil', satir: (a) => a.__ozet || [] },
     sistemAyarKaydet: { eposta: false, b: 'Sistem ayarı', s: 'Ayar değiştirilsin mi? Bu işlem tüm kullanıcıları etkiler.', ad: 'Değiştir' },
     kadroEsitle: { eposta: false, b: 'Kadro eşitleme', s: "Özlük kadrosu bu sisteme eşitlensin mi? Yeni kişiler eklenir, ayrılanlar pasife alınır; hiçbir kayıt silinmez.", ad: 'Eşitle' },
     epostaTekrar: { b: 'Postaları tekrar gönder', s: (a) => (a.id ? 'Bu posta yeniden gönderilsin mi?' : 'Hatalı postaların hepsi yeniden gönderilsin mi?'), ad: 'Tekrar gönder' },
@@ -72,7 +104,7 @@ const Onay = (() => {
       const perde = h('div', { class: 'perde', id: 'onay-perde' }, h('div', { class: 'pencere', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': f(t.b, a) }, h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, f(t.b, a))), h('div', { class: 'pgovde' }, govde)));
       let kilit = false;
       const esc = (e) => { if (e.key === 'Escape' && !kilit) kapat(null, true); };
-      function kapat(sonuc, iptal) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; if (iptal) { const e = new Error('İşlem iptal edildi.'); e.iptal = true; bitir({ hata: e }); } else bitir(sonuc); }
+      function kapat(sonuc, iptal) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; if (iptal) { const e = new Error('İşlem iptal edildi.'); e.iptal = true; bitir({ __hata: e }); } else bitir(sonuc); }
       function goster(metin, tur) { durum.hidden = false; durum.className = 'mesaj ' + (tur || 'bilgi'); durum.replaceChildren(metin); }
       async function calis() {
         if (kilit) return; kilit = true; onay.disabled = true; vazgec.disabled = true;
@@ -80,7 +112,7 @@ const Onay = (() => {
         const sus = !!epostaSatir && !epostaKutu.checked;   // Yönetici işareti kaldırdıysa e-posta üretilmez ve gönderim beklenmez
         if (epostaSatir) epostaKutu.disabled = true;
         let sonuc;
-        try { sonuc = await ham(cmd, sus ? Object.assign({}, sade(a), { epostaYok: true }) : sade(a)); } catch (e) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; bitir({ hata: e }); return; }   // hata çağırana iletilir (null döndürülürse arayüz gerçek hatayı göremez)
+        try { sonuc = t.calis ? await t.calis(a, sus) : await ham(cmd, sus ? Object.assign({}, sade(a), { epostaYok: true }) : sade(a)); } catch (e) { document.removeEventListener('keydown', esc); perde.remove(); S.onayAcik = false; bitir({ __hata: e }); return; }   // hata çağırana iletilir (null döndürülürse arayüz gerçek hatayı göremez)
         if (sus) { kapat(sonuc); return; }
         goster('✉ E-posta gönderiliyor…'); uyari.hidden = false;
         let sorun = '';
@@ -112,7 +144,7 @@ const Onay = (() => {
     const t = TANIM[cmd];
     const satirlar = [...(await talepSatirlari(t.talep ? t.talep(a || {}) : null)), ...(t.ozet ? t.ozet(a || {}) : []), ...(t.satir ? t.satir(a || {}) : []), ...((a && a.__ozet) || [])];
     const sonuc = await kutu(t, cmd, a || {}, satirlar);
-    if (sonuc && sonuc.hata) throw sonuc.hata;
+    if (sonuc && sonuc.__hata) throw sonuc.__hata;
     return sonuc;
   }
 
@@ -121,5 +153,5 @@ const Onay = (() => {
     if (!t || a.__onaysiz || (t.kosul && !t.kosul(a)) || S.onayAcik) return ham(cmd, sade(a));
     return calistir(cmd, a);
   };
-  return { TANIM };
+  return { TANIM, toplu: (a) => calistir('topluIslem', a) };
 })();

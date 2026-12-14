@@ -3,6 +3,66 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 86 – Eksik Kadro: 5 gün + kartta doğrudan liste (2026-12-14) — dal `dilim-86-eksik-kadro`
+- İstek (Murat): süre 5 gün olsun; karta basınca kadrosu eksik görevler gelsin (listeden aratmak gerekmesin).
+- Ana ekran "Eksik Kadro" kartı artık önümüzdeki **5** günü tarar. Karta basınca Bekleyen Talepler yalnız kadrosu eksik görevleri gösterir; üstte "Kadrosu eksik görevler" bandı ve **Süzgeci kaldır** düğmesi; bir sekmeye geçince süzgeç kalkar. SQL değişikliği yok (yordam 0–30 gün kabul eder).
+- Test: UI `eksik_kadro_liste`.
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın sınaması.
+
+### Dilim 85 – Erken bitiş nedeni kutusu (2026-12-14) — dal `dilim-85-erken-bitis-neden`
+- Hata (Murat): Görevi Yönet › Süre & Gün Planı › Erken bitir'de atanmış kişi varken "Erken bitiş nedeni en az 3 karakter olmalı" uyarısı çıkıyor ama yazılacak alan yok (neden kutusu sayfanın altındaki revize çubuğundaydı, bu formdan görünmüyordu).
+- Düzeltme: forma **Erken bitiş nedeni** kutusu eklendi; atanmış kişi varken boş/3 karakterden kısaysa sunucuya gitmeden uyarı verir. SQL değişikliği yok.
+- Test: UI `erken_bitis_neden` (kutu var, nedensiz çağrı gitmez, nedenle `talepErkenBitir` neden taşır).
+- **Oturum devir notu**: yapıldı — düzeltme+test+belge; yapılacak — CI, Murat'ın sınaması.
+
+### Dilim 84 – E-posta almayacak kişiler (müdür/direktör muafiyeti) (2026-12-13) — dal `dilim-84-eposta-muaf`
+- İstek (Murat): Yönetici statüsünde olup mail gitmemesi gereken kişiler (müdür, direktör) Kullanıcı Yetki alanından ayarlansın.
+- Kullanıcı Yetki sayfasının altına **✉ E-posta bilgilendirmesi almayacak kişiler** kartı: kişi ara-ekle, ✕ ile çıkar, Kaydet (onay kutusu). Rolden bağımsız (Yönetici, Sorumlu, Saha, bölümden gelen yetki — hepsi için çalışır); yetki ve uygulama içi bildirimler aynen sürer.
+- Sunucu tarafı: muaf kişiye olay e-postası (kuyruk), bilgi (CC), ek alıcı kuralı ve otomatik haftalık özet üretilmez. SQL 064: `gorev.eposta_muaf`, `sp_eposta_muaf_listele/kaydet` (yalnız Yönetici, `EPOSTA_MUAF` log), `sp_eposta_uret` ve `sp_haftalik_ozet_plan` muaf süzgeciyle yeniden tanımlı (051/063 gövdeleri + süzgeç). Köprü `epostaMuafListe/epostaMuafKaydet`.
+- Not: ekrandan elle yazılan ✉ (Haftalık Özet e-postayla gönder) muafiyete bakmaz; gönderen kişi adresi kendisi seçer.
+- Test: SQL `Dilim84_eposta_muaf_…`; UI `eposta_muaf`. SQL 064 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI sonucu, Murat'ın sınaması.
+
+### Dilim 83 – Pazartesi sabahı otomatik haftalık özet e-postası (2026-12-13) — dal `dilim-82-oneriler-2` (Dilim 82 ile aynı PR)
+- İstek (Murat): otomatik gönderim yalnız PAZARTESİ sabahı, talep yapan proje sorumlularına ve saha personeline, ek olarak Murat'ın belirlediği kişilere.
+- Alıcılar: **Sorumlu** = o hafta günü olan görevi (ONAY_BEKLIYOR/KISMEN/TAMAMEN) bulunan Proje Sorumlusu → sorumlu olduğu görevlerdeki kişiler + kendisi; **Saha** = o hafta aktif ataması olan kişi → yalnız kendi satırı; **Ek** = Yönetici'nin seçtiği kişiler → tüm tablo. Kişi başı tek posta (öncelik Ek > Sorumlu > Saha). E-postası olmayan/pasif kişi "ATLANDI" olarak kaydedilir.
+- Zamanlama: uygulama içi 5 dk'lık denetim (yalnız Yönetici'nin makinesinde etkin; diğerlerinde sunucu yetki hatası verir, bağlantı değişene dek sorulmaz). Ayar açık + Pazartesi + saat gelmişse gönderir; "telafi" açıksa Salı/Çarşamba ilk açılışta. Aynı hafta için kişi başı kayıt tutulur (tekrar gitmez); HATA olanlar otomatik tekrar denenmez, "Şimdi gönder" ile denenir. Outlook kalıcı hata verirse tur durur.
+- Ayarlar › Sistem › **Haftalık özet e-postası**: açık/kapalı, saat, sorumlu/saha/ek/telafi tikleri, ek kişi seçimi, "Bu haftanın alıcılarını göster", "Şimdi gönder (bu hafta)", son gönderimler.
+- SQL 063: `haftalik_ozet_ek_alici`, `haftalik_ozet_gonderim`, 6 `HAFTALIK_OZET_*` ayar; 7 yordam (yalnız Yönetici). İçerik `sp_matris_hafta` çıktısından süzülür; `dbo` okunmaz. Köprü: `haftalikOzetAyar/AyarKaydet/EkListe/EkKaydet/Gecmis/Onizle/Gonder`; `HaftalikOzetService`, `MainForm` zamanlayıcı.
+- Not: gönderen Yönetici'nin Outlook hesabıdır; Yönetici o sabah uygulamayı açmazsa özet gitmez (telafi günlerinde gider). Uygulama kapalıyken gönderim için sunucu tarafı (SQL Agent/Database Mail) ayrı iştir.
+- Test: SQL `Dilim83_haftalik_ozet_…` (taklit gönderici); UI `haftalik_ozet`. SQL 061–063 sunucuda sınanmadı; gerçek Outlook/zamanlayıcı sınanmadı.
+- **Oturum devir notu**: yapıldı — Dilim 82 ve 83 kod/test/belge; yapılacak — CI sonucu, Murat'ın sahada sınaması.
+
+### Dilim 82 – Kayıtlı adres listeleri, yazdır/PDF, ikame geri alma, toplu çıkarma, kılavuz görüntüleri (2026-12-13) — dal `dilim-82-oneriler-2`
+- İstek (Murat): öneri 2, 3, 4, 5 (6 hariç).
+- **Kayıtlı adres listeleri (2)**: Haftalık Özet › ✉ E-postayla gönder formunda kişiye özel liste seç / adla kaydet / sil; seçilen liste Kime'ye eklenir. SQL 062 `gorev.adres_listesi` + 3 yordam (sahip = `ORIGINAL_LOGIN()`; en çok 50 liste); köprü `adresListeleri/adresListeKaydet/adresListeSil`.
+- **Yazdır / PDF (3)**: Haftalık Özet'te **🖨 Yazdır / PDF**; e-postadakiyle aynı tablo (`matrisHtml`) yalnız yazdırma görünümünde gösterilir, A4 yatay; yazdır penceresinde "PDF olarak kaydet". Olay `MATRIS_YAZDIR`.
+- **İkame geri alma (4)**: denetim günlüğünde "İkame:" satırında **↩ İkameyi geri al**; SQL 061 `sp_ikame_geri_al` (yerine atanan çıkar, eski kişi AKTIF; çakışma/izin/rapor kontrolü; bildirim yok); köprü `ikameGeriAl`.
+- **Toplu çıkarma (4)**: Bekleyen Talepler toplu çubuğuna **➖ Seçililerden personel çıkar…** (kişi + neden; her görev için `atamaCikar`, sorunlular listelenir).
+- **Kılavuz görüntüleri (5)**: toplu işlem, kişi takvimi, geri alma, e-posta formu için 4 yeni görüntü; betik yeni arayüze uyarlıydı (Dilim 81 sonrası).
+- Test: UI `matris_eposta` (liste+yazdır), `toplu_islem` (çıkarma), `ikame_geri_al`; SQL `Dilim82_ikame_geri_alma_ve_adres_listeleri`. SQL 061–062 sunucuda sınanmadı (CI sql-test sınar). Gerçek yazdırma/Outlook sınanmadı.
+- **Oturum devir notu**: yapıldı — yukarıdakilerin hepsi; yapılacak — Dilim 83 (Pazartesi otomatik haftalık özet).
+
+### Dilim 81 – Haftalık Özet tablosunu e-postayla gönderme (2026-12-13) — dal `dilim-81-matris-eposta`
+- İstek (Murat): Haftalık Özet ekranındaki tablo aynı şekilde e-postayla aktarılabilsin.
+- Haftalık Özet üst çubuğunda **✉ E-postayla gönder**: kime / CC / konu / not; ekrandaki hafta ve süzgeçler (bölüm, ana proje, yerleşke, görevli/müsait/saha) aynı tablo biçiminde (personel × 7 gün, görev mavi · izin turuncu · rapor kırmızı · boş gri) HTML olarak gider. Onay kutusu çıkar (veri kurum dışına çıkabilir).
+- Köprü `matrisEposta`; gönderen işlemi yapanın kendi Outlook hesabıdır (kuyruk kullanılmaz, anında gider; Outlook yoksa/yetki uyuşmazsa hata gösterilir). Yetki `matrisHafta` ile aynı (sunucu kapsamı süzer). Denetim olayı `DISA_AKTARIM / MATRIS_EPOSTA`. En çok 30 adres; adres doğrulanır.
+- Yeni: `Services/MatrisPosta.cs` (HTML + adres doğrulama), `OutlookGonderici.GonderHtmlAsync`, `MatrisCommands.TabloAlAsync` (Excel ile ortak). SQL değişikliği YOK.
+- Test: birim `MatrisPostaTests`; UI `matris_eposta`. Gerçek Outlook'ta gönderim sınanmadı (Murat sahada sınar).
+
+### Dilim 80 – Öneri paketi: eksik kadro uyarısı, çıkarma geri alma, kişi takvimi, güncelleme yolu, veri bekletme, hafta sonu kuralı (2026-12-12) — dal `dilim-80-oneriler`
+- İstek (Murat): öneri listesindeki 2–9 numaralı maddeler (1. haftalık özet e-postası kapsamlı çalışma olarak BEKLETİLDİ).
+- **Eksik kadro uyarısı (2)**: başlamasına ≤3 gün kalıp kadrosu eksik görev varsa Yönetici ana ekranda "Eksik Kadro" kartı (üstüne gelince ilk 5 görev); tıklayınca Bekleyen Talepler. SQL 056 `sp_eksik_kontenjan_uyari`, köprü `eksikKontenjan`.
+- **Kişi takvimi (4)**: Görevi Yönet › Personel kartlarında "📅 Takvim": aylık ızgara; görev, onaylı izin, rapor; çakışan gün kırmızı çerçeve; ay ileri/geri. SQL 059 `sp_personel_takvim`, köprü `personelTakvim` (yalnız Yönetici).
+- **Güncelleme yolu (5)**: Ayarlar › Sistem'de "Güncelleme yolu" (paylaşım yolu/adres). Asgari sürümün altındaki exe'nin hata mesajı "Yeni sürümü şuradan alın: …" der. SQL 060 (`sp_surum_bilgi` + `guncelleme_yolu`, ayar yordamlarına anahtar).
+- **Veri bekletme (6)**: Ayarlar › Sistem › Veri bekletme: N aydan eski gönderilmiş/atlanmış e-posta kuyruğu satırlarını Say → Sil (onay kutusu). **İşlem günlüğü (`islem_log`) bilinçli olarak silinmez/arşivlenmez**: değişmezlik (INSTEAD OF tetikleyici) denetim güvencesidir. SQL 058 `sp_eski_kayit_temizle`, köprü `eskiKayitTemizle`.
+- **Çıkarmayı geri alma (7)**: Tam denetim günlüğünde "Görevden çıkarma" satırında "↩ Geri al": kayıtlar yeniden aktif olur (yalnız bugün ve sonrası günler; çakışan görev/izin/rapor ya da dolu kontenjan varsa reddedilir; ikame sonrası önce yeni kişi çıkarılmalı); bildirim/e-posta gönderilmez; günlüğe `ATAMA_CIKARMA_GERI_AL` yazılır. SQL 057 `sp_atama_cikarma_geri_al` (+ `sp_talep_denetim` sicil/zamanHam), köprü `atamaCikarmaGeriAl`. Ayrı bir "ikameyi geri al" yoktur.
+- **Hafta sonu kuralı (8)**: atama ufku kesintisiz görev istisnasında yalnız Cumartesi/Pazar ile bölünmüş görev (Cuma + Pazartesi) kesintisiz sayılır. SQL 055 (`sp_atama_onayla` 049 gövdesi + `@hs`).
+- **Toplu işlem (3)**: Bekleyen Talepler’de (yalnız Yönetici) görev kartlarında seçim kutusu; “Seçililere personel ata…” ve “Seçilileri iptal et…” tek onayla çalışır, görev başına sonuç listelenir.
+- **Kılavuz görüntüleri (9)**: `tools/kilavuz/ekran_goruntusu.py` yeni arayüze uyarlandı (Ayarlar sekmeleri `.ayar-kok`, Bekleyen Talepler adı, Görevi Yönet sekmeleri, açık pencere kapatma); 37 görüntü yenilendi, docx yeniden üretildi.
+- Test: UI `oneriler_dilim80`; birim `SurumTests.Eski_uygulama_mesajinda…`; SQL `Dilim80_eksik_kontenjan_geri_al_takvim_ve_temizlik`, `Dilim80_hafta_sonu_boslugu…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — 2,4,5,6,7,8 (SQL/C#/UI/test). Tamamlandı — 3, 9, belgeler, CI, PR #84.
+
 ### Dilim 79 – Sistem ayarları, e-posta hata kartı, denetim süzgeci, kadro eşitleme onayı (2026-12-12) — dal `dilim-79-ayarlar-gunluk`
 - İstek (Murat): öneri listesinden 3, 4, 5, 7, 8 uygulansın.
 - **Sistem ayarları** (Ayarlar › Sistem, yalnız Yönetici): Asgari uygulama sürümü ve Atama ufku (gün) kutuları; kaydetmeden önce onay kutusu. SQL 054 `sp_sistem_ayar_listele/kaydet` (yalnız bu iki anahtar; ufuk 1–365, sürüm biçimi 1.2.3; `islem_log` SISTEM_AYAR). Asgari sürüm, çalışan exe sürümünden büyük girilemez (kendi kendini kilitleme koruması; C# `SistemAyarService.KendiniKilitler`). Köprü: `sistemAyarListe`, `sistemAyarKaydet`.

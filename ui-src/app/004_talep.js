@@ -80,7 +80,7 @@ function talepTarihOku(s) {
 
 async function talepSayfa() {
   const yonetici = S.gorunum === 'YONETICI';
-  const durum = { gorunum: 'liste', filtre: 'ATANMIS', izinKap: null, izinSayi: 0, liste: [], havuz: [], tatiller: [], f: null, bildirim: [], atama: null, atananAcik: {}, iletisimAcik: {}, iletisimKapali: {}, iletisimBekle: {}, ikame: [], tav: {}, adlar: {}, ara: '' };
+  const durum = { sec: new Set(), topluSonuc: null, gorunum: 'liste', filtre: 'ATANMIS', izinKap: null, izinSayi: 0, liste: [], havuz: [], tatiller: [], f: null, bildirim: [], atama: null, atananAcik: {}, iletisimAcik: {}, iletisimKapali: {}, iletisimBekle: {}, ikame: [], tav: {}, adlar: {}, ara: '' };
   const araEl = h('input', { type: 'search', class: 'metin', placeholder: 'Ara: talep no, proje, faaliyet, konum, sorumlu, atanan personel…', style: 'min-width:300px;flex:1', 'aria-label': 'Talep ara' });
   araEl.addEventListener('input', () => { durum.ara = araEl.value; ciz(); araEl.focus(); try { araEl.setSelectionRange(araEl.value.length, araEl.value.length); } catch (e) { /* arama kutusu seçimi desteklenmiyorsa geç */ } });
   const kap = h('div', { style: 'display:flex;flex-direction:column;gap:14px' });
@@ -140,6 +140,71 @@ async function talepSayfa() {
       try { const l = await Kopru.cagir('atamaAdaylar', { talepId: x.id }); durum.tav[x.id] = { z: simdi, l: l.slice().sort((p, q) => (q.gecmis || 0) - (p.gecmis || 0) || (q.toplamGorev || 0) - (p.toplamGorev || 0)).slice(0, 15) }; } catch (e) { durum.tav[x.id] = { z: simdi, l: [] }; }
     }));
   }
+  // Dilim 80: toplu işlem (yalnız Yönetici): seçilen bekleyen/kısmen atanmış görevlere aynı kişiyi ata ya da hepsini iptal et.
+  function topluForm(baslik, govde, tamam) {
+    const perde = h('div', { class: 'perde', id: 'toplu-perde' });
+    let esc = null;
+    const kapat = () => { document.removeEventListener('keydown', esc); perde.remove(); };
+    esc = (e) => { if (e.key === 'Escape') kapat(); };
+    perde.append(h('div', { class: 'pencere', role: 'dialog', 'aria-modal': 'true', 'aria-label': baslik }, h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, baslik)), govde,
+      h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, h('button', { type: 'button', id: 'toplu-vazgec', onclick: kapat }, 'Vazgeç'), tamam(kapat))));
+    document.addEventListener('keydown', esc); document.body.append(perde);
+    return perde;
+  }
+  async function topluCalistir(a) {
+    try {
+      const r = await Onay.toplu(a);
+      durum.sec.clear(); durum.topluSonuc = r;
+      toast(r.ok + ' görev işlendi' + (r.hata.length ? ', ' + r.hata.length + ' görevde sorun var' : '') + '.', r.hata.length ? 'uyari' : 'iyi');
+      await yukle();
+    } catch (e) { if (!(e && e.iptal)) hata(e); }
+  }
+  const seciliTalepler = () => durum.liste.filter((x) => durum.sec.has(x.id));
+  function topluAta() {
+    const l = seciliTalepler(); let kisi = null;
+    const bilgi = h('div', { class: 'alt', id: 'toplu-kisi' }, 'Kişi seçilmedi.');
+    const ara = talepPersonelAra('Atanacak kişinin adını yazın…', (p) => { kisi = p; bilgi.textContent = 'Seçilen: ' + p.ad + ' (' + p.sicil + ')'; });
+    topluForm('Seçilen ' + l.length + ' göreve personel ata', h('div', null, h('div', { class: 'alt' }, 'Kişi, her görevin boş kalan günlerine atanır. Çakışan görevler atlanır ve sonuçta listelenir.'), ara, bilgi),
+      (kapat) => h('button', { type: 'button', class: 'ana', id: 'toplu-devam', onclick: () => {
+        if (!kisi) { toast('Önce bir kişi seçin.', 'uyari'); return; }
+        kapat(); topluCalistir({ tur: 'ATA', talepler: l.map((x) => x.id), kodlar: Object.fromEntries(l.map((x) => [x.id, x.kod])), sicil: kisi.sicil, ad: kisi.ad, __ozet: [['Kişi', kisi.ad + ' (' + kisi.sicil + ')'], ['Görevler', l.map((x) => x.kod).join(', ')]] });
+      } }, 'Devam'));
+  }
+  function topluIptal() {
+    const l = seciliTalepler();
+    const neden = h('input', { type: 'text', class: 'metin', id: 'toplu-neden', placeholder: 'İptal nedeni (zorunlu)', maxlength: '300', style: 'width:100%' });
+    topluForm('Seçilen ' + l.length + ' görevi iptal et', h('div', null, h('div', { class: 'alt', style: 'margin-bottom:6px' }, 'Seçilen görevlerdeki atamalar da kaldırılır; sorumlulara bildirim gider.'), neden),
+      (kapat) => h('button', { type: 'button', class: 'kotu-btn', id: 'toplu-devam', onclick: () => {
+        if (!neden.value.trim()) { toast('İptal nedeni gerekli.', 'uyari'); return; }
+        kapat(); topluCalistir({ tur: 'IPTAL', talepler: l.map((x) => x.id), kodlar: Object.fromEntries(l.map((x) => [x.id, x.kod])), neden: neden.value.trim(), __ozet: [['Neden', neden.value.trim()], ['Görevler', l.map((x) => x.kod).join(', ')]] });
+      } }, 'Devam'));
+  }
+  function topluCikar() {
+    const l = seciliTalepler(); let kisi = null;
+    const bilgi = h('div', { class: 'alt', id: 'toplu-kisi' }, 'Kişi seçilmedi.');
+    const ara = talepPersonelAra('Çıkarılacak kişinin adını yazın…', (p) => { kisi = p; bilgi.textContent = 'Seçilen: ' + p.ad + ' (' + p.sicil + ')'; });
+    const neden = h('input', { type: 'text', class: 'metin', id: 'toplu-neden', placeholder: 'Çıkarma nedeni (zorunlu)', maxlength: '300', style: 'width:100%;margin-top:6px' });
+    topluForm('Seçilen ' + l.length + ' görevden personel çıkar', h('div', null, h('div', { class: 'alt' }, 'Kişi, seçilen görevlerdeki bugün ve sonraki günlerden çıkarılır. Görevinde ataması olmayanlar sonuçta sorunlu listelenir; kişiye ve sorumlulara bildirim gider.'), ara, bilgi, neden),
+      (kapat) => h('button', { type: 'button', class: 'kotu-btn', id: 'toplu-devam', onclick: () => {
+        if (!kisi) { toast('Önce bir kişi seçin.', 'uyari'); return; }
+        if (!neden.value.trim()) { toast('Çıkarma nedeni gerekli.', 'uyari'); return; }
+        kapat(); topluCalistir({ tur: 'CIKAR', talepler: l.map((x) => x.id), kodlar: Object.fromEntries(l.map((x) => [x.id, x.kod])), sicil: kisi.sicil, ad: kisi.ad, neden: neden.value.trim(), __ozet: [['Kişi', kisi.ad + ' (' + kisi.sicil + ')'], ['Neden', neden.value.trim()], ['Görevler', l.map((x) => x.kod).join(', ')]] });
+      } }, 'Devam'));
+  }
+  function topluBar(goster) {
+    if (!yonetici) return null;
+    const secilebilir = goster.filter((x) => ['ONAY_BEKLIYOR', 'KISMEN_ATANDI'].includes(x.durum));
+    const sonuc = durum.topluSonuc;
+    const sonucKutu = sonuc ? h('div', { class: 'mesaj ' + (sonuc.hata.length ? 'uyari' : 'iyi'), id: 'toplu-sonuc', style: 'margin:0' }, h('b', null, 'Toplu işlem: ' + sonuc.ok + ' başarılı, ' + sonuc.hata.length + ' sorunlu.'), ...sonuc.hata.map((x) => h('div', null, '• ' + x.kod + ': ' + x.mesaj)), h('button', { type: 'button', class: 'kucuk', style: 'margin-top:6px', onclick: () => { durum.topluSonuc = null; ciz(); } }, 'Kapat')) : null;
+    if (!secilebilir.length && !durum.sec.size) return sonucKutu;
+    return h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, h('div', { class: 'satir', id: 'toplu-bar', style: 'align-items:center' },
+      h('label', { style: 'display:flex;gap:6px;align-items:center;cursor:pointer' }, h('input', { type: 'checkbox', id: 'toplu-hepsi', checked: secilebilir.length > 0 && secilebilir.every((x) => durum.sec.has(x.id)), onchange: (e) => { secilebilir.forEach((x) => e.target.checked ? durum.sec.add(x.id) : durum.sec.delete(x.id)); ciz(); } }), 'Tümünü seç'),
+      durum.sec.size ? h('span', { class: 'alt' }, durum.sec.size + ' görev seçili') : null,
+      durum.sec.size ? h('button', { type: 'button', id: 'toplu-ata', onclick: topluAta }, '👤 Seçililere personel ata…') : null,
+      durum.sec.size ? h('button', { type: 'button', id: 'toplu-cikar', onclick: topluCikar }, '➖ Seçililerden personel çıkar…') : null,
+      durum.sec.size ? h('button', { type: 'button', id: 'toplu-iptal', class: 'kotu-btn', onclick: topluIptal }, '✖ Seçilileri iptal et…') : null,
+      durum.sec.size ? h('button', { type: 'button', class: 'kucuk', onclick: () => { durum.sec.clear(); ciz(); } }, 'Seçimi temizle') : null), sonucKutu);
+  }
   // "Ata": tek kişi istenen görevde adayı bütün günlere atar; birden fazla kişi istenmişse (ya da çakışma varsa) atama ekranını açar.
   async function hizliAta(x, a) {
     try {
@@ -181,7 +246,8 @@ async function talepSayfa() {
   }
   function liste() {
     const f = durum.filtre;
-    const goster0 = durum.liste.filter((x) => !f || (f === 'BEKLEYEN' ? ['TASLAK', 'ONAY_BEKLIYOR'].includes(x.durum) : f === 'ATANMIS' ? ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) : ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum)));
+    const eksik = durum.eksikIds && durum.eksikIds.length ? new Set(durum.eksikIds.map(Number)) : null;
+    const goster0 = durum.liste.filter((x) => eksik ? eksik.has(Number(x.id)) : (!f || (f === 'BEKLEYEN' ? ['TASLAK', 'ONAY_BEKLIYOR'].includes(x.durum) : f === 'ATANMIS' ? ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) : ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum))));
     const q = durum.ara.trim().toLocaleLowerCase('tr-TR');
     const bul = (x) => !q || [x.kod, x.ana, x.alt, x.faaliyet, x.konum, x.sorumluAdi, durum.adlar[x.id]].some((v) => v && String(v).toLocaleLowerCase('tr-TR').includes(q));
     // Talep numarasına (TLP-YYYY-XXXX) göre yeniden eskiye: yıl sonra sıra numarası, sayısal karşılaştırma (Dilim 45).
@@ -190,7 +256,7 @@ async function talepSayfa() {
     const sayi = (fn) => durum.liste.filter(fn).length;
     const chip = (kod, ad, n) => h('button', { class: durum.filtre === kod ? 'secili ana' : '', onclick: async () => {
       try {
-        durum.filtre = kod; S.talepFiltre = kod;
+        durum.filtre = kod; S.talepFiltre = kod; durum.eksikIds = null;
         if (kod === 'REVIZE') durum.revizeKap = await revizeIkameSayfa(); else if (kod === 'IZIN') durum.izinKap = await izinRaporSayfa(); else S.yenile = talepYenile;
         ciz();
       } catch (e) { hata(e); }
@@ -212,7 +278,7 @@ async function talepSayfa() {
       const atamaVar = yonetici && bekleyen;
       const tur = talepDurumTur(x.durum);
       return h('section', { class: 'tk' },
-        h('div', { class: 'bas' }, h('span', { class: 'kod' }, x.kod), h('span', { class: 'proje' }, x.ana + (x.alt && x.alt !== 'Genel' ? ' › ' + x.alt : '')), h('span', { class: 'yol' }, '→ ' + x.faaliyet), durum.adlar[x.id] ? h('span', { class: 'atandi' }, '✔ ' + durum.adlar[x.id] + ' atandı') : null,
+        h('div', { class: 'bas' }, atamaVar ? h('input', { type: 'checkbox', class: 'tk-sec', 'aria-label': x.kod + ' seç', title: 'Toplu işlem için seç', checked: durum.sec.has(x.id), onchange: (e) => { if (e.target.checked) durum.sec.add(x.id); else durum.sec.delete(x.id); ciz(); } }) : null, h('span', { class: 'kod' }, x.kod), h('span', { class: 'proje' }, x.ana + (x.alt && x.alt !== 'Genel' ? ' › ' + x.alt : '')), h('span', { class: 'yol' }, '→ ' + x.faaliyet), durum.adlar[x.id] ? h('span', { class: 'atandi' }, '✔ ' + durum.adlar[x.id] + ' atandı') : null,
           h('span', { style: 'flex:1' }), h('span', { class: 'rz', style: durumRenk[tur] || durumRenk.soluk }, talepDurumAd(x.durum) + (x.istenen > 0 ? ' (' + x.atanan + '/' + x.istenen + (talepGunlukKisi(x) === 1 ? ' gün' : ' kişi-gün') + ')' : ''))),
         h('div', { class: 'govde3' + (atamaVar ? ' uc' : '') },
           h('div', { class: 'kol' }, h('div', { class: 'bl' }, '📋 Özet'),
@@ -247,8 +313,10 @@ async function talepSayfa() {
     return h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
       bildirimBandi(),
       sekmeSatiri(),
+      eksik ? h('div', { class: 'mesaj uyari', id: 'eksik-bant', style: 'display:flex;gap:8px;align-items:center;margin:0' }, h('span', { style: 'flex:1' }, '⚠ Kadrosu eksik görevler (önümüzdeki 5 gün): ' + goster.length + ' görev gösteriliyor.'), h('button', { type: 'button', id: 'eksik-kaldir', onclick: () => { durum.eksikIds = null; ciz(); } }, 'Süzgeci kaldır')) : null,
       h('div', { class: 'satir', style: 'align-items:center' }, araEl, q ? h('span', { class: 'alt' }, goster.length + ' / ' + goster0.length + ' kayıt') : null),
       yonetici && f === 'KAPALI' && durum.liste.some((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum)) ? h('div', { class: 'satir', style: 'align-items:center;justify-content:flex-end' }, h('span', { class: 'alt', style: 'flex:1' }, 'Kapalı görevler analizi etkiler; deneme verisini temizlemek için silebilirsiniz.'), h('button', { class: 'ret', id: 'kapaliHepsiSil', type: 'button', onclick: async () => { try { const r = await Kopru.cagir('talepSil', { hepsi: true }); toast(r.silinen + ' kapalı görev silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kapalıların tümünü sil')) : null,
+      topluBar(goster),
       kartlar.length ? kartlar : h('div', { class: 'kart', style: 'text-align:center;border-style:dashed;color:var(--soluk)' }, q ? 'Aramaya uyan talep yok.' : 'Henüz talep yok. "Yeni talep" ile başlayın.'));
   }
 
@@ -472,6 +540,7 @@ async function talepSayfa() {
 
   function ciz() { kap.replaceChildren(durum.gorunum === 'form' ? form() : durum.gorunum === 'atama' ? durum.atama : liste()); }
 
+  durum.eksikIds = S.eksikKadro || null; S.eksikKadro = null;   // Dilim 86: ana ekrandaki Eksik Kadro kartından gelindiyse yalnız o görevler
   const geriFiltre = S.filtreGeri; S.filtreGeri = null; S.talepFiltre = null;
   await yukle();
   if (geriFiltre && geriFiltre !== durum.filtre && S.talepSekme !== 'IZIN') {   // elle Yenile: önceki sekmeyi geri kur

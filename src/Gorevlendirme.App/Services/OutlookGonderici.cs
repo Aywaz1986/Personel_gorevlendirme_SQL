@@ -12,12 +12,17 @@ public sealed class OutlookGonderici : IPostaGonderici
 {
     private const string ProgId = "Outlook.Application";
 
-    public Task<PostaSonucu> GonderAsync(string adres, string konu, string govde, string? cc = null)
+    public Task<PostaSonucu> GonderAsync(string adres, string konu, string govde, string? cc = null) => GonderAsync(adres, konu, govde, cc, false);
+
+    /// <summary>Dilim 81: gövde hazır HTML'dir (Haftalık Özet tablosu); altbilgi eklenir.</summary>
+    public Task<PostaSonucu> GonderHtmlAsync(string adres, string konu, string html, string? cc = null) => GonderAsync(adres, konu, html, cc, true);
+
+    private Task<PostaSonucu> GonderAsync(string adres, string konu, string govde, string? cc, bool html)
     {
         var tcs = new TaskCompletionSource<PostaSonucu>();
         var t = new Thread(() =>
         {
-            try { tcs.SetResult(Gonder(adres, konu, govde, cc)); }
+            try { tcs.SetResult(Gonder(adres, konu, govde, cc, html)); }
             catch (Exception ex) { tcs.SetResult(new PostaSonucu(Cevir(ex), Kalici(ex))); }
         });
         t.SetApartmentState(ApartmentState.STA);
@@ -26,7 +31,7 @@ public sealed class OutlookGonderici : IPostaGonderici
         return tcs.Task;
     }
 
-    private static PostaSonucu Gonder(string adres, string konu, string govde, string? cc)
+    private static PostaSonucu Gonder(string adres, string konu, string govde, string? cc, bool html)
     {
         if (Type.GetTypeFromProgID(ProgId) is null)
             return new PostaSonucu("Klasik Outlook kurulu değil (Yeni Outlook COM desteklemez).", true);
@@ -42,6 +47,7 @@ public sealed class OutlookGonderici : IPostaGonderici
             m.To = adres;
             if (!string.IsNullOrWhiteSpace(cc)) m.CC = cc;
             m.Subject = konu;
+            if (html) { m.HTMLBody = govde + "<p style=\"font-size:11px;color:#6b7280\">— Personel Görevlendirme Sistemi</p>"; m.Send(); return PostaSonucu.Tamam; }
             var tam = govde + "\r\n\r\n— Personel Görevlendirme Sistemi (otomatik ileti)";
             if (PostaBicim.BaglantiVarMi(tam)) m.HTMLBody = PostaBicim.Html(tam);   // [işlem adı](adres) → tıklanabilir işlem adı, açık adres görünmez
             else m.Body = tam;

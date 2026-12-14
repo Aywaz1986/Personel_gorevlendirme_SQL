@@ -18,6 +18,7 @@ public class DenetimTests
     [InlineData("izinKaydet", "IZIN_RAPOR")]
     [InlineData("raporEvrakKaydet", "IZIN_RAPOR")]
     [InlineData("matrisExcel", "HAFTALIK")]
+    [InlineData("matrisEposta", "HAFTALIK")]
     [InlineData("analizPersonel", "ANALIZ")]
     [InlineData("eskiAktar", "ANALIZ")]
     [InlineData("havuzBirlestir", "HAVUZ_TAKVIM")]

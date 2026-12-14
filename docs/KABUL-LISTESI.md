@@ -121,3 +121,12 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - [ ] Dilim 76: Yönetici, herhangi bir onay kutusunda "Bilgilendirme e-postası gönder" tikini varsayılan işaretli görür; tik kaldırılıp onaylanınca işlem yapılır, e-posta kuyruğuna satır düşmez; Yönetici olmayan kullanıcıda tik görünmez.
 - [ ] Dilim 77: Görevi Yönet › Personel: gün satırı "İkame…" yalnız o günü değiştirir (tik kalkınca bu günden itibaren); Geçmiş & Onaylar'da Yönetici "Tam denetim günlüğü" tablosunu görür, Sorumlu görmez.
 - [ ] Dilim 79: Ayarlar › Sistem'de Asgari uygulama sürümü ve Atama ufku kaydedilir (onay kutusunda e-posta tiki yok); çalışan sürümden büyük asgari sürüm reddedilir; kadro eşitleme onay kutusu ister; hatalı e-posta varsa Yönetici ana ekranda kırmızı kart görür; görev denetim günlüğü süzülür ve CSV iner.
+- [ ] Dilim 80: Yönetici ana ekranda eksik kadrolu yakın görevler için kart görür; Görevi Yönet › Personel › Takvim aylık görünüm açar; denetim günlüğünde Görevden çıkarma satırı geri alınır; Ayarlar › Sistem'de güncelleme yolu ve veri bekletme çalışır; Cuma+Pazartesi görevine ufuk istisnası uygulanır.
+- [ ] Bekleyen Talepler: Yönetici görev kartlarında seçim kutusu; toplu personel atama ve toplu iptal tek onayla çalışır, sonuç kutusu görünür (Dilim 80).
+- [ ] Haftalık Özet: ✉ E-postayla gönder — adres boşken gitmez; onay sonrası ekrandaki hafta/süzgeçle tablo e-postayla gelir (Dilim 81).
+- [ ] Haftalık Özet: kayıtlı adres listesi kaydet/seç/sil; 🖨 Yazdır / PDF tabloyu yazdırır (Dilim 82).
+- [ ] Görevi Yönet › Geçmiş: ikame satırında ↩ İkameyi geri al; Bekleyen Talepler: ➖ Seçililerden personel çıkar (Dilim 82).
+- [ ] Ana ekran Eksik Kadro kartı (5 gün) › tıklayınca Bekleyen Talepler yalnız eksik kadrolu görevleri gösterir; Süzgeci kaldır (Dilim 86).
+- [ ] Görevi Yönet › Süre › Erken bitir: neden kutusu var; atanmış kişi varken nedensiz uygulanmaz (Dilim 85).
+- [ ] Kullanıcı Yetki › E-posta bilgilendirmesi almayacak kişiler: kişi ekle/çıkar/kaydet; muaf kişiye e-posta ve haftalık özet gitmez, yetkisi sürer (Dilim 84).
+- [ ] Ayarlar › Sistem › Haftalık özet e-postası: ayar/ek kişi kaydı, alıcı önizleme, Şimdi gönder; Pazartesi sabahı otomatik gider (Dilim 83).

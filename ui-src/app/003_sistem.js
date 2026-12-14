@@ -42,7 +42,7 @@ async function sistemIcerik() {
     h('button', { onclick: yenile }, 'Yenile'),
     h('button', { onclick: async () => { await Kopru.cagir('baglantiKapat'); S.kimlik = null; baglantiFormu(); } }, 'Bağlantı ayarları')), islem);
   await yenile();
-  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, 'Sistem'), kart, await ayarKart(yenile), await canliKart(yenile), denetim);
+  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, 'Sistem'), kart, await ayarKart(yenile), bekletmeKart(yenile), await haftalikKart(yenile), await canliKart(yenile), denetim);
 }
 
 /* Sistem ayarları (Dilim 79): asgari uygulama sürümü ve atama ufku. Yalnız Yönetici; kaydetmeden önce onay kutusu. */
@@ -50,7 +50,7 @@ async function ayarKart(sonra) {
   const kart = h('section', { class: 'kart', id: 'sistem-ayar-kart' }, h('h2', null, 'Sistem ayarları'));
   let liste = [];
   try { liste = await Kopru.cagir('sistemAyarListe'); } catch (e) { kart.append(mesajKutu('kotu', e.message)); return kart; }
-  const AD = { MIN_UYGULAMA_SURUMU: ['Asgari uygulama sürümü', 'Bu sürümden eski exe bağlanamaz. Yeni sürümü herkese dağıttıktan sonra yükseltin; çalışan sürümünüzden büyük girilemez.', '0.1.80'], ATAMA_UFKU_GUN: ['Atama ufku (gün)', 'Bugünden itibaren en fazla kaç gün ileriye atama yapılabilir (1–365).', '14'] };
+  const AD = { MIN_UYGULAMA_SURUMU: ['Asgari uygulama sürümü', 'Bu sürümden eski exe bağlanamaz. Yeni sürümü herkese dağıttıktan sonra yükseltin; çalışan sürümünüzden büyük girilemez.', '0.1.80'], GUNCELLEME_YOLU: ['Güncelleme yolu', 'Asgari sürüm yükselince eski exe kullanan kişiye "Yeni sürümü şuradan alın" diye gösterilir (paylaşım yolu ya da adres; boş bırakılabilir).', '\\\\sunucu\\paylasim\\Gorevlendirme'], ATAMA_UFKU_GUN: ['Atama ufku (gün)', 'Bugünden itibaren en fazla kaç gün ileriye atama yapılabilir (1–365).', '14'] };
   const girdi = {};
   const satirlar = Object.keys(AD).map((k) => {
     const r = liste.find((x) => x.anahtar === k) || { deger: '', guncelleme: '' };
@@ -64,6 +64,84 @@ async function ayarKart(sonra) {
     return h('div', { style: 'margin:0 0 12px' }, h('label', { style: 'font-weight:600' }, AD[k][0]), h('div', { class: 'alt', style: 'margin:2px 0 6px' }, AD[k][1] + (r.guncelleme ? ' Son değişiklik: ' + String(r.guncelleme).replace('T', ' ') : '')), h('div', { class: 'satir' }, i, kay));
   });
   kart.append(...satirlar);
+  return kart;
+}
+
+/* Veri bekletme (Dilim 80): eski e-posta kuyruğu satırlarını say / sil. İşlem günlüğü değişmez tasarımdır, silinmez. Yalnız Yönetici. */
+function bekletmeKart(sonra) {
+  const kart = h('section', { class: 'kart', id: 'sistem-bekletme-kart' }, h('h2', null, 'Veri bekletme'));
+  const ay = h('input', { type: 'text', id: 'bek-ay', value: '18', style: 'max-width:80px', 'aria-label': 'Bekletme süresi (ay)', inputmode: 'numeric' });
+  const sonuc = h('div', { class: 'alt', id: 'bek-sonuc', style: 'margin:8px 0' }, 'Önce "Say" ile kaç kaydın silineceğini görün.');
+  const sil = h('button', { type: 'button', class: 'kotu-btn', id: 'bek-sil', disabled: true }, 'Sil');
+  const al = () => parseInt(ay.value, 10) || 0;
+  const say = h('button', { type: 'button', id: 'bek-say', onclick: async () => {
+    try {
+      const r = await Kopru.cagir('eskiKayitTemizle', { ay: al(), sadeceSay: true });
+      sonuc.textContent = r.sinirTarih + ' tarihinden eski, gönderilmiş/atlanmış e-posta kaydı: ' + r.epostaSilinecek + ' (kuyrukta toplam ' + r.epostaToplam + '). İşlem günlüğü ' + r.gunlukToplam + ' satır, değişmez.';
+      sil.disabled = !(r.epostaSilinecek > 0); sil.textContent = r.epostaSilinecek > 0 ? r.epostaSilinecek + ' kaydı sil' : 'Silinecek kayıt yok';
+    } catch (e) { hata(e); }
+  } }, 'Say');
+  sil.onclick = async () => {
+    try { const r = await Kopru.cagir('eskiKayitTemizle', { ay: al(), sadeceSay: false, __ozet: [['Süre', al() + ' aydan eski e-posta kuyruğu kayıtları']] }); toast(r.epostaSilinen + ' kayıt silindi', 'iyi'); await sonra(); }
+    catch (e) { if (!e.iptal) hata(e); }
+  };
+  kart.append(h('div', { class: 'alt' }, 'Gönderilmiş ya da atlanmış eski e-posta kuyruğu satırlarını temizler. İşlem günlüğü (denetim kaydı) hiçbir zaman silinmez.'),
+    h('div', { class: 'satir', style: 'align-items:center;margin-top:8px' }, h('label', null, 'Şu aydan eskiler (6–120):'), ay, say, sil), sonuc);
+  return kart;
+}
+
+/* Haftalık özet e-postası (Dilim 83): Pazartesi sabahı Proje Sorumlularına, saha personeline ve seçilen ek kişilere. Gönderim Yönetici'nin Outlook'uyla, uygulama açıkken. */
+async function haftalikKart(sonra) {
+  const kart = h('section', { class: 'kart', id: 'sistem-haftalik-kart' }, h('h2', null, 'Haftalık özet e-postası'));
+  let ayar; let ek = []; let gecmis = [];
+  try { [ayar, ek, gecmis] = await Promise.all([Kopru.cagir('haftalikOzetAyar'), Kopru.cagir('haftalikOzetEkListe'), Kopru.cagir('haftalikOzetGecmis')]); } catch (e) { hata(e); return kart; }
+  const tik = (id, etiket, dolu) => h('label', { style: 'display:flex;gap:6px;align-items:center;margin:4px 0' }, h('input', { type: 'checkbox', id, checked: dolu }), etiket);
+  const acik = tik('hz-acik', 'Her Pazartesi sabahı otomatik gönder', ayar.acik);
+  const saat = h('input', { type: 'text', id: 'hz-saat', value: ayar.saat, maxlength: '5', style: 'max-width:70px', 'aria-label': 'Gönderim saati (SS:DD)' });
+  const sorumlu = tik('hz-sorumlu', 'Haftası olan Proje Sorumlularına (kendi görevleri ve personeli)', ayar.sorumlu);
+  const saha = tik('hz-saha', 'Haftası olan saha personeline (kendi görev günleri)', ayar.saha);
+  const ekTik = tik('hz-ek', 'Aşağıdaki ek kişilere (tüm haftalık tablo)', ayar.ek);
+  const telafi = tik('hz-telafi', 'Pazartesi kaçırılırsa Salı/Çarşamba ilk açılışta gönder', ayar.telafi);
+  const kaydet = h('button', { type: 'button', class: 'ana', id: 'hz-kaydet', onclick: async () => {
+    try {
+      await Kopru.cagir('haftalikOzetAyarKaydet', { acik: acik.querySelector('input').checked, saat: saat.value.trim(), sorumlu: sorumlu.querySelector('input').checked, saha: saha.querySelector('input').checked, ek: ekTik.querySelector('input').checked, telafi: telafi.querySelector('input').checked,
+        __ozet: [['Otomatik gönderim', acik.querySelector('input').checked ? 'Açık' : 'Kapalı'], ['Saat', saat.value.trim()]] });
+      toast('Haftalık özet ayarları kaydedildi.', 'iyi'); await sonra();
+    } catch (e) { if (!(e && e.iptal)) hata(e); }
+  } }, 'Ayarları kaydet');
+  // Ek kişiler
+  const ekListe = h('div', { class: 'satir', id: 'hz-ek-liste', style: 'flex-wrap:wrap;margin:6px 0' });
+  const ekCiz = () => {
+    ekListe.replaceChildren(...(ek.length ? ek.map((k) => h('span', { class: 'rozet' }, k.ad + (k.eposta ? '' : ' (e-posta yok)'), ' ',
+      h('button', { type: 'button', class: 'kucuk', 'aria-label': 'Çıkar ' + k.ad, onclick: () => { ek = ek.filter((x) => x.sicil !== k.sicil); ekCiz(); } }, '✕'))) : [h('span', { class: 'alt' }, 'Ek kişi seçilmedi.')]));
+  };
+  ekCiz();
+  const ekAra = talepPersonelAra('Ek kişi eklemek için adını yazın…', (p) => { if (!ek.some((x) => x.sicil === p.sicil)) ek = [...ek, { sicil: p.sicil, ad: p.ad, eposta: true }]; ekCiz(); });
+  const ekKaydet = h('button', { type: 'button', id: 'hz-ek-kaydet', onclick: async () => {
+    try { await Kopru.cagir('haftalikOzetEkKaydet', { liste: ek.map((x) => x.sicil), __ozet: [['Ek kişiler', ek.map((x) => x.ad).join(', ') || '(boş)']] }); toast('Ek kişiler kaydedildi.', 'iyi'); await sonra(); }
+    catch (e) { if (!(e && e.iptal)) hata(e); }
+  } }, 'Ek kişileri kaydet');
+  // Önizleme ve elle gönderim
+  const sonuc = h('div', { class: 'alt', id: 'hz-sonuc', style: 'margin:8px 0' });
+  const onizle = h('button', { type: 'button', id: 'hz-onizle', onclick: async () => {
+    try {
+      const l = await Kopru.cagir('haftalikOzetOnizle');
+      const ad = { EK: 'ek', SORUMLU: 'sorumlu', SAHA: 'saha' };
+      sonuc.textContent = l.length ? 'Bu hafta gidecek: ' + l.length + ' kişi — ' + ['EK', 'SORUMLU', 'SAHA'].map((t) => l.filter((x) => x.tur === t).length + ' ' + ad[t]).join(', ') + '. (' + l.map((x) => x.ad).slice(0, 12).join(', ') + (l.length > 12 ? '…' : '') + ')' : 'Bu hafta için gönderilecek (henüz gönderilmemiş) alıcı yok.';
+    } catch (e) { hata(e); }
+  } }, 'Bu haftanın alıcılarını göster');
+  const simdi = h('button', { type: 'button', class: 'kotu-btn', id: 'hz-simdi', onclick: async () => {
+    try {
+      const r = await Kopru.cagir('haftalikOzetGonder', { __ozet: [['Hafta', 'Bu hafta'], ['Not', 'Daha önce gönderilenlere tekrar gitmez; hatalılar yeniden denenir']] });
+      toast(r.gonderilen + ' e-posta gönderildi' + (r.hatali ? ', ' + r.hatali + ' hata' : '') + (r.sonHata ? ': ' + r.sonHata : ''), r.hatali ? 'uyari' : 'iyi'); await sonra();
+    } catch (e) { if (!(e && e.iptal)) hata(e); }
+  } }, 'Şimdi gönder (bu hafta)');
+  const tablo = gecmis.length ? h('table', { class: 'tablo', id: 'hz-gecmis' }, h('thead', null, h('tr', null, ...['Hafta', 'Kişi', 'Tür', 'Durum', 'Ayrıntı'].map((x) => h('th', null, x)))),
+    h('tbody', null, ...gecmis.slice(0, 15).map((g) => h('tr', null, h('td', null, g.hafta), h('td', null, g.ad || g.sicil), h('td', null, g.tur), h('td', null, g.durum), h('td', null, g.hata || ''))))) : h('div', { class: 'alt' }, 'Henüz gönderim yok.');
+  kart.append(h('div', { class: 'alt' }, 'Her Pazartesi sabahı (cari hafta) özet e-postası gider. Gönderim, Yönetici bilgisayarında uygulama açıkken kendi Outlook hesabınızla yapılır; uygulama o sabah açılmazsa Salı/Çarşamba telafi edilir. Her kişi her hafta bir kez alır (EK > Sorumlu > Saha).'),
+    acik, h('div', { class: 'satir', style: 'align-items:center' }, h('label', null, 'Saat:'), saat), sorumlu, saha, ekTik, telafi, h('div', { class: 'satir', style: 'margin:8px 0' }, kaydet),
+    h('h3', null, 'Ek kişiler'), ekListe, ekAra, h('div', { class: 'satir', style: 'margin-top:6px' }, ekKaydet),
+    h('h3', null, 'Önizleme ve elle gönderim'), h('div', { class: 'satir' }, onizle, simdi), sonuc, h('h3', null, 'Son gönderimler'), tablo);
   return kart;
 }
 
