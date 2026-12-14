@@ -1,8 +1,8 @@
 -- Dilim 88: talebin TÜM günleri için personel bulunamazsa "Atanamadı" sonucu: talep yeni ATANAMADI durumuyla kapanır (Reddet/Geri çek'ten ayrı).
 -- Günler talep_gun_atanamadi'ya yazılır; talep sahibine GUN_ATANAMADI bildirimi/e-postası gider. Kapalı listede kalıcı silinebilir (sp_talep_sil).
 -- sp_gun_atanamadi (tek gün) artık sp_gun_atanamadi_coklu'ya devreder. Sunucuda SINANMADI (CI sql-test sınar).
-DECLARE @ck NVARCHAR(200) = (SELECT TOP 1 name FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID(N'gorev.talepler') AND name = N'CK_talepler_durum');
-IF @ck IS NOT NULL EXEC (N'ALTER TABLE gorev.talepler DROP CONSTRAINT CK_talepler_durum');
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID(N'gorev.talepler') AND name = N'CK_talepler_durum')
+    ALTER TABLE gorev.talepler DROP CONSTRAINT CK_talepler_durum;
 ALTER TABLE gorev.talepler ADD CONSTRAINT CK_talepler_durum CHECK (durum IN ('TASLAK','ONAY_BEKLIYOR','KISMEN_ATANDI','TAMAMEN_ATANDI','REDDEDILDI','GERI_CEKILDI','IPTAL','ATANAMADI'));
 GO
 CREATE OR ALTER PROCEDURE gorev.sp_gun_atanamadi_coklu
