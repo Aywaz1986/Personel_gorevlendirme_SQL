@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 85 – Erken bitiş nedeni kutusu (2026-12-14) — dal `dilim-85-erken-bitis-neden`
+- Hata (Murat): Görevi Yönet › Süre & Gün Planı › Erken bitir'de atanmış kişi varken "Erken bitiş nedeni en az 3 karakter olmalı" uyarısı çıkıyor ama yazılacak alan yok (neden kutusu sayfanın altındaki revize çubuğundaydı, bu formdan görünmüyordu).
+- Düzeltme: forma **Erken bitiş nedeni** kutusu eklendi; atanmış kişi varken boş/3 karakterden kısaysa sunucuya gitmeden uyarı verir. SQL değişikliği yok.
+- Test: UI `erken_bitis_neden` (kutu var, nedensiz çağrı gitmez, nedenle `talepErkenBitir` neden taşır).
+- **Oturum devir notu**: yapıldı — düzeltme+test+belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 84 – E-posta almayacak kişiler (müdür/direktör muafiyeti) (2026-12-13) — dal `dilim-84-eposta-muaf`
 - İstek (Murat): Yönetici statüsünde olup mail gitmemesi gereken kişiler (müdür, direktör) Kullanıcı Yetki alanından ayarlansın.
 - Kullanıcı Yetki sayfasının altına **✉ E-posta bilgilendirmesi almayacak kişiler** kartı: kişi ara-ekle, ✕ ile çıkar, Kaydet (onay kutusu). Rolden bağımsız (Yönetici, Sorumlu, Saha, bölümden gelen yetki — hepsi için çalışır); yetki ve uygulama içi bildirimler aynen sürer.

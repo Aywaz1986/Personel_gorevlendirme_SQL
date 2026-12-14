@@ -293,3 +293,6 @@ Bkz. CHANGELOG Dilim 83 ve docs/HAFTALIK-OZET.md. SQL 063 sunucuda sınanmadı.
 
 ## Dilim 84 – E-posta almayacak kişiler (Murat 13.12.2026)
 Bkz. CHANGELOG Dilim 84. SQL 064 sunucuda sınanmadı.
+
+## Dilim 85 – Erken bitiş nedeni kutusu (Murat 14.12.2026)
+Bkz. CHANGELOG Dilim 85.
