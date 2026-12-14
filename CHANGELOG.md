@@ -3,6 +3,19 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 80 – Öneri paketi: eksik kadro uyarısı, çıkarma geri alma, kişi takvimi, güncelleme yolu, veri bekletme, hafta sonu kuralı (2026-12-12) — dal `dilim-80-oneriler`
+- İstek (Murat): öneri listesindeki 2–9 numaralı maddeler (1. haftalık özet e-postası kapsamlı çalışma olarak BEKLETİLDİ).
+- **Eksik kadro uyarısı (2)**: başlamasına ≤3 gün kalıp kadrosu eksik görev varsa Yönetici ana ekranda "Eksik Kadro" kartı (üstüne gelince ilk 5 görev); tıklayınca Bekleyen Talepler. SQL 056 `sp_eksik_kontenjan_uyari`, köprü `eksikKontenjan`.
+- **Kişi takvimi (4)**: Görevi Yönet › Personel kartlarında "📅 Takvim": aylık ızgara; görev, onaylı izin, rapor; çakışan gün kırmızı çerçeve; ay ileri/geri. SQL 059 `sp_personel_takvim`, köprü `personelTakvim` (yalnız Yönetici).
+- **Güncelleme yolu (5)**: Ayarlar › Sistem'de "Güncelleme yolu" (paylaşım yolu/adres). Asgari sürümün altındaki exe'nin hata mesajı "Yeni sürümü şuradan alın: …" der. SQL 060 (`sp_surum_bilgi` + `guncelleme_yolu`, ayar yordamlarına anahtar).
+- **Veri bekletme (6)**: Ayarlar › Sistem › Veri bekletme: N aydan eski gönderilmiş/atlanmış e-posta kuyruğu satırlarını Say → Sil (onay kutusu). **İşlem günlüğü (`islem_log`) bilinçli olarak silinmez/arşivlenmez**: değişmezlik (INSTEAD OF tetikleyici) denetim güvencesidir. SQL 058 `sp_eski_kayit_temizle`, köprü `eskiKayitTemizle`.
+- **Çıkarmayı geri alma (7)**: Tam denetim günlüğünde "Görevden çıkarma" satırında "↩ Geri al": kayıtlar yeniden aktif olur (yalnız bugün ve sonrası günler; çakışan görev/izin/rapor ya da dolu kontenjan varsa reddedilir; ikame sonrası önce yeni kişi çıkarılmalı); bildirim/e-posta gönderilmez; günlüğe `ATAMA_CIKARMA_GERI_AL` yazılır. SQL 057 `sp_atama_cikarma_geri_al` (+ `sp_talep_denetim` sicil/zamanHam), köprü `atamaCikarmaGeriAl`. Ayrı bir "ikameyi geri al" yoktur.
+- **Hafta sonu kuralı (8)**: atama ufku kesintisiz görev istisnasında yalnız Cumartesi/Pazar ile bölünmüş görev (Cuma + Pazartesi) kesintisiz sayılır. SQL 055 (`sp_atama_onayla` 049 gövdesi + `@hs`).
+- **Toplu işlem (3)**: Bekleyen Talepler’de (yalnız Yönetici) görev kartlarında seçim kutusu; “Seçililere personel ata…” ve “Seçilileri iptal et…” tek onayla çalışır, görev başına sonuç listelenir.
+- **Kılavuz görüntüleri (9)**: `tools/kilavuz/ekran_goruntusu.py` yeni arayüze uyarlandı (Ayarlar sekmeleri `.ayar-kok`, Bekleyen Talepler adı, Görevi Yönet sekmeleri, açık pencere kapatma); 37 görüntü yenilendi, docx yeniden üretildi.
+- Test: UI `oneriler_dilim80`; birim `SurumTests.Eski_uygulama_mesajinda…`; SQL `Dilim80_eksik_kontenjan_geri_al_takvim_ve_temizlik`, `Dilim80_hafta_sonu_boslugu…` (CI; sunucuda sınanmadı).
+- Oturum devir notu: yapıldı — 2,4,5,6,7,8 (SQL/C#/UI/test). Tamamlandı — 3, 9, belgeler, CI, PR #84.
+
 ### Dilim 79 – Sistem ayarları, e-posta hata kartı, denetim süzgeci, kadro eşitleme onayı (2026-12-12) — dal `dilim-79-ayarlar-gunluk`
 - İstek (Murat): öneri listesinden 3, 4, 5, 7, 8 uygulansın.
 - **Sistem ayarları** (Ayarlar › Sistem, yalnız Yönetici): Asgari uygulama sürümü ve Atama ufku (gün) kutuları; kaydetmeden önce onay kutusu. SQL 054 `sp_sistem_ayar_listele/kaydet` (yalnız bu iki anahtar; ufuk 1–365, sürüm biçimi 1.2.3; `islem_log` SISTEM_AYAR). Asgari sürüm, çalışan exe sürümünden büyük girilemez (kendi kendini kilitleme koruması; C# `SistemAyarService.KendiniKilitler`). Köprü: `sistemAyarListe`, `sistemAyarKaydet`.

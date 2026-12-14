@@ -69,7 +69,7 @@ public static class RevizeService
     /// <summary>Görev bazlı tam denetim günlüğü (Dilim 77; yalnız Yönetici): talep, revize, atama ve çıkarma kayıtları.</summary>
     public static async Task<object> TalepDenetimAsync(SqlService sql, int talepId) =>
         (await sql.ProcAsync("gorev.sp_talep_denetim", ("@talep_id", talepId))).Select(r => new
-        { zaman = r["zaman"], kullanici = r["kullanici"], olay = r["olay"], ayrinti = r["ayrinti"] }).ToList();
+        { zaman = r["zaman"], kullanici = r["kullanici"], olay = r["olay"], ayrinti = r["ayrinti"], sicil = r["sicil"], zamanHam = r["zaman_ham"] }).ToList();
 
     public static async Task<object> DevirListeAsync(SqlService sql, int talepId) =>
         (await sql.ProcAsync("gorev.sp_sorumlu_devir_listele", ("@talep_id", talepId))).Select(r => new

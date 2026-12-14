@@ -72,6 +72,18 @@ public class Dilim16Tests
     }
 
     [SqlFact]
+    public async Task Dilim80_hafta_sonu_boslugu_kesintisiz_gorevi_bozmaz()
+    {
+        // Cuma + Pazartesi... görevi: aradaki Cumartesi/Pazar talepte yok ama görev kesintisiz sayılır; hafta içi boşluk (Cuma + Salı) yine engellenir.
+        var o = await KurAsync(); await using var _t = o.T;
+        int kf = Enumerable.Range(8, 7).First(n => DateTime.Today.AddDays(n).DayOfWeek == DayOfWeek.Friday);   // pencere içinde bir Cuma
+        var hs = await TalepAsync(o, 1, new[] { kf, kf + 3, kf + 4, kf + 5, kf + 6, kf + 7 }.Select(D).ToArray());
+        await AtamaService.OnaylaAsync(o.Yonetici, hs, new[] { new AtamaService.AtamaGirdisi("1002", D(kf + 7), "TAM") }, "REDDET");   // ufku (14) aşan gün, hafta sonu boşluğuna rağmen izinli
+        var bos = await TalepAsync(o, 1, new[] { kf, kf + 4, kf + 7 }.Select(D).ToArray());                   // Pazartesi (kf+3) eksik: hafta içi boşluk
+        Assert.Equal("dogrulama", await Kod(() => AtamaService.OnaylaAsync(o.Yonetici, bos, new[] { new AtamaService.AtamaGirdisi("1002", D(kf + 7), "TAM") }, "REDDET")));
+    }
+
+    [SqlFact]
     public async Task Adaylar_yalniz_saha_rolundekilerdir()
     {
         var o = await KurAsync(); await using var _t = o.T;

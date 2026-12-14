@@ -137,6 +137,10 @@ Dilim 67: `matrisHafta` hücresine `yonetilebilir` (bool: Yönetici ya da görev
 | `talepDenetim` | `talepId` | `[{zaman, kullanici, olay, ayrinti}]` | Yönetici | görev bazlı tam günlük: talep, revize, devir, atama, çıkarma, ikame (en yeni üstte, en çok 500) |
 | `sistemAyarListe` | – | `[{anahtar, deger, aciklama, guncelleme}]` | Yönetici | izinli ayarlar: MIN_UYGULAMA_SURUMU, ATAMA_UFKU_GUN |
 | `sistemAyarKaydet` | `anahtar, deger` | `{tamam}` | Yönetici | ufuk 1–365; asgari sürüm biçimi 1.2.3 ve çalışan exe sürümünden büyük olamaz; islem_log SISTEM_AYAR |
+| `eksikKontenjan` | `gun?` (3) | `[{talepId, kod, gorev, sorumlu, ilkEksikTarih, eksikKisiGun}]` | Yönetici | başlamasına `gun` gün kalan ve kadrosu eksik görevler |
+| `personelTakvim` | `sicil, yil, ay` | `[{tarih, zaman, tur(GOREV/IZIN/RAPOR), etiket, talepId}]` | Yönetici | kişinin aylık görev/izin/rapor günleri |
+| `atamaCikarmaGeriAl` | `talepId, sicil, zaman` | `{tamam}` | Yönetici | denetim günlüğündeki çıkarmayı geri alır (bugün ve sonrası; çakışma/izin/rapor/kontenjan dolu ise reddeder) |
+| `eskiKayitTemizle` | `ay?` (18), `sadeceSay?` (true) | `{ay, sinirTarih, epostaSilinecek, epostaSilinen, epostaToplam, gunlukToplam}` | Yönetici | `ay` aydan eski gönderilmiş/atlanmış e-posta kuyruğu satırları; işlem günlüğü değişmez, silinmez |
 | `revizeIste` | `talepId, gorevMetni?, nitelik?, saatBaslangic?, saatBitis?, gunler?[{tarih, zaman, kisi}], neden?, yeniSorumlu?` | `{id, kod, durum}` | Yönetici (anında uygular); Sorumlu kendi talebi (BEKLIYOR) | bir talepte tek bekleyen revize; boş alan değişmez |
 | `revizeOnayla` | `id` | `{id, durum}` | Yönetici | atanmış kişiden az kişi sayısı / atanmış gün kaldırma → `dogrulama`, revize bekler |
 | `revizeReddet` | `id, neden` (≥3) | `{tamam}` | Yönetici | |
