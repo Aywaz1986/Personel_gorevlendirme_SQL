@@ -281,3 +281,6 @@ Bkz. CHANGELOG Dilim 79. SQL 054 sunucuda sınanmadı.
 
 ## Dilim 80 – Öneri paketi (Murat 12.12.2026)
 Bkz. CHANGELOG Dilim 80. SQL 055–060 sunucuda sınanmadı.
+
+## Dilim 81 – Haftalık Özet tablosunu e-postayla gönderme (Murat 13.12.2026)
+Bkz. CHANGELOG Dilim 81. SQL değişikliği yok; gerçek Outlook gönderimi sınanmadı.

@@ -90,6 +90,7 @@ Yeni hata eşlemesi: sunucu 50022/50023 → `yetki`; 50020/50021/50024/50025 →
 | `matrisSurum` | `bas` | `{surum}` | ✔ | haftanın atama `rowversion` + satır sayısı; arayüz 30 sn'de bir sorar |
 | `matrisBolumler` | – | `[bolum]` | ✔ | filtre listesi |
 | `matrisExcel` | `bas, bolum?, ana?, q?, sadeceGorevli?` | `{iptal, yol?, satir?}` | ✔ | kayıt penceresi açar; `.xlsx` (Sicil, Personel, Bölüm, 7 gün) yazar; iptalde `iptal:true` |
+| `matrisEposta` | `bas, bolum?, ana?, konum?, q?, sadeceGorevli?, sadeceMusait?, sadeceSaha?, adres, cc?, konu?, not?` | `{gonderildi, alici, satir}` | ✔ | Dilim 81: `matrisExcel` ile aynı tablo, HTML e-posta olarak; kime ≥1 (en çok 30 adres, `;` ayraçlı), konu ≤200, not ≤1000; gönderen = kişinin Outlook hesabı; olay `MATRIS_EPOSTA` |
 | `canliKontrol` | – | `[{sira, kontrol, zorunlu, tamam, ayrinti}]` | Yönetici | canlıya geçiş kontrol listesi (8 madde) |
 | `canliyaGec` | `onay` (`CANLI`), `minSurum?` | `{tamam}` | Yönetici | zorunlu maddeler tamamsa ORTAM=CANLI (tek yönlü); asgari sürümü ayarlar |
 | `eskiAktarDurum` | – | `{talep, atama, izin, rapor, gecmis, havuz, ortam}` | Yönetici | `kaynak='ESKI_ARAC'` sayıları |

@@ -59,6 +59,7 @@ const Onay = (() => {
         return r;
       }
     },
+    matrisEposta: { eposta: false, b: 'Tabloyu e-postayla gönder', s: 'Haftalık tablo yazılan adreslere e-postayla gönderilsin mi? Personel adları ve görev bilgileri kurum dışına çıkabilir; adresleri kontrol edin.', ad: 'Gönder', satir: (a) => a.__ozet || [] },
     atamaCikarmaGeriAl: { eposta: false, b: 'Çıkarmayı geri al', s: 'Görevden çıkarma geri alınsın mı? Bugün ve sonraki günler yeniden atanmış olur; bildirim/e-posta gönderilmez.', ad: 'Geri al', talep: (a) => a.talepId || null, satir: (a) => a.__ozet || [] },
     eskiKayitTemizle: { kosul: (a) => a.sadeceSay === false, eposta: false, b: 'Eski kayıtları sil', s: 'Eski e-posta kuyruğu kayıtları KALICI olarak silinsin mi? İşlem günlüğü silinmez.', ad: 'Sil', satir: (a) => a.__ozet || [] },
     sistemAyarKaydet: { eposta: false, b: 'Sistem ayarı', s: 'Ayar değiştirilsin mi? Bu işlem tüm kullanıcıları etkiler.', ad: 'Değiştir' },

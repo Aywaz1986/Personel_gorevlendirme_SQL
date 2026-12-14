@@ -371,12 +371,39 @@ async function matrisSayfa() {
   kap.append(
     h('section', { class: 'hz-bas-kart' }, h('span', { class: 'hz-ikon', 'aria-hidden': 'true' }, '🗓'),
       h('div', { style: 'min-width:0' }, h('h1', { style: 'margin:0;font-size:calc(20px * var(--yk,1))' }, 'Haftalık Özet — 7 Günlük Personel Durum Matrisi'), h('div', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1))' }, 'Merkezi Personel Görevlendirme Aracı • ÖÖ / ÖS bölünmüş hücreler • izin, rapor ve takvim tatilleri birlikte')),
-      h('span', { style: 'flex:1' }), yenileYazi, h('button', { type: 'button', onclick: () => excelKaydet() }, "Excel'e aktar"), h('button', { type: 'button', class: 'hz-ozel', onclick: cekmece }, '⚙️ Görünümü Özelleştir')),
+      h('span', { style: 'flex:1' }), yenileYazi, h('button', { type: 'button', onclick: () => excelKaydet() }, "Excel'e aktar"), h('button', { type: 'button', id: 'mp-ac', onclick: () => epostaForm() }, '✉ E-postayla gönder'), h('button', { type: 'button', class: 'hz-ozel', onclick: cekmece }, '⚙️ Görünümü Özelleştir')),
     kpiKap,
     h('section', { class: 'hz-kontrol' },
       h('div', { class: 'hz-k1' }, h('div', { class: 'hz-hafta' }, h('button', { type: 'button', 'aria-label': 'Önceki hafta', onclick: git(-1) }, '◀ Önceki Hafta'), haftaSec, h('button', { type: 'button', 'aria-label': 'Sonraki hafta', onclick: git(1) }, 'Sonraki Hafta ▶'), h('button', { class: 'ana', type: 'button', onclick: () => haftayaGit(takvimIso(matrisPazartesi(new Date()))) }, 'Bu hafta'), basKutu), qKutu),
       h('div', { class: 'hz-k1' }, bolumSec, anaSec, konumSec, modSec), hazirKap),
     lejantKap, tabloKap);
+
+  // Dilim 81: ekrandaki tablo (aynı hafta ve süzgeçler) aynı biçimde e-postayla gönderilir; gönderen kişinin kendi Outlook hesabıdır.
+  function epostaForm() {
+    if (document.getElementById('mp-perde')) return;
+    const alan = (id, etiket, ipucu, tur) => h('label', { style: 'display:block;margin-top:8px;font-weight:600' }, etiket, tur === 'metin'
+      ? h('textarea', { id, rows: '3', maxlength: '1000', placeholder: ipucu, style: 'display:block;width:100%;font-weight:400' })
+      : h('input', { id, type: 'text', maxlength: tur === 'konu' ? '200' : '1000', placeholder: ipucu, style: 'display:block;width:100%;font-weight:400' }));
+    const perde = h('div', { class: 'perde', id: 'mp-perde' });
+    let esc = null;
+    const kapat = () => { document.removeEventListener('keydown', esc); perde.remove(); };
+    esc = (e) => { if (e.key === 'Escape') kapat(); };
+    const gonder = h('button', { type: 'button', class: 'ana', id: 'mp-gonder', onclick: async () => {
+      const al = (id) => document.getElementById(id).value.trim();
+      if (!al('mp-kime')) { toast('En az bir alıcı adresi yazın.', 'uyari'); return; }
+      try {
+        const sonuc = await Kopru.cagir('matrisEposta', { bas: d.bas, bolum: d.bolum, ana: d.ana, konum: d.konum, q: '', sadeceGorevli: d.sadece, sadeceMusait: d.musait, sadeceSaha: d.saha, adres: al('mp-kime'), cc: al('mp-cc'), konu: al('mp-konu'), not: al('mp-not'),
+          __ozet: [['Hafta', d.bas], ['Alıcı', al('mp-kime')], ...(al('mp-cc') ? [['CC', al('mp-cc')]] : [])] });
+        kapat(); toast('Tablo e-postayla gönderildi (' + sonuc.satir + ' personel, ' + sonuc.alici + ' alıcı).', 'iyi');
+      } catch (e) { if (!(e && e.iptal)) hata(e); }
+    } }, 'Gönder');
+    perde.append(h('div', { class: 'pencere', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tabloyu e-postayla gönder' }, h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, 'Tabloyu e-postayla gönder')),
+      h('div', { class: 'alt' }, 'Şu an ekranda görünen hafta ve süzgeçler aynı tablo biçiminde gönderilir. Birden çok adres için ; ile ayırın.'),
+      alan('mp-kime', 'Kime', 'ad.soyad@kurum.gov.tr; …', 'adres'), alan('mp-cc', 'CC (isteğe bağlı)', '', 'adres'), alan('mp-konu', 'Konu (boşsa hafta aralığı yazılır)', '', 'konu'), alan('mp-not', 'Not (tablonun üstünde görünür)', '', 'metin'),
+      h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, h('button', { type: 'button', id: 'mp-vazgec', onclick: kapat }, 'Vazgeç'), gonder)));
+    document.addEventListener('keydown', esc); document.body.append(perde);
+    document.getElementById('mp-kime').focus();
+  }
 
   async function excelKaydet() {
     try {
