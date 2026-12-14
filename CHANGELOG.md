@@ -3,6 +3,12 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 87 – Haftalık özet e-postası ayarı E-posta sayfasına taşındı (2026-12-14) — dal `dilim-87-ozet-eposta-tasi`
+- İstek (Murat): haftalık özet e-postası Sistem'deydi; bir düğmeye bağlanıp e-posta bölümüne taşınsın.
+- Ayarlar › Sistem'den kaldırıldı; **Ayarlar › E-posta** sayfasında "📅 Haftalık özet e-postası…" düğmesi (`#hz-ac`) aynı kartı pencerede açar (ayar, ek kişi, önizleme, Şimdi gönder, geçmiş). İşlev/SQL aynı, yalnız yer değişti.
+- Test: UI `haftalik_ozet` yeni yolu kullanır. Kılavuz ve görüntü 34 güncellendi.
+- **Oturum devir notu**: yapıldı — taşıma+test+belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 86 – Eksik Kadro: 5 gün + kartta doğrudan liste (2026-12-14) — dal `dilim-86-eksik-kadro`
 - İstek (Murat): süre 5 gün olsun; karta basınca kadrosu eksik görevler gelsin (listeden aratmak gerekmesin).
 - Ana ekran "Eksik Kadro" kartı artık önümüzdeki **5** günü tarar. Karta basınca Bekleyen Talepler yalnız kadrosu eksik görevleri gösterir; üstte "Kadrosu eksik görevler" bandı ve **Süzgeci kaldır** düğmesi; bir sekmeye geçince süzgeç kalkar. SQL değişikliği yok (yordam 0–30 gün kabul eder).

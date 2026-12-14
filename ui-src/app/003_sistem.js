@@ -42,7 +42,7 @@ async function sistemIcerik() {
     h('button', { onclick: yenile }, 'Yenile'),
     h('button', { onclick: async () => { await Kopru.cagir('baglantiKapat'); S.kimlik = null; baglantiFormu(); } }, 'Bağlantı ayarları')), islem);
   await yenile();
-  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, 'Sistem'), kart, await ayarKart(yenile), bekletmeKart(yenile), await haftalikKart(yenile), await canliKart(yenile), denetim);
+  return h('div', { class: 'icerik', style: 'padding:0' }, h('h1', null, 'Sistem'), kart, await ayarKart(yenile), bekletmeKart(yenile), await canliKart(yenile), denetim);
 }
 
 /* Sistem ayarları (Dilim 79): asgari uygulama sürümü ve atama ufku. Yalnız Yönetici; kaydetmeden önce onay kutusu. */

@@ -119,6 +119,8 @@ with sync_playwright() as P:
     pc.locator('button', has_text='⚙ Ayarlar').first.click(); pc.wait_for_timeout(300)
     pc.locator('.ayar-kok button', has_text='Sistem').first.click(); pc.wait_for_timeout(500)
     pc.set_viewport_size({'width': 1200, 'height': 1100}); sh(pc, '15_canli')
+    pc.locator('.ayar-kok button', has_text='E-posta').first.click(); pc.wait_for_timeout(500)
+    pc.locator('#hz-ac').click(); pc.wait_for_timeout(700)
     sh(pc, '34_haftalik_ozet_ayar', '#sistem-haftalik-kart')
     # Dilim 80-82: toplu işlem, kişi takvimi, denetim günlüğünden geri alma, Haftalık Özet e-postası
     pt = ac(ben(True, False, False, False, ["YONETICI"]))
