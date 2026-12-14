@@ -19,6 +19,31 @@ public static class YonetimService
         return new { tamam = true };
     }
 
+    public static async Task<object> IkameGeriAlAsync(SqlService sql, int talepId, string sicil, string zaman)
+    {
+        if (!DateTime.TryParse(zaman, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var z))
+            throw new GorevException("dogrulama", "İkame zamanı okunamadı.");
+        var r = (await sql.ProcAsync("gorev.sp_ikame_geri_al", ("@talep_id", talepId), ("@sicil", sicil), ("@zaman", z))).FirstOrDefault();
+        return new { tamam = true, geriAlinan = r?["geri_alinan"] };
+    }
+
+    // Kayıtlı adres listeleri (Dilim 82): kişiye özel.
+    public static async Task<object> AdresListeleriAsync(SqlService sql) =>
+        (await sql.ProcAsync("gorev.sp_adres_listesi_listele")).Select(r => new { id = r["id"], ad = r["ad"], adresler = r["adresler"] }).ToList();
+
+    public static async Task<object> AdresListeKaydetAsync(SqlService sql, string ad, string adresler)
+    {
+        MatrisPosta.Adresler(adresler, true);   // geçersiz adres kaydedilmez
+        var r = (await sql.ProcAsync("gorev.sp_adres_listesi_kaydet", ("@ad", ad), ("@adresler", string.Join("; ", MatrisPosta.Adresler(adresler, true))))).First();
+        return new { id = r["id"], ad = r["ad"], adresler = r["adresler"] };
+    }
+
+    public static async Task<object> AdresListeSilAsync(SqlService sql, int id)
+    {
+        await sql.ProcAsync("gorev.sp_adres_listesi_sil", ("@id", id));
+        return new { tamam = true };
+    }
+
     public static async Task<object> TemizlikAsync(SqlService sql, int ay, bool sadeceSay)
     {
         var r = (await sql.ProcAsync("gorev.sp_eski_kayit_temizle", ("@ay", ay), ("@sadece_say", sadeceSay))).First();

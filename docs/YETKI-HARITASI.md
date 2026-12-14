@@ -5,6 +5,9 @@
 | Yordam | Denetim | Tür | Tanımlandığı göç | C# kullanımı |
 |---|---|---|---|---|
 | `gorev.sp_acikta_gunler` | YÖNETİCİ | okur | 044_dilim66.sql | SenaryoService.cs |
+| `gorev.sp_adres_listesi_kaydet` | ROL/KAPSAM | yazar | 062_adres_listesi.sql | YonetimService.cs |
+| `gorev.sp_adres_listesi_listele` | ROL/KAPSAM | okur | 062_adres_listesi.sql | YonetimService.cs |
+| `gorev.sp_adres_listesi_sil` | ROL/KAPSAM | yazar | 062_adres_listesi.sql | YonetimService.cs |
 | `gorev.sp_analiz_ana_projeler` | ROL/KAPSAM | okur | 011_analiz.sql | AnalizService.cs |
 | `gorev.sp_analiz_atanamadi` | ROL/KAPSAM | okur | 044_dilim66.sql | AnalizService.cs |
 | `gorev.sp_analiz_kirilim` | ROL/KAPSAM | okur | 030_talep_yetki.sql | AnalizService.cs |
@@ -58,6 +61,14 @@
 | `gorev.sp_gorevlerim` | ROL/KAPSAM | okur | 009_izin_rapor.sql | IzinRaporService.cs |
 | `gorev.sp_gun_atanamadi` | YÖNETİCİ | yazar | 043_atanamayan_gun.sql | RevizeService.cs |
 | `gorev.sp_gun_atanamadi_coklu` | YÖNETİCİ | yazar | 044_dilim66.sql | RevizeService.cs |
+| `gorev.sp_haftalik_ozet_ayar_kaydet` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
+| `gorev.sp_haftalik_ozet_ayar_oku` | YÖNETİCİ | okur | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
+| `gorev.sp_haftalik_ozet_ek_kaydet` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
+| `gorev.sp_haftalik_ozet_ek_listele` | YÖNETİCİ | okur | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
+| `gorev.sp_haftalik_ozet_gecmis` | YÖNETİCİ | okur | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
+| `gorev.sp_haftalik_ozet_icerik` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
+| `gorev.sp_haftalik_ozet_kaydet` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
+| `gorev.sp_haftalik_ozet_plan` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
 | `gorev.sp_haric_kaydet` | YÖNETİCİ | yazar | 031_personel_haric.sql | KadroService.cs |
 | `gorev.sp_havuz_adlandir` | YÖNETİCİ | yazar | 004_havuz_takvim.sql | HavuzService.cs |
 | `gorev.sp_havuz_arsivle` | YÖNETİCİ | yazar | 016_havuz_arsiv.sql | HavuzService.cs |
@@ -69,6 +80,7 @@
 | `gorev.sp_havuz_sil` | YÖNETİCİ | yazar | 025_havuz_sil_aciklama.sql | HavuzService.cs |
 | `gorev.sp_havuz_tasi` | YÖNETİCİ | yazar | 020_havuz_tasi.sql | HavuzService.cs |
 | `gorev.sp_ikame_bekleyenler` | ROL/KAPSAM | okur | 013_senaryo_tamamlama.sql | SenaryoService.cs |
+| `gorev.sp_ikame_geri_al` | YÖNETİCİ | yazar | 061_ikame_geri_al.sql | YonetimService.cs |
 | `gorev.sp_istisna_kaydet` | YÖNETİCİ | yazar | 024_saha_listesi.sql | KadroService.cs |
 | `gorev.sp_istisna_listele` | YÖNETİCİ | okur | 024_saha_listesi.sql | KadroService.cs |
 | `gorev.sp_istisna_sil` | YÖNETİCİ | yazar | 002_kimlik.sql | KadroService.cs |

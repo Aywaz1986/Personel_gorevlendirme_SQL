@@ -371,12 +371,58 @@ async function matrisSayfa() {
   kap.append(
     h('section', { class: 'hz-bas-kart' }, h('span', { class: 'hz-ikon', 'aria-hidden': 'true' }, '🗓'),
       h('div', { style: 'min-width:0' }, h('h1', { style: 'margin:0;font-size:calc(20px * var(--yk,1))' }, 'Haftalık Özet — 7 Günlük Personel Durum Matrisi'), h('div', { class: 'alt', style: 'font-size:calc(12px * var(--yk,1))' }, 'Merkezi Personel Görevlendirme Aracı • ÖÖ / ÖS bölünmüş hücreler • izin, rapor ve takvim tatilleri birlikte')),
-      h('span', { style: 'flex:1' }), yenileYazi, h('button', { type: 'button', onclick: () => excelKaydet() }, "Excel'e aktar"), h('button', { type: 'button', id: 'mp-ac', onclick: () => epostaForm() }, '✉ E-postayla gönder'), h('button', { type: 'button', class: 'hz-ozel', onclick: cekmece }, '⚙️ Görünümü Özelleştir')),
+      h('span', { style: 'flex:1' }), yenileYazi, h('button', { type: 'button', onclick: () => excelKaydet() }, "Excel'e aktar"), h('button', { type: 'button', id: 'mp-ac', onclick: () => epostaForm() }, '✉ E-postayla gönder'), h('button', { type: 'button', id: 'mp-yazdir', onclick: () => yazdir() }, '🖨 Yazdır / PDF'), h('button', { type: 'button', class: 'hz-ozel', onclick: cekmece }, '⚙️ Görünümü Özelleştir')),
     kpiKap,
     h('section', { class: 'hz-kontrol' },
       h('div', { class: 'hz-k1' }, h('div', { class: 'hz-hafta' }, h('button', { type: 'button', 'aria-label': 'Önceki hafta', onclick: git(-1) }, '◀ Önceki Hafta'), haftaSec, h('button', { type: 'button', 'aria-label': 'Sonraki hafta', onclick: git(1) }, 'Sonraki Hafta ▶'), h('button', { class: 'ana', type: 'button', onclick: () => haftayaGit(takvimIso(matrisPazartesi(new Date()))) }, 'Bu hafta'), basKutu), qKutu),
       h('div', { class: 'hz-k1' }, bolumSec, anaSec, konumSec, modSec), hazirKap),
     lejantKap, tabloKap);
+
+  // Kayıtlı adres listeleri (kişiye özel): seçilince "Kime" alanına eklenir; "Listeyi kaydet" mevcut Kime alanını bir adla saklar.
+  function listeSatiri() {
+    const sec = h('select', { id: 'mp-liste', 'aria-label': 'Kayıtlı liste' }, h('option', { value: '' }, '— Kayıtlı liste —'));
+    let kayit = [];
+    const doldur = async (secili) => {
+      try { kayit = await Kopru.cagir('adresListeleri'); } catch (e) { kayit = []; }
+      sec.replaceChildren(h('option', { value: '' }, '— Kayıtlı liste —'), ...kayit.map((k) => h('option', { value: String(k.id) }, k.ad)));
+      if (secili) sec.value = String(secili);
+    };
+    sec.addEventListener('change', () => {
+      const k = kayit.find((x) => String(x.id) === sec.value); if (!k) return;
+      const kime = document.getElementById('mp-kime');
+      const var_ = new Set(kime.value.split(/[;,\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean));
+      const yeni = k.adresler.split(/[;,\s]+/).map((x) => x.trim()).filter((x) => x && !var_.has(x.toLowerCase()));
+      kime.value = [kime.value.trim().replace(/;\s*$/, ''), ...yeni].filter(Boolean).join('; ');
+    });
+    const adAlan = h('input', { type: 'text', id: 'mp-liste-ad', maxlength: '100', placeholder: 'Liste adı', style: 'width:140px' });
+    const kaydet = h('button', { type: 'button', class: 'kucuk', id: 'mp-liste-kaydet', onclick: async () => {
+      const kime = document.getElementById('mp-kime').value.trim();
+      if (!kime) { toast('Önce Kime alanına adresleri yazın.', 'uyari'); return; }
+      const ad = adAlan.value.trim();
+      if (!ad) { toast('Listeye bir ad yazın.', 'uyari'); adAlan.focus(); return; }
+      try { const k = await Kopru.cagir('adresListeKaydet', { ad, adresler: kime }); await doldur(k.id); adAlan.value = ''; toast('Liste kaydedildi: ' + ad, 'iyi'); } catch (e) { hata(e); }
+    } }, '💾 Listeyi kaydet');
+    const sil = h('button', { type: 'button', class: 'kucuk', id: 'mp-liste-sil', onclick: async () => {
+      if (!sec.value) { toast('Silinecek listeyi seçin.', 'uyari'); return; }
+      try { await Kopru.cagir('adresListeSil', { id: Number(sec.value) }); await doldur(); toast('Liste silindi.', 'iyi'); } catch (e) { if (!(e && e.iptal)) hata(e); }
+    } }, '🗑 Sil');
+    doldur();
+    return h('div', { class: 'satir', style: 'margin-top:8px;align-items:center' }, sec, sil, adAlan, kaydet);
+  }
+
+  // Yazdır / PDF: e-postadaki tablonun aynısı sunucudan alınır, yalnız yazdırma görünümünde gösterilir ve tarayıcının yazdır penceresi açılır
+  // (orada "PDF olarak kaydet" seçilebilir).
+  async function yazdir() {
+    try {
+      const o = await Kopru.cagir('matrisHtml', { bas: d.bas, bolum: d.bolum, ana: d.ana, konum: d.konum, q: '', sadeceGorevli: d.sadece, sadeceMusait: d.musait, sadeceSaha: d.saha });
+      const alan = h('div', { id: 'yz-alan' });
+      alan.innerHTML = o.html;   // sunucu üretir; tüm değerler HtmlEncode'ludur
+      document.body.append(alan); document.body.classList.add('yazdir');
+      const bitti = () => { document.body.classList.remove('yazdir'); alan.remove(); window.removeEventListener('afterprint', bitti); };
+      window.addEventListener('afterprint', bitti);
+      window.print();
+    } catch (e) { hata(e); }
+  }
 
   // Dilim 81: ekrandaki tablo (aynı hafta ve süzgeçler) aynı biçimde e-postayla gönderilir; gönderen kişinin kendi Outlook hesabıdır.
   function epostaForm() {
@@ -399,7 +445,7 @@ async function matrisSayfa() {
     } }, 'Gönder');
     perde.append(h('div', { class: 'pencere', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tabloyu e-postayla gönder' }, h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, 'Tabloyu e-postayla gönder')),
       h('div', { class: 'alt' }, 'Şu an ekranda görünen hafta ve süzgeçler aynı tablo biçiminde gönderilir. Birden çok adres için ; ile ayırın.'),
-      alan('mp-kime', 'Kime', 'ad.soyad@kurum.gov.tr; …', 'adres'), alan('mp-cc', 'CC (isteğe bağlı)', '', 'adres'), alan('mp-konu', 'Konu (boşsa hafta aralığı yazılır)', '', 'konu'), alan('mp-not', 'Not (tablonun üstünde görünür)', '', 'metin'),
+      listeSatiri(), alan('mp-kime', 'Kime', 'ad.soyad@kurum.gov.tr; …', 'adres'), alan('mp-cc', 'CC (isteğe bağlı)', '', 'adres'), alan('mp-konu', 'Konu (boşsa hafta aralığı yazılır)', '', 'konu'), alan('mp-not', 'Not (tablonun üstünde görünür)', '', 'metin'),
       h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, h('button', { type: 'button', id: 'mp-vazgec', onclick: kapat }, 'Vazgeç'), gonder)));
     document.addEventListener('keydown', esc); document.body.append(perde);
     document.getElementById('mp-kime').focus();

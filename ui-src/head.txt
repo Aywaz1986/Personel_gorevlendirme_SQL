@@ -507,6 +507,12 @@ button.kucuk{padding:3px 9px;font-size:calc(11.5px * var(--yk,1))}
 .pt-oge{font-size:.7em;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(40,120,220,.18)}
 .pt-oge.izin{background:rgba(40,170,90,.22)}.pt-oge.rapor{background:rgba(230,150,30,.25)}
 @media (max-width:640px){.pt-gun{min-height:54px}.pt-oge{font-size:.62em}}
+#yz-alan { display: none; }
+@media print {
+  body.yazdir > *:not(#yz-alan) { display: none !important; }
+  body.yazdir #yz-alan { display: block !important; }
+  @page { size: A4 landscape; margin: 10mm; }
+}
 </style>
 </head>
 <body>

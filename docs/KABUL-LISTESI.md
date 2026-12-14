@@ -124,3 +124,6 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - [ ] Dilim 80: Yönetici ana ekranda eksik kadrolu yakın görevler için kart görür; Görevi Yönet › Personel › Takvim aylık görünüm açar; denetim günlüğünde Görevden çıkarma satırı geri alınır; Ayarlar › Sistem'de güncelleme yolu ve veri bekletme çalışır; Cuma+Pazartesi görevine ufuk istisnası uygulanır.
 - [ ] Bekleyen Talepler: Yönetici görev kartlarında seçim kutusu; toplu personel atama ve toplu iptal tek onayla çalışır, sonuç kutusu görünür (Dilim 80).
 - [ ] Haftalık Özet: ✉ E-postayla gönder — adres boşken gitmez; onay sonrası ekrandaki hafta/süzgeçle tablo e-postayla gelir (Dilim 81).
+- [ ] Haftalık Özet: kayıtlı adres listesi kaydet/seç/sil; 🖨 Yazdır / PDF tabloyu yazdırır (Dilim 82).
+- [ ] Görevi Yönet › Geçmiş: ikame satırında ↩ İkameyi geri al; Bekleyen Talepler: ➖ Seçililerden personel çıkar (Dilim 82).
+- [ ] Ayarlar › Sistem › Haftalık özet e-postası: ayar/ek kişi kaydı, alıcı önizleme, Şimdi gönder; Pazartesi sabahı otomatik gider (Dilim 83).

@@ -451,6 +451,50 @@ def s_matris_eposta(t, idx):
     if a.get('adres') != 'ornek@kurum.gov.tr; baska@kurum.gov.tr' or a.get('not') != 'Deneme notu' or not a.get('bas'): h.append(f'argümanlar beklenen gibi değil: {a}')
     if '__ozet' in a: h.append('__ozet sunucuya gitti')
     if pg.locator('#mp-perde').count(): h.append('Gönderimden sonra form kapanmadı')
+    # Dilim 82: kayıtlı liste seçilince Kime'ye eklenir; kaydet adres + ad gönderir
+    pg.locator('#mp-ac').click(); pg.wait_for_timeout(400)
+    pg.locator('#mp-liste').select_option(index=1); pg.wait_for_timeout(200)
+    if 'mudur@kurum.gov.tr' not in pg.locator('#mp-kime').input_value(): h.append('Kayıtlı liste Kime alanına eklenmedi')
+    pg.locator('#mp-liste-ad').fill('Yeni liste'); pg.locator('#mp-liste-kaydet').click(); pg.wait_for_timeout(500)
+    k = cagrilar(pg, 'adresListeKaydet')
+    if len(k) != 1 or (k[0]['args'] or {}).get('ad') != 'Yeni liste': h.append(f'adresListeKaydet beklenen gibi değil: {k}')
+    pg.locator('#mp-vazgec').click(); pg.wait_for_timeout(200)
+    # Yazdır / PDF: tablo yazdırma alanına konur, window.print çağrılır, afterprint sonrası temizlenir
+    pg.evaluate("() => { window.__yazdirildi = 0; window.print = () => { window.__yazdirildi++; window.__yzvar = !!document.querySelector('#yz-alan table') && document.body.classList.contains('yazdir'); window.dispatchEvent(new Event('afterprint')); }; return 1; }")
+    pg.locator('#mp-yazdir').click(); pg.wait_for_timeout(600)
+    if pg.evaluate('window.__yazdirildi') != 1: h.append('window.print çağrılmadı')
+    if not pg.evaluate('window.__yzvar'): h.append('Yazdırma alanında tablo yoktu')
+    if pg.locator('#yz-alan').count(): h.append('Yazdırmadan sonra alan temizlenmedi')
+    if len(cagrilar(pg, 'matrisHtml')) != 1: h.append('matrisHtml 1 kez beklenirdi')
+    return h + pg.hata
+
+def s_haftalik_ozet(t, idx):
+    """Dilim 83: Ayarlar › Sistem › Haftalık özet e-postası: ayar kaydı, ek kişi ekleme/kaydetme, önizleme, elle gönderim (onaylı)."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
+    pg.locator('.ayar-kok button', has_text='Sistem').first.click(); pg.wait_for_timeout(800)
+    if pg.locator('#sistem-haftalik-kart').count() != 1: return h + ['Haftalık özet kartı yok']
+    if not pg.locator('#hz-acik').is_checked() or pg.locator('#hz-saat').input_value() != '08:00': h.append('Ayarlar yüklenmedi')
+    pg.locator('#hz-saat').fill('09:30'); pg.locator('#hz-telafi').uncheck()
+    pg.locator('#hz-kaydet').click(); pg.wait_for_timeout(400)
+    onay_tamam(pg, h, 'haftalikOzetAyarKaydet')
+    a = (cagrilar(pg, 'haftalikOzetAyarKaydet') or [{}])[0].get('args') or {}
+    if a.get('saat') != '09:30' or a.get('telafi') is not False or a.get('acik') is not True or '__ozet' in a: h.append(f'ayar argümanları yanlış: {a}')
+    pg.locator('#sistem-haftalik-kart input[type=search]').fill('Örnek'); pg.wait_for_timeout(700)
+    pg.locator('#sistem-haftalik-kart .satir button', has_text='Örnek').first.click(); pg.wait_for_timeout(200)
+    pg.locator('#hz-ek-kaydet').click(); pg.wait_for_timeout(400)
+    onay_tamam(pg, h, 'haftalikOzetEkKaydet')
+    e = (cagrilar(pg, 'haftalikOzetEkKaydet') or [{}])[0].get('args') or {}
+    if not isinstance(e.get('liste'), list) or len(e['liste']) < 1: h.append(f'ek liste yanlış: {e}')
+    pg.locator('#hz-onizle').click(); pg.wait_for_timeout(400)
+    if 'Bu hafta gidecek: 2 kişi' not in pg.locator('#hz-sonuc').inner_text(): h.append('Önizleme sonucu yanlış: ' + pg.locator('#hz-sonuc').inner_text())
+    if cagrilar(pg, 'haftalikOzetGonder'): h.append('Gönder çağrısı daha önce yapıldı')
+    pg.locator('#hz-simdi').click(); pg.wait_for_timeout(400)
+    if cagrilar(pg, 'haftalikOzetGonder'): h.append('haftalikOzetGonder onaydan önce çağrıldı')
+    onay_tamam(pg, h, 'haftalikOzetGonder')
+    if len(cagrilar(pg, 'haftalikOzetGonder')) != 1: h.append('haftalikOzetGonder 1 kez beklenirdi')
+    if pg.locator('#hz-gecmis').count() != 1: h.append('Gönderim geçmişi tablosu yok')
     return h + pg.hata
 
 def s_oneriler_dilim80(t, idx):
@@ -523,6 +567,36 @@ def s_toplu_islem(t, idx):
     onay_tamam(pg, h, 'talepIptal')
     i = cagrilar(pg, 'talepIptal')
     if len(i) != 1 or (i[0]['args'] or {}).get('neden') != 'Deneme iptali': h.append(f'talepIptal beklenen gibi değil: {i}')
+    # Dilim 82: toplu çıkarma
+    pg.locator('.tk-sec').first.check(); pg.wait_for_timeout(300)
+    pg.locator('#toplu-cikar').click(); pg.wait_for_timeout(300)
+    pg.locator('#toplu-devam').click(); pg.wait_for_timeout(300)
+    if pg.locator('#toplu-perde').count() != 1: h.append('Kişi/neden boşken çıkarma formu kapandı')
+    pg.locator('#toplu-perde input[type=search]').fill('Örnek'); pg.wait_for_timeout(700)
+    pg.locator('#toplu-perde button', has_text='Örnek').first.click(); pg.wait_for_timeout(200)
+    pg.locator('#toplu-neden').fill('Deneme çıkarma'); pg.locator('#toplu-devam').click(); pg.wait_for_timeout(500)
+    onay_tamam(pg, h, 'atamaCikar')
+    c = cagrilar(pg, 'atamaCikar')
+    if len(c) != 1 or (c[0]['args'] or {}).get('neden') != 'Deneme çıkarma' or not (c[0]['args'] or {}).get('sicil'): h.append(f'atamaCikar beklenen gibi değil: {c}')
+    return h + pg.hata
+
+def s_ikame_geri_al(t, idx):
+    """Dilim 82: denetim günlüğünde "İkame:" içeren çıkarma satırında "İkameyi geri al" çıkar (Çıkarmayı geri al değil), onaydan sonra ikameGeriAl gider."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    _atanmis_liste(pg, ['TLP-2026-0100'])
+    pg.evaluate("""() => { const g = window.__V.talepGetir; g.durum = 'KISMEN_ATANDI';
+      g.gunler = g.gunler.map((x) => Object.assign({}, x, { kisi: 2, atananlar: [{ sicil: '1001', ad: 'Örnek Personel 1' }] }));
+      window.__V.talepDenetim = [{ zaman: '2026-12-11T10:00:00', kullanici: 'a', olay: 'ATAMA_CIKARMA', ayrinti: 'Örnek · 2 gün · İkame: Başka Kişi', sicil: '1001', zamanHam: '2026-12-11T10:00:00' }]; return 1; }""")
+    sekme(pg, 'Bekleyen Talepler')
+    pg.locator('button', has_text='Yönet…').first.click(); pg.wait_for_timeout(600)
+    pg.locator('.y-sekme-btn', has_text='Geçmiş').first.click(); pg.wait_for_timeout(300)
+    if pg.locator('button[aria-label*="Çıkarmayı geri al"]').count(): h.append('İkame satırında düz "Çıkarmayı geri al" görünüyor')
+    pg.locator('button[aria-label*="İkameyi geri al"]').first.click(); pg.wait_for_timeout(500)
+    if pg.locator('#onay-eposta-gonder').count(): h.append('İkame geri al onayında e-posta tiki görünüyor')
+    onay_tamam(pg, h, 'ikameGeriAl')
+    g = cagrilar(pg, 'ikameGeriAl')
+    if len(g) != 1 or (g[0]['args'] or {}).get('sicil') != '1001' or not (g[0]['args'] or {}).get('zaman'): h.append(f'ikameGeriAl argümanı yanlış: {g}')
     return h + pg.hata
 
 def s_ikame_tek_gun(t, idx):
@@ -1031,7 +1105,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

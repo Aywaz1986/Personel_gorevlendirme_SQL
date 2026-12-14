@@ -3,6 +3,26 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 83 – Pazartesi sabahı otomatik haftalık özet e-postası (2026-12-13) — dal `dilim-82-oneriler-2` (Dilim 82 ile aynı PR)
+- İstek (Murat): otomatik gönderim yalnız PAZARTESİ sabahı, talep yapan proje sorumlularına ve saha personeline, ek olarak Murat'ın belirlediği kişilere.
+- Alıcılar: **Sorumlu** = o hafta günü olan görevi (ONAY_BEKLIYOR/KISMEN/TAMAMEN) bulunan Proje Sorumlusu → sorumlu olduğu görevlerdeki kişiler + kendisi; **Saha** = o hafta aktif ataması olan kişi → yalnız kendi satırı; **Ek** = Yönetici'nin seçtiği kişiler → tüm tablo. Kişi başı tek posta (öncelik Ek > Sorumlu > Saha). E-postası olmayan/pasif kişi "ATLANDI" olarak kaydedilir.
+- Zamanlama: uygulama içi 5 dk'lık denetim (yalnız Yönetici'nin makinesinde etkin; diğerlerinde sunucu yetki hatası verir, bağlantı değişene dek sorulmaz). Ayar açık + Pazartesi + saat gelmişse gönderir; "telafi" açıksa Salı/Çarşamba ilk açılışta. Aynı hafta için kişi başı kayıt tutulur (tekrar gitmez); HATA olanlar otomatik tekrar denenmez, "Şimdi gönder" ile denenir. Outlook kalıcı hata verirse tur durur.
+- Ayarlar › Sistem › **Haftalık özet e-postası**: açık/kapalı, saat, sorumlu/saha/ek/telafi tikleri, ek kişi seçimi, "Bu haftanın alıcılarını göster", "Şimdi gönder (bu hafta)", son gönderimler.
+- SQL 063: `haftalik_ozet_ek_alici`, `haftalik_ozet_gonderim`, 6 `HAFTALIK_OZET_*` ayar; 7 yordam (yalnız Yönetici). İçerik `sp_matris_hafta` çıktısından süzülür; `dbo` okunmaz. Köprü: `haftalikOzetAyar/AyarKaydet/EkListe/EkKaydet/Gecmis/Onizle/Gonder`; `HaftalikOzetService`, `MainForm` zamanlayıcı.
+- Not: gönderen Yönetici'nin Outlook hesabıdır; Yönetici o sabah uygulamayı açmazsa özet gitmez (telafi günlerinde gider). Uygulama kapalıyken gönderim için sunucu tarafı (SQL Agent/Database Mail) ayrı iştir.
+- Test: SQL `Dilim83_haftalik_ozet_…` (taklit gönderici); UI `haftalik_ozet`. SQL 061–063 sunucuda sınanmadı; gerçek Outlook/zamanlayıcı sınanmadı.
+- **Oturum devir notu**: yapıldı — Dilim 82 ve 83 kod/test/belge; yapılacak — CI sonucu, Murat'ın sahada sınaması.
+
+### Dilim 82 – Kayıtlı adres listeleri, yazdır/PDF, ikame geri alma, toplu çıkarma, kılavuz görüntüleri (2026-12-13) — dal `dilim-82-oneriler-2`
+- İstek (Murat): öneri 2, 3, 4, 5 (6 hariç).
+- **Kayıtlı adres listeleri (2)**: Haftalık Özet › ✉ E-postayla gönder formunda kişiye özel liste seç / adla kaydet / sil; seçilen liste Kime'ye eklenir. SQL 062 `gorev.adres_listesi` + 3 yordam (sahip = `ORIGINAL_LOGIN()`; en çok 50 liste); köprü `adresListeleri/adresListeKaydet/adresListeSil`.
+- **Yazdır / PDF (3)**: Haftalık Özet'te **🖨 Yazdır / PDF**; e-postadakiyle aynı tablo (`matrisHtml`) yalnız yazdırma görünümünde gösterilir, A4 yatay; yazdır penceresinde "PDF olarak kaydet". Olay `MATRIS_YAZDIR`.
+- **İkame geri alma (4)**: denetim günlüğünde "İkame:" satırında **↩ İkameyi geri al**; SQL 061 `sp_ikame_geri_al` (yerine atanan çıkar, eski kişi AKTIF; çakışma/izin/rapor kontrolü; bildirim yok); köprü `ikameGeriAl`.
+- **Toplu çıkarma (4)**: Bekleyen Talepler toplu çubuğuna **➖ Seçililerden personel çıkar…** (kişi + neden; her görev için `atamaCikar`, sorunlular listelenir).
+- **Kılavuz görüntüleri (5)**: toplu işlem, kişi takvimi, geri alma, e-posta formu için 4 yeni görüntü; betik yeni arayüze uyarlıydı (Dilim 81 sonrası).
+- Test: UI `matris_eposta` (liste+yazdır), `toplu_islem` (çıkarma), `ikame_geri_al`; SQL `Dilim82_ikame_geri_alma_ve_adres_listeleri`. SQL 061–062 sunucuda sınanmadı (CI sql-test sınar). Gerçek yazdırma/Outlook sınanmadı.
+- **Oturum devir notu**: yapıldı — yukarıdakilerin hepsi; yapılacak — Dilim 83 (Pazartesi otomatik haftalık özet).
+
 ### Dilim 81 – Haftalık Özet tablosunu e-postayla gönderme (2026-12-13) — dal `dilim-81-matris-eposta`
 - İstek (Murat): Haftalık Özet ekranındaki tablo aynı şekilde e-postayla aktarılabilsin.
 - Haftalık Özet üst çubuğunda **✉ E-postayla gönder**: kime / CC / konu / not; ekrandaki hafta ve süzgeçler (bölüm, ana proje, yerleşke, görevli/müsait/saha) aynı tablo biçiminde (personel × 7 gün, görev mavi · izin turuncu · rapor kırmızı · boş gri) HTML olarak gider. Onay kutusu çıkar (veri kurum dışına çıkabilir).
