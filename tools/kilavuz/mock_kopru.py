@@ -92,6 +92,8 @@ VERI = {
   "adresListeSil": {"tamam": True},
   "haftalikOzetAyar": {"acik": True, "saat": "08:00", "sorumlu": True, "saha": True, "ek": True, "telafi": True},
   "haftalikOzetAyarKaydet": {"tamam": True},
+  "epostaMuafListe": [{"sicil": "1004", "ad": "Örnek Müdür", "bolum": "Yönetim"}],
+  "epostaMuafKaydet": {"tamam": True},
   "haftalikOzetEkListe": [{"sicil": "1003", "ad": "Örnek Personel 3", "eposta": "ornek3@kurum.gov.tr", "aktif": True}],
   "haftalikOzetEkKaydet": {"tamam": True},
   "haftalikOzetGecmis": [{"hafta": "2026-12-14", "sicil": "1001", "ad": "Örnek Personel 1", "tur": "SORUMLU", "durum": "GONDERILDI", "hata": None, "zaman": "2026-12-14T08:00:05"}, {"hafta": "2026-12-14", "sicil": "1002", "ad": "Örnek Personel 2", "tur": "SAHA", "durum": "ATLANDI", "hata": "E-posta adresi yok (Özlük'te tanımlı değil)", "zaman": "2026-12-14T08:00:05"}],

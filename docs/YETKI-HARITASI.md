@@ -41,6 +41,8 @@
 | `gorev.sp_eposta_kisayol_kaydet` | YÖNETİCİ | yazar | 041_eposta_sablon.sql | EpostaService.cs |
 | `gorev.sp_eposta_kisayol_oku` | YÖNETİCİ | okur | 041_eposta_sablon.sql | EpostaService.cs |
 | `gorev.sp_eposta_liste` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
+| `gorev.sp_eposta_muaf_kaydet` | YÖNETİCİ | yazar | 064_eposta_muaf.sql | YonetimService.cs |
+| `gorev.sp_eposta_muaf_listele` | YÖNETİCİ | okur | 064_eposta_muaf.sql | YonetimService.cs |
 | `gorev.sp_eposta_olay_ac` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_olay_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_olay_listele` | YÖNETİCİ | okur | 050_eposta_alici.sql | EpostaService.cs |
@@ -50,7 +52,7 @@
 | `gorev.sp_eposta_tekrar` | KİMLİK | yazar | 035_eposta_takip.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
-| `gorev.sp_eposta_uret` | ROL/KAPSAM | yazar | 051_eposta_sustur.sql | — |
+| `gorev.sp_eposta_uret` | ROL/KAPSAM | yazar | 064_eposta_muaf.sql | — |
 | `gorev.sp_eposta_ustlen` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eski_aktar` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_durum` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
@@ -68,7 +70,7 @@
 | `gorev.sp_haftalik_ozet_gecmis` | YÖNETİCİ | okur | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
 | `gorev.sp_haftalik_ozet_icerik` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
 | `gorev.sp_haftalik_ozet_kaydet` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
-| `gorev.sp_haftalik_ozet_plan` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
+| `gorev.sp_haftalik_ozet_plan` | YÖNETİCİ | yazar | 064_eposta_muaf.sql | HaftalikOzetService.cs |
 | `gorev.sp_haric_kaydet` | YÖNETİCİ | yazar | 031_personel_haric.sql | KadroService.cs |
 | `gorev.sp_havuz_adlandir` | YÖNETİCİ | yazar | 004_havuz_takvim.sql | HavuzService.cs |
 | `gorev.sp_havuz_arsivle` | YÖNETİCİ | yazar | 016_havuz_arsiv.sql | HavuzService.cs |

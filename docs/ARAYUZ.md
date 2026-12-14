@@ -98,6 +98,8 @@ Yeni hata eşlemesi: sunucu 50022/50023 → `yetki`; 50020/50021/50024/50025 →
 | `adresListeSil` | `id` | `{tamam}` | ✔ | yalnız kendi listesi |
 | `haftalikOzetAyar` | – | `{acik, saat, sorumlu, saha, ek, telafi}` | Yönetici | Dilim 83: otomatik haftalık özet ayarları |
 | `haftalikOzetAyarKaydet` | `acik, saat (SS:DD), sorumlu, saha, ek, telafi` | `{tamam}` | Yönetici | saat doğrulanır; `HAFTALIK_OZET_AYAR` |
+| `epostaMuafListe` | – | `[{sicil, ad, bolum}]` | Yönetici | e-posta bilgilendirmesi almayacak kişiler |
+| `epostaMuafKaydet` | `liste: [sicil]` | `{tamam}` | Yönetici | listeyi bütünüyle değiştirir; en çok 300, kadroda olmalı |
 | `haftalikOzetEkListe` | – | `[{sicil, ad, eposta, aktif}]` | Yönetici | Yönetici'nin belirlediği ek alıcılar |
 | `haftalikOzetEkKaydet` | `liste: [sicil]` | `{tamam}` | Yönetici | listeyi bütünüyle değiştirir; en çok 50, kadroda olmalı |
 | `haftalikOzetGecmis` | – | `[{hafta, sicil, ad, tur, durum, hata, zaman}]` | Yönetici | son 200 gönderim kaydı |

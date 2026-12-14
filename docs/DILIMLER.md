@@ -290,3 +290,6 @@ Bkz. CHANGELOG Dilim 82. SQL 061–062 sunucuda sınanmadı.
 
 ## Dilim 83 – Pazartesi sabahı otomatik haftalık özet (Murat 13.12.2026)
 Bkz. CHANGELOG Dilim 83 ve docs/HAFTALIK-OZET.md. SQL 063 sunucuda sınanmadı.
+
+## Dilim 84 – E-posta almayacak kişiler (Murat 13.12.2026)
+Bkz. CHANGELOG Dilim 84. SQL 064 sunucuda sınanmadı.
