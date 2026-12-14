@@ -52,8 +52,11 @@ public class Dilim65Tests
         Assert.Equal("ONAY_BEKLIYOR", P(r, "durum"));
         Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gunleri WHERE talep_id = {a}")));
         Assert.Equal(2, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gun_atanamadi WHERE talep_id = {a}")));
-        Assert.Equal("dogrulama", await Kod(() => RevizeService.GunAtanamadiAsync(o.Yonetici, a, D(50), "TAM", "Son gün")));   // tek gün kaldı: talebi reddedin
-        Assert.Equal("ONAY_BEKLIYOR", await Durum(o, a));
+        // Dilim 88: son gün de atanamadıysa talep reddedilmez; ATANAMADI durumuyla kapanır (günler kayıtta kalır)
+        await RevizeService.GunAtanamadiAsync(o.Yonetici, a, D(50), "TAM", "Son gün");
+        Assert.Equal("ATANAMADI", await Durum(o, a));
+        Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gunleri WHERE talep_id = {a}")));
+        Assert.Equal(3, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gun_atanamadi WHERE talep_id = {a}")));
     }
 
     [SqlFact]

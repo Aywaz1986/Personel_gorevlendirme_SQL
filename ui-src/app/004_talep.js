@@ -1,9 +1,9 @@
 // Görev talebi (Proje Sorumlusu; Yönetici vekâleten): Taleplerim listesi + talep formu. Kurallar ve yetki sunucudadır.
 function talepDurumAd(d) {
-  return { TASLAK: 'Taslak', ONAY_BEKLIYOR: 'Onay bekliyor', KISMEN_ATANDI: 'Kısmen atandı', TAMAMEN_ATANDI: 'Tamamen atandı', REDDEDILDI: 'Reddedildi', GERI_CEKILDI: 'Geri çekildi', IPTAL: 'İptal' }[d] || d;
+  return { TASLAK: 'Taslak', ONAY_BEKLIYOR: 'Onay bekliyor', KISMEN_ATANDI: 'Kısmen atandı', TAMAMEN_ATANDI: 'Tamamen atandı', REDDEDILDI: 'Reddedildi', GERI_CEKILDI: 'Geri çekildi', IPTAL: 'İptal', ATANAMADI: 'Atanamadı' }[d] || d;
 }
 function talepDurumTur(d) {
-  return { TASLAK: 'bilgi', ONAY_BEKLIYOR: 'uyari', KISMEN_ATANDI: 'bilgi', TAMAMEN_ATANDI: 'iyi', REDDEDILDI: 'kotu', GERI_CEKILDI: 'bilgi', IPTAL: 'kotu' }[d] || 'bilgi';
+  return { TASLAK: 'bilgi', ONAY_BEKLIYOR: 'uyari', KISMEN_ATANDI: 'bilgi', TAMAMEN_ATANDI: 'iyi', REDDEDILDI: 'kotu', GERI_CEKILDI: 'bilgi', IPTAL: 'kotu', ATANAMADI: 'uyari' }[d] || 'bilgi';
 }
 function talepDegistirilebilir(d) { return d === 'TASLAK' || d === 'ONAY_BEKLIYOR'; }
 function talepNorm(s) { return String(s || '').trim().toLocaleLowerCase('tr-TR'); }
@@ -247,7 +247,7 @@ async function talepSayfa() {
   function liste() {
     const f = durum.filtre;
     const eksik = durum.eksikIds && durum.eksikIds.length ? new Set(durum.eksikIds.map(Number)) : null;
-    const goster0 = durum.liste.filter((x) => eksik ? eksik.has(Number(x.id)) : (!f || (f === 'BEKLEYEN' ? ['TASLAK', 'ONAY_BEKLIYOR'].includes(x.durum) : f === 'ATANMIS' ? ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) : ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum))));
+    const goster0 = durum.liste.filter((x) => eksik ? eksik.has(Number(x.id)) : (!f || (f === 'BEKLEYEN' ? ['TASLAK', 'ONAY_BEKLIYOR'].includes(x.durum) : f === 'ATANMIS' ? ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) : ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL', 'ATANAMADI'].includes(x.durum))));
     const q = durum.ara.trim().toLocaleLowerCase('tr-TR');
     const bul = (x) => !q || [x.kod, x.ana, x.alt, x.faaliyet, x.konum, x.sorumluAdi, durum.adlar[x.id]].some((v) => v && String(v).toLocaleLowerCase('tr-TR').includes(q));
     // Talep numarasına (TLP-YYYY-XXXX) göre yeniden eskiye: yıl sonra sıra numarası, sayısal karşılaştırma (Dilim 45).
@@ -266,7 +266,7 @@ async function talepSayfa() {
       chip('BEKLEYEN', 'Bekleyen', sayi((x) => talepDegistirilebilir(x.durum))),
       yonetici ? chip('REVIZE', 'Revize & İkame Uyarıları', durum.revizeSayi) : null,
       yonetici ? chip('IZIN', 'İzin Onayları', durum.izinSayi) : null,
-      chip('KAPALI', 'Kapalı', sayi((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum))),
+      chip('KAPALI', 'Kapalı', sayi((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL', 'ATANAMADI'].includes(x.durum))),
       h('span', { style: 'flex:1' }), gorunumOku().menu === 'sol' ? null : h('button', { class: 'ana', onclick: () => formAc(null, false) }, 'Yeni talep'));
     araEl.value = durum.ara;
     // (sekmeSatiri const olduğundan çağrı tanımdan sonra olmalı; önce çağrılırsa TDZ hatası verip ekran açılmıyordu)
@@ -305,7 +305,7 @@ async function talepSayfa() {
           ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum) ? h('button', { onclick: () => yonetAc(x.id) }, 'Yönet…') : null,
           h('button', { onclick: async () => { try { await formAc(await Kopru.cagir('talepGetir', { id: x.id }), true); } catch (e) { hata(e); } } }, '📋 Kopyala'),
           talepDegistirilebilir(x.durum) ? h('button', { onclick: async () => { try { await formAc(await Kopru.cagir('talepGetir', { id: x.id }), false); } catch (e) { hata(e); } } }, 'Revize') : null,
-          yonetici && ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum) ? h('button', { class: 'ret', title: 'Kapalı görevi kalıcı siler (deneme/sahte veriyi analizden çıkarmak için)', onclick: async () => { try { await Kopru.cagir('talepSil', { id: x.id }); toast(x.kod + ' silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kalıcı sil') : null,
+          yonetici && ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL', 'ATANAMADI'].includes(x.durum) ? h('button', { class: 'ret', title: 'Kapalı görevi kalıcı siler (deneme/sahte veriyi analizden çıkarmak için)', onclick: async () => { try { await Kopru.cagir('talepSil', { id: x.id }); toast(x.kod + ' silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kalıcı sil') : null,
           talepDegistirilebilir(x.durum) ? h('button', { onclick: async () => {
             try { await Kopru.cagir('talepGeriCek', { id: x.id }); toast('Talep geri çekildi.'); await yukle(); } catch (e) { hata(e); }
           } }, 'Geri çek') : null));
@@ -315,7 +315,7 @@ async function talepSayfa() {
       sekmeSatiri(),
       eksik ? h('div', { class: 'mesaj uyari', id: 'eksik-bant', style: 'display:flex;gap:8px;align-items:center;margin:0' }, h('span', { style: 'flex:1' }, '⚠ Kadrosu eksik görevler (önümüzdeki 5 gün): ' + goster.length + ' görev gösteriliyor.'), h('button', { type: 'button', id: 'eksik-kaldir', onclick: () => { durum.eksikIds = null; ciz(); } }, 'Süzgeci kaldır')) : null,
       h('div', { class: 'satir', style: 'align-items:center' }, araEl, q ? h('span', { class: 'alt' }, goster.length + ' / ' + goster0.length + ' kayıt') : null),
-      yonetici && f === 'KAPALI' && durum.liste.some((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL'].includes(x.durum)) ? h('div', { class: 'satir', style: 'align-items:center;justify-content:flex-end' }, h('span', { class: 'alt', style: 'flex:1' }, 'Kapalı görevler analizi etkiler; deneme verisini temizlemek için silebilirsiniz.'), h('button', { class: 'ret', id: 'kapaliHepsiSil', type: 'button', onclick: async () => { try { const r = await Kopru.cagir('talepSil', { hepsi: true }); toast(r.silinen + ' kapalı görev silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kapalıların tümünü sil')) : null,
+      yonetici && f === 'KAPALI' && durum.liste.some((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL', 'ATANAMADI'].includes(x.durum)) ? h('div', { class: 'satir', style: 'align-items:center;justify-content:flex-end' }, h('span', { class: 'alt', style: 'flex:1' }, 'Kapalı görevler analizi etkiler; deneme verisini temizlemek için silebilirsiniz.'), h('button', { class: 'ret', id: 'kapaliHepsiSil', type: 'button', onclick: async () => { try { const r = await Kopru.cagir('talepSil', { hepsi: true }); toast(r.silinen + ' kapalı görev silindi.'); await yukle(); } catch (e) { hata(e); } } }, '🗑 Kapalıların tümünü sil')) : null,
       topluBar(goster),
       kartlar.length ? kartlar : h('div', { class: 'kart', style: 'text-align:center;border-style:dashed;color:var(--soluk)' }, q ? 'Aramaya uyan talep yok.' : 'Henüz talep yok. "Yeni talep" ile başlayın.'));
   }
