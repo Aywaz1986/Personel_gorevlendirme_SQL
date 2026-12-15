@@ -92,6 +92,8 @@ VERI = {
   "adresListeSil": {"tamam": True},
   "haftalikOzetAyar": {"acik": True, "saat": "08:00", "sorumlu": True, "saha": True, "ek": True, "telafi": True},
   "haftalikOzetAyarKaydet": {"tamam": True},
+  "talepYenidenAc": {"talepId": 100, "durum": "ONAY_BEKLIYOR"},
+  "epostaEksikListe": [{"sicil": "1007", "ad": "Örnek Personel 7", "bolum": "Saha", "neden": "14 gün içinde görevi var"}],
   "epostaMuafListe": [{"sicil": "1004", "ad": "Örnek Müdür", "bolum": "Yönetim"}],
   "epostaMuafKaydet": {"tamam": True},
   "haftalikOzetEkListe": [{"sicil": "1003", "ad": "Örnek Personel 3", "eposta": "ornek3@kurum.gov.tr", "aktif": True}],

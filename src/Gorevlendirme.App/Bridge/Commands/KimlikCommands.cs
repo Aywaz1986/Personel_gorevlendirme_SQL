@@ -44,6 +44,7 @@ public static class KimlikCommands
                 Args.B(a, "yonetici"), Args.B(a, "sorumlu"), Args.B(a, "saha"), Args.B(a, "aktif", true), Args.S(a, "aciklama"), Args.B(a, "sahaListede", true));
             return (object?)new { tamam = true };
         }, kapiGerekli: true);
+        r.Register("epostaEksikListe", async (st, a) => await YonetimService.EpostaEksikListeAsync(st.RequireSql), kapiGerekli: true);
         r.Register("epostaMuafListe", async (st, a) => await YonetimService.EpostaMuafListeAsync(st.RequireSql), kapiGerekli: true);
         r.Register("epostaMuafKaydet", async (st, a) => await YonetimService.EpostaMuafKaydetAsync(st.RequireSql, a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("liste", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.Array ? l.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : new List<string>()), kapiGerekli: true);
         r.Register("istisnaSil", async (st, a) =>

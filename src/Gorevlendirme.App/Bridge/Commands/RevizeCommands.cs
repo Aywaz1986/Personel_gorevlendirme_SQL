@@ -30,6 +30,7 @@ public static class RevizeCommands
         r.Register("talepIptal", async (st, a) => { await RevizeService.IptalAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "neden")); return (object?)new { tamam = true }; }, kapiGerekli: true);
         r.Register("talepErkenBitir", async (st, a) => await RevizeService.ErkenBitirAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "yeniSon"), Args.S(a, "neden")), kapiGerekli: true);
         r.Register("talepTasi", async (st, a) => await RevizeService.TasiAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "yeniIlk"), Args.S(a, "neden")), kapiGerekli: true);
+        r.Register("talepYenidenAc", async (st, a) => await RevizeService.YenidenAcAsync(st.RequireSql, Args.I(a, "id"), Args.S(a, "neden")), kapiGerekli: true);
         r.Register("talepSil", async (st, a) =>
         {
             var hepsi = a.TryGetProperty("hepsi", out var hp) && hp.ValueKind == System.Text.Json.JsonValueKind.True;

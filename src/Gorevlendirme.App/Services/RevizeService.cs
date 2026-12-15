@@ -42,6 +42,12 @@ public static class RevizeService
     }
 
     /// <summary>Kapalı görevi (reddedilen / geri çekilen / iptal) kalıcı siler (Dilim 70, Yönetici). talepId null ise kapalı olanların tümü silinir.</summary>
+    public static async Task<object> YenidenAcAsync(SqlService sql, int talepId, string neden)
+    {
+        var r = (await sql.ProcAsync("gorev.sp_talep_yeniden_ac", ("@talep_id", talepId), ("@neden", neden))).First();
+        return new { talepId = r["talep_id"], durum = r["durum"] };
+    }
+
     public static async Task<object> SilAsync(SqlService sql, int? talepId)
     {
         var r = (await sql.ProcAsync("gorev.sp_talep_sil", ("@id", talepId))).First();
