@@ -47,6 +47,25 @@ public class Dilim55Tests
         Liste(await AtamaService.BildirimListeAsync(s, true)).Count(x => P(x, "tur") == tur);
 
     [SqlFact]
+    public async Task Dilim91_gecmis_gune_dusen_rapor_atamayi_atanamadi_olarak_isler()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var id = await AtamaYapAsync(o, "1002", D(3), "TAM");
+        var gelecek = await AtamaYapAsync(o, "1002", D(60), "TAM");
+        // görevi geçmişe al (tamamlanmış görev gibi)
+        await o.T.ExecAsync($"UPDATE gorev.atamalar SET tarih = DATEADD(DAY, -8, tarih) WHERE talep_id = {id}; UPDATE gorev.talep_gunleri SET tarih = DATEADD(DAY, -8, tarih) WHERE talep_id = {id};");
+        var gecmis = Convert.ToDateTime(await o.T.SkalerAsync($"SELECT TOP 1 tarih FROM gorev.atamalar WHERE talep_id = {id}")).ToString("yyyy-MM-dd");
+        var bek = await IzinRaporService.RaporKaydetAsync(o.Saha1, null, gecmis, D(60), "grip", Pdf, "rapor.pdf");
+        var rid = N(bek.GetType().GetProperty("id")!.GetValue(bek));
+        await IzinRaporService.RaporOnaylaAsync(o.Yonetici, rid, null, null);
+        Assert.Equal("CIKARILDI", Convert.ToString(await o.T.SkalerAsync($"SELECT durum FROM gorev.atamalar WHERE talep_id = {id}")));
+        Assert.Equal(1, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gun_atanamadi WHERE talep_id = {id} AND neden LIKE N'Personel sağlık raporu iletildi%'")));
+        // gelecekteki atama eskisi gibi ikame bekler (atanamadı olmaz)
+        Assert.Equal("AKTIF", Convert.ToString(await o.T.SkalerAsync($"SELECT durum FROM gorev.atamalar WHERE talep_id = {gelecek}")));
+        Assert.Equal(0, N(await o.T.SkalerAsync($"SELECT COUNT(*) FROM gorev.talep_gun_atanamadi WHERE talep_id = {gelecek}")));
+    }
+
+    [SqlFact]
     public async Task Dilim90_rapor_listesinde_tarih_duz_metin_ve_hesap_bazli_yonetici_bildirim_alir()
     {
         var o = await KurAsync(); await using var _t = o.T;
