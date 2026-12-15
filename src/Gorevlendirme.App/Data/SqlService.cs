@@ -73,7 +73,11 @@ SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(50)),
             while (await r.ReadAsync())
             {
                 var d = new Dictionary<string, object?>(StringComparer.Ordinal);
-                for (var i = 0; i < r.FieldCount; i++) d[r.GetName(i)] = r.IsDBNull(i) ? null : r.GetValue(i);
+                for (var i = 0; i < r.FieldCount; i++)
+                {
+                    // Dilim 90: DATE sütunları arayüze 'yyyy-MM-dd' olarak gider (DateTime olsa JSON'da 2026-12-09T00:00:00 olur; ekranlarda "NaN gün" çıkıyordu)
+                    d[r.GetName(i)] = r.IsDBNull(i) ? null : r.GetDataTypeName(i) == "date" ? Convert.ToDateTime(r.GetValue(i)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : r.GetValue(i);
+                }
                 rows.Add(d);
             }
         }

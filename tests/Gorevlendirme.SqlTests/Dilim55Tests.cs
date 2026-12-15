@@ -47,6 +47,21 @@ public class Dilim55Tests
         Liste(await AtamaService.BildirimListeAsync(s, true)).Count(x => P(x, "tur") == tur);
 
     [SqlFact]
+    public async Task Dilim90_rapor_listesinde_tarih_duz_metin_ve_hesap_bazli_yonetici_bildirim_alir()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        var bek = await IzinRaporService.RaporKaydetAsync(o.Saha1, null, D(70), D(72), "grip", Pdf, "rapor.pdf");
+        var r = Liste(await IzinRaporService.RaporListeAsync(o.Yonetici, null, false)).First();
+        Assert.Equal(D(70), P(r, "ilkTarih"));   // "2026-12-09T00:00:00" değil (ekranda NaN gün çıkıyordu)
+        Assert.Equal(D(72), P(r, "sonTarih"));
+        // yalnız hesapla (sicil_no boş) verilmiş yönetici de yönetici sicilleri listesinde (bildirim/e-posta alıcısı) olmalı
+        await o.T.ExecAsync(@"UPDATE gorev.personel SET kullanici_adi = N'ALAN\hesapyon1006' WHERE sicil_no = N'1006';
+            INSERT INTO gorev.kullanici_yetki_istisna (hesap, sicil_no, yonetici_mi) VALUES (N'ALAN\hesapyon1006', NULL, 1);");
+        var sayi = Convert.ToInt32(await o.T.SkalerAsync("SELECT COUNT(*) FROM gorev.fn_yonetici_sicilleri() WHERE sicil_no = N'1006'"));
+        Assert.Equal(1, sayi);
+    }
+
+    [SqlFact]
     public async Task Saha_raporu_onay_bekler_onayda_tarih_duzeltilir_ve_etki_o_zaman_baslar()
     {
         var o = await KurAsync(); await using var _t = o.T;

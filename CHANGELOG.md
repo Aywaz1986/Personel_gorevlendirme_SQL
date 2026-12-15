@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 90 – İzin/rapor tarihleri, rapor onayı sayacı, yönetici bildirimi (2026-12-15) — dal `dilim-90-tarih-rapor-bildirim` (Dilim 89 üzerine)
+- Hata (Murat, ekran görüntüsü): İzin/Rapor arşivinde tarihler `09T00:00:00.12.2026`, süre "NaN gün" görünüyordu. Neden: `DATE` sütunları (rapor listesi) arayüze `2026-12-09T00:00:00` olarak gidiyordu. Düzeltme: `SqlService` tüm `date` sütunlarını `yyyy-MM-dd` metni verir; arayüz tarih yardımcıları da ilk 10 karakteri alır.
+- Hata: bekleyen rapor onayı "İzin Onayları (0)" sayacında yoktu (rozet yalnız Sağlık raporları sekmesinde 1). Chip artık **İzin / Rapor Onayları** ve izin + rapor bekleyenlerin toplamını gösterir.
+- Hata: rapor onayı yöneticinin bildirimlerine düşmüyordu. Neden: `fn_yonetici_sicilleri` yalnız istisna kaydında `sicil_no` dolu olanları veriyordu; yönetici yetkisi yalnız Windows hesabıyla verilen kişiye IZIN_TALEP/RAPOR_ONAY_BEKLIYOR bildirimi ve e-postası yazılmıyordu. SQL 067: sicil boşsa hesap, kadro `kullanici_adi` ile eşleştirilir (`fn_ben_sicil` kuralı). Önceden kaçan bildirimler geriye dönük oluşmaz.
+- Test: SQL `Dilim90_…` (Dilim55Tests); UI `bekleyen_talepler` yeni etiketle. SQL 067 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI (tüm iş akışları), Murat'ın sınaması.
+
 ### Dilim 89 – Yeniden aç, muaf rozeti, e-posta eksik raporu (2026-12-15) — dal `dilim-89-oneriler-3` (Dilim 88 üzerine)
 - **Atanamadı görevi yeniden aç**: Kapalı listede ATANAMADI görevde "↩ Yeniden aç" (neden ≥3 karakter, onay); görev ONAY_BEKLIYOR'a döner, atanamadı günü kayıtları silinir, geçmiş `islem_log`'da (`TALEP_YENIDEN_AC`) kalır. SQL 066 `sp_talep_yeniden_ac`, köprü `talepYenidenAc`.
 - **Muaf rozeti**: Kullanıcı Yetki'de e-posta bilgilendirmesi almayan kişinin yanında "✉ yok".

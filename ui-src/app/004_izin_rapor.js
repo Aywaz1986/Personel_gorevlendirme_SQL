@@ -4,10 +4,10 @@ const IZIN_TURLERI = ['Yıllık izin', 'Mazeret izni', 'Ücretsiz izin', 'İdari
 const IZV_DURUM = { ONAY_BEKLIYOR: ['Onay bekliyor', 'st-ONAY_BEKLIYOR'], ONAYLANDI: ['Onaylandı', 'st-ONAYLANDI'], REDDEDILDI: ['Reddedildi', 'st-REDDEDILDI'],
   GERI_CEKILDI: ['Geri çekildi / iptal', 'st-GERI_CEKILDI'], RAPORLA_IPTAL: ['Rapor nedeniyle iptal', 'st-RAPOR_NEDENIYLE_IPTAL'] };
 function izinBayt(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
-function izinTarihAralik(a, b) { return a === b ? takvimTarihYaz(a) : takvimTarihYaz(a) + ' – ' + takvimTarihYaz(b); }
+function izinTarihAralik(a, b) { a = String(a).slice(0, 10); b = String(b).slice(0, 10); return a === b ? takvimTarihYaz(a) : takvimTarihYaz(a) + ' – ' + takvimTarihYaz(b); }
 function izvAg(z) { return z === 'TAM' ? 1 : 0.5; }
 function izvSayi(n) { return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
-function izvKisa(iso) { return iso.slice(8, 10) + '.' + iso.slice(5, 7); }
+function izvKisa(iso) { iso = String(iso).slice(0, 10); return iso.slice(8, 10) + '.' + iso.slice(5, 7); }
 function izvTurSinif(t) { return t === 'Yıllık izin' ? 'badge-type-yillik' : t === 'Mazeret izni' ? 'badge-type-mazeret' : t === 'İdari izin' ? 'badge-type-idari' : 'badge-type-ozel'; }
 function izvKapali(x) { return ['REDDEDILDI', 'GERI_CEKILDI', 'RAPORLA_IPTAL'].includes(x.durum); }
 function izvDurum(x) { return x.durum === 'ONAYLANDI' && (x.gunler || []).some((g) => g.durum === 'IPTAL') ? ['Kısaltıldı', 'st-KISALTILDI'] : (IZV_DURUM[x.durum] || [x.durum, 'st-GERI_CEKILDI']); }
@@ -17,7 +17,7 @@ function izvGunSinif(x, g) {
 }
 function izvGunAd(s) { return ({ BEKLIYOR: 'Onay bekliyor', ONAYLI: 'Onaylı', ERKEN_DONUS_IPTAL: 'Erken dönüş / kısaltma iptali', RAPOR_CAKISMA_IPTAL: 'Rapor çakışma iptali', REDDEDILDI: 'Reddedildi', GERI_CEKILDI: 'Geri çekildi' })[s] || s; }
 function izvEtkinAg(x) { return izvKapali(x) ? 0 : (x.gunler || []).filter((g) => g.durum !== 'IPTAL').reduce((t, g) => t + izvAg(g.zaman), 0); }
-function izvTakvimGun(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000) + 1; }
+function izvTakvimGun(a, b) { a = String(a).slice(0, 10); b = String(b).slice(0, 10); return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000) + 1; }
 function izvDilimAd(x) {
   const z = [...new Set((x.gunler || []).map((g) => g.zaman))];
   return z.length === 1 ? ({ TAM: 'Tam gün', OO: 'Öğleden önce', OS: 'Öğleden sonra' })[z[0]] : 'Karma';
