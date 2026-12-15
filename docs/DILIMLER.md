@@ -302,3 +302,6 @@ Bkz. CHANGELOG Dilim 86.
 
 ## Dilim 87 – Haftalık özet ayarı E-posta sayfasına (Murat 14.12.2026)
 Bkz. CHANGELOG Dilim 87.
+
+## Dilim 88 – ATANAMADI durumu (Murat 14.12.2026)
+Bkz. CHANGELOG Dilim 88. SQL 065 sunucuda sınanmadı.

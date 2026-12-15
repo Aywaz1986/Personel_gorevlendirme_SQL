@@ -99,7 +99,7 @@ async function atamaPaneli(talepId, retAcik, geri) {
       if (!st.atSecili) st.atSecili = new Set(eksikler.map(anahtar));
       const neden = h('textarea', { class: 'metin', rows: '2', maxlength: '300', style: 'width:100%', placeholder: 'Neden (zorunlu, ör. uygun personel bulunamadı)' });
       return h('section', { class: 'kart', id: 'atanamadiForm' }, h('h2', null, 'Atanamadı — personel bulunamayan gün(ler)'),
-        h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Personel atanamayan gün/dilimleri işaretleyin. Talep reddedilmez; işaretli günler talepten düşer, kalan günler için atama yapabilirsiniz. Proje sorumlusuna tek bildirim gider. Tüm günler işaretlenirse talebi reddedin.'),
+        h('div', { class: 'alt', style: 'margin-bottom:8px' }, 'Personel atanamayan gün/dilimleri işaretleyin. Talep reddedilmez; işaretli günler talepten düşer, kalan günler için atama yapabilirsiniz. Proje sorumlusuna tek bildirim gider. Tüm günler işaretlenirse talep reddedilmez; "Atanamadı" durumuyla kapanır (Kapalı listesinde görünür).'),
         h('div', { style: 'margin-bottom:8px' }, ...eksikler.map((g) => h('label', { style: 'display:flex;gap:8px;align-items:center;padding:3px 0' },
           h('input', { type: 'checkbox', checked: st.atSecili.has(anahtar(g)), onchange: (e) => { if (e.target.checked) st.atSecili.add(anahtar(g)); else st.atSecili.delete(anahtar(g)); } }),
           takvimTarihYaz(g.tarih) + ' ' + atamaTamAd(g.zaman) + ' — eksik ' + (g.kisi - (g.atananlar || []).length)))), neden,

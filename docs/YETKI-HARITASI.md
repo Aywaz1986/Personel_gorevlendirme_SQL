@@ -61,8 +61,8 @@
 | `gorev.sp_eslestirme_kaydet` | YÖNETİCİ | yazar | 019_yetki_kapsam_disi.sql | KadroService.cs |
 | `gorev.sp_eslestirme_listele` | YÖNETİCİ | okur | 019_yetki_kapsam_disi.sql | KadroService.cs |
 | `gorev.sp_gorevlerim` | ROL/KAPSAM | okur | 009_izin_rapor.sql | IzinRaporService.cs |
-| `gorev.sp_gun_atanamadi` | YÖNETİCİ | yazar | 043_atanamayan_gun.sql | RevizeService.cs |
-| `gorev.sp_gun_atanamadi_coklu` | YÖNETİCİ | yazar | 044_dilim66.sql | RevizeService.cs |
+| `gorev.sp_gun_atanamadi` | YÖNETİCİ | okur | 065_atanamadi_durumu.sql | RevizeService.cs |
+| `gorev.sp_gun_atanamadi_coklu` | YÖNETİCİ | yazar | 065_atanamadi_durumu.sql | RevizeService.cs |
 | `gorev.sp_haftalik_ozet_ayar_kaydet` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
 | `gorev.sp_haftalik_ozet_ayar_oku` | YÖNETİCİ | okur | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
 | `gorev.sp_haftalik_ozet_ek_kaydet` | YÖNETİCİ | yazar | 063_haftalik_ozet.sql | HaftalikOzetService.cs |
@@ -146,5 +146,5 @@
 | `gorev.sp_talep_listele` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
 | `gorev.sp_talep_proje_degistir` | YÖNETİCİ | yazar | 023_talep_proje_degistir.sql | TalepService.cs |
 | `gorev.sp_talep_reddet` | YÖNETİCİ | yazar | 007_atama.sql | AtamaService.cs |
-| `gorev.sp_talep_sil` | YÖNETİCİ | yazar | 048_talep_sil.sql | RevizeService.cs |
+| `gorev.sp_talep_sil` | YÖNETİCİ | yazar | 065_atanamadi_durumu.sql | RevizeService.cs |
 | `gorev.sp_talep_tasi` | YÖNETİCİ | yazar | 045_talep_tasi.sql | RevizeService.cs |

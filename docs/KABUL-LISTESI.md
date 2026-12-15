@@ -126,6 +126,7 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - [ ] Haftalık Özet: ✉ E-postayla gönder — adres boşken gitmez; onay sonrası ekrandaki hafta/süzgeçle tablo e-postayla gelir (Dilim 81).
 - [ ] Haftalık Özet: kayıtlı adres listesi kaydet/seç/sil; 🖨 Yazdır / PDF tabloyu yazdırır (Dilim 82).
 - [ ] Görevi Yönet › Geçmiş: ikame satırında ↩ İkameyi geri al; Bekleyen Talepler: ➖ Seçililerden personel çıkar (Dilim 82).
+- [ ] Görevin tüm günleri için Atanamadı bildirimi: talep reddedilmez, Kapalı listesinde "Atanamadı" olur; sahibine bildirim gider (Dilim 88).
 - [ ] Ana ekran Eksik Kadro kartı (5 gün) › tıklayınca Bekleyen Talepler yalnız eksik kadrolu görevleri gösterir; Süzgeci kaldır (Dilim 86).
 - [ ] Görevi Yönet › Süre › Erken bitir: neden kutusu var; atanmış kişi varken nedensiz uygulanmaz (Dilim 85).
 - [ ] Kullanıcı Yetki › E-posta bilgilendirmesi almayacak kişiler: kişi ekle/çıkar/kaydet; muaf kişiye e-posta ve haftalık özet gitmez, yetkisi sürer (Dilim 84).

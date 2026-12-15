@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 88 – "Atanamadı" her göreve uygulanabilir: ATANAMADI durumu (2026-12-14) — dal `dilim-88-atanamadi-her-gorev`
+- Hata/istek (Murat): standarda uyan bir görevin tüm günleri için personel bulunamıyorsa "Reddet ya da geri çekin" uyarısı çıkıyordu; Atanamadı bu görevlerde de yapılabilmeli; Reddet/Geri çek yalnız standarda uymayan hatalı görevler için kalmalı.
+- SQL 065: `talepler.durum`'a yeni **ATANAMADI** değeri (CK genişletildi). `sp_gun_atanamadi_coklu`: tüm günler işaretlenince talep reddedilmez; durum ATANAMADI olur, günler `talep_gun_atanamadi`'ya yazılır, talep sahibine mevcut "personel atanamadı" bildirimi/e-postası gider. `sp_gun_atanamadi` (tek gün) çoklu yordama devreder. `sp_talep_sil` ATANAMADI görevi de siler.
+- Arayüz: durum etiketi "Atanamadı", Kapalı listesi/silme kapsamında; form açıklaması güncellendi.
+- Test: SQL `Dilim65Tests` (son gün → ATANAMADI) güncellendi; UI atanamadı senaryoları geçer. SQL 065 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — SQL/UI/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 87 – Haftalık özet e-postası ayarı E-posta sayfasına taşındı (2026-12-14) — dal `dilim-87-ozet-eposta-tasi`
 - İstek (Murat): haftalık özet e-postası Sistem'deydi; bir düğmeye bağlanıp e-posta bölümüne taşınsın.
 - Ayarlar › Sistem'den kaldırıldı; **Ayarlar › E-posta** sayfasında "📅 Haftalık özet e-postası…" düğmesi (`#hz-ac`) aynı kartı pencerede açar (ayar, ek kişi, önizleme, Şimdi gönder, geçmiş). İşlev/SQL aynı, yalnız yer değişti.
