@@ -311,3 +311,6 @@ Bkz. CHANGELOG Dilim 89.
 
 ## Dilim 90 – Tarih biçimi, rapor onayı sayacı, yönetici bildirimi (Murat 15.12.2026)
 Bkz. CHANGELOG Dilim 90. SQL 067 sunucuda sınanmadı.
+
+## Dilim 91 – Geçmiş güne düşen rapor otomatik Atanamadı (Murat 15.12.2026)
+Bkz. CHANGELOG Dilim 91. SQL 068 sunucuda sınanmadı.

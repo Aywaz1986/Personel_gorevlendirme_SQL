@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 91 – Geçmiş güne düşen rapor: otomatik "Atanamadı" (2026-12-15) — dal `dilim-91-rapor-gecmis-atanamadi` (Dilim 90 üzerine)
+- İstek (Murat): 9.12.2026 için rapor geldi; görev geçmişte tamamlanmış, personel rahatsızlandığı için gelememiş. "İkame gerekli" deniyor ama ikame taleplerine düşmüyor. Böyle durumda görev otomatik **Atanamadı** listesine "Personel sağlık raporu iletildi" açıklamasıyla gitsin.
+- Neden: ikame listesi yalnız bugün ve sonrasını kapsıyor; rapor onayı bildirimi ise geçmiş günleri de "İkame gerekli" diye sayıyordu.
+- SQL 068: `sp_rapor_gecmis_isle` (iç yordam). Rapor onaylanınca (ya da yönetici doğrudan aktif rapor girince) rapor aralığındaki geçmiş günlerin atamaları `CIKARILDI` ("Sağlık raporu iletildi: RPR-…") olur, gün `talep_gun_atanamadi`'ya "Personel sağlık raporu iletildi (RPR-…)" nedeniyle yazılır, `RAPOR_GECMIS_ATANAMADI` log düşer. Bildirimdeki "ikame gerekli" sayısı yalnız bugün/gelecek günleri sayar. Mevcut onaylı raporlar için geriye dönük bir kerelik işleme de 068'de (9.12 kaydı dahil). Talep durumu değişmez.
+- Test: SQL `Dilim91_…` (Dilim55Tests). SQL 068 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — SQL/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 90 – İzin/rapor tarihleri, rapor onayı sayacı, yönetici bildirimi (2026-12-15) — dal `dilim-90-tarih-rapor-bildirim` (Dilim 89 üzerine)
 - Hata (Murat, ekran görüntüsü): İzin/Rapor arşivinde tarihler `09T00:00:00.12.2026`, süre "NaN gün" görünüyordu. Neden: `DATE` sütunları (rapor listesi) arayüze `2026-12-09T00:00:00` olarak gidiyordu. Düzeltme: `SqlService` tüm `date` sütunlarını `yyyy-MM-dd` metni verir; arayüz tarih yardımcıları da ilk 10 karakteri alır.
 - Hata: bekleyen rapor onayı "İzin Onayları (0)" sayacında yoktu (rozet yalnız Sağlık raporları sekmesinde 1). Chip artık **İzin / Rapor Onayları** ve izin + rapor bekleyenlerin toplamını gösterir.
