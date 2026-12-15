@@ -48,8 +48,8 @@ def s_bekleyen_talepler(t, idx):
     ch = [c for c in chips if re.match(r'^[^+].*\(\d+\)$', c)]
     if any(c.startswith('Tümü') for c in chips): h.append('Tümü filtresi hâlâ var')
     if not ch or not ch[0].startswith('Atanmış'): h.append(f'ilk filtre Atanmış değil: {ch[:3]}')
-    if not any(c.startswith('İzin Onayları') for c in ch): h.append('İzin Onayları filtresi yok')
-    pg.locator('button', has_text='İzin Onayları').first.click(); pg.wait_for_timeout(300)
+    if not any(c.startswith('İzin / Rapor Onayları') for c in ch): h.append('İzin / Rapor Onayları filtresi yok')
+    pg.locator('button', has_text='İzin / Rapor Onayları').first.click(); pg.wait_for_timeout(300)
     if 'IZN-0001' not in metin(pg) and 'Yıllık izin' not in metin(pg): h.append('İzin Onayları içeriği açılmadı')
     pg.locator('button', has_text='⚙ Ayarlar').first.click(); pg.wait_for_timeout(300)
     if 'Ayarlar' not in metin(pg): h.append('⚙ Ayarlar ekranı açılmadı')
@@ -966,7 +966,7 @@ def s_rapor_onay(t, idx):
     bek = {'id': 9, 'kod': 'RPR-0009', 'sicil': '1003', 'ad': 'Örnek Personel 3', 'bolum': 'Örnek Bölüm B', 'ilkTarih': '2026-12-07', 'sonTarih': '2026-12-09', 'aciklama': None, 'durum': 'ONAY_BEKLIYOR', 'evrakAdi': 'r.pdf', 'evrakTur': 'application/pdf', 'evrakBoyut': 1000, 'eskiKayit': False, 'vekaleten': None, 'iptalNedeni': None, 'cakisanAtama': 0}
     pg = sayfa(t, idx, YON, {'raporListe': [bek]})
     sekme(pg, 'Bekleyen Talepler')
-    pg.locator('button', has_text='İzin Onayları').first.click(); pg.wait_for_timeout(500)
+    pg.locator('button', has_text='İzin / Rapor Onayları').first.click(); pg.wait_for_timeout(500)
     for b in pg.locator('.nav-tab', has_text='Sağlık raporları').all()[:1]: b.click(); pg.wait_for_timeout(300)
     m = metin(pg)
     if 'Yönetici onayı bekliyor' not in m: h.append('Yönetici: onay bekleyen rapor durumu görünmüyor')

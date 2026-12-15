@@ -97,7 +97,7 @@ async function talepSayfa() {
   const kap = h('div', { style: 'display:flex;flex-direction:column;gap:14px' });
 
   async function yukle() {
-    try { durum.liste = await Kopru.cagir('talepListe', {}); durum.bildirim = await Kopru.cagir('bildirimListe', {}); if (yonetici) { try { const sy = await Kopru.cagir('sayaclar', {}); durum.izinSayi = Number(sy.izinOnay) || 0; } catch (e) { durum.izinSayi = 0; } try { const [rv, ik] = await Promise.all([Kopru.cagir('revizeListe', { durum: 'BEKLIYOR' }), Kopru.cagir('ikameBekleyenler', {})]); durum.revizeSayi = (Array.isArray(rv) ? rv.length : 0) + (Array.isArray(ik) ? ik.length : 0); } catch (e) { durum.revizeSayi = 0; } } try { durum.adlar = {}; for (const r of await Kopru.cagir('talepAtananAdlar', {})) durum.adlar[r.talepId] = r.adlar; } catch (e) { /* başlıkta ad görünmez */ } await tavsiyeYukle(); ciz(); } catch (e) { hata(e); }
+    try { durum.liste = await Kopru.cagir('talepListe', {}); durum.bildirim = await Kopru.cagir('bildirimListe', {}); if (yonetici) { try { const sy = await Kopru.cagir('sayaclar', {}); durum.izinSayi = (Number(sy.izinOnay) || 0) + (Number(sy.raporOnay) || 0); } catch (e) { durum.izinSayi = 0; } try { const [rv, ik] = await Promise.all([Kopru.cagir('revizeListe', { durum: 'BEKLIYOR' }), Kopru.cagir('ikameBekleyenler', {})]); durum.revizeSayi = (Array.isArray(rv) ? rv.length : 0) + (Array.isArray(ik) ? ik.length : 0); } catch (e) { durum.revizeSayi = 0; } } try { durum.adlar = {}; for (const r of await Kopru.cagir('talepAtananAdlar', {})) durum.adlar[r.talepId] = r.adlar; } catch (e) { /* başlıkta ad görünmez */ } await tavsiyeYukle(); ciz(); } catch (e) { hata(e); }
   }
   // Otomatik/elle yenileme: yalnız liste görünümündeyken (açık form kaybolmasın).
   const talepYenile = async () => { if (durum.gorunum === 'liste') await yukle(); };
@@ -276,7 +276,7 @@ async function talepSayfa() {
       chip('ATANMIS', 'Atanmış', sayi((x) => ['KISMEN_ATANDI', 'TAMAMEN_ATANDI'].includes(x.durum))),
       chip('BEKLEYEN', 'Bekleyen', sayi((x) => talepDegistirilebilir(x.durum))),
       yonetici ? chip('REVIZE', 'Revize & İkame Uyarıları', durum.revizeSayi) : null,
-      yonetici ? chip('IZIN', 'İzin Onayları', durum.izinSayi) : null,
+      yonetici ? chip('IZIN', 'İzin / Rapor Onayları', durum.izinSayi) : null,
       chip('KAPALI', 'Kapalı', sayi((x) => ['REDDEDILDI', 'GERI_CEKILDI', 'IPTAL', 'ATANAMADI'].includes(x.durum))),
       h('span', { style: 'flex:1' }), gorunumOku().menu === 'sol' ? null : h('button', { class: 'ana', onclick: () => formAc(null, false) }, 'Yeni talep'));
     araEl.value = durum.ara;

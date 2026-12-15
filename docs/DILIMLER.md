@@ -308,3 +308,6 @@ Bkz. CHANGELOG Dilim 88. SQL 065 sunucuda sınanmadı.
 
 ## Dilim 89 – Yeniden aç, muaf rozeti, e-posta eksik raporu (Murat 14.12.2026 önerileri)
 Bkz. CHANGELOG Dilim 89.
+
+## Dilim 90 – Tarih biçimi, rapor onayı sayacı, yönetici bildirimi (Murat 15.12.2026)
+Bkz. CHANGELOG Dilim 90. SQL 067 sunucuda sınanmadı.
