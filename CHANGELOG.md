@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 93 – Revize e-postalarında istenen değişiklikler (2026-12-16) — dal `dilim-93-revize-eposta` (doğrudan `main`)
+- İstek (Murat): revize talebi maillerinde revize istenen bilgiler de yazsın.
+- SQL 070: yeni şablon değişkeni `{revize_ozeti}` (revize kodu, neden, görev metni, nitelik, saat, yeni proje sorumlusu, gün planı, ret gerekçesi — yalnız dolu olanlar). `sp_eposta_uret` = 064 gövdesi + özet. Olay 10 (revize talebi) ve 11 (revize sonucu) şablonlarına satır eklenir; özelleştirilmiş gövdeye de eklenir.
+- Arayüz: E-posta şablonu değişken listesine "Revize özeti" ve örnek değer.
+- Test: SQL `Dilim93Tests`. SQL 070 sunucuda sınanmadı (CI sql-test sınar). **Not:** SQL 069 (Dilim 92, PR #97) önce birleştirilmeli.
+- **Oturum devir notu**: yapıldı — SQL/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 91 – Geçmiş güne düşen rapor: otomatik "Atanamadı" (2026-12-15) — dal `dilim-91-rapor-gecmis-atanamadi` (Dilim 90 üzerine)
 - İstek (Murat): 9.12.2026 için rapor geldi; görev geçmişte tamamlanmış, personel rahatsızlandığı için gelememiş. "İkame gerekli" deniyor ama ikame taleplerine düşmüyor. Böyle durumda görev otomatik **Atanamadı** listesine "Personel sağlık raporu iletildi" açıklamasıyla gitsin.
 - Neden: ikame listesi yalnız bugün ve sonrasını kapsıyor; rapor onayı bildirimi ise geçmiş günleri de "İkame gerekli" diye sayıyordu.

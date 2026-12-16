@@ -53,7 +53,7 @@
 | `gorev.sp_eposta_tekrar` | KİMLİK | yazar | 035_eposta_takip.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
-| `gorev.sp_eposta_uret` | ROL/KAPSAM | yazar | 064_eposta_muaf.sql | — |
+| `gorev.sp_eposta_uret` | ROL/KAPSAM | yazar | 070_revize_eposta.sql | — |
 | `gorev.sp_eposta_ustlen` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eski_aktar` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_durum` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
@@ -110,10 +110,11 @@
 | `gorev.sp_personel_takvim` | YÖNETİCİ | okur | 059_personel_takvim.sql | YonetimService.cs |
 | `gorev.sp_rapor_duzelt` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_rapor_evrak` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_gecmis_isle` | KİMLİK | yazar | 068_rapor_gecmis_atanamadi.sql | — |
 | `gorev.sp_rapor_iptal` | ROL/KAPSAM | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
-| `gorev.sp_rapor_kaydet` | ROL/KAPSAM | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_kaydet` | ROL/KAPSAM | yazar | 068_rapor_gecmis_atanamadi.sql | IzinRaporService.cs |
 | `gorev.sp_rapor_listele` | ROL/KAPSAM | okur | 038_rapor_onay.sql | IzinRaporService.cs |
-| `gorev.sp_rapor_onayla` | YÖNETİCİ | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_onayla` | YÖNETİCİ | yazar | 068_rapor_gecmis_atanamadi.sql | IzinRaporService.cs |
 | `gorev.sp_rapor_reddet` | YÖNETİCİ | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
 | `gorev.sp_revize_fazlalik` | YÖNETİCİ | yazar | 046_revize_erteleme.sql | RevizeService.cs |
 | `gorev.sp_revize_geri_cek` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |
