@@ -3,6 +3,14 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 96 – E-posta tablosu Haftalık Özet görünümünde (2026-12-16) — dal `dilim-96-eposta-tablo` (doğrudan `main`)
+- İstek (Murat): e-postadaki tablo Haftalık Özet ekranındaki gibi görsel ve yapısal olsun.
+- Yeni `MatrisPosta.Gorsel`: her kişi bir satır, PZT…PAZ sütunları (tarihli); hücrelerde renkli kartlar — görev (ana proje, faaliyet, 📍 yerleşke, 🕒 saat, talep no, 👤 sorumlu + GSM), izin, rapor, ● müsait, tatil (Akademik Takvim); ÖÖ/ÖS ayrı kartlar, hafta sonu açık mor zemin; alt lejant. Outlook uyumlu (iç içe tablo + bgcolor + satır içi stil).
+- Kullanıldığı yerler: Haftalık Özet › E-postayla gönder, Yazdır/PDF (`matrisHtml`) ve toplu haftalık özet e-postası (`HaftalikOzetService`). Excel çıktısı değişmedi. Eski `MatrisPosta.Html` yerinde (testler için).
+- Yazdır: A4 yatayda sığması için %80 yakınlaştırma.
+- Test: `MatrisPostaGorselTests`. Outlook'ta gerçek görünüm sunucu/Outlook gelmeden görülmedi.
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın Outlook'ta görsel kontrolü.
+
 ### Dilim 92 – Rozet/liste güncelliği: hafif nabız yoklaması + yazma sonrası anında rozet (2026-12-16) — dal `dilim-92-nabiz-rozet` (doğrudan `main`)
 - İstek (Murat): kendi işleminden sonra üst rozetler geç güncelleniyordu; başkasının işlemi 30 sn gecikmeyle görünüyordu. Sunucuya yük bindirmeden ikisi de çözülsün.
 - Yazma komutu başarılı olunca (okuma komutları hariç) rozetler/KPI 500 ms birleştirmeyle anında yenilenir (`Kopru.kanca.yazildi` → `S.yazildi`); nabız taban değeri de güncellenir (çifte yenileme yok).

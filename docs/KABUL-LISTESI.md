@@ -136,3 +136,4 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - [ ] Ayarlar › E-posta › 📅 Haftalık özet e-postası… düğmesi (pencere): ayar/ek kişi kaydı, alıcı önizleme, Şimdi gönder; Pazartesi sabahı otomatik gider (Dilim 83).
 
 - [ ] Dilim 92: yazma işleminden sonra rozetler anında, başkasının işlemi ≤10 sn içinde güncellenir; değişiklik yokken liste yenilenmez.
+- [ ] Dilim 96: e-posta tablosu Haftalık Özet ekranı gibi renkli kartlı görünümde (Outlook'ta kontrol edilir).

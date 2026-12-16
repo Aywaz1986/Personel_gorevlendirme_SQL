@@ -510,7 +510,7 @@ button.kucuk{padding:3px 9px;font-size:calc(11.5px * var(--yk,1))}
 #yz-alan { display: none; }
 @media print {
   body.yazdir > *:not(#yz-alan) { display: none !important; }
-  body.yazdir #yz-alan { display: block !important; }
+  body.yazdir #yz-alan { display: block !important; zoom: .8; }
   @page { size: A4 landscape; margin: 10mm; }
 }
 </style>

@@ -317,3 +317,6 @@ Bkz. CHANGELOG Dilim 91. SQL 068 sunucuda sınanmadı.
 
 ## Dilim 92 – Nabız yoklaması ve anında rozet (Murat 16.12.2026)
 Bkz. CHANGELOG Dilim 92. SQL 069 sunucuda sınanmadı.
+
+## Dilim 96 – E-posta tablosu Haftalık Özet görünümünde (Murat 16.12.2026)
+Bkz. CHANGELOG Dilim 96. SQL değişikliği yok.
