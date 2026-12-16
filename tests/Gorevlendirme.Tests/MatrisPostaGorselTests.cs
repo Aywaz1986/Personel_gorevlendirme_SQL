@@ -1,3 +1,4 @@
+using System.Net;
 using Gorevlendirme;
 using Xunit;
 
@@ -11,8 +12,10 @@ public class MatrisPostaGorselTests
         + "{\"tarih\":\"2026-11-25\",\"zaman\":\"OO\",\"kod\":\"TLP-0002\",\"ana\":\"Ana Proje B\",\"faaliyet\":\"Kurulum\",\"konum\":\"Salon\",\"saat\":\"\",\"sorumlu\":\"Ayşe\"}]";
     private const string Izin = "[{\"tarih\":\"2026-11-24\",\"zaman\":\"TAM\",\"tur\":\"IZIN\",\"durum\":\"ONAYLI\",\"kod\":\"IZN-1\"},{\"tarih\":\"2026-11-26\",\"zaman\":\"TAM\",\"tur\":\"RAPOR\",\"durum\":\"ONAYLI\",\"kod\":\"RPR-1\"}]";
 
-    private static string Uret(IReadOnlyList<MatrisPosta.Tatil>? t = null, string? gorev = Gorev, string? izin = Izin) =>
+    private static string Ham(IReadOnlyList<MatrisPosta.Tatil>? t = null, string? gorev = Gorev, string? izin = Izin) =>
         MatrisPosta.Gorsel(Pzt, new[] { new MatrisPosta.Kisi("Örnek Personel", "Teknik", gorev, izin) }, t ?? Array.Empty<MatrisPosta.Tatil>(), "Not <b>x</b>");
+    // HtmlEncode Türkçe harfleri sayısal varlığa çevirir (Outlook doğru gösterir); testte okunur hâle getirilir.
+    private static string Uret(IReadOnlyList<MatrisPosta.Tatil>? t = null, string? gorev = Gorev, string? izin = Izin) => WebUtility.HtmlDecode(Ham(t, gorev, izin));
 
     [Fact]
     public void Baslik_gun_sutunlari_ve_personel_gorunur()
@@ -21,7 +24,7 @@ public class MatrisPostaGorselTests
         Assert.Contains("23.11.2026 – 29.11.2026", h);
         foreach (var g in new[] { "PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ" }) Assert.Contains(g, h);
         Assert.Contains("Örnek Personel", h); Assert.Contains("Teknik", h);
-        Assert.Contains("&lt;b&gt;x", h);   // not kaçışlanır
+        Assert.Contains("&lt;b&gt;x", Ham());   // not kaçışlanır (ham çıktıda)
     }
 
     [Fact]
