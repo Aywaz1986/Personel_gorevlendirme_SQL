@@ -3,6 +3,16 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 92 – Rozet/liste güncelliği: hafif nabız yoklaması + yazma sonrası anında rozet (2026-12-16) — dal `dilim-92-nabiz-rozet` (doğrudan `main`)
+- İstek (Murat): kendi işleminden sonra üst rozetler geç güncelleniyordu; başkasının işlemi 30 sn gecikmeyle görünüyordu. Sunucuya yük bindirmeden ikisi de çözülsün.
+- Yazma komutu başarılı olunca (okuma komutları hariç) rozetler/KPI 500 ms birleştirmeyle anında yenilenir (`Kopru.kanca.yazildi` → `S.yazildi`); nabız taban değeri de güncellenir (çifte yenileme yok).
+- SQL 069 `sp_nabiz`: yalnız 4 sayı döner (islem_log son id, kişinin son bildirim id'si, okunmamış bildirim sayısı, giden posta özeti). Köprü `nabiz`.
+- Arayüz: 30 sn'lik tam yenileme yerine ~10 sn nabız. Değer değişmediyse hiçbir şey yenilenmez; değiştiyse rozetler + yalnız açık sayfa yenilenir (pencere/alan doluysa sayfa yenilemesi bekler, rozetler yine güncellenir). Güvenlik ağı: 5 dk'da bir tam yenileme. Gizli pencerede durur. Yetki/kimlik denetimi ~30 sn'de bir.
+- Posta izleyici: 5 sn'de bir tam liste çekmez; yalnız gönderim sürerken ya da nabızdaki posta işaretçisi değişince çeker.
+- Bilerek yapılmadı: liste satırı/rozetin sunucu yanıtından önce iyimser güncellenmesi (çakışma/ret/yetki kararı sunucuda).
+- Test: SQL `Dilim92Tests`; UI senaryo `nabiz_rozet`. SQL 069 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — SQL/köprü/arayüz/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 91 – Geçmiş güne düşen rapor: otomatik "Atanamadı" (2026-12-15) — dal `dilim-91-rapor-gecmis-atanamadi` (Dilim 90 üzerine)
 - İstek (Murat): 9.12.2026 için rapor geldi; görev geçmişte tamamlanmış, personel rahatsızlandığı için gelememiş. "İkame gerekli" deniyor ama ikame taleplerine düşmüyor. Böyle durumda görev otomatik **Atanamadı** listesine "Personel sağlık raporu iletildi" açıklamasıyla gitsin.
 - Neden: ikame listesi yalnız bugün ve sonrasını kapsıyor; rapor onayı bildirimi ise geçmiş günleri de "İkame gerekli" diye sayıyordu.
