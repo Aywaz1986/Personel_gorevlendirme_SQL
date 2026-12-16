@@ -25,6 +25,13 @@ public static class SenaryoService
         return r.ToDictionary(kv => Camel(kv.Key), kv => N(kv.Value));
     }
 
+    /// <summary>Dilim 92: hafif yoklama — yalnız değişim işaretçileri (ham veri yok).</summary>
+    public static async Task<object> NabizAsync(SqlService sql)
+    {
+        var r = (await sql.ProcAsync("gorev.sp_nabiz")).First();
+        return r.ToDictionary(kv => Camel(kv.Key), kv => N(kv.Value));
+    }
+
     public static async Task<object> IkameBekleyenlerAsync(SqlService sql) =>
         (await sql.ProcAsync("gorev.sp_ikame_bekleyenler")).Select(r => new
         {

@@ -102,6 +102,7 @@
 | `gorev.sp_matris_bolumler` | ROL/KAPSAM | okur | 008_matris.sql | MatrisService.cs |
 | `gorev.sp_matris_hafta` | ROL/KAPSAM | yazar | 047_ertelendi_matris.sql | MatrisCommands.cs, MatrisService.cs |
 | `gorev.sp_matris_surum` | ROL/KAPSAM | okur | 009_izin_rapor.sql | MatrisService.cs |
+| `gorev.sp_nabiz` | ROL/KAPSAM | okur | 069_nabiz.sql | SenaryoService.cs |
 | `gorev.sp_olay_temizle` | YÖNETİCİ | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_olay_yaz` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | DenetimService.cs |
 | `gorev.sp_ortam_canli` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
@@ -110,10 +111,11 @@
 | `gorev.sp_personel_takvim` | YÖNETİCİ | okur | 059_personel_takvim.sql | YonetimService.cs |
 | `gorev.sp_rapor_duzelt` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_rapor_evrak` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_gecmis_isle` | KİMLİK | yazar | 068_rapor_gecmis_atanamadi.sql | — |
 | `gorev.sp_rapor_iptal` | ROL/KAPSAM | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
-| `gorev.sp_rapor_kaydet` | ROL/KAPSAM | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_kaydet` | ROL/KAPSAM | yazar | 068_rapor_gecmis_atanamadi.sql | IzinRaporService.cs |
 | `gorev.sp_rapor_listele` | ROL/KAPSAM | okur | 038_rapor_onay.sql | IzinRaporService.cs |
-| `gorev.sp_rapor_onayla` | YÖNETİCİ | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
+| `gorev.sp_rapor_onayla` | YÖNETİCİ | yazar | 068_rapor_gecmis_atanamadi.sql | IzinRaporService.cs |
 | `gorev.sp_rapor_reddet` | YÖNETİCİ | yazar | 038_rapor_onay.sql | IzinRaporService.cs |
 | `gorev.sp_revize_fazlalik` | YÖNETİCİ | yazar | 046_revize_erteleme.sql | RevizeService.cs |
 | `gorev.sp_revize_geri_cek` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |

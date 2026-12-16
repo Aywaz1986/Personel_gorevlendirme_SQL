@@ -79,5 +79,7 @@ function postaIzleBaslat() {
     yukle();
   }
   yukle();
-  setInterval(yukle, 5000);
+  // Dilim 92: sunucuya her 5 sn'de tam liste sorulmaz; yalnız gönderim sürerken (süre/durum izlenir) ya da nabızdaki posta işaretçisi değişince.
+  let sonPosta;
+  setInterval(() => { if (bekleyen().length || S.nabizPosta !== sonPosta) { sonPosta = S.nabizPosta; yukle(); } }, 5000);
 }

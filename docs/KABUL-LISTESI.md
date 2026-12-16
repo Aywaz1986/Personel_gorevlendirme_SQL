@@ -134,3 +134,5 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - [ ] Görevi Yönet › Süre › Erken bitir: neden kutusu var; atanmış kişi varken nedensiz uygulanmaz (Dilim 85).
 - [ ] Kullanıcı Yetki › E-posta bilgilendirmesi almayacak kişiler: kişi ekle/çıkar/kaydet; muaf kişiye e-posta ve haftalık özet gitmez, yetkisi sürer (Dilim 84).
 - [ ] Ayarlar › E-posta › 📅 Haftalık özet e-postası… düğmesi (pencere): ayar/ek kişi kaydı, alıcı önizleme, Şimdi gönder; Pazartesi sabahı otomatik gider (Dilim 83).
+
+- [ ] Dilim 92: yazma işleminden sonra rozetler anında, başkasının işlemi ≤10 sn içinde güncellenir; değişiklik yokken liste yenilenmez.
