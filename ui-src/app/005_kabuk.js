@@ -133,7 +133,7 @@ async function kabukCiz() {
     }
     toast('Tüm program yenilendi.');
   }
-  const sayacEl = h('b', null, '30 sn');
+  const sayacEl = h('b', null, '10 sn');
   S.sonYenileme = Date.now();
   const ortam = S.surum && S.surum.ortam;
   const camSinif = () => (document.documentElement.getAttribute('data-cam') === '1' ? ' cam' : '');
@@ -142,7 +142,7 @@ async function kabukCiz() {
       h('span', null, 'Windows Oturumu: ', h('b', null, k.hesap + (k.adiSoyadi ? ' (' + k.adiSoyadi + ')' : ''))),
       ortam ? h('span', { class: 'cip', style: ortam === 'CANLI' ? 'background:#7f1d1d;color:#fff' : '' }, ortam) : null,
       gl.length > 1 ? h('span', { class: 'cip' }, 'Kurulumsuz Merkezi Ağ İstemcisi • Çoklu Rol Yetkili') : h('span', { class: 'cip' }, 'Kurulumsuz Merkezi Ağ İstemcisi')),
-    h('div', { class: 'g' }, h('span', { class: 'say', title: 'Veriler 30 saniyede bir kendiliğinden yenilenir' }, 'Oto-Yenileme: ', sayacEl),
+    h('div', { class: 'g' }, h('span', { class: 'say', title: 'Değişiklik olup olmadığına 10 saniyede bir hafifçe bakılır; değişmişse ekran kendiliğinden yenilenir' }, 'Oto-Yenileme: ', sayacEl),
       h('button', { class: 'yen', onclick: elleYenile, title: 'Verileri şimdi yenile' }, '⟳ Yenile'),
       h('button', { class: 'yen' + (S.sayfa === 'ayarlar' ? ' secili' : ''), title: 'Ayarlar (görünüm, yazı, kadro, sistem)', 'aria-label': 'Ayarlar', onclick: () => { S.sayfa = 'ayarlar'; kabukCiz(); } }, '⚙ Ayarlar')));
   // Yetkisi olmayan rollere ait düğmeler hiç gösterilmez; yalnızca kişinin rolleri listelenir.
@@ -190,14 +190,45 @@ async function kabukCiz() {
   S.yenile = null;
   clearInterval(S.zaman); clearInterval(S.saniye);
   sayacYukle();
-  S.saniye = setInterval(() => { if (!sekmeler.isConnected) { clearInterval(S.saniye); return; } sayacEl.textContent = Math.max(0, 30 - Math.floor((Date.now() - S.sonYenileme) / 1000)) + ' sn'; }, 1000);
-  S.zaman = setInterval(async () => {
+  S.saniye = setInterval(() => { if (!sekmeler.isConnected) { clearInterval(S.saniye); return; } sayacEl.textContent = Math.max(0, 10 - Math.floor((Date.now() - (S.sonNabiz || Date.now())) / 1000)) + ' sn'; }, 1000);
+  // Dilim 92: hafif yoklama. Her ~10 sn yalnız sp_nabiz (4 sayı) sorulur; değer değişmedikçe sayaç/liste yenilenmez.
+  // Değişince: rozetler + yalnız açık sayfa yenilenir. Güvenlik ağı: 5 dk'da bir tam yenileme. Pencere gizliyken ya da modal/alan doluyken durur.
+  S.sonTam = Date.now(); S.sonNabiz = Date.now(); S.nabizAnahtar = null; S.yenilemeBekliyor = false; let kimlikTur = 0;
+  async function nabizOku() {
+    const n = await Kopru.cagir('nabiz', {});
+    S.nabizPosta = n.posta;
+    return [n.islem, n.bildirim, n.okunmamis, n.posta].join('|');
+  }
+  async function tamYenile() {
+    S.sonTam = Date.now(); S.yenilemeBekliyor = false;
+    sayacYukle();
+    if (S.yenile) { try { await S.yenile(); } catch (e) { /* sessiz */ } }
+  }
+  S.nabizTur = async () => {
     if (!sekmeler.isConnected) { clearInterval(S.zaman); return; }
     if (document.hidden) return;
-    if (!mesgul() && await kimlikYenile()) return;
-    sayacYukle();
-    if (S.yenile && !mesgul()) { try { await S.yenile(); } catch (e) { /* sessiz */ } }
-  }, 30000);
+    S.sonNabiz = Date.now();
+    if (!mesgul() && (++kimlikTur % 3 === 0) && await kimlikYenile()) return;   // yetki değişimi ~30 sn'de bir sorulur
+    let k;
+    try { k = await nabizOku(); } catch (e) { return; }
+    const degisti = S.nabizAnahtar !== null && k !== S.nabizAnahtar;
+    S.nabizAnahtar = k;
+    if (degisti) S.yenilemeBekliyor = true;
+    if (!S.yenilemeBekliyor && Date.now() - S.sonTam > 300000) S.yenilemeBekliyor = true;
+    if (S.yenilemeBekliyor && !mesgul()) await tamYenile();
+    else if (degisti) sayacYukle();   // pencere açıkken bile rozetler güncel kalır
+  };
+  // Kendi yazma komutundan sonra: rozetler anında (500 ms birleştirmeli) yenilenir, nabız taban değeri güncellenir (çifte yenileme olmasın).
+  let yazZaman = null;
+  Kopru.kanca.yazildi = S.yazildi = () => {
+    clearTimeout(yazZaman);
+    yazZaman = setTimeout(async () => {
+      if (!sekmeler.isConnected) return;
+      sayacYukle();
+      try { S.nabizAnahtar = await nabizOku(); } catch (e) { /* sonraki turda */ }
+    }, 500);
+  };
+  S.zaman = setInterval(() => S.nabizTur(), 10000);
   try { icerik.replaceChildren(await sayfa[2]()); } catch (e) { icerik.replaceChildren(mesajKutu('kotu', e.message)); }
 }
 

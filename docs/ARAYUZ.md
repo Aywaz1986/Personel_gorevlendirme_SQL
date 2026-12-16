@@ -179,6 +179,7 @@ Dilim 67: `matrisHafta` hücresine `yonetilebilir` (bool: Yönetici ya da görev
 |---|---|---|---|---|
 | `talepIletisim` | `talepId` | `{talepId, kod, sahaNotu, sorumluAd, sorumluGsm, vekilAdi?, atananlar?[{sicil, ad, bolum, gsm}]}` | Yönetici; kendi talebinin Sorumlusu; atanmış Saha | `atananlar` yalnız aktif atama varken ve Yönetici/Sorumlu için |
 | `sayaclar` | – | `{bekleyenTalep?, izinOnay?, raporOnay?, revizeBekleyen, ikameUyari, onaylanan?, reddedilen?, bildirim}` | kayıtlı herkes | sekme rozetleri ve KPI kartları; role göre boş alanlar; Yönetici için ayrıca `sahadaBugun`, `sahaToplam` (Dilim 14) |
+| `nabiz` | – | `{islem, bildirim, okunmamis, posta}` (yalnız değişim işaretçileri) | kayıtlı her kişi | Dilim 92: ~10 sn yoklama; değer değişmedikçe arayüz hiçbir şey yenilemez |
 | `ikameBekleyenler` | – | `[{talepId, kod, ad, sicil, ilk, son, gun, neden (RAPOR/AYRILDI/BIRIM)}]` | Yönetici (tümü), Sorumlu (kendi) | ileri tarihli aktif atama |
 
 Değişen: `matrisHafta`/`matrisExcel` + `konum?` (yerleşke süzgeci, son isteğe bağlı bağımsız değişken); `atamaAdaylar` + `toplamGorev, adamGun, yerlesker, talepGun, izinRaporGun`; `analizPersonel` + `musaitGun?` (yalnız Yönetici), `tatilGun`, `tatilCalismaGun`; `rapor evrakı` dosya adı `Ad_Soyad_yyyymmdd_KOD.uzantı`; `talepKaydet/revizeIste` `nitelik` = Saha / Operasyon Notu (≤1000).

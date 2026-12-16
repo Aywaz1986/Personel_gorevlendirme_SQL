@@ -919,6 +919,30 @@ def s_yeniden_ac_eposta_eksik(t, idx):
     return h
 
 
+def s_nabiz_rozet(t, idx):
+    """Dilim 92: yazma komutundan sonra rozetler anında yenilenir (okuma komutundan sonra değil); nabız değişmedikçe sayfa yenilenmez, değişince bir kez yenilenir."""
+    pg = sayfa(t, idx, YON); h = []
+    pg.wait_for_timeout(1500); pg.evaluate('() => { window.__C.length = 0; }')
+    pg.evaluate("() => Kopru.cagir('talepListe', {})"); pg.wait_for_timeout(900)
+    if cagrilar(pg, 'sayaclar'): h.append('Okuma komutundan sonra sayaçlar çağrıldı')
+    pg.evaluate("() => Kopru.cagir('bildirimOkundu', { id: 1 })"); pg.wait_for_timeout(1200)
+    if not cagrilar(pg, 'sayaclar'): h.append('Yazma komutundan sonra sayaçlar yenilenmedi')
+    if not cagrilar(pg, 'nabiz'): h.append('Yazma sonrası nabız taban değeri okunmadı')
+    pg.evaluate("""() => { window.__Y = 0; S.yenile = async () => { window.__Y++; }; window.__N = { islem: 5, bildirim: 0, okunmamis: 0, posta: 0 };
+      const o = Kopru.cagir.bind(Kopru); Kopru.cagir = (k, a) => k === 'nabiz' ? Promise.resolve(window.__N) : o(k, a); }""")
+    pg.evaluate('() => S.nabizTur()'); pg.wait_for_timeout(500)   # taban değeri al
+    pg.evaluate('() => { window.__Y = 0; }')
+    pg.evaluate('() => S.nabizTur()'); pg.wait_for_timeout(300)
+    pg.evaluate('() => S.nabizTur()'); pg.wait_for_timeout(300)
+    if pg.evaluate('() => window.__Y') != 0: h.append('Nabız değişmediği halde sayfa yenilendi')
+    pg.evaluate('() => { window.__N = { islem: 6, bildirim: 0, okunmamis: 0, posta: 0 }; }')
+    pg.evaluate('() => S.nabizTur()'); pg.wait_for_timeout(500)
+    if pg.evaluate('() => window.__Y') != 1: h.append('Nabız değişince sayfa bir kez yenilenmedi: %s' % pg.evaluate('() => window.__Y'))
+    pg.evaluate('() => S.nabizTur()'); pg.wait_for_timeout(300)
+    if pg.evaluate('() => window.__Y') != 1: h.append('Aynı nabızda ikinci kez yenilendi')
+    return h + pg.hata
+
+
 def s_atanamadi_coklu(t, idx):
     """Dilim 66: eksik günler çoklu işaretlenir, tek çağrıda gider; Analiz'de 'Atanamayan günler' sekmesi açılır."""
     pg = sayfa(t, idx, YON); h = []
@@ -1177,7 +1201,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste, s_yeniden_ac_eposta_eksik]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste, s_yeniden_ac_eposta_eksik, s_nabiz_rozet]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]
