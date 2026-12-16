@@ -3,6 +3,11 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 94 – İptal nedeni Kapalı listesinde (2026-12-16) — dal `dilim-93-revize-eposta` (Dilim 93 ile aynı PR)
+- Hata (Murat): Kapalı listesinde iptal edilen görevin iptal nedeni görünmüyordu. Neden: `sp_talep_iptal` nedeni yalnız bildirim/günlüğe yazıyordu, `talepler.ret_nedeni` boştu.
+- SQL 071: iptal nedeni `ret_nedeni`'ne yazılır; eski iptaller `islem_log`'dan tamamlanır. Arayüz: iptalde "İptal nedeni:" etiketi.
+- Test: `Dilim93Tests.Iptal_nedeni_talepte_saklanir`.
+
 ### Dilim 93 – Revize e-postalarında istenen değişiklikler (2026-12-16) — dal `dilim-93-revize-eposta` (doğrudan `main`)
 - İstek (Murat): revize talebi maillerinde revize istenen bilgiler de yazsın.
 - SQL 070: yeni şablon değişkeni `{revize_ozeti}` (revize kodu, neden, görev metni, nitelik, saat, yeni proje sorumlusu, gün planı, ret gerekçesi — yalnız dolu olanlar). `sp_eposta_uret` = 064 gövdesi + özet. Olay 10 (revize talebi) ve 11 (revize sonucu) şablonlarına satır eklenir; özelleştirilmiş gövdeye de eklenir.

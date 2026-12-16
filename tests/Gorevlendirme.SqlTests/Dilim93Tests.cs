@@ -31,4 +31,22 @@ public class Dilim93Tests
         Assert.Contains("ÖÖ (2 kişi)", govde);
         Assert.DoesNotContain("{revize_ozeti}", govde);
     }
+
+    [SqlFact]
+    public async Task Iptal_nedeni_talepte_saklanir()
+    {
+        await using var t = await TestDb.OlusturAsync();
+        await t.MigrateAsync();
+        await t.ExecAsync(@"INSERT INTO gorev.personel (sicil_no, adi_soyadi, bolum) VALUES (N'1001', N'Erdem Efe', N'Proje'), (N'1002', N'Seda Aksu', N'Teknik'), (N'1005', N'Yönetici Kişi', N'Merkez');");
+        var (hs, sorumlu) = await t.KisiAsync();
+        var (hy, yon) = await t.KisiAsync();
+        await t.ExecAsync($@"INSERT INTO gorev.kullanici_yetki_istisna (hesap, sicil_no, sorumlu_mu) VALUES (N'{hs}', N'1001', 1);
+            INSERT INTO gorev.kullanici_yetki_istisna (hesap, sicil_no, yonetici_mi) VALUES (N'{hy}', N'1005', 1);");
+        var a = await TalepService.KaydetAsync(sorumlu, null, null, "Toroman", null, "AY Kabul", "Ankara İvedik", "07:30", "16:35", "İş", null,
+            new[] { new TalepService.GunGirdisi(D(5), "TAM", 1) }, Array.Empty<string>(), true);
+        var id = Convert.ToInt32(a.GetType().GetProperty("id")!.GetValue(a));
+        await AtamaService.OnaylaAsync(yon, id, new[] { new AtamaService.AtamaGirdisi("1002", D(5), "TAM") }, "REDDET");
+        await RevizeService.IptalAsync(yon, id, "Kurum etkinliği ertelendi");
+        Assert.Equal("Kurum etkinliği ertelendi", Convert.ToString(await t.SkalerAsync($"SELECT ret_nedeni FROM gorev.talepler WHERE id = {id}")));
+    }
 }
