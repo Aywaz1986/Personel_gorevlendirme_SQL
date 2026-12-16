@@ -174,11 +174,13 @@ public static partial class MatrisPosta
             var a = o.FirstOrDefault(c => J(c, "zaman") == "TAM"); if (a.ValueKind == JsonValueKind.Undefined) a = o.FirstOrDefault(c => J(c, "zaman") == z);
             if (a.ValueKind != JsonValueKind.Undefined)
                 return new Blok("GOREV", "G" + J(a, "kod") + J(a, "zaman"), J(a, "ana"), J(a, "faaliyet"), J(a, "konum"), J(a, "kod"), J(a, "sorumlu") + (J(a, "sorumluGsm") != "" ? " • " + J(a, "sorumluGsm") : ""), J(a, "saat"), null);
-            var ik = iz.FirstOrDefault(c => J(c, "zaman") == "TAM" && J(c, "tur") == "RAPOR") ?? iz.FirstOrDefault(c => J(c, "zaman") == z && J(c, "tur") == "RAPOR") ?? iz.FirstOrDefault(c => J(c, "zaman") == "TAM") ?? iz.FirstOrDefault(c => J(c, "zaman") == z);
-            if (ik.ValueKind != JsonValueKind.Undefined)
+            JsonElement? ik = null;
+            foreach (var aday in iz.Where(c => J(c, "zaman") == "TAM" && J(c, "tur") == "RAPOR").Concat(iz.Where(c => J(c, "zaman") == z && J(c, "tur") == "RAPOR"))
+                                    .Concat(iz.Where(c => J(c, "zaman") == "TAM")).Concat(iz.Where(c => J(c, "zaman") == z))) { ik = aday; break; }
+            if (ik is JsonElement ikE)
             {
-                var rapor = J(ik, "tur") == "RAPOR";
-                return new Blok(rapor ? "RAPOR" : "IZIN", (rapor ? "R" : "I") + J(ik, "kod"), null, null, null, null, null, null, rapor ? "Rapor" : J(ik, "durum") == "BEKLIYOR" ? "İzin (onay bekliyor)" : "İzin");
+                var rapor = J(ikE, "tur") == "RAPOR";
+                return new Blok(rapor ? "RAPOR" : "IZIN", (rapor ? "R" : "I") + J(ikE, "kod"), null, null, null, null, null, null, rapor ? "Rapor" : J(ikE, "durum") == "BEKLIYOR" ? "İzin (onay bekliyor)" : "İzin");
             }
             var t = tatiller.FirstOrDefault(x => x.Bas.Date <= gun && x.Bit.Date >= gun && (x.Zaman == "TAM" || x.Zaman == z));
             if (t.Ad != null) return new Blok("TATIL", "T" + t.Ad, null, null, null, null, null, null, t.Ad);
