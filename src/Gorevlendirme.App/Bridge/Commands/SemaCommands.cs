@@ -2,6 +2,8 @@ namespace Gorevlendirme;
 
 public static class SemaCommands
 {
+    private static bool Tekrar(System.Text.Json.JsonElement a) => a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("tekrar", out var t) && t.ValueKind == System.Text.Json.JsonValueKind.True;
+
     public static void Register(CommandRegistry r)
     {
         // Sürüm kapısı: uygulama / asgari sürüm / şema sürümü. Sonuç AppState.Engel'e işlenir.
@@ -39,8 +41,8 @@ public static class SemaCommands
         r.Register("haftalikOzetEkListe", async (st, a) => await HaftalikOzetService.EkListeAsync(st.RequireSql), kapiGerekli: true);
         r.Register("haftalikOzetEkKaydet", async (st, a) => await HaftalikOzetService.EkKaydetAsync(st.RequireSql, a.TryGetProperty("liste", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.Array ? l.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : new List<string>()), kapiGerekli: true);
         r.Register("haftalikOzetGecmis", async (st, a) => await HaftalikOzetService.GecmisAsync(st.RequireSql), kapiGerekli: true);
-        r.Register("haftalikOzetOnizle", async (st, a) => await HaftalikOzetService.OnizleAsync(st.RequireSql, HaftalikOzetService.HaftaDogrula(a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("hafta", out var hf) && hf.ValueKind == System.Text.Json.JsonValueKind.String ? hf.GetString() : null)), kapiGerekli: true);
-        r.Register("haftalikOzetGonder", async (st, a) => await HaftalikOzetService.CalistirAsync(st.RequireSql, true, new OutlookGonderici().GonderHtmlAsync, HaftalikOzetService.HaftaDogrula(a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("hafta", out var hf2) && hf2.ValueKind == System.Text.Json.JsonValueKind.String ? hf2.GetString() : null)), kapiGerekli: true);
+        r.Register("haftalikOzetOnizle", async (st, a) => await HaftalikOzetService.OnizleAsync(st.RequireSql, HaftalikOzetService.HaftaDogrula(a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("hafta", out var hf) && hf.ValueKind == System.Text.Json.JsonValueKind.String ? hf.GetString() : null), Tekrar(a)), kapiGerekli: true);
+        r.Register("haftalikOzetGonder", async (st, a) => await HaftalikOzetService.CalistirAsync(st.RequireSql, true, new OutlookGonderici().GonderHtmlAsync, HaftalikOzetService.HaftaDogrula(a.ValueKind == System.Text.Json.JsonValueKind.Object && a.TryGetProperty("hafta", out var hf2) && hf2.ValueKind == System.Text.Json.JsonValueKind.String ? hf2.GetString() : null), Tekrar(a)), kapiGerekli: true);
         r.Register("eskiKayitTemizle", async (st, a) => await YonetimService.TemizlikAsync(st.RequireSql, Args.I(a, "ay", 18), Args.B(a, "sadeceSay", true)), kapiGerekli: true);
         r.Register("sunucuDenetimi", async (st, a) => await SunucuDenetimi.CalistirAsync(st.RequireSql));
     }

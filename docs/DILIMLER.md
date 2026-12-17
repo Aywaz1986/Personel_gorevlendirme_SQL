@@ -327,3 +327,6 @@ Bkz. CHANGELOG Dilim 96. SQL değişikliği yok.
 
 ## Dilim 97 – E-posta alıcı önerisi, görev listesi, önizleme (Murat 17.12.2026)
 Bkz. CHANGELOG Dilim 97. SQL 072 sunucuda sınanmadı.
+
+## Dilim 98 – Haftalık özet tekrar gönderim (Murat 17.12.2026)
+Bkz. CHANGELOG Dilim 98. SQL 073 sunucuda sınanmadı.
