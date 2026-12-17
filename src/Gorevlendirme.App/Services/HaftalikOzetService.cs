@@ -55,8 +55,8 @@ public static class HaftalikOzetService
         return bas;
     }
 
-    public static async Task<object> OnizleAsync(SqlService sql, DateTime? hafta = null) =>
-        (await sql.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta?.Date), ("@zorla", true), ("@yaz", false))).Select(r => new { sicil = r["sicil_no"], ad = r["ad"], eposta = r["eposta"], tur = r["tur"] }).ToList();
+    public static async Task<object> OnizleAsync(SqlService sql, DateTime? hafta = null, bool tekrar = false) =>
+        (await sql.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta?.Date), ("@zorla", true), ("@yaz", false), ("@tekrar", tekrar))).Select(r => new { sicil = r["sicil_no"], ad = r["ad"], eposta = r["eposta"], tur = r["tur"] }).ToList();
 
     private static string Not(string tur) => tur switch
     {
@@ -67,9 +67,9 @@ public static class HaftalikOzetService
 
     /// <summary>Planı çalıştırır. zorla=false: ayar açık + Pazartesi sabahı (ya da telafi günü) + saat gelmişse; zorla=true: şimdi (bu hafta, HATA olanlar dahil).
     /// Outlook kalıcı hata verirse (kurulu değil / yetki uyuşmazlığı) kalan alıcılar denenmez.</summary>
-    public static async Task<Sonuc> CalistirAsync(SqlService sql, bool zorla, Gonderici gonder, DateTime? hafta = null)
+    public static async Task<Sonuc> CalistirAsync(SqlService sql, bool zorla, Gonderici gonder, DateTime? hafta = null, bool tekrar = false)
     {
-        var plan = (await sql.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta?.Date), ("@zorla", zorla), ("@yaz", true))).ToList();
+        var plan = (await sql.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta?.Date), ("@zorla", zorla), ("@yaz", true), ("@tekrar", zorla && tekrar))).ToList();
         if (plan.Count == 0) return new Sonuc("", 0, 0, 0, false, null);
         var bas = Convert.ToDateTime(plan[0]["hafta_bas"], CultureInfo.InvariantCulture).Date;
         var tatiller = await MatrisPosta.TatilleriAlAsync(sql, bas);

@@ -128,18 +128,21 @@ async function haftalikKart(sonra, varsayilanBas) {
     h('option', { value: pzt }, 'Bu hafta (' + haftaEt(pzt) + ')'), h('option', { value: sonraki }, 'Önümüzdeki hafta (' + haftaEt(sonraki) + ')'));
   if (varsayilanBas === sonraki) haftaSec.value = sonraki;
   const haftaAd = () => (haftaSec.value === sonraki ? 'Önümüzdeki hafta' : 'Bu hafta');
+  // Dilim 98: daha önce gönderilenlere de tekrar gönder (özet gönderildikten sonra değişiklik yapıldıysa)
+  const tekrarTik = h('input', { type: 'checkbox', id: 'hz-tekrar' });
+  const tekrarEt = h('label', { style: 'display:flex;align-items:center;gap:6px;font-weight:400' }, tekrarTik, h('span', null, 'Daha önce gönderilenlere de tekrar gönder ', h('span', { class: 'alt' }, '(özet gönderildikten sonra değişiklik yapıldıysa)')));
   // Önizleme ve elle gönderim
   const sonuc = h('div', { class: 'alt', id: 'hz-sonuc', style: 'margin:8px 0' });
   const onizle = h('button', { type: 'button', id: 'hz-onizle', onclick: async () => {
     try {
-      const l = await Kopru.cagir('haftalikOzetOnizle', { hafta: haftaSec.value });
+      const l = await Kopru.cagir('haftalikOzetOnizle', { hafta: haftaSec.value, tekrar: tekrarTik.checked });
       const ad = { EK: 'ek', SORUMLU: 'sorumlu', SAHA: 'saha' };
-      sonuc.textContent = l.length ? haftaAd() + ' için gidecek: ' + l.length + ' kişi — ' + ['EK', 'SORUMLU', 'SAHA'].map((t) => l.filter((x) => x.tur === t).length + ' ' + ad[t]).join(', ') + '. (' + l.map((x) => x.ad).slice(0, 12).join(', ') + (l.length > 12 ? '…' : '') + ')' : 'Bu hafta için gönderilecek (henüz gönderilmemiş) alıcı yok.';
+      sonuc.textContent = l.length ? haftaAd() + ' için gidecek: ' + l.length + ' kişi — ' + ['EK', 'SORUMLU', 'SAHA'].map((t) => l.filter((x) => x.tur === t).length + ' ' + ad[t]).join(', ') + '. (' + l.map((x) => x.ad).slice(0, 12).join(', ') + (l.length > 12 ? '…' : '') + ')' : (tekrarTik.checked ? haftaAd() + ' için gönderilecek alıcı yok (bu haftada görevi olan, adresi tanımlı kimse bulunamadı).' : haftaAd() + ' için gönderilmemiş alıcı yok — herkese daha önce gönderilmiş. Değişiklik yaptıysanız "Daha önce gönderilenlere de tekrar gönder" kutusunu işaretleyip tekrar bakın.');
     } catch (e) { hata(e); }
   } }, 'Alıcıları göster');
   const simdi = h('button', { type: 'button', class: 'kotu-btn', id: 'hz-simdi', onclick: async () => {
     try {
-      const r = await Kopru.cagir('haftalikOzetGonder', { hafta: haftaSec.value, __ozet: [['Hafta', haftaAd() + ' (' + haftaEt(haftaSec.value) + ')'], ['Not', 'Daha önce gönderilenlere tekrar gitmez; hatalılar yeniden denenir']] });
+      const r = await Kopru.cagir('haftalikOzetGonder', { hafta: haftaSec.value, tekrar: tekrarTik.checked, __ozet: [['Hafta', haftaAd() + ' (' + haftaEt(haftaSec.value) + ')'], ['Not', tekrarTik.checked ? 'Daha önce gönderilenlere de TEKRAR gönderilir' : 'Daha önce gönderilenlere tekrar gitmez; hatalılar yeniden denenir']] });
       toast(r.gonderilen + ' e-posta gönderildi' + (r.hatali ? ', ' + r.hatali + ' hata' : '') + (r.sonHata ? ': ' + r.sonHata : ''), r.hatali ? 'uyari' : 'iyi'); await sonra();
     } catch (e) { if (!(e && e.iptal)) hata(e); }
   } }, 'Şimdi gönder');
@@ -148,7 +151,7 @@ async function haftalikKart(sonra, varsayilanBas) {
   kart.append(h('div', { class: 'alt' }, 'Her Pazartesi sabahı (cari hafta) özet e-postası gider. Gönderim, Yönetici bilgisayarında uygulama açıkken kendi Outlook hesabınızla yapılır; uygulama o sabah açılmazsa Salı/Çarşamba telafi edilir. Her kişi her hafta bir kez alır (EK > Sorumlu > Saha).'),
     acik, h('div', { class: 'satir', style: 'align-items:center' }, h('label', null, 'Saat:'), saat), sorumlu, saha, ekTik, telafi, h('div', { class: 'satir', style: 'margin:8px 0' }, kaydet),
     h('h3', null, 'Ek kişiler'), ekListe, ekAra, h('div', { class: 'satir', style: 'margin-top:6px' }, ekKaydet),
-    h('h3', null, 'Önizleme ve elle gönderim'), h('div', { class: 'satir', style: 'align-items:center' }, h('label', { for: 'hz-hafta' }, 'Hafta:'), haftaSec, onizle, simdi), sonuc, h('h3', null, 'Son gönderimler'), tablo);
+    h('h3', null, 'Önizleme ve elle gönderim'), h('div', { class: 'satir', style: 'align-items:center' }, h('label', { for: 'hz-hafta' }, 'Hafta:'), haftaSec, onizle, simdi), tekrarEt, sonuc, h('h3', null, 'Son gönderimler'), tablo);
   return kart;
 }
 

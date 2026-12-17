@@ -139,3 +139,4 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - [ ] Dilim 95: Haftalık Özet ekranında e-posta düğmesi; bu hafta/önümüzdeki hafta seçilip önizleme ve gönderim yapılır.
 - [ ] Dilim 96: e-posta tablosu Haftalık Özet ekranı gibi renkli kartlı görünümde (Outlook'ta kontrol edilir).
 - [ ] Dilim 97: e-posta formunda alıcı adı yazınca Özlük adresleri önerilir; içerik seçimi (tablo/görev listesi); Önizleme penceresi.
+- [ ] Dilim 98: haftalık özette "Daha önce gönderilenlere de tekrar gönder" kutusu; önizleme ve gönderim tekrar kapsar.
