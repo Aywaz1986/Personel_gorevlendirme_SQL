@@ -3,6 +3,14 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 97 – E-posta: alıcıyı adla bul, görev listesi ekle, önizleme (2026-12-17) — dal `dilim-97-eposta-alici-onizleme` (Dilim 96 üzerine; #100 önce birleşmeli)
+- İstek (Murat): E-postayla gönder özlükteki maillere bağlansın (isim yazınca adresler gelsin); haftanın görev tablosu da gönderilebilsin; mail önizleme ekranı gelsin.
+- **Alıcı önerisi:** Kime/CC kutusuna ad ya da adres parçası (≥2 harf) yazınca Özlük kadrosundaki (aktif, e-postalı) kişiler önerilir; tıklayınca adres kutuya eklenir. SQL 072 `sp_personel_eposta_ara` (yalnız Yönetici, en çok 15), köprü `personelEpostaAra`.
+- **İçerik seçimi:** "Haftalık tablo" (kişi × gün, görsel) ve/veya "Haftanın görev listesi" (her talep bir satır: talep no, ana proje/faaliyet, yerleşke, günler, saat, sorumlu, görevli personel; ekrandaki süzgeçlerle). Köprü `matrisEposta`/`matrisEpostaOnizle` `icerik` (`tablo`, `gorev`, `tablo,gorev`) alır.
+- **Önizleme:** formdaki `👁 Önizleme` gönderilecek e-postayı (konu, kime, cc, tablo) iframe içinde gösterir; hiçbir şey göndermez; "Düzenle" ya da "Gönder". Köprü `matrisEpostaOnizle`.
+- Test: `MatrisPostaGorselTests` (görev listesi), SQL `Dilim97Tests`, UI senaryo `eposta_alici_onizleme`. SQL 072 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 96 – E-posta tablosu Haftalık Özet görünümünde (2026-12-16) — dal `dilim-96-eposta-tablo` (doğrudan `main`)
 - İstek (Murat): e-postadaki tablo Haftalık Özet ekranındaki gibi görsel ve yapısal olsun.
 - Yeni `MatrisPosta.Gorsel`: her kişi bir satır, PZT…PAZ sütunları (tarihli); hücrelerde renkli kartlar — görev (ana proje, faaliyet, 📍 yerleşke, 🕒 saat, talep no, 👤 sorumlu + GSM), izin, rapor, ● müsait, tatil (Akademik Takvim); ÖÖ/ÖS ayrı kartlar, hafta sonu açık mor zemin; alt lejant. Outlook uyumlu (iç içe tablo + bgcolor + satır içi stil).

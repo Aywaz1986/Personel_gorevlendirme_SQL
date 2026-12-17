@@ -534,6 +534,40 @@ def s_ozet_hafta_sec(t, idx):
     if g.get('hafta') != sonraki: h.append(f'Gönder seçilen haftayı iletmedi: {g}')
     return h + pg.hata
 
+def s_eposta_alici_onizleme(t, idx):
+    """Dilim 97: alıcı kutusunda ad yazınca Özlük adresleri önerilir; içerik seçimi; Önizleme penceresi gönderimden önce açılır ve hiçbir şey göndermez."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    sekme(pg, 'Haftalık Özet')
+    pg.locator('#mp-ac').click(); pg.wait_for_timeout(300)
+    pg.locator('#mp-kime').click(); pg.keyboard.type('Ahm'); pg.wait_for_timeout(700)
+    if not cagrilar(pg, 'personelEpostaAra'): h.append('Ad yazılınca adres araması yapılmadı')
+    if pg.locator('#mp-kime-oneri button').count() != 1: return h + ['Adres önerisi görünmedi']
+    pg.locator('#mp-kime-oneri button').click(); pg.wait_for_timeout(200)
+    if 'ahmet.sumbul@kurum.gov.tr' not in pg.locator('#mp-kime').input_value(): h.append('Öneri Kime alanına yazılmadı: ' + pg.locator('#mp-kime').input_value())
+    pg.locator('#mp-i-gorev').check()
+    pg.locator('#mp-onizle').click(); pg.wait_for_timeout(600)
+    c = cagrilar(pg, 'matrisEpostaOnizle')
+    if len(c) != 1: return h + [f'matrisEpostaOnizle 1 kez beklenirdi: {len(c)}']
+    a = c[0]['args'] or {}
+    if a.get('icerik') != 'tablo,gorev' or 'ahmet.sumbul@kurum.gov.tr' not in (a.get('adres') or ''): h.append(f'Önizleme argümanları beklenen gibi değil: {a}')
+    if pg.locator('#mp-onizleme iframe').count() != 1: return h + ['Önizleme penceresi açılmadı']
+    if 'Örnek önizleme' not in (pg.locator('#mp-onizleme iframe').get_attribute('srcdoc') or ''): h.append('Önizleme içeriği iframe\'e yazılmadı')
+    if cagrilar(pg, 'matrisEposta'): h.append('Önizleme e-posta gönderdi')
+    pg.locator('#mp-onizle-geri').click(); pg.wait_for_timeout(200)
+    if pg.locator('#mp-onizleme').count(): h.append('Düzenle önizlemeyi kapatmadı')
+    pg.locator('#mp-i-tablo').uncheck(); pg.locator('#mp-i-gorev').uncheck()
+    pg.locator('#mp-onizle').click(); pg.wait_for_timeout(300)
+    if len(cagrilar(pg, 'matrisEpostaOnizle')) != 1: h.append('İçerik seçilmeden önizleme çağrıldı')
+    pg.locator('#mp-i-tablo').check(); pg.locator('#mp-i-gorev').check()
+    pg.locator('#mp-onizle').click(); pg.wait_for_timeout(500)
+    pg.locator('#mp-onizle-gonder').click(); pg.wait_for_timeout(500)
+    onay_tamam(pg, h, 'matrisEposta')
+    g = (cagrilar(pg, 'matrisEposta') or [{}])[0].get('args') or {}
+    if g.get('icerik') != 'tablo,gorev': h.append(f'Gönderimde içerik seçimi iletilmedi: {g}')
+    return h + pg.hata
+
+
 def s_eksik_kadro_liste(t, idx):
     """Dilim 86: Eksik Kadro kartı 5 gün sorar; tıklayınca Bekleyen Talepler yalnız kadrosu eksik görevleri gösterir; süzgeç kaldırılabilir."""
     h = []
@@ -1221,7 +1255,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste, s_yeniden_ac_eposta_eksik, s_nabiz_rozet, s_ozet_hafta_sec]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste, s_yeniden_ac_eposta_eksik, s_nabiz_rozet, s_ozet_hafta_sec, s_eposta_alici_onizleme]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

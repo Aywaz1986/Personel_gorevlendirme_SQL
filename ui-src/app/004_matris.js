@@ -430,24 +430,81 @@ async function matrisSayfa() {
     const alan = (id, etiket, ipucu, tur) => h('label', { style: 'display:block;margin-top:8px;font-weight:600' }, etiket, tur === 'metin'
       ? h('textarea', { id, rows: '3', maxlength: '1000', placeholder: ipucu, style: 'display:block;width:100%;font-weight:400' })
       : h('input', { id, type: 'text', maxlength: tur === 'konu' ? '200' : '1000', placeholder: ipucu, style: 'display:block;width:100%;font-weight:400' }));
+    // Dilim 97: alıcı kutusunda ad yazınca Özlük kadrosundaki e-posta adresleri önerilir (yalnız Yönetici); öneriye tıklayınca son kelimenin yerine adres yazılır.
+    const adresOner = (id) => {
+      const kutu = h('div', { id: id + '-oneri', style: 'display:none;border:1px solid var(--cizgi);border-radius:6px;background:var(--bg);max-height:170px;overflow:auto;font-weight:400' });
+      const giris = document.getElementById(id); let zaman = null, son = '';
+      const parca = () => { const v = giris.value; const k = Math.max(v.lastIndexOf(';'), v.lastIndexOf(',')); return { onek: v.slice(0, k + 1), kelime: v.slice(k + 1).trim() }; };
+      giris.addEventListener('input', () => {
+        clearTimeout(zaman); const { kelime } = parca();
+        if (!yonetici || kelime.length < 2 || kelime.includes('@')) { kutu.style.display = 'none'; return; }
+        zaman = setTimeout(async () => {
+          son = kelime;
+          try {
+            const l = await Kopru.cagir('personelEpostaAra', { q: kelime });
+            if (son !== parca().kelime) return;
+            kutu.replaceChildren(...(l.length ? l.map((x) => h('button', { type: 'button', class: 'oneri-satir', style: 'display:block;width:100%;text-align:left;border:0;background:transparent;padding:5px 8px;cursor:pointer;color:inherit',
+              onmousedown: (e) => e.preventDefault(),
+              onclick: () => { const { onek } = parca(); giris.value = (onek ? onek.replace(/\s*$/, ' ') : '') + x.eposta + '; '; kutu.style.display = 'none'; giris.focus(); } },
+              h('b', null, x.ad), ' · ', h('span', { class: 'alt' }, (x.bolum ? x.bolum + ' · ' : '') + x.eposta))) : [h('div', { class: 'alt', style: 'padding:5px 8px' }, 'Eşleşen adres bulunamadı (kadroda e-postası olan kişiler aranır).')]));
+            kutu.style.display = 'block';
+          } catch (e) { kutu.style.display = 'none'; }
+        }, 250);
+      });
+      giris.addEventListener('blur', () => setTimeout(() => { kutu.style.display = 'none'; }, 150));
+      return kutu;
+    };
     const perde = h('div', { class: 'perde', id: 'mp-perde' });
     let esc = null;
-    const kapat = () => { document.removeEventListener('keydown', esc); perde.remove(); };
-    esc = (e) => { if (e.key === 'Escape') kapat(); };
-    const gonder = h('button', { type: 'button', class: 'ana', id: 'mp-gonder', onclick: async () => {
-      const al = (id) => document.getElementById(id).value.trim();
+    const kapat = () => { document.removeEventListener('keydown', esc); document.getElementById('mp-onizleme')?.remove(); perde.remove(); };
+    esc = (e) => { if (e.key === 'Escape') { const o = document.getElementById('mp-onizleme'); if (o) o.remove(); else kapat(); } };
+    const al = (id) => document.getElementById(id).value.trim();
+    const icerik = () => [document.getElementById('mp-i-tablo').checked ? 'tablo' : '', document.getElementById('mp-i-gorev').checked ? 'gorev' : ''].filter(Boolean).join(',');
+    const istek = () => ({ bas: d.bas, bolum: d.bolum, ana: d.ana, konum: d.konum, q: '', sadeceGorevli: d.sadece, sadeceMusait: d.musait, sadeceSaha: d.saha, adres: al('mp-kime'), cc: al('mp-cc'), konu: al('mp-konu'), not: al('mp-not'), icerik: icerik() });
+    const ozet = () => [['Hafta', d.bas], ['İçerik', icerik().split(',').map((x) => (x === 'tablo' ? 'Haftalık tablo' : 'Görev listesi')).join(' + ')], ['Alıcı', al('mp-kime')], ...(al('mp-cc') ? [['CC', al('mp-cc')]] : [])];
+    const gonderIstegi = async () => {
       if (!al('mp-kime')) { toast('En az bir alıcı adresi yazın.', 'uyari'); return; }
+      if (!icerik()) { toast('E-postaya en az bir içerik seçin.', 'uyari'); return; }
       try {
-        const sonuc = await Kopru.cagir('matrisEposta', { bas: d.bas, bolum: d.bolum, ana: d.ana, konum: d.konum, q: '', sadeceGorevli: d.sadece, sadeceMusait: d.musait, sadeceSaha: d.saha, adres: al('mp-kime'), cc: al('mp-cc'), konu: al('mp-konu'), not: al('mp-not'),
-          __ozet: [['Hafta', d.bas], ['Alıcı', al('mp-kime')], ...(al('mp-cc') ? [['CC', al('mp-cc')]] : [])] });
-        kapat(); toast('Tablo e-postayla gönderildi (' + sonuc.satir + ' personel, ' + sonuc.alici + ' alıcı).', 'iyi');
+        const sonuc = await Kopru.cagir('matrisEposta', { ...istek(), __ozet: ozet() });
+        kapat(); toast('E-posta gönderildi (' + sonuc.satir + ' personel' + (sonuc.gorev ? ', ' + sonuc.gorev + ' görev' : '') + ', ' + sonuc.alici + ' alıcı).', 'iyi');
       } catch (e) { if (!(e && e.iptal)) hata(e); }
-    } }, 'Gönder');
+    };
+    // Önizleme: gönderilecek e-posta aynen (iframe içinde, betiksiz) gösterilir.
+    const onizle = async () => {
+      if (!icerik()) { toast('E-postaya en az bir içerik seçin.', 'uyari'); return; }
+      try {
+        const o = await Kopru.cagir('matrisEpostaOnizle', istek());
+        document.getElementById('mp-onizleme')?.remove();
+        const cerceve = h('iframe', { id: 'mp-onizle-cerceve', title: 'E-posta önizleme', sandbox: '', style: 'width:100%;height:58vh;border:1px solid var(--cizgi);background:#fff' });
+        cerceve.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:12px;background:#fff;color:#111827;font-family:Segoe UI,Arial,sans-serif}</style></head><body>' + o.html + '</body></html>';
+        const baslikSatir = (e, v) => h('div', null, h('b', null, e + ': '), v);
+        const ov = h('div', { class: 'perde', id: 'mp-onizleme' }, h('div', { class: 'pencere', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'E-posta önizleme' },
+          h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, '👁 E-posta önizleme')),
+          h('div', { class: 'pgovde' },
+            baslikSatir('Konu', o.konu), baslikSatir('Kime', o.kime.length ? o.kime.join('; ') : '(henüz alıcı yazılmadı)'), ...(o.cc.length ? [baslikSatir('CC', o.cc.join('; '))] : []),
+            h('div', { class: 'alt', style: 'margin:4px 0 8px' }, o.satir + ' personel' + (o.gorev ? ' · ' + o.gorev + ' görev' : '') + ' · Gönderilen e-posta aşağıdaki gibi görünür (Outlook\'ta küçük farklar olabilir).'),
+            cerceve),
+          h('div', { class: 'satir', style: 'justify-content:flex-end;padding:10px 18px' },
+            h('button', { type: 'button', id: 'mp-onizle-geri', onclick: () => ov.remove() }, '← Düzenle'),
+            h('button', { type: 'button', class: 'ana', id: 'mp-onizle-gonder', onclick: () => { ov.remove(); gonderIstegi(); } }, 'Gönder'))));
+        document.body.append(ov);
+      } catch (e) { hata(e); }
+    };
+    const gonder = h('button', { type: 'button', class: 'ana', id: 'mp-gonder', onclick: gonderIstegi }, 'Gönder');
+    const onizleDugme = h('button', { type: 'button', id: 'mp-onizle', onclick: onizle }, '👁 Önizleme');
+    const kutuSec = (id, ad, secili, ipucu) => h('label', { style: 'display:flex;align-items:flex-start;gap:6px;font-weight:400;margin-top:4px' }, h('input', { type: 'checkbox', id, checked: secili }), h('span', null, h('b', null, ad), ' ', h('span', { class: 'alt' }, ipucu)));
     perde.append(h('div', { class: 'pencere', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tabloyu e-postayla gönder' }, h('div', { class: 'pbas' }, h('h2', { style: 'margin:0' }, 'Tabloyu e-postayla gönder')),
-      h('div', { class: 'alt' }, 'Şu an ekranda görünen hafta ve süzgeçler aynı tablo biçiminde gönderilir. Birden çok adres için ; ile ayırın.'),
-      listeSatiri(), alan('mp-kime', 'Kime', 'ad.soyad@kurum.gov.tr; …', 'adres'), alan('mp-cc', 'CC (isteğe bağlı)', '', 'adres'), alan('mp-konu', 'Konu (boşsa hafta aralığı yazılır)', '', 'konu'), alan('mp-not', 'Not (tablonun üstünde görünür)', '', 'metin'),
-      h('div', { class: 'satir', style: 'justify-content:flex-end;margin-top:10px' }, h('button', { type: 'button', id: 'mp-vazgec', onclick: kapat }, 'Vazgeç'), gonder)));
+      h('div', { class: 'pgovde' },
+        h('div', { class: 'alt' }, 'Şu an ekranda görünen hafta ve süzgeçler gönderilir. Alıcı kutusuna ad yazınca Özlük kadrosundaki e-posta adresleri önerilir; birden çok adres için ; ile ayırın.'),
+        listeSatiri(), alan('mp-kime', 'Kime', 'ad soyad yazın ya da ad.soyad@kurum.gov.tr; …', 'adres'), h('div', { id: 'mp-kime-oneri-yer' }), alan('mp-cc', 'CC (isteğe bağlı)', '', 'adres'), h('div', { id: 'mp-cc-oneri-yer' }),
+        h('div', { style: 'margin-top:8px;font-weight:600' }, 'E-postaya eklenecekler'),
+        kutuSec('mp-i-tablo', 'Haftalık tablo', true, '(kişi × gün; görev, izin, rapor, müsait)'),
+        kutuSec('mp-i-gorev', 'Haftanın görev listesi', false, '(her görev bir satır: talep no, proje, yerleşke, günler, sorumlu, görevli personel)'),
+        alan('mp-konu', 'Konu (boşsa hafta aralığı yazılır)', '', 'konu'), alan('mp-not', 'Not (isteğe bağlı, e-postanın başına eklenir)', '', 'metin')),
+      h('div', { class: 'satir', style: 'justify-content:flex-end;padding:10px 18px' }, h('button', { type: 'button', id: 'mp-vazgec', onclick: kapat }, 'Vazgeç'), onizleDugme, gonder)));
     document.addEventListener('keydown', esc); document.body.append(perde);
+    for (const id of ['mp-kime', 'mp-cc']) document.getElementById(id + '-oneri-yer').replaceWith(adresOner(id));
     document.getElementById('mp-kime').focus();
   }
 
