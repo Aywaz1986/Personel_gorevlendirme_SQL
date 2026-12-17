@@ -319,3 +319,6 @@ Bkz. CHANGELOG Dilim 91. SQL 068 sunucuda sınanmadı.
 Bkz. CHANGELOG Dilim 93. SQL 070 sunucuda sınanmadı.
 ## Dilim 92 – Nabız yoklaması ve anında rozet (Murat 16.12.2026)
 Bkz. CHANGELOG Dilim 92. SQL 069 sunucuda sınanmadı.
+
+## Dilim 95 – Haftalık özet e-postası hafta seçimi (Murat 16.12.2026)
+Bkz. CHANGELOG Dilim 95. SQL değişikliği yok.

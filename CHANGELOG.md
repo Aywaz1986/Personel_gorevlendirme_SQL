@@ -3,6 +3,15 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 95 – Haftalık özet e-postası: hafta seçimi + Haftalık Özet ekranında düğme (2026-12-16) — dal `dilim-95-ozet-hafta-sec` (doğrudan `main`)
+- İstek (Murat): "Haftalık özet e-postası" düğmesi Haftalık Özet ekranında da olsun; bilgilendirme bu hafta ya da önümüzdeki hafta için istendiğinde gönderilebilsin (önümüzdeki haftanın atamaları tamamlandı, şimdiden bildirilmek isteniyor).
+- Haftalık Özet ekranına `📅 Haftalık özet e-postası…` düğmesi (`#mp-haftalik`, yalnız Yönetici); pencere ekranda seçili haftayı varsayılan alır (bu/önümüzdeki hafta ise). E-posta sayfasındaki düğme aynı pencereyi açar (`haftalikPencere`).
+- Pencerede **Hafta** seçimi (`#hz-hafta`: Bu hafta / Önümüzdeki hafta); "Alıcıları göster" ve "Şimdi gönder" seçilen haftaya uygulanır; onay kutusu haftayı yazar.
+- Köprü: `haftalikOzetOnizle` ve `haftalikOzetGonder` isteğe bağlı `hafta` (yyyy-MM-dd) alır; sunucu tarafında (C#) yalnız bu hafta/önümüzdeki hafta kabul edilir (`HaftalikOzetService.HaftaDogrula`). SQL değişikliği yok (plan yordamı zaten hafta alıyordu); gönderim kaydı hafta bazlı olduğundan aynı hafta için tekrar gitmez.
+- Otomatik Pazartesi gönderimi değişmedi (cari hafta).
+- Test: `HaftalikOzetHaftaTests` (birim), UI senaryo `ozet_hafta_sec`.
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 92 – Rozet/liste güncelliği: hafif nabız yoklaması + yazma sonrası anında rozet (2026-12-16) — dal `dilim-92-nabiz-rozet` (doğrudan `main`)
 - İstek (Murat): kendi işleminden sonra üst rozetler geç güncelleniyordu; başkasının işlemi 30 sn gecikmeyle görünüyordu. Sunucuya yük bindirmeden ikisi de çözülsün.
 - Yazma komutu başarılı olunca (okuma komutları hariç) rozetler/KPI 500 ms birleştirmeyle anında yenilenir (`Kopru.kanca.yazildi` → `S.yazildi`); nabız taban değeri de güncellenir (çifte yenileme yok).

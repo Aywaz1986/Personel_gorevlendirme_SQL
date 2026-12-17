@@ -44,8 +44,19 @@ public static class HaftalikOzetService
         (await sql.ProcAsync("gorev.sp_haftalik_ozet_gecmis", ("@adet", 200))).Select(r => new { hafta = r["hafta"], sicil = r["sicil_no"], ad = r["ad"], tur = r["tur"], durum = r["durum"], hata = r["hata"], zaman = r["zaman"] }).ToList();
 
     /// <summary>Önizleme: bu hafta kimlere gideceği (kayıt yazmaz, ayar/saat denetimi yok).</summary>
-    public static async Task<object> OnizleAsync(SqlService sql) =>
-        (await sql.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", (object?)null), ("@zorla", true), ("@yaz", false))).Select(r => new { sicil = r["sicil_no"], ad = r["ad"], eposta = r["eposta"], tur = r["tur"] }).ToList();
+    /// <summary>Dilim 95: yalnız bu hafta ya da önümüzdeki hafta seçilebilir (hafta başı Pazartesi'ye çekilir). null = bu hafta.</summary>
+    public static DateTime? HaftaDogrula(string? hafta)
+    {
+        if (string.IsNullOrWhiteSpace(hafta)) return null;
+        if (!DateTime.TryParseExact(hafta, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) throw new GorevException("dogrulama", "Hafta tarihi okunamadı.");
+        var bugun = DateTime.Today; var pzt = bugun.AddDays(-(((int)bugun.DayOfWeek + 6) % 7));
+        var bas = d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7));
+        if (bas != pzt && bas != pzt.AddDays(7)) throw new GorevException("dogrulama", "Yalnız bu hafta ya da önümüzdeki hafta için gönderilebilir.");
+        return bas;
+    }
+
+    public static async Task<object> OnizleAsync(SqlService sql, DateTime? hafta = null) =>
+        (await sql.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta?.Date), ("@zorla", true), ("@yaz", false))).Select(r => new { sicil = r["sicil_no"], ad = r["ad"], eposta = r["eposta"], tur = r["tur"] }).ToList();
 
     private static string Not(string tur) => tur switch
     {
