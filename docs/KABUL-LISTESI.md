@@ -137,3 +137,4 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 
 - [ ] Dilim 92: yazma işleminden sonra rozetler anında, başkasının işlemi ≤10 sn içinde güncellenir; değişiklik yokken liste yenilenmez.
 - [ ] Dilim 95: Haftalık Özet ekranında e-posta düğmesi; bu hafta/önümüzdeki hafta seçilip önizleme ve gönderim yapılır.
+- [ ] Dilim 96: e-posta tablosu Haftalık Özet ekranı gibi renkli kartlı görünümde (Outlook'ta kontrol edilir).

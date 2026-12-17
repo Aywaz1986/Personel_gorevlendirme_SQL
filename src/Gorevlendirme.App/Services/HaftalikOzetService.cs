@@ -72,6 +72,7 @@ public static class HaftalikOzetService
         var plan = (await sql.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta?.Date), ("@zorla", zorla), ("@yaz", true))).ToList();
         if (plan.Count == 0) return new Sonuc("", 0, 0, 0, false, null);
         var bas = Convert.ToDateTime(plan[0]["hafta_bas"], CultureInfo.InvariantCulture).Date;
+        var tatiller = await MatrisPosta.TatilleriAlAsync(sql, bas);
         int ok = 0, hata = 0; bool dur = false; string? son = null;
         foreach (var r in plan)
         {
@@ -80,8 +81,7 @@ public static class HaftalikOzetService
             try
             {
                 var rows = await sql.ProcAsync("gorev.sp_haftalik_ozet_icerik", ("@bas", bas), ("@sicil", sicil), ("@tur", tur));
-                var tablo = MatrisExcel.Tablo(bas, rows.Select(x => (T(x["sicil_no"]), T(x["adi_soyadi"]), T(x["bolum"]), x["hucreler_json"] as string, x["izinler_json"] as string)));
-                var html = MatrisPosta.Html(bas, tablo, Not(tur));
+                var html = MatrisPosta.Gorsel(bas, rows.Select(x => new MatrisPosta.Kisi(T(x["adi_soyadi"]), T(x["bolum"]), x["hucreler_json"] as string, x["izinler_json"] as string)), tatiller, Not(tur));
                 var konu = "Haftalık Görevlendirme Özeti " + bas.ToString("dd.MM.yyyy") + " – " + bas.AddDays(6).ToString("dd.MM.yyyy");
                 var s = await gonder(adres, konu, html, null);
                 if (s.Basarili) { await Kaydet(sql, bas, sicil, tur, "GONDERILDI", null); ok++; }

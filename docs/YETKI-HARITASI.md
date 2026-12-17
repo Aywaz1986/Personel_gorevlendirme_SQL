@@ -133,7 +133,7 @@
 | `gorev.sp_sorumlu_devret` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
 | `gorev.sp_surum_bilgi` | KİMLİK | okur | 060_guncelleme_yolu.sql | — |
 | `gorev.sp_takvim_kaydet` | YÖNETİCİ | yazar | 021_takvim_akademik.sql | TakvimService.cs |
-| `gorev.sp_takvim_listele` | ROL/KAPSAM | okur | 005_takvim_standart.sql | TakvimService.cs |
+| `gorev.sp_takvim_listele` | ROL/KAPSAM | okur | 005_takvim_standart.sql | MatrisPosta.cs, TakvimService.cs |
 | `gorev.sp_takvim_ozet` | ROL/KAPSAM | okur | 021_takvim_akademik.sql | TakvimService.cs |
 | `gorev.sp_takvim_sil` | YÖNETİCİ | yazar | 005_takvim_standart.sql | TakvimService.cs |
 | `gorev.sp_takvim_toplu_onizle` | YÖNETİCİ | yazar | 021_takvim_akademik.sql | TakvimService.cs |

@@ -312,7 +312,7 @@ public class RevizeTests
         Assert.Equal(0, r1.Hatali);
         Assert.All(giden, g => Assert.Contains("<table", g.Html));
         var saha = giden.First(g => g.Adres == "kisi1002@kurum.gov.tr");
-        Assert.Contains("1002", saha.Html);
+        Assert.Contains("Ahmet Sümbül", System.Net.WebUtility.HtmlDecode(saha.Html));   // Dilim 96: görsel tabloda sicil sütunu yok, kişi adı var
         // ikinci çalıştırma: zaten gönderildi
         var r2 = await HaftalikOzetService.CalistirAsync(o.Yonetici, true, fake, hafta);
         Assert.Equal(0, r2.Gonderilen);

@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 96 – E-posta tablosu Haftalık Özet görünümünde (2026-12-16) — dal `dilim-96-eposta-tablo` (doğrudan `main`)
+- İstek (Murat): e-postadaki tablo Haftalık Özet ekranındaki gibi görsel ve yapısal olsun.
+- Yeni `MatrisPosta.Gorsel`: her kişi bir satır, PZT…PAZ sütunları (tarihli); hücrelerde renkli kartlar — görev (ana proje, faaliyet, 📍 yerleşke, 🕒 saat, talep no, 👤 sorumlu + GSM), izin, rapor, ● müsait, tatil (Akademik Takvim); ÖÖ/ÖS ayrı kartlar, hafta sonu açık mor zemin; alt lejant. Outlook uyumlu (iç içe tablo + bgcolor + satır içi stil).
+- Kullanıldığı yerler: Haftalık Özet › E-postayla gönder, Yazdır/PDF (`matrisHtml`) ve toplu haftalık özet e-postası (`HaftalikOzetService`). Excel çıktısı değişmedi. Eski `MatrisPosta.Html` yerinde (testler için).
+- Yazdır: A4 yatayda sığması için %80 yakınlaştırma.
+- Test: `MatrisPostaGorselTests`. Outlook'ta gerçek görünüm sunucu/Outlook gelmeden görülmedi.
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın Outlook'ta görsel kontrolü.
 ### Dilim 95 – Haftalık özet e-postası: hafta seçimi + Haftalık Özet ekranında düğme (2026-12-16) — dal `dilim-95-ozet-hafta-sec` (doğrudan `main`)
 - İstek (Murat): "Haftalık özet e-postası" düğmesi Haftalık Özet ekranında da olsun; bilgilendirme bu hafta ya da önümüzdeki hafta için istendiğinde gönderilebilsin (önümüzdeki haftanın atamaları tamamlandı, şimdiden bildirilmek isteniyor).
 - Haftalık Özet ekranına `📅 Haftalık özet e-postası…` düğmesi (`#mp-haftalik`, yalnız Yönetici); pencere ekranda seçili haftayı varsayılan alır (bu/önümüzdeki hafta ise). E-posta sayfasındaki düğme aynı pencereyi açar (`haftalikPencere`).
