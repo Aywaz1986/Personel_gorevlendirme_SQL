@@ -49,20 +49,40 @@ public static class MatrisCommands
             var (pzt, tablo, kisiler) = await TabloAlAsync(st.RequireSql, a);
             return (object?)new { html = MatrisPosta.Gorsel(pzt, kisiler, await MatrisPosta.TatilleriAlAsync(st.RequireSql, pzt), OptS(a, "not")), satir = tablo.Count - 1 };
         }, kapiGerekli: true);
-        // Dilim 81: ekrandaki tablo aynı süzgeçlerle, aynı biçimde e-postayla (gönderen: işlemi yapanın Outlook hesabı).
+        // Dilim 81/97: ekrandaki hafta + süzgeçler e-postayla (içerik: haftalık tablo ve/veya görev listesi); gönderen: işlemi yapanın Outlook hesabı.
         r.Register("matrisEposta", async (st, a) =>
         {
-            var kime = MatrisPosta.Adresler(OptS(a, "adres"), true);
-            var cc = MatrisPosta.Adresler(OptS(a, "cc"), false);
-            var (pzt, tablo, kisiler) = await TabloAlAsync(st.RequireSql, a);
-            var konu = string.IsNullOrWhiteSpace(OptS(a, "konu")) ? "Haftalık Özet " + pzt.ToString("dd.MM.yyyy") + " – " + pzt.AddDays(6).ToString("dd.MM.yyyy") : OptS(a, "konu")!.Trim();
-            if (konu.Length > 200) throw new GorevException("dogrulama", "Konu en fazla 200 karakter olabilir.");
-            var not = OptS(a, "not");
-            if (not != null && not.Length > 1000) throw new GorevException("dogrulama", "Not en fazla 1000 karakter olabilir.");
-            var sonuc = await new OutlookGonderici().GonderHtmlAsync(string.Join(";", kime), konu, MatrisPosta.Gorsel(pzt, kisiler, await MatrisPosta.TatilleriAlAsync(st.RequireSql, pzt), not), cc.Count > 0 ? string.Join(";", cc) : null);
+            var h = await EpostaHazirlaAsync(st.RequireSql, a, true);
+            var sonuc = await new OutlookGonderici().GonderHtmlAsync(string.Join(";", h.Kime), h.Konu, h.Html, h.Cc.Count > 0 ? string.Join(";", h.Cc) : null);
             if (!sonuc.Basarili) throw new GorevException("dogrulama", "E-posta gönderilemedi: " + sonuc.Hata);
-            return (object?)new { gonderildi = true, alici = kime.Count + cc.Count, satir = tablo.Count - 1 };
+            return (object?)new { gonderildi = true, alici = h.Kime.Count + h.Cc.Count, satir = h.Satir, gorev = h.Gorev };
         }, kapiGerekli: true);
+        // Dilim 97: gönderilecek e-postanın önizlemesi (gönderilmez).
+        r.Register("matrisEpostaOnizle", async (st, a) =>
+        {
+            var h = await EpostaHazirlaAsync(st.RequireSql, a, false);
+            return (object?)new { konu = h.Konu, kime = h.Kime, cc = h.Cc, html = h.Html, satir = h.Satir, gorev = h.Gorev };
+        }, kapiGerekli: true);
+        // Dilim 97: alıcı kutusunda ad yazınca Özlük kadrosundaki e-posta adresleri önerilir (yalnız Yönetici).
+        r.Register("personelEpostaAra", async (st, a) => await TalepService.PersonelEpostaAraAsync(st.RequireSql, Args.S(a, "q")), kapiGerekli: true);
+    }
+
+    private static async Task<(string Konu, List<string> Kime, List<string> Cc, string Html, int Satir, int Gorev)> EpostaHazirlaAsync(SqlService sql, JsonElement a, bool adresZorunlu)
+    {
+        var kime = MatrisPosta.Adresler(OptS(a, "adres"), adresZorunlu);
+        var cc = MatrisPosta.Adresler(OptS(a, "cc"), false);
+        var icerik = (OptS(a, "icerik") ?? "tablo").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();
+        var tabloIste = icerik.Contains("tablo"); var gorevIste = icerik.Contains("gorev");
+        if (!tabloIste && !gorevIste) throw new GorevException("dogrulama", "E-postaya en az bir içerik seçin (haftalık tablo ya da görev listesi).");
+        var (pzt, tablo, kisiler) = await TabloAlAsync(sql, a);
+        var konu = string.IsNullOrWhiteSpace(OptS(a, "konu")) ? (tabloIste ? "Haftalık Özet " : "Haftalık Görev Listesi ") + pzt.ToString("dd.MM.yyyy") + " – " + pzt.AddDays(6).ToString("dd.MM.yyyy") : OptS(a, "konu")!.Trim();
+        if (konu.Length > 200) throw new GorevException("dogrulama", "Konu en fazla 200 karakter olabilir.");
+        var not = OptS(a, "not");
+        if (not != null && not.Length > 1000) throw new GorevException("dogrulama", "Not en fazla 1000 karakter olabilir.");
+        var html = new System.Text.StringBuilder(); var gorevSayisi = 0;
+        if (tabloIste) html.Append(MatrisPosta.Gorsel(pzt, kisiler, await MatrisPosta.TatilleriAlAsync(sql, pzt), not));
+        if (gorevIste) { var (gh, n) = MatrisPosta.GorevListesi(pzt, kisiler, not, baslik: !tabloIste); html.Append(gh); gorevSayisi = n; }
+        return (konu, kime, cc, html.ToString(), tablo.Count - 1, gorevSayisi);
     }
 
     private static async Task<(DateTime Pazartesi, List<List<string>> Tablo, List<MatrisPosta.Kisi> Kisiler)> TabloAlAsync(SqlService sql, JsonElement a)

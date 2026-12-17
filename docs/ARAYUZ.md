@@ -90,7 +90,9 @@ Yeni hata eşlemesi: sunucu 50022/50023 → `yetki`; 50020/50021/50024/50025 →
 | `matrisSurum` | `bas` | `{surum}` | ✔ | haftanın atama `rowversion` + satır sayısı; arayüz 30 sn'de bir sorar |
 | `matrisBolumler` | – | `[bolum]` | ✔ | filtre listesi |
 | `matrisExcel` | `bas, bolum?, ana?, q?, sadeceGorevli?` | `{iptal, yol?, satir?}` | ✔ | kayıt penceresi açar; `.xlsx` (Sicil, Personel, Bölüm, 7 gün) yazar; iptalde `iptal:true` |
-| `matrisEposta` | `bas, bolum?, ana?, konum?, q?, sadeceGorevli?, sadeceMusait?, sadeceSaha?, adres, cc?, konu?, not?` | `{gonderildi, alici, satir}` | ✔ | Dilim 81: `matrisExcel` ile aynı tablo, HTML e-posta olarak; kime ≥1 (en çok 30 adres, `;` ayraçlı), konu ≤200, not ≤1000; gönderen = kişinin Outlook hesabı; olay `MATRIS_EPOSTA` |
+| `matrisEposta` | `bas, bolum?, ana?, konum?, q?, sadeceGorevli?, sadeceMusait?, sadeceSaha?, adres, cc?, konu?, not?, icerik?` | `{gonderildi, alici, satir, gorev}` | ✔ | Dilim 81: `matrisExcel` ile aynı tablo, HTML e-posta olarak; kime ≥1 (en çok 30 adres, `;` ayraçlı), konu ≤200, not ≤1000; gönderen = kişinin Outlook hesabı; olay `MATRIS_EPOSTA` |
+| `matrisEpostaOnizle` | `matrisEposta` ile aynı (adres isteğe bağlı) | `{konu, kime[], cc[], html, satir, gorev}` | – | Dilim 97: gönderilecek e-postanın önizlemesi; hiçbir şey gönderilmez. `icerik`: `tablo`, `gorev` ya da `tablo,gorev` (varsayılan `tablo`) |
+| `personelEpostaAra` | `q` (≥2 harf) | `[{sicil, ad, bolum, eposta}]` | yalnız Yönetici | Dilim 97: alıcı kutusunda ad/adres yazınca Özlük kadrosundaki (aktif, e-postalı) kişilerin adresleri; en çok 15 |
 | `matrisHtml` | `bas, bolum?, ana?, konum?, q?, sadeceGorevli?, sadeceMusait?, sadeceSaha?, not?` | `{html, satir}` | ✔ | Dilim 82: e-postadakiyle aynı HTML tablo (yazdır/PDF için); olay `MATRIS_YAZDIR` |
 | `ikameGeriAl` | `talepId, sicil (eski kişi), zaman (denetim günlüğündeki zamanHam)` | `{tamam, geriAlinan}` | Yönetici | Dilim 82: yerine atanan kişi çıkarılır, eski kişi geri gelir (bugün ve sonrası); çakışma/izin/rapor kontrolü; bildirim yok; `IKAME_GERI_AL` |
 | `adresListeleri` | – | `[{id, ad, adresler}]` | ✔ | Dilim 82: kişinin KENDİ kayıtlı e-posta adres listeleri |

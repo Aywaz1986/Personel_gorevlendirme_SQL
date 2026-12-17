@@ -108,6 +108,7 @@
 | `gorev.sp_ortam_canli` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_ozluk_esitle` | YÖNETİCİ | yazar | 032_eposta_kadro_esitleme.sql | KadroService.cs |
 | `gorev.sp_personel_ara` | ROL/KAPSAM | okur | 006_talep.sql | TalepService.cs |
+| `gorev.sp_personel_eposta_ara` | YÖNETİCİ | okur | 072_personel_eposta_ara.sql | MatrisCommands.cs |
 | `gorev.sp_personel_takvim` | YÖNETİCİ | okur | 059_personel_takvim.sql | YonetimService.cs |
 | `gorev.sp_rapor_duzelt` | YÖNETİCİ | yazar | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_rapor_evrak` | ROL/KAPSAM | yazar | 028_denetim_merkezi.sql | IzinRaporService.cs |

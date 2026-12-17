@@ -61,4 +61,36 @@ public class MatrisPostaGorselTests
     [Fact]
     public void Personel_yoksa_bilgi_metni_verir() =>
         Assert.Contains("gösterilecek personel yok", MatrisPosta.Gorsel(Pzt, Array.Empty<MatrisPosta.Kisi>(), Array.Empty<MatrisPosta.Tatil>()));
+
+    [Fact]
+    public void Gorev_listesi_talep_basina_tek_satir_gun_ve_personeli_birlestirir()
+    {
+        var kisiler = new[]
+        {
+            new MatrisPosta.Kisi("Ali Veli", "Teknik", Gorev, null),
+            new MatrisPosta.Kisi("Ayşe Kaya", "Teknik", "[{\"tarih\":\"2026-11-23\",\"zaman\":\"TAM\",\"kod\":\"TLP-0001\",\"ana\":\"Ana Proje A\",\"faaliyet\":\"Saha ölçümü\",\"konum\":\"Ankara Gölbaşı\",\"saat\":\"08:00 - 17:00\",\"sorumlu\":\"Ali Veli\"},{\"tarih\":\"2026-11-24\",\"zaman\":\"TAM\",\"kod\":\"TLP-0001\",\"ana\":\"Ana Proje A\"}]", null)
+        };
+        var (html, n) = MatrisPosta.GorevListesi(Pzt, kisiler);
+        var h = WebUtility.HtmlDecode(html);
+        Assert.Equal(2, n);   // TLP-0001 (iki kişi) ve TLP-0002
+        Assert.Contains("Haftanın Görev Listesi (2 görev)", h);
+        Assert.Contains("Pzt 23.11", h); Assert.Contains("Sal 24.11", h); Assert.Contains("Çar 25.11 (ÖÖ)", h);
+        Assert.Contains("Ali Veli", h); Assert.Contains("Ayşe Kaya", h);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(h, "TLP-0001").Count);
+    }
+
+    [Fact]
+    public void Gorev_listesi_baslikli_kullanimda_hafta_basligi_ve_not_yazar()
+    {
+        var (html, _) = MatrisPosta.GorevListesi(Pzt, new[] { new MatrisPosta.Kisi("A", "", Gorev, null) }, "Merhaba", baslik: true);
+        var h = WebUtility.HtmlDecode(html);
+        Assert.Contains("Haftalık Görev Listesi — 23.11.2026 – 29.11.2026", h); Assert.Contains("Merhaba", h);
+    }
+
+    [Fact]
+    public void Gorev_yoksa_bilgi_metni_verir()
+    {
+        var (html, n) = MatrisPosta.GorevListesi(Pzt, new[] { new MatrisPosta.Kisi("A", "", null, null) });
+        Assert.Equal(0, n); Assert.Contains("görev yok", html);
+    }
 }

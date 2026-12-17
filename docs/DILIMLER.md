@@ -324,3 +324,6 @@ Bkz. CHANGELOG Dilim 92. SQL 069 sunucuda sınanmadı.
 Bkz. CHANGELOG Dilim 95. SQL değişikliği yok.
 ## Dilim 96 – E-posta tablosu Haftalık Özet görünümünde (Murat 16.12.2026)
 Bkz. CHANGELOG Dilim 96. SQL değişikliği yok.
+
+## Dilim 97 – E-posta alıcı önerisi, görev listesi, önizleme (Murat 17.12.2026)
+Bkz. CHANGELOG Dilim 97. SQL 072 sunucuda sınanmadı.

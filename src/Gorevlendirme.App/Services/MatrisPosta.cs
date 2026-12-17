@@ -192,4 +192,52 @@ public static partial class MatrisPosta
         else { if (oo != null) l.Add(("ÖÖ", oo)); if (os != null) l.Add(("ÖS", os)); }
         return l;
     }
+
+    /// <summary>Dilim 97: haftanın görev listesi — her talep bir satır: talep no, ana proje/faaliyet, yerleşke, günler, saat, sorumlu, görevli personel.
+    /// Veri, ekrandaki (süzgeçli) haftalık tablonun hücrelerinden toplanır.</summary>
+    public static (string Html, int Gorev) GorevListesi(DateTime pazartesi, IEnumerable<Kisi> kisiler, string? not = null, bool baslik = false)
+    {
+        var gunKisa = new[] { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
+        var gruplar = new Dictionary<string, (JsonElement Ilk, SortedDictionary<DateTime, string> Gunler, SortedDictionary<string, SortedSet<string>> Kisiler)>();
+        foreach (var k in kisiler)
+            foreach (var c in Oku(k.HucrelerJson))
+            {
+                var kod = J(c, "kod"); if (kod == "") continue;
+                if (!DateTime.TryParseExact(J(c, "tarih"), "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var t)) continue;
+                var gun = (int)((t.Date - pazartesi.Date).TotalDays); if (gun < 0 || gun > 6) continue;
+                if (!gruplar.TryGetValue(kod, out var g)) { g = (c, new SortedDictionary<DateTime, string>(), new SortedDictionary<string, SortedSet<string>>()); gruplar[kod] = g; }
+                var z = J(c, "zaman"); var onek = z == "OO" ? " (ÖÖ)" : z == "OS" ? " (ÖS)" : "";
+                var etiket = gunKisa[gun] + " " + t.ToString("dd.MM") + onek;
+                var anah = t.Date.AddMinutes(z == "OS" ? 1 : 0); if (!g.Gunler.ContainsKey(anah)) g.Gunler[anah] = etiket;
+                if (!g.Kisiler.TryGetValue(k.Ad, out var gl)) { gl = new SortedSet<string>(); g.Kisiler[k.Ad] = gl; }
+                gl.Add(gunKisa[gun] + onek);
+            }
+        var sb = new StringBuilder();
+        sb.Append("<div style=\"font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#111827\">");
+        if (baslik)
+        {
+            sb.Append("<p style=\"margin:0 0 6px;font-size:15px\"><b>Haftalık Görev Listesi — ").Append(E(pazartesi.ToString("dd.MM.yyyy"))).Append(" – ").Append(E(pazartesi.AddDays(6).ToString("dd.MM.yyyy"))).Append("</b></p>");
+            if (!string.IsNullOrWhiteSpace(not)) sb.Append("<p style=\"margin:0 0 8px\">").Append(E(not!.Trim()).Replace("\r\n", "\n").Replace("\n", "<br>")).Append("</p>");
+        }
+        else sb.Append("<p style=\"margin:14px 0 6px;font-size:14px\"><b>Haftanın Görev Listesi (").Append(gruplar.Count).Append(" görev)</b></p>");
+        if (gruplar.Count == 0) { sb.Append("<p><i>Bu hafta için görev yok.</i></p></div>"); return (sb.ToString(), 0); }
+        sb.Append("<table border=\"0\" cellspacing=\"0\" cellpadding=\"0\" style=\"border-collapse:collapse;border:1px solid #cbd5e1\"><tr>");
+        foreach (var (ad, w) in new[] { ("Talep No", 80), ("Ana proje / Faaliyet", 190), ("Yerleşke", 120), ("Günler", 150), ("Saat", 80), ("Sorumlu", 140), ("Görevli personel", 240) })
+            sb.Append("<td width=\"").Append(w).Append("\" bgcolor=\"#1e3a5f\" style=\"padding:6px 8px;color:#ffffff;border:1px solid #cbd5e1\"><b>").Append(ad).Append("</b></td>");
+        sb.Append("</tr>");
+        var n = 0;
+        foreach (var (kod, g) in gruplar.OrderBy(x => x.Value.Gunler.Keys.First()).ThenBy(x => x.Key, StringComparer.Ordinal))
+        {
+            var bg = (n++ % 2 == 0) ? "#ffffff" : "#f8fafc"; var c = g.Ilk;
+            var sorumlu = J(c, "sorumlu") + (J(c, "sorumluGsm") != "" ? " • " + J(c, "sorumluGsm") : "");
+            string Td(string ic) => "<td valign=\"top\" bgcolor=\"" + bg + "\" style=\"padding:5px 8px;border:1px solid #cbd5e1\">" + ic + "</td>";
+            sb.Append("<tr>").Append(Td("<span style=\"font-family:Consolas,monospace;color:#1d4ed8\"><b>" + E(kod) + "</b></span>"));
+            sb.Append(Td("<b>" + E(J(c, "ana")) + "</b>" + (J(c, "faaliyet") != "" ? "<br><span style=\"color:#4b5563\">" + E(J(c, "faaliyet")) + "</span>" : "")));
+            sb.Append(Td(E(J(c, "konum")))).Append(Td(string.Join("<br>", g.Gunler.Values.Select(E)))).Append(Td(E(J(c, "saat")))).Append(Td(E(sorumlu)));
+            sb.Append(Td(string.Join("<br>", g.Kisiler.Select(x => "<b>" + E(x.Key) + "</b> <span style=\"color:#6b7280\">" + E(string.Join(", ", x.Value)) + "</span>"))));
+            sb.Append("</tr>");
+        }
+        sb.Append("</table></div>");
+        return (sb.ToString(), gruplar.Count);
+    }
 }

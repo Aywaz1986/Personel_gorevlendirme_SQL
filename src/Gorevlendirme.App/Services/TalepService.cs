@@ -13,6 +13,12 @@ public static class TalepService
             sicil = r["sicil_no"], ad = r["adi_soyadi"], bolum = r["bolum"],
         }).ToList();
 
+    public static async Task<object> PersonelEpostaAraAsync(SqlService sql, string q) =>
+        (await sql.ProcAsync("gorev.sp_personel_eposta_ara", ("@q", q))).Select(r => new
+        {
+            sicil = r["sicil_no"], ad = r["adi_soyadi"], bolum = r["bolum"], eposta = r["eposta"],
+        }).ToList();
+
     public static async Task<object> ListeAsync(SqlService sql, string? durum) =>
         (await sql.ProcAsync("gorev.sp_talep_listele", ("@durum", string.IsNullOrWhiteSpace(durum) ? null : durum))).Select(r => new
         {
