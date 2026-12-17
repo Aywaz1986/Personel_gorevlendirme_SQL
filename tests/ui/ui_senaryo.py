@@ -505,13 +505,33 @@ def s_haftalik_ozet(t, idx):
     e = (cagrilar(pg, 'haftalikOzetEkKaydet') or [{}])[0].get('args') or {}
     if not isinstance(e.get('liste'), list) or len(e['liste']) < 1: h.append(f'ek liste yanlış: {e}')
     pg.locator('#hz-onizle').click(); pg.wait_for_timeout(400)
-    if 'Bu hafta gidecek: 2 kişi' not in pg.locator('#hz-sonuc').inner_text(): h.append('Önizleme sonucu yanlış: ' + pg.locator('#hz-sonuc').inner_text())
+    if 'Bu hafta için gidecek: 2 kişi' not in pg.locator('#hz-sonuc').inner_text(): h.append('Önizleme sonucu yanlış: ' + pg.locator('#hz-sonuc').inner_text())
     if cagrilar(pg, 'haftalikOzetGonder'): h.append('Gönder çağrısı daha önce yapıldı')
     pg.locator('#hz-simdi').click(); pg.wait_for_timeout(400)
     if cagrilar(pg, 'haftalikOzetGonder'): h.append('haftalikOzetGonder onaydan önce çağrıldı')
     onay_tamam(pg, h, 'haftalikOzetGonder')
     if len(cagrilar(pg, 'haftalikOzetGonder')) != 1: h.append('haftalikOzetGonder 1 kez beklenirdi')
     if pg.locator('#hz-gecmis').count() != 1: h.append('Gönderim geçmişi tablosu yok')
+    return h + pg.hata
+
+def s_ozet_hafta_sec(t, idx):
+    """Dilim 95: Haftalık Özet ekranında "Haftalık özet e-postası" düğmesi; pencerede bu hafta / önümüzdeki hafta seçilir, seçim önizleme ve gönderime iletilir."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    sekme(pg, 'Haftalık Özet')
+    if pg.locator('#mp-haftalik').count() != 1: return h + ['Haftalık Özet ekranında e-posta düğmesi yok']
+    pg.locator('#mp-haftalik').click(); pg.wait_for_timeout(900)
+    if pg.locator('#hz-hafta option').count() != 2: return h + ['Hafta seçeneği 2 olmalı']
+    pg.locator('#hz-hafta').select_option(index=1)
+    pg.locator('#hz-onizle').click(); pg.wait_for_timeout(400)
+    o = (cagrilar(pg, 'haftalikOzetOnizle') or [{}])[-1].get('args') or {}
+    sonraki = pg.locator('#hz-hafta').input_value()
+    if o.get('hafta') != sonraki: h.append(f'Önizleme seçilen haftayı göndermedi: {o}')
+    if 'Önümüzdeki hafta için gidecek' not in pg.locator('#hz-sonuc').inner_text(): h.append('Önizleme metni haftayı belirtmedi')
+    pg.locator('#hz-simdi').click(); pg.wait_for_timeout(400)
+    onay_tamam(pg, h, 'haftalikOzetGonder', 'Önümüzdeki hafta')
+    g = (cagrilar(pg, 'haftalikOzetGonder') or [{}])[0].get('args') or {}
+    if g.get('hafta') != sonraki: h.append(f'Gönder seçilen haftayı iletmedi: {g}')
     return h + pg.hata
 
 def s_eksik_kadro_liste(t, idx):
@@ -1201,7 +1221,7 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste, s_yeniden_ac_eposta_eksik, s_nabiz_rozet]
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste, s_yeniden_ac_eposta_eksik, s_nabiz_rozet, s_ozet_hafta_sec]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

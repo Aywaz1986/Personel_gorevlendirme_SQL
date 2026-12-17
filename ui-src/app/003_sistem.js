@@ -91,7 +91,7 @@ function bekletmeKart(sonra) {
 }
 
 /* Haftalık özet e-postası (Dilim 83): Pazartesi sabahı Proje Sorumlularına, saha personeline ve seçilen ek kişilere. Gönderim Yönetici'nin Outlook'uyla, uygulama açıkken. */
-async function haftalikKart(sonra) {
+async function haftalikKart(sonra, varsayilanBas) {
   const kart = h('section', { class: 'kart', id: 'sistem-haftalik-kart' }, h('h2', null, 'Haftalık özet e-postası'));
   let ayar; let ek = []; let gecmis = [];
   try { [ayar, ek, gecmis] = await Promise.all([Kopru.cagir('haftalikOzetAyar'), Kopru.cagir('haftalikOzetEkListe'), Kopru.cagir('haftalikOzetGecmis')]); } catch (e) { hata(e); return kart; }
@@ -121,27 +121,34 @@ async function haftalikKart(sonra) {
     try { await Kopru.cagir('haftalikOzetEkKaydet', { liste: ek.map((x) => x.sicil), __ozet: [['Ek kişiler', ek.map((x) => x.ad).join(', ') || '(boş)']] }); toast('Ek kişiler kaydedildi.', 'iyi'); await sonra(); }
     catch (e) { if (!(e && e.iptal)) hata(e); }
   } }, 'Ek kişileri kaydet');
+  // Dilim 95: hangi hafta için gönderilecek (bu hafta / önümüzdeki hafta)
+  const pzt = takvimIso(matrisPazartesi(new Date())); const sonraki = matrisGunEkle(pzt, 7);
+  const haftaEt = (b) => takvimTarihYaz(b) + ' – ' + takvimTarihYaz(matrisGunEkle(b, 6));
+  const haftaSec = h('select', { id: 'hz-hafta', 'aria-label': 'Özet hangi hafta için' },
+    h('option', { value: pzt }, 'Bu hafta (' + haftaEt(pzt) + ')'), h('option', { value: sonraki }, 'Önümüzdeki hafta (' + haftaEt(sonraki) + ')'));
+  if (varsayilanBas === sonraki) haftaSec.value = sonraki;
+  const haftaAd = () => (haftaSec.value === sonraki ? 'Önümüzdeki hafta' : 'Bu hafta');
   // Önizleme ve elle gönderim
   const sonuc = h('div', { class: 'alt', id: 'hz-sonuc', style: 'margin:8px 0' });
   const onizle = h('button', { type: 'button', id: 'hz-onizle', onclick: async () => {
     try {
-      const l = await Kopru.cagir('haftalikOzetOnizle');
+      const l = await Kopru.cagir('haftalikOzetOnizle', { hafta: haftaSec.value });
       const ad = { EK: 'ek', SORUMLU: 'sorumlu', SAHA: 'saha' };
-      sonuc.textContent = l.length ? 'Bu hafta gidecek: ' + l.length + ' kişi — ' + ['EK', 'SORUMLU', 'SAHA'].map((t) => l.filter((x) => x.tur === t).length + ' ' + ad[t]).join(', ') + '. (' + l.map((x) => x.ad).slice(0, 12).join(', ') + (l.length > 12 ? '…' : '') + ')' : 'Bu hafta için gönderilecek (henüz gönderilmemiş) alıcı yok.';
+      sonuc.textContent = l.length ? haftaAd() + ' için gidecek: ' + l.length + ' kişi — ' + ['EK', 'SORUMLU', 'SAHA'].map((t) => l.filter((x) => x.tur === t).length + ' ' + ad[t]).join(', ') + '. (' + l.map((x) => x.ad).slice(0, 12).join(', ') + (l.length > 12 ? '…' : '') + ')' : 'Bu hafta için gönderilecek (henüz gönderilmemiş) alıcı yok.';
     } catch (e) { hata(e); }
-  } }, 'Bu haftanın alıcılarını göster');
+  } }, 'Alıcıları göster');
   const simdi = h('button', { type: 'button', class: 'kotu-btn', id: 'hz-simdi', onclick: async () => {
     try {
-      const r = await Kopru.cagir('haftalikOzetGonder', { __ozet: [['Hafta', 'Bu hafta'], ['Not', 'Daha önce gönderilenlere tekrar gitmez; hatalılar yeniden denenir']] });
+      const r = await Kopru.cagir('haftalikOzetGonder', { hafta: haftaSec.value, __ozet: [['Hafta', haftaAd() + ' (' + haftaEt(haftaSec.value) + ')'], ['Not', 'Daha önce gönderilenlere tekrar gitmez; hatalılar yeniden denenir']] });
       toast(r.gonderilen + ' e-posta gönderildi' + (r.hatali ? ', ' + r.hatali + ' hata' : '') + (r.sonHata ? ': ' + r.sonHata : ''), r.hatali ? 'uyari' : 'iyi'); await sonra();
     } catch (e) { if (!(e && e.iptal)) hata(e); }
-  } }, 'Şimdi gönder (bu hafta)');
+  } }, 'Şimdi gönder');
   const tablo = gecmis.length ? h('table', { class: 'tablo', id: 'hz-gecmis' }, h('thead', null, h('tr', null, ...['Hafta', 'Kişi', 'Tür', 'Durum', 'Ayrıntı'].map((x) => h('th', null, x)))),
     h('tbody', null, ...gecmis.slice(0, 15).map((g) => h('tr', null, h('td', null, g.hafta), h('td', null, g.ad || g.sicil), h('td', null, g.tur), h('td', null, g.durum), h('td', null, g.hata || ''))))) : h('div', { class: 'alt' }, 'Henüz gönderim yok.');
   kart.append(h('div', { class: 'alt' }, 'Her Pazartesi sabahı (cari hafta) özet e-postası gider. Gönderim, Yönetici bilgisayarında uygulama açıkken kendi Outlook hesabınızla yapılır; uygulama o sabah açılmazsa Salı/Çarşamba telafi edilir. Her kişi her hafta bir kez alır (EK > Sorumlu > Saha).'),
     acik, h('div', { class: 'satir', style: 'align-items:center' }, h('label', null, 'Saat:'), saat), sorumlu, saha, ekTik, telafi, h('div', { class: 'satir', style: 'margin:8px 0' }, kaydet),
     h('h3', null, 'Ek kişiler'), ekListe, ekAra, h('div', { class: 'satir', style: 'margin-top:6px' }, ekKaydet),
-    h('h3', null, 'Önizleme ve elle gönderim'), h('div', { class: 'satir' }, onizle, simdi), sonuc, h('h3', null, 'Son gönderimler'), tablo);
+    h('h3', null, 'Önizleme ve elle gönderim'), h('div', { class: 'satir', style: 'align-items:center' }, h('label', { for: 'hz-hafta' }, 'Hafta:'), haftaSec, onizle, simdi), sonuc, h('h3', null, 'Son gönderimler'), tablo);
   return kart;
 }
 
@@ -183,4 +190,11 @@ async function canliKart(sonra) {
     h('div', { class: 'satir', style: 'margin-top:10px;align-items:center' }, minS, onay, gec, h('button', { onclick: yukle }, 'Kontrolü yenile')));
   await yukle();
   return kart;
+}
+
+/* Dilim 95: haftalık özet e-postası penceresi (E-posta sayfasından ve Haftalık Özet ekranından açılır). bas: ekranda seçili hafta (varsa). */
+async function haftalikPencere(bas) {
+  let kapat = null;
+  const kur = async () => { try { const kart = await haftalikKart(async () => { if (kapat) kapat(); await kur(); }, bas); if (kapat) kapat(); kapat = pencereAc('📅 Haftalık özet e-postası', kart); } catch (e) { hata(e); } };
+  await kur();
 }

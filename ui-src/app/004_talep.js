@@ -305,7 +305,7 @@ async function talepSayfa() {
           h('div', { class: 'kol' }, h('div', { class: 'bl' }, '📝 Görev ve Saha Bilgisi'),
             x.nitelik ? h('div', { class: 'not' }, h('b', null, 'Saha / Operasyon Notu: '), x.nitelik) : null,
             x.gorevMetni ? h('div', { class: 'alt' }, x.gorevMetni) : null,
-            x.retNedeni ? h('div', { class: 'mesaj kotu', style: 'margin:0' }, 'Ret nedeni: ' + x.retNedeni) : null,
+            x.retNedeni ? h('div', { class: 'mesaj kotu', style: 'margin:0' }, (x.durum === 'IPTAL' ? 'İptal nedeni: ' : 'Ret nedeni: ') + x.retNedeni) : null,
             durum.atananAcik[x.id] ? atananBlok(durum.atananAcik[x.id]) : null,
             durum.iletisimAcik[x.id] ? iletisimBlok(durum.iletisimAcik[x.id]) : null),
           atamaVar ? tavsiyeKutusu(x) : null),

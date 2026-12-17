@@ -10,6 +10,14 @@ Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yüks
 - Yazdır: A4 yatayda sığması için %80 yakınlaştırma.
 - Test: `MatrisPostaGorselTests`. Outlook'ta gerçek görünüm sunucu/Outlook gelmeden görülmedi.
 - **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın Outlook'ta görsel kontrolü.
+### Dilim 95 – Haftalık özet e-postası: hafta seçimi + Haftalık Özet ekranında düğme (2026-12-16) — dal `dilim-95-ozet-hafta-sec` (doğrudan `main`)
+- İstek (Murat): "Haftalık özet e-postası" düğmesi Haftalık Özet ekranında da olsun; bilgilendirme bu hafta ya da önümüzdeki hafta için istendiğinde gönderilebilsin (önümüzdeki haftanın atamaları tamamlandı, şimdiden bildirilmek isteniyor).
+- Haftalık Özet ekranına `📅 Haftalık özet e-postası…` düğmesi (`#mp-haftalik`, yalnız Yönetici); pencere ekranda seçili haftayı varsayılan alır (bu/önümüzdeki hafta ise). E-posta sayfasındaki düğme aynı pencereyi açar (`haftalikPencere`).
+- Pencerede **Hafta** seçimi (`#hz-hafta`: Bu hafta / Önümüzdeki hafta); "Alıcıları göster" ve "Şimdi gönder" seçilen haftaya uygulanır; onay kutusu haftayı yazar.
+- Köprü: `haftalikOzetOnizle` ve `haftalikOzetGonder` isteğe bağlı `hafta` (yyyy-MM-dd) alır; sunucu tarafında (C#) yalnız bu hafta/önümüzdeki hafta kabul edilir (`HaftalikOzetService.HaftaDogrula`). SQL değişikliği yok (plan yordamı zaten hafta alıyordu); gönderim kaydı hafta bazlı olduğundan aynı hafta için tekrar gitmez.
+- Otomatik Pazartesi gönderimi değişmedi (cari hafta).
+- Test: `HaftalikOzetHaftaTests` (birim), UI senaryo `ozet_hafta_sec`.
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın sınaması.
 
 ### Dilim 92 – Rozet/liste güncelliği: hafif nabız yoklaması + yazma sonrası anında rozet (2026-12-16) — dal `dilim-92-nabiz-rozet` (doğrudan `main`)
 - İstek (Murat): kendi işleminden sonra üst rozetler geç güncelleniyordu; başkasının işlemi 30 sn gecikmeyle görünüyordu. Sunucuya yük bindirmeden ikisi de çözülsün.
@@ -20,6 +28,17 @@ Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yüks
 - Bilerek yapılmadı: liste satırı/rozetin sunucu yanıtından önce iyimser güncellenmesi (çakışma/ret/yetki kararı sunucuda).
 - Test: SQL `Dilim92Tests`; UI senaryo `nabiz_rozet`. SQL 069 sunucuda sınanmadı (CI sql-test sınar).
 - **Oturum devir notu**: yapıldı — SQL/köprü/arayüz/test/belge; yapılacak — CI, Murat'ın sınaması.
+### Dilim 94 – İptal nedeni Kapalı listesinde (2026-12-16) — dal `dilim-93-revize-eposta` (Dilim 93 ile aynı PR)
+- Hata (Murat): Kapalı listesinde iptal edilen görevin iptal nedeni görünmüyordu. Neden: `sp_talep_iptal` nedeni yalnız bildirim/günlüğe yazıyordu, `talepler.ret_nedeni` boştu.
+- SQL 071: iptal nedeni `ret_nedeni`'ne yazılır; eski iptaller `islem_log`'dan tamamlanır. Arayüz: iptalde "İptal nedeni:" etiketi.
+- Test: `Dilim93Tests.Iptal_nedeni_talepte_saklanir`.
+
+### Dilim 93 – Revize e-postalarında istenen değişiklikler (2026-12-16) — dal `dilim-93-revize-eposta` (doğrudan `main`)
+- İstek (Murat): revize talebi maillerinde revize istenen bilgiler de yazsın.
+- SQL 070: yeni şablon değişkeni `{revize_ozeti}` (revize kodu, neden, görev metni, nitelik, saat, yeni proje sorumlusu, gün planı, ret gerekçesi — yalnız dolu olanlar). `sp_eposta_uret` = 064 gövdesi + özet. Olay 10 (revize talebi) ve 11 (revize sonucu) şablonlarına satır eklenir; özelleştirilmiş gövdeye de eklenir.
+- Arayüz: E-posta şablonu değişken listesine "Revize özeti" ve örnek değer.
+- Test: SQL `Dilim93Tests`. SQL 070 sunucuda sınanmadı (CI sql-test sınar). **Not:** SQL 069 (Dilim 92, PR #97) önce birleştirilmeli.
+- **Oturum devir notu**: yapıldı — SQL/test/belge; yapılacak — CI, Murat'ın sınaması.
 
 ### Dilim 91 – Geçmiş güne düşen rapor: otomatik "Atanamadı" (2026-12-15) — dal `dilim-91-rapor-gecmis-atanamadi` (Dilim 90 üzerine)
 - İstek (Murat): 9.12.2026 için rapor geldi; görev geçmişte tamamlanmış, personel rahatsızlandığı için gelememiş. "İkame gerekli" deniyor ama ikame taleplerine düşmüyor. Böyle durumda görev otomatik **Atanamadı** listesine "Personel sağlık raporu iletildi" açıklamasıyla gitsin.

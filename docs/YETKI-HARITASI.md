@@ -53,7 +53,7 @@
 | `gorev.sp_eposta_tekrar` | KİMLİK | yazar | 035_eposta_takip.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_kaydet` | YÖNETİCİ | yazar | 034_eposta_taslak.sql | EpostaService.cs |
 | `gorev.sp_eposta_tur_listele` | YÖNETİCİ | okur | 034_eposta_taslak.sql | EpostaService.cs |
-| `gorev.sp_eposta_uret` | ROL/KAPSAM | yazar | 064_eposta_muaf.sql | — |
+| `gorev.sp_eposta_uret` | ROL/KAPSAM | yazar | 070_revize_eposta.sql | — |
 | `gorev.sp_eposta_ustlen` | YÖNETİCİ | yazar | 033_eposta_bildirim.sql | EpostaService.cs |
 | `gorev.sp_eski_aktar` | YÖNETİCİ | yazar | 012_canli_aktarim.sql | CanliService.cs |
 | `gorev.sp_eski_aktar_durum` | YÖNETİCİ | okur | 012_canli_aktarim.sql | CanliService.cs |
@@ -133,7 +133,7 @@
 | `gorev.sp_sorumlu_devret` | YÖNETİCİ | yazar | 010_revize_ikame.sql | RevizeService.cs |
 | `gorev.sp_surum_bilgi` | KİMLİK | okur | 060_guncelleme_yolu.sql | — |
 | `gorev.sp_takvim_kaydet` | YÖNETİCİ | yazar | 021_takvim_akademik.sql | TakvimService.cs |
-| `gorev.sp_takvim_listele` | ROL/KAPSAM | okur | 005_takvim_standart.sql | TakvimService.cs |
+| `gorev.sp_takvim_listele` | ROL/KAPSAM | okur | 005_takvim_standart.sql | MatrisPosta.cs, TakvimService.cs |
 | `gorev.sp_takvim_ozet` | ROL/KAPSAM | okur | 021_takvim_akademik.sql | TakvimService.cs |
 | `gorev.sp_takvim_sil` | YÖNETİCİ | yazar | 005_takvim_standart.sql | TakvimService.cs |
 | `gorev.sp_takvim_toplu_onizle` | YÖNETİCİ | yazar | 021_takvim_akademik.sql | TakvimService.cs |
@@ -144,7 +144,7 @@
 | `gorev.sp_talep_geri_cek` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | TalepService.cs |
 | `gorev.sp_talep_getir` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
 | `gorev.sp_talep_iletisim` | ROL/KAPSAM | okur | 030_talep_yetki.sql | SenaryoService.cs |
-| `gorev.sp_talep_iptal` | ROL/KAPSAM | yazar | 030_talep_yetki.sql | RevizeService.cs |
+| `gorev.sp_talep_iptal` | ROL/KAPSAM | yazar | 071_iptal_nedeni.sql | RevizeService.cs |
 | `gorev.sp_talep_kaydet` | ROL/KAPSAM | yazar | 027_vekaleten_talep.sql | TalepService.cs |
 | `gorev.sp_talep_listele` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
 | `gorev.sp_talep_proje_degistir` | YÖNETİCİ | yazar | 023_talep_proje_degistir.sql | TalepService.cs |
