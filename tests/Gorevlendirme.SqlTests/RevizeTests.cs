@@ -370,4 +370,21 @@ public class RevizeTests
         Assert.Equal("", Convert.ToString(await o.T.SkalerAsync($"SELECT gorev.fn_talep_vekil_adi(acan_hesap, sorumlu_sicil_no, N'ESKI_ARAC') FROM gorev.talepler WHERE id = {id}")));
         Assert.Equal("", Convert.ToString(await o.T.SkalerAsync($"SELECT gorev.fn_talep_vekil_adi(acan_hesap, gorev.fn_hesap_sicil(acan_hesap), kaynak) FROM gorev.talepler WHERE id = {id}")));
     }
+
+    [SqlFact]
+    public async Task Dilim98_tekrar_secenegi_gonderilenleri_yeniden_plana_alir()
+    {
+        var o = await KurAsync(); await using var _t = o.T;
+        await o.T.ExecAsync("UPDATE gorev.personel SET eposta = N'kisi' + sicil_no + N'@kurum.gov.tr', aktif = 1;");
+        var id = await TalepAsync(o, G(D(1)));
+        await Ata(o, id, "1002", D(1));
+        var hafta = DateTime.Today.AddDays(1).Date;
+        await o.Yonetici.ProcAsync("gorev.sp_haftalik_ozet_kaydet", ("@bas", hafta), ("@sicil", "1002"), ("@tur", "SAHA"), ("@durum", "GONDERILDI"), ("@hata", (object?)null));
+        var plan = await o.Yonetici.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta), ("@zorla", true), ("@yaz", false), ("@tekrar", false));
+        Assert.DoesNotContain(plan, r => Convert.ToString(r["sicil_no"]) == "1002");   // gönderilmiş: normal elle gönderimde yok
+        plan = await o.Yonetici.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta), ("@zorla", true), ("@yaz", false), ("@tekrar", true));
+        Assert.Contains(plan, r => Convert.ToString(r["sicil_no"]) == "1002");          // tekrar: yeniden plana girer
+        // otomatik (zorla=0) gönderimde tekrar etkisizdir
+        Assert.Equal(0, (await o.Yonetici.ProcAsync("gorev.sp_haftalik_ozet_plan", ("@bas", hafta), ("@zorla", false), ("@yaz", false), ("@tekrar", true))).Count(r => Convert.ToString(r["sicil_no"]) == "1002"));
+    }
 }

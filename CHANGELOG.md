@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 98 – Haftalık özet: değişiklikten sonra tekrar gönder (2026-12-17) — dal `dilim-98-ozet-tekrar-gonder` (doğrudan `main`)
+- Hata (Murat): özet bir kez gönderildikten sonra değişiklik yapılınca tekrar göndermek istendi; "Alıcıları göster" boş geliyordu (gönderilmiş kişiler plandan düşüyor).
+- Haftalık özet penceresine **"Daha önce gönderilenlere de tekrar gönder"** kutusu (`#hz-tekrar`). İşaretliyken önizleme ve "Şimdi gönder" daha önce gönderilmiş (ve atlanmış) kişileri de kapsar; onay kutusu "TEKRAR gönderilir" yazar. İşaretsizken eskisi gibi (gönderilmişe gitmez). Önizleme boşsa nedenini ve kutuyu söyler.
+- SQL 073: `sp_haftalik_ozet_plan` `@tekrar` (yalnız elle gönderimde etkili; otomatik Pazartesi gönderimi her kişiye bir kez gider). Köprü `haftalikOzetOnizle`/`haftalikOzetGonder` `tekrar` alır.
+- Test: SQL `Dilim98_tekrar_secenegi_gonderilenleri_yeniden_plana_alir`, UI senaryo `ozet_hafta_sec` (tekrar iletimi). SQL 073 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 97 – E-posta: alıcıyı adla bul, görev listesi ekle, önizleme (2026-12-17) — dal `dilim-97-eposta-alici-onizleme` (Dilim 96 üzerine; #100 önce birleşmeli)
 - İstek (Murat): E-postayla gönder özlükteki maillere bağlansın (isim yazınca adresler gelsin); haftanın görev tablosu da gönderilebilsin; mail önizleme ekranı gelsin.
 - **Alıcı önerisi:** Kime/CC kutusuna ad ya da adres parçası (≥2 harf) yazınca Özlük kadrosundaki (aktif, e-postalı) kişiler önerilir; tıklayınca adres kutuya eklenir. SQL 072 `sp_personel_eposta_ara` (yalnız Yönetici, en çok 15), köprü `personelEpostaAra`.

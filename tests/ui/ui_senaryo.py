@@ -523,15 +523,18 @@ def s_ozet_hafta_sec(t, idx):
     pg.locator('#mp-haftalik').click(); pg.wait_for_timeout(900)
     if pg.locator('#hz-hafta option').count() != 2: return h + ['Hafta seçeneği 2 olmalı']
     pg.locator('#hz-hafta').select_option(index=1)
+    pg.locator('#hz-tekrar').check()   # Dilim 98
     pg.locator('#hz-onizle').click(); pg.wait_for_timeout(400)
     o = (cagrilar(pg, 'haftalikOzetOnizle') or [{}])[-1].get('args') or {}
     sonraki = pg.locator('#hz-hafta').input_value()
     if o.get('hafta') != sonraki: h.append(f'Önizleme seçilen haftayı göndermedi: {o}')
+    if o.get('tekrar') is not True: h.append(f'Önizleme tekrar seçeneğini iletmedi: {o}')
     if 'Önümüzdeki hafta için gidecek' not in pg.locator('#hz-sonuc').inner_text(): h.append('Önizleme metni haftayı belirtmedi')
     pg.locator('#hz-simdi').click(); pg.wait_for_timeout(400)
     onay_tamam(pg, h, 'haftalikOzetGonder', 'Önümüzdeki hafta')
     g = (cagrilar(pg, 'haftalikOzetGonder') or [{}])[0].get('args') or {}
     if g.get('hafta') != sonraki: h.append(f'Gönder seçilen haftayı iletmedi: {g}')
+    if g.get('tekrar') is not True: h.append(f'Gönder tekrar seçeneğini iletmedi: {g}')
     return h + pg.hata
 
 def s_eposta_alici_onizleme(t, idx):

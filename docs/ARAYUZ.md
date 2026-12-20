@@ -107,8 +107,8 @@ Yeni hata eşlemesi: sunucu 50022/50023 → `yetki`; 50020/50021/50024/50025 →
 | `haftalikOzetEkListe` | – | `[{sicil, ad, eposta, aktif}]` | Yönetici | Yönetici'nin belirlediği ek alıcılar |
 | `haftalikOzetEkKaydet` | `liste: [sicil]` | `{tamam}` | Yönetici | listeyi bütünüyle değiştirir; en çok 50, kadroda olmalı |
 | `haftalikOzetGecmis` | – | `[{hafta, sicil, ad, tur, durum, hata, zaman}]` | Yönetici | son 200 gönderim kaydı |
-| `haftalikOzetOnizle` | `hafta?` (yyyy-MM-dd; yalnız bu/önümüzdeki hafta) | `[{sicil, ad, eposta, tur}]` | Yönetici | bu hafta gidecekler (kayıt yazmaz) |
-| `haftalikOzetGonder` | `hafta?` (yyyy-MM-dd; yalnız bu/önümüzdeki hafta) | `{hafta, gonderilen, hatali, atlanan, durduruldu, sonHata}` | Yönetici | şimdi gönder (bu hafta; HATA olanlar yeniden denenir); Yönetici'nin Outlook'uyla |
+| `haftalikOzetOnizle` | `hafta?` (yyyy-MM-dd; yalnız bu/önümüzdeki hafta), `tekrar?` (Dilim 98: gönderilmişlere de) | `[{sicil, ad, eposta, tur}]` | Yönetici | bu hafta gidecekler (kayıt yazmaz) |
+| `haftalikOzetGonder` | `hafta?` (yyyy-MM-dd; yalnız bu/önümüzdeki hafta), `tekrar?` (Dilim 98: gönderilmişlere de) | `{hafta, gonderilen, hatali, atlanan, durduruldu, sonHata}` | Yönetici | şimdi gönder (bu hafta; HATA olanlar yeniden denenir); Yönetici'nin Outlook'uyla |
 | `canliKontrol` | – | `[{sira, kontrol, zorunlu, tamam, ayrinti}]` | Yönetici | canlıya geçiş kontrol listesi (8 madde) |
 | `canliyaGec` | `onay` (`CANLI`), `minSurum?` | `{tamam}` | Yönetici | zorunlu maddeler tamamsa ORTAM=CANLI (tek yönlü); asgari sürümü ayarlar |
 | `eskiAktarDurum` | – | `{talep, atama, izin, rapor, gecmis, havuz, ortam}` | Yönetici | `kaynak='ESKI_ARAC'` sayıları |
