@@ -13,7 +13,7 @@ BEGIN
     SELECT k.bildirim_id, k.tur, pe.sicil_no, k.talep_id, k.mesaj
     FROM #eposta_kaynak k
     JOIN gorev.talepler t ON t.id = k.talep_id
-    JOIN gorev.personel pe ON gorev.fn_hesap_eslesir(t.acan_hesap, pe.kullanici_adi) = 1
+    JOIN gorev.personel pe ON pe.sicil_no = gorev.fn_hesap_sicil(t.acan_hesap)   -- yönetici istisnası da kadro eşleşmesi de çözülür
     WHERE k.tur IN ('ATANDI', 'REDDEDILDI')
       AND pe.sicil_no <> k.sicil_no
       AND pe.sicil_no <> ISNULL(t.sorumlu_sicil_no, N'')
