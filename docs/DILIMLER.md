@@ -333,3 +333,6 @@ Bkz. CHANGELOG Dilim 98. SQL 073 sunucuda sınanmadı.
 
 ## Dilim 99 – Kadro tahmini, yük dengesi, Excel (Murat 20.12.2026)
 Bkz. CHANGELOG Dilim 99. SQL 074 sunucuda sınanmadı.
+
+## Dilim 100 – Vekâleten açana onay/ret e-postası (Murat 21.12.2026)
+Bkz. CHANGELOG Dilim 100. SQL 075 sunucuda sınanmadı.
