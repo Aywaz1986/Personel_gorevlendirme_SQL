@@ -3,6 +3,13 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 100 – Vekâleten açılan talepte onay ve ret e-postası açana da gider (2026-12-21) — dal `dilim-100-eposta-talep-acan` (doğrudan `main`)
+- İstek (Murat): vekâleten talep açılmışsa görev onayı e-postası talep edene, proje sorumlusuna ve saha personeline gitmeli. Önceki durum: sorumluya (ATANDI) ve atanan saha personeline (ATAMA_KISI) gidiyordu; vekâleten açan yalnız "Talebi açan" ek alıcı kuralı eklenirse alıyordu.
+- SQL 075: `sp_eposta_uret` (070 gövdesi) + varsayılan açan alıcısı: `ATANDI` (olay 2, onay) ve `REDDEDILDI` (olay 3, ret) bildirimlerinde talebi açan kişi (açan, talep sorumlusundan farklıysa) da alıcı olur. İşlemi yapan, muaf kişiler ve kapalı olay/tür süzgeçleri eskisi gibi uygulanır; "Talebi açan" ek alıcı kuralı da varsa tek posta gider. Kişiye özel atama postası (ATAMA_KISI) açana gitmez. Olay 2'nin alıcı açıklaması güncellendi.
+- Kapsam dışı (isteğe bağlı sonraki adım): iptal (olay 7) ve erken bitiş (olay 8) bilgisinin açana gitmesi.
+- Test: SQL `Dilim100Tests` (4 senaryo). SQL 075 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 99 – Kadro tahmini, yük dengesi ve Excel dışa aktarım (2026-12-20) — dal `dilim-99-kadro-tahmin-yuk` (doğrudan `main`)
 - İstek (Murat): önerilen 1 (kadro tahmini), 2 (yük dengesi raporu) ve 5 (Excel dışa aktarım) uygulansın. Not: haftalık matris, proje/personel analizi ve geçmiş görev Excel'i zaten vardı; bu dilimde yalnız eksikler eklendi.
 - **Yeni ekran "Kadro Tahmini & Yük" (yalnız Merkez Yönetici; menüde Ana Proje & Personel Analizi'nin yanında):**
