@@ -52,6 +52,7 @@
     <Compile Include="..\..\src\Gorevlendirme.App\Services\MatrisPosta.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\MatrisExcel.cs" />
     <Compile Include="..\..\src\Gorevlendirme.App\Services\HaftalikOzetService.cs" />
+    <Compile Include="..\..\src\Gorevlendirme.App\Services\PlanlamaService.cs" />
     <EmbeddedResource Include="..\..\src\Gorevlendirme.App\Sql\*.sql" LogicalName="Sql/%(Filename)%(Extension)" />
   </ItemGroup>
 
