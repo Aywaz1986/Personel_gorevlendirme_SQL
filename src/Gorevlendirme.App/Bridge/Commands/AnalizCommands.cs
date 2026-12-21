@@ -55,5 +55,35 @@ public static class AnalizCommands
             await File.WriteAllBytesAsync(yol, MatrisExcel.Xlsx(tablo, sayfa, dondur, sayi));
             return (object?)new { iptal = false, yol, satir = tablo.Count - 1 };
         }, kapiGerekli: true);
+        // Dilim 99: kadro tahmini + yük dengesi (yalnız Yönetici; yetki sunucuda) ve Excel dışa aktarımları.
+        r.Register("kadroTahmin", async (st, a) => await PlanlamaService.TahminAsync(st.RequireSql, Args.I(a, "gun", 14)), kapiGerekli: true);
+        r.Register("yukDengesi", async (st, a) => await PlanlamaService.YukAsync(st.RequireSql, Args.S(a, "bas"), Args.S(a, "bit"), OptS(a, "bolum")), kapiGerekli: true);
+        r.Register("planlamaExcel", async (st, a) =>
+        {
+            var sql = st.RequireSql; var tur = Args.S(a, "tur");
+            List<List<string>> tablo; string sayfa, dosya; ISet<int> sayi;
+            switch (tur)
+            {
+                case "tahmin":
+                    var gun = Args.I(a, "gun", 14);
+                    tablo = PlanlamaService.TahminTablo(await PlanlamaService.TahminHamAsync(sql, gun)); sayfa = "Kadro tahmini"; dosya = $"kadro-tahmini-{DateTime.Today:yyyy-MM-dd}.xlsx"; sayi = PlanlamaService.TahminSayiSutunlari; break;
+                case "yuk":
+                    var bas = Args.S(a, "bas"); var bit = Args.S(a, "bit");
+                    tablo = PlanlamaService.YukTablo(await PlanlamaService.YukHamAsync(sql, bas, bit, OptS(a, "bolum"))); sayfa = "Yük dengesi"; dosya = $"yuk-dengesi-{bas}-{bit}.xlsx"; sayi = PlanlamaService.YukSayiSutunlari; break;
+                default: throw new GorevException("dogrulama", "Bilinmeyen rapor türü.");
+            }
+            var yol = await KayitYoluAsync(dosya);
+            if (yol == null) return (object?)new { iptal = true };
+            await File.WriteAllBytesAsync(yol, MatrisExcel.Xlsx(tablo, sayfa, 0, sayi));
+            return (object?)new { iptal = false, yol, satir = tablo.Count - 1 };
+        }, kapiGerekli: true);
+        r.Register("talepListeExcel", async (st, a) =>
+        {
+            var tablo = PlanlamaService.TalepTablo(await PlanlamaService.TalepHamAsync(st.RequireSql, OptS(a, "durum")));
+            var yol = await KayitYoluAsync($"talep-listesi-{DateTime.Today:yyyy-MM-dd}.xlsx");
+            if (yol == null) return (object?)new { iptal = true };
+            await File.WriteAllBytesAsync(yol, MatrisExcel.Xlsx(tablo, "Talepler", 0, PlanlamaService.TalepSayiSutunlari));
+            return (object?)new { iptal = false, yol, satir = tablo.Count - 1 };
+        }, kapiGerekli: true);
     }
 }

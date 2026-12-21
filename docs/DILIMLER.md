@@ -330,3 +330,6 @@ Bkz. CHANGELOG Dilim 97. SQL 072 sunucuda sınanmadı.
 
 ## Dilim 98 – Haftalık özet tekrar gönderim (Murat 17.12.2026)
 Bkz. CHANGELOG Dilim 98. SQL 073 sunucuda sınanmadı.
+
+## Dilim 99 – Kadro tahmini, yük dengesi, Excel (Murat 20.12.2026)
+Bkz. CHANGELOG Dilim 99. SQL 074 sunucuda sınanmadı.
