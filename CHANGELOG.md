@@ -3,6 +3,17 @@
 Her değişiklik önce **Yayınlanmamış** bölümüne yazılır; sürüm yükselince bölüm sürüm başlığına dönüştürülür.
 
 ## Yayınlanmamış
+### Dilim 99 – Kadro tahmini, yük dengesi ve Excel dışa aktarım (2026-12-20) — dal `dilim-99-kadro-tahmin-yuk` (doğrudan `main`)
+- İstek (Murat): önerilen 1 (kadro tahmini), 2 (yük dengesi raporu) ve 5 (Excel dışa aktarım) uygulansın. Not: haftalık matris, proje/personel analizi ve geçmiş görev Excel'i zaten vardı; bu dilimde yalnız eksikler eklendi.
+- **Yeni ekran "Kadro Tahmini & Yük" (yalnız Merkez Yönetici; menüde Ana Proje & Personel Analizi'nin yanında):**
+  - *Kadro tahmini:* bugünden 7/14/21/28 gün; her gün için gerekli / atanmış / eksik kişi-gün ve müsait saha kişi-günü. Eksik müsaitten fazlaysa gün **RISK** (doldurulamayabilir), eksik varsa **ACIK**, yoksa **TAMAM**. Eksik görevler gün satırında listelenir; "Göster" Bekleyen Talepler'i yalnız o görevlerle açar (Eksik Kadro kartıyla aynı yol).
+  - *Yük dengesi:* dönem (son 30/90 gün, bu ay, önümüzdeki 14/30 gün) için aktif saha personelinde adam-gün, görev günü, izin, rapor, çalışılabilir gün ve **doluluk** (adam-gün ÷ çalışılabilir gün). Ortalamanın 1,25 katından fazlası "Yüksek yük", yarısından azı "Düşük yük", hiç görevi olmayan "Boşta". Durum süzgeci vardır.
+- **Excel:** her iki sekmede `⬇ Excel`; Bekleyen Talepler ekranında `⬇ Excel` (görebildiğin tüm talepler). Dışa aktarımlar olay günlüğüne `DISA_AKTARIM` olarak yazılır.
+- SQL 074: `sp_kadro_tahmin`, `sp_yuk_dengesi` (ikisi de yalnız Yönetici, yalnız okur). Köprü: `kadroTahmin`, `yukDengesi`, `planlamaExcel`, `talepListeExcel`.
+- Tatil tanımı: hafta sonu ya da takvimde TAM gün tatil; yarım gün (ÖÖ/ÖS) tatiller yok sayılır. Ağırlık: Tam gün = 1,0; ÖÖ/ÖS = 0,5.
+- Test: `PlanlamaTabloTests` (tablo üreticileri), SQL `Dilim99Tests` (yetki, ACIK→RISK, boşta), UI senaryo `planlama`. SQL 074 sunucuda sınanmadı (CI sql-test sınar).
+- **Oturum devir notu**: yapıldı — kod/test/belge; yapılacak — CI, Murat'ın sınaması.
+
 ### Dilim 98 – Haftalık özet: değişiklikten sonra tekrar gönder (2026-12-17) — dal `dilim-98-ozet-tekrar-gonder` (doğrudan `main`)
 - Hata (Murat): özet bir kez gönderildikten sonra değişiklik yapılınca tekrar göndermek istendi; "Alıcıları göster" boş geliyordu (gönderilmiş kişiler plandan düşüyor).
 - Haftalık özet penceresine **"Daha önce gönderilenlere de tekrar gönder"** kutusu (`#hz-tekrar`). İşaretliyken önizleme ve "Şimdi gönder" daha önce gönderilmiş (ve atlanmış) kişileri de kapsar; onay kutusu "TEKRAR gönderilir" yazar. İşaretsizken eskisi gibi (gönderilmişe gitmez). Önizleme boşsa nedenini ve kutuyu söyler.

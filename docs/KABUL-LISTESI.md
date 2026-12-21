@@ -140,3 +140,5 @@ Bkz. docs/test-dilim-56.md: rapor postaları, İzin/Rapor rozeti, çıkarılan k
 - [ ] Dilim 96: e-posta tablosu Haftalık Özet ekranı gibi renkli kartlı görünümde (Outlook'ta kontrol edilir).
 - [ ] Dilim 97: e-posta formunda alıcı adı yazınca Özlük adresleri önerilir; içerik seçimi (tablo/görev listesi); Önizleme penceresi.
 - [ ] Dilim 98: haftalık özette "Daha önce gönderilenlere de tekrar gönder" kutusu; önizleme ve gönderim tekrar kapsar.
+- [ ] Dilim 99: Yönetici menüsünde "Kadro Tahmini & Yük"; Kadro tahmini sekmesi gün gün gerekli/atanmış/eksik/müsait ve RISK uyarısı gösterir; "Göster" eksik görevleri açar; Yük dengesi sekmesi doluluk ve durum (Yüksek/Düşük/Boşta) gösterir; Proje Sorumlusu ve Saha menüsünde yoktur.
+- [ ] Dilim 99: Kadro tahmini, Yük dengesi ve Bekleyen Talepler ekranlarındaki "⬇ Excel" dosyayı kaydeder; Excel'de sayı sütunları sayısaldır.

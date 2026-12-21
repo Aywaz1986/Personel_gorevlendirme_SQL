@@ -56,6 +56,8 @@ public static class DenetimService
         ["matrisEposta"] = new("HAFTALIK", "DISA_AKTARIM", "MATRIS_EPOSTA", "HaftalikMatris"),
         ["matrisHtml"] = new("HAFTALIK", "DISA_AKTARIM", "MATRIS_YAZDIR", "HaftalikMatris"),
         ["analizExcel"] = new("ANALIZ", "DISA_AKTARIM", "EXCEL_AKTAR", "AnalizRapor"),
+        ["planlamaExcel"] = new("ANALIZ", "DISA_AKTARIM", "PLANLAMA_EXCEL", "PlanlamaRapor"),
+        ["talepListeExcel"] = new("TALEP", "DISA_AKTARIM", "TALEP_EXCEL", "TalepListesi"),
         ["takvimSablonXlsx"] = new("HAVUZ_TAKVIM", "DISA_AKTARIM", "TAKVIM_SABLON_AKTAR", "TakvimSablon"),
         ["dosyaKaydet"] = new("SISTEM_OTURUM", "DISA_AKTARIM", "DOSYA_KAYDET", "Dosya"),
     };

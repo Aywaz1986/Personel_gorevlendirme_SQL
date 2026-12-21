@@ -1,11 +1,11 @@
 // Kabuk (Dilim 14, yeni tasarım): iki katmanlı koyu üst çubuk, yetkiye göre rol düğmeleri, KPI kartları, sekme şeridi, alt bilgi.
 const SAYFALAR = {
   YONETICI: [['talep', 'Bekleyen Talepler', talepSayfa], ['matris', 'Haftalık Özet', matrisSayfa],
-    ['analiz', 'Ana Proje & Personel Analizi', analizSayfa], ['havuz', 'Proje Havuzu', havuzSekmesi], ['takvim', 'Akademik Takvim', takvimSekmesi], ['yetki', 'Kullanıcı Yetki', yetkiSayfa], ['ayarlar', 'Ayarlar', ayarlarSayfa]],
+    ['analiz', 'Ana Proje & Personel Analizi', analizSayfa], ['planlama', 'Kadro Tahmini & Yük', planlamaSayfa], ['havuz', 'Proje Havuzu', havuzSekmesi], ['takvim', 'Akademik Takvim', takvimSekmesi], ['yetki', 'Kullanıcı Yetki', yetkiSayfa], ['ayarlar', 'Ayarlar', ayarlarSayfa]],
   SORUMLU: [['talep', 'Yeni Görev Talebi & Aktif Taleplerim', talepSayfa], ['matris', 'Haftalık Özet', matrisSayfa], ['analiz', 'Ana Proje & Personel Analizi', analizSayfa], ['izin', 'İzin / Rapor Bilgisi', izinBilgiSayfa], ['takvim', 'Akademik Takvim', takvimSekmesi], ['ayarlar', 'Ayarlar', ayarlarSayfa]],
   SAHA: [['gorevim', 'Görevlerim, İzin Talebi & Rapor Beyanı', izinRaporSayfa], ['matris', 'Haftalık Özet', matrisSayfa], ['takvim', 'Akademik Takvim', takvimSekmesi], ['ayarlar', 'Ayarlar', ayarlarSayfa]],
 };
-const MENU_SIMGE = { talep: '📥', gorevim: '📋', matris: '🗓️', analiz: '📊', havuz: '🗂️', takvim: '🎓', yetki: '🔐' };
+const MENU_SIMGE = { talep: '📥', gorevim: '📋', matris: '🗓️', analiz: '📊', planlama: '🔮', havuz: '🗂️', takvim: '🎓', yetki: '🔐' };
 const ROL_DUGME = { YONETICI: 'Merkez Yönetici Paneli', SORUMLU: 'Proje Sorumlusu Talep Arayüzü', SAHA: 'Saha Personeli İzleme & Beyan' };
 const SAYFA_BASLIK = {
   YONETICI: ['Merkez Yönetici ve Atama Paneli', 'Kesin manuel onay ilkesi • Eşzamanlı ÖÖ/ÖS zaman dilimi kilidi ve vekalet yönetimi'],

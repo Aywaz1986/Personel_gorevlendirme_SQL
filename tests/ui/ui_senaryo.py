@@ -1258,7 +1258,48 @@ def s_posta_durum(t, idx):
     if not pg3.locator('#bglPen.posta-uyari').count(): h.append('Uyarıda kutu turuncu (posta-uyari) olmadı')
     return h + pg.hata + pg2.hata + pg3.hata
 
-SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste, s_yeniden_ac_eposta_eksik, s_nabiz_rozet, s_ozet_hafta_sec, s_eposta_alici_onizleme]
+def s_planlama(t, idx):
+    """Dilim 99: Kadro Tahmini & Yük sayfası (yalnız Yönetici): gün gün tahmin ve risk uyarısı, eksik görevlere gitme, yük dengesi sekmesi ve Excel düğmeleri."""
+    h = []
+    pg = sayfa(t, idx, YON)
+    sekme(pg, 'Kadro Tahmini')
+    c = cagrilar(pg, 'kadroTahmin')
+    if not c: return h + ['Sayfa açılınca kadroTahmin çağrılmadı']
+    if (c[0].get('args') or {}).get('gun') != 14: h.append(f'Varsayılan 14 gün gönderilmedi: {c[0].get("args")}')
+    g = metin(pg)
+    if 'Risk: müsait yetmiyor' not in g: h.append('RISK günü rozeti görünmedi')
+    if 'doldurulamayabilir' not in g: h.append('Risk özet uyarısı görünmedi')
+    if pg.locator('tbody tr').count() != 4: h.append(f'4 gün satırı beklenirdi: {pg.locator("tbody tr").count()}')
+    pg.locator('#plan-excel').click(); pg.wait_for_timeout(300)
+    e = cagrilar(pg, 'planlamaExcel')
+    if len(e) != 1 or (e[0].get('args') or {}).get('tur') != 'tahmin': h.append(f'Tahmin Excel komutu beklenen gibi değil: {e}')
+    pg.locator('button[aria-label$="eksik görevlerini göster"]').first.click(); pg.wait_for_timeout(600)
+    if pg.locator('#eksik-bant').count() != 1: h.append('Göster düğmesi Bekleyen Talepler sayfasını eksik görev süzgeciyle açmadı')
+    sekme(pg, 'Kadro Tahmini')
+    pg.locator('.alt-sekme-btn', has_text='Yük dengesi').click(); pg.wait_for_timeout(500)
+    y = cagrilar(pg, 'yukDengesi')
+    if not y: return h + ['Yük dengesi sekmesi yukDengesi çağırmadı']
+    a = y[-1].get('args') or {}
+    if not a.get('bas') or not a.get('bit'): h.append(f'Yük dengesi dönem göndermedi: {a}')
+    g = metin(pg)
+    if 'Yüksek yük' not in g or '%64' not in g or 'Ortalama doluluk: %35' not in g: h.append('Yük dengesi özeti/doluluk görünmedi')
+    pg.locator('select[aria-label="Durum süzgeci"]').select_option('BOSTA'); pg.wait_for_timeout(200)
+    if pg.locator('tbody tr').count() != 1 or 'Zeynep Er' not in pg.locator('tbody').inner_text(): h.append('Boşta süzgeci yalnız boştaki kişiyi göstermedi')
+    pg.locator('#plan-excel').click(); pg.wait_for_timeout(300)
+    e = cagrilar(pg, 'planlamaExcel')
+    if len(e) != 2 or (e[1].get('args') or {}).get('tur') != 'yuk' or not (e[1].get('args') or {}).get('bas'): h.append(f'Yük Excel komutu beklenen gibi değil: {e}')
+    # Talep listesi Excel düğmesi
+    sekme(pg, 'Bekleyen Talepler')
+    if pg.locator('#talep-excel').count() != 1: h.append('Bekleyen Talepler ekranında Excel düğmesi yok')
+    else:
+        pg.locator('#talep-excel').click(); pg.wait_for_timeout(300)
+        if len(cagrilar(pg, 'talepListeExcel')) != 1: h.append('talepListeExcel çağrılmadı')
+    # Yalnız Yönetici menüsünde görünür
+    pg2 = sayfa(t, idx, SOR)
+    if pg2.locator('nav.sekmeler button', has_text='Kadro Tahmini').count() != 0: h.append('Proje Sorumlusu menüsünde Kadro Tahmini görünmemeli')
+    return h + pg.hata + pg2.hata
+
+SENARYOLAR = [s_bekleyen_talepler, s_zaman_asimi, s_takvim_oo_os, s_takvim_sablon, s_takvim_sablon_onay, s_analiz, s_analiz_sorumlu_gizlilik, s_gorevi_yonet, s_vekaleten, s_tarih_secici_katman, s_denetim_merkezi, s_denetim_yetki, s_olay_yakalama, s_olay_zaman_asimi_sirasi, s_canli_sade, s_atanan_sirala_vazgec, s_havuz_hedef_arama, s_talep_eden, s_takvim_xlsx_sablon, s_baglanti_tani, s_calisma_yeri, s_bolum_haric, s_baglanti_kutusu, s_eposta, s_posta_izle, s_posta_durum, s_revize_korunur, s_revize_karar, s_atanamadi_yeni, s_yonet_personel_ata, s_yonet_personel_kartlari, s_revize_gun_atla, s_talep_sil, s_baglanti_tasma, s_onay_hata_iletilir, s_yenile_tam, s_eposta_kisayol_onizleme, s_rapor_onay, s_sol_menu, s_yazi_kapsam, s_atama_hepsi, s_atanamadi_dugme, s_atanamadi_coklu, s_gorev_tasi, s_onay_eposta_tik, s_ikame_tek_gun, s_sistem_ayar_gunluk, s_oneriler_dilim80, s_toplu_islem, s_matris_eposta, s_ikame_geri_al, s_haftalik_ozet, s_eposta_muaf, s_erken_bitis_neden, s_eksik_kadro_liste, s_yeniden_ac_eposta_eksik, s_nabiz_rozet, s_ozet_hafta_sec, s_eposta_alici_onizleme, s_planlama]
 
 def main():
     secim = [a for a in sys.argv[1:] if not a.startswith('-')]

@@ -197,6 +197,10 @@ Değişen: `matrisHafta`/`matrisExcel` + `konum?` (yerleşke süzgeci, son iste�
 | `analizAtanamayan` | `bas, bit, ana?` | `[{id, talepId, kod, tarih, zaman, ana, faaliyet, yerleske, eksik, neden, kaydeden, zamani}]` | Yönetici, Sorumlu (kendi) |
 | `aciktaGunler` | `gun?` (varsayılan 14) | `[{talepId, kod, tarih, zaman, istenen, atanan, eksik, sorumlu, ana, yerleske}]` | Yönetici |
 | `analizKirilim` | `bas, bit, ana?` | `[{ana, alt, yerleske, sicil, ad, adamGun, gun}]`; Excel: `analizExcel tur=kirilim` | Yönetici, Sorumlu (kendi) |
+| `kadroTahmin` | `gun?` (1–31, varsayılan 14) | `[{tarih, tatil, gerekli, atanan, eksik, musait, durum (TAMAM/ACIK/RISK), talepler:[{talepId, kod, gorev, sorumlu, eksik}]}]` | Yönetici | Dilim 99 (`sp_kadro_tahmin`, 074): bugünden başlayarak gün gün gerekli/atanmış/eksik kişi-gün ve müsait saha kişi-günü; eksik müsaitten fazlaysa `RISK` |
+| `yukDengesi` | `bas, bit, bolum?` (en çok 1 yıl) | `[{sicil, ad, bolum, adamGun, gun, gorev, izinGun, raporGun, calisilabilir, doluluk, ortalama, durum (BOSTA/YUKSEK/DUSUK/DENGELI)}]` | Yönetici | Dilim 99 (`sp_yuk_dengesi`, 074): aktif saha personelinde doluluk = adam-gün ÷ çalışılabilir gün (iş günü − onaylı izin − rapor) |
+| `planlamaExcel` | `tur` (`tahmin`/`yuk`), `gun?` (tahmin), `bas, bit, bolum?` (yük) | `{iptal, yol?, satir?}` | Yönetici | Dilim 99: kayıt penceresi; kadro tahmini ya da yük dengesi .xlsx; olay günlüğüne `DISA_AKTARIM` (`PLANLAMA_EXCEL`) yazılır |
+| `talepListeExcel` | `durum?` | `{iptal, yol?, satir?}` | herkes (kendi kapsamı) | Dilim 99: `sp_talep_listele` çıktısı .xlsx; kapsamı sunucu belirler (Sorumlu yalnız kendi talepleri); olay günlüğüne `TALEP_EXCEL` yazılır |
 
 Değişen: `revizeOnayla` + `cikar?: [atamaId]` (çıkarılacaklar önce çıkarılır); `matrisHafta/matrisExcel` + `sadeceMusait?`. Arayüz: menüde Kadro/Eşleştirme/İstisna/Eski veri/Sistem yerine **Ayarlar** (sekmeli).
 
@@ -220,7 +224,7 @@ Dilim 24: yeni komut yok; `takvimOzet` + `akademikGun`; `takvimKaydet`/`takvimUy
 | `olayToplu` | `olaylar: [{a (alan), t (Sekme/Düğme/Kart/Satır/Filtre/Sayfa/Pencere/Seçim), ad}]` | `{yazilan}` | kayıtlı kullanıcı | Arayüzün 10 sn'lik yığını; alan/tür beyaz listeyle doğrulanır, etiket 60 karaktere kısaltılır, en çok 300 olay; girilen değerler gönderilmez |
 | `oturumBildir` | `durum` (`ac`/`yetkisiz`/`surum_red`/`kapat`), `ayrinti?` | `{kaydedildi}` | herkes (kapı yok) | Giriş, yetkisiz giriş, sürüm reddi olayı. Kayıtsız hesap yalnız `OTURUM` tipinde yazabilir. Pencere kapanışı (`OTURUM_KAPAT`) uygulama tarafından yazılır. |
 
-Merkezi olay kancası (`Bridge`): başarılı `izinListe`, `raporListe`, `analizPersonel`, `analizPersonelDetay` (OKUMA); `matrisExcel`, `analizExcel`, `dosyaKaydet` (DISA_AKTARIM; kayıt penceresi iptal edilmişse yazılmaz) için olay yazılır. Herhangi bir komut 50023/50024/50030/50031 ile reddedilirse hata olayı (`YETKI_HATASI`/`DOGRULAMA`) yazılır. Rapor evrakı açılışı sunucuda (`sp_rapor_evrak`) yazılır. Olay yazımı en iyi çabadır: başarısızlığı komutu bozmaz.
+Merkezi olay kancası (`Bridge`): başarılı `izinListe`, `raporListe`, `analizPersonel`, `analizPersonelDetay` (OKUMA); `matrisExcel`, `analizExcel`, `planlamaExcel`, `talepListeExcel`, `dosyaKaydet` (DISA_AKTARIM; kayıt penceresi iptal edilmişse yazılmaz) için olay yazılır. Herhangi bir komut 50023/50024/50030/50031 ile reddedilirse hata olayı (`YETKI_HATASI`/`DOGRULAMA`) yazılır. Rapor evrakı açılışı sunucuda (`sp_rapor_evrak`) yazılır. Olay yazımı en iyi çabadır: başarısızlığı komutu bozmaz.
 
 Dilim 47: `eslestirmeHaricKaydet` (031_personel_haric.sql); `kadroListe.haric`; `fn_talep_yetkili` (030).
 

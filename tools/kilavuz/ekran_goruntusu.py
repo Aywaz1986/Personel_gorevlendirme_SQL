@@ -115,6 +115,8 @@ with sync_playwright() as P:
     pa = ac(ben(True, False, False, False, ["YONETICI"]))
     pa.locator('nav.sekmeler button', has_text='Personel Analizi').first.click(); pa.wait_for_timeout(500)
     pa.set_viewport_size({'width': 1200, 'height': 700}); sh(pa, '14_analiz')
+    pa.locator('nav.sekmeler button', has_text='Kadro Tahmini').first.click(); pa.wait_for_timeout(600); sh(pa, '35_kadro_tahmin')   # Dilim 99
+    pa.locator('.alt-sekme-btn', has_text='Yük dengesi').first.click(); pa.wait_for_timeout(500); sh(pa, '36_yuk_dengesi')
     pc = ac(ben(True, False, False, False, ["YONETICI"]))
     pc.locator('button', has_text='⚙ Ayarlar').first.click(); pc.wait_for_timeout(300)
     pc.locator('.ayar-kok button', has_text='Sistem').first.click(); pc.wait_for_timeout(500)

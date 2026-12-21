@@ -97,6 +97,7 @@
 | `gorev.sp_izin_reddet` | YÖNETİCİ | yazar | 009_izin_rapor.sql | IzinRaporService.cs |
 | `gorev.sp_kadro_listele` | YÖNETİCİ | okur | 033_eposta_bildirim.sql | KadroService.cs |
 | `gorev.sp_kadro_ozet` | YÖNETİCİ | okur | 002_kimlik.sql | KadroService.cs |
+| `gorev.sp_kadro_tahmin` | YÖNETİCİ | yazar | 074_kadro_tahmin_yuk.sql | PlanlamaService.cs |
 | `gorev.sp_log_islem_turleri` | YÖNETİCİ | okur | 014_senaryo_eksikleri.sql | SenaryoService.cs |
 | `gorev.sp_log_listele` | YÖNETİCİ | okur | 053_log_nesne_arama.sql | SenaryoService.cs |
 | `gorev.sp_matris_bolumler` | ROL/KAPSAM | okur | 008_matris.sql | MatrisService.cs |
@@ -147,9 +148,10 @@
 | `gorev.sp_talep_iletisim` | ROL/KAPSAM | okur | 030_talep_yetki.sql | SenaryoService.cs |
 | `gorev.sp_talep_iptal` | ROL/KAPSAM | yazar | 071_iptal_nedeni.sql | RevizeService.cs |
 | `gorev.sp_talep_kaydet` | ROL/KAPSAM | yazar | 027_vekaleten_talep.sql | TalepService.cs |
-| `gorev.sp_talep_listele` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | TalepService.cs |
+| `gorev.sp_talep_listele` | ROL/KAPSAM | okur | 027_vekaleten_talep.sql | PlanlamaService.cs, TalepService.cs |
 | `gorev.sp_talep_proje_degistir` | YÖNETİCİ | yazar | 023_talep_proje_degistir.sql | TalepService.cs |
 | `gorev.sp_talep_reddet` | YÖNETİCİ | yazar | 007_atama.sql | AtamaService.cs |
 | `gorev.sp_talep_sil` | YÖNETİCİ | yazar | 065_atanamadi_durumu.sql | RevizeService.cs |
 | `gorev.sp_talep_tasi` | YÖNETİCİ | yazar | 045_talep_tasi.sql | RevizeService.cs |
 | `gorev.sp_talep_yeniden_ac` | YÖNETİCİ | yazar | 066_yeniden_ac_eposta_eksik.sql | RevizeService.cs |
+| `gorev.sp_yuk_dengesi` | YÖNETİCİ | yazar | 074_kadro_tahmin_yuk.sql | PlanlamaService.cs |
